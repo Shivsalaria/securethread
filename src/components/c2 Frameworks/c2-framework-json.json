@@ -1,0 +1,437 @@
+{
+    "c2Frameworks": {
+      "empire": {
+        "id": "empire",
+        "name": "Empire",
+        "description": "PowerShell Empire is a post-exploitation framework with a pure PowerShell agent and Python server.",
+        "icon": "fa-empire",
+        "color": "blue-600",
+        "version": "4.2.1",
+        "agentType": "Agent",
+        "capabilities": [
+          "PowerShell execution",
+          "Post-exploitation modules",
+          "Credential harvesting",
+          "Lateral movement"
+        ],
+        "agents": [
+          {
+            "id": "agent-001",
+            "name": "DESKTOP-FGHI456",
+            "os": "Windows 10",
+            "ip": "192.168.1.105",
+            "status": "active",
+            "lastSeen": "Just now",
+            "user": "admin",
+            "privilege": "SYSTEM",
+            "beacon": "30s"
+          },
+          {
+            "id": "agent-002",
+            "name": "LAPTOP-ABCD123",
+            "os": "Windows 11",
+            "ip": "192.168.1.110",
+            "status": "active",
+            "lastSeen": "2m ago",
+            "user": "john.doe",
+            "privilege": "User",
+            "beacon": "60s"
+          },
+          {
+            "id": "agent-003",
+            "name": "WORKSTATION-XYZ",
+            "os": "Windows Server 2019",
+            "ip": "192.168.1.115",
+            "status": "idle",
+            "lastSeen": "15m ago",
+            "user": "service_acct",
+            "privilege": "Admin",
+            "beacon": "5m"
+          }
+        ]
+      },
+      "sliver": {
+        "id": "sliver",
+        "name": "Sliver",
+        "description": "Sliver is a cross-platform adversary emulation framework with multiple protocols and advanced features.",
+        "icon": "fa-ghost",
+        "color": "purple-600",
+        "version": "4.2.1",
+        "agentType": "Beacon",
+        "capabilities": [
+          "Cross-platform implants",
+          "Multiple C2 protocols",
+          "Dynamic code generation",
+          "Reflective loading"
+        ],
+        "agents": [
+          {
+            "id": "beacon-001",
+            "name": "ubuntu-srv-01",
+            "os": "Ubuntu 20.04",
+            "ip": "192.168.1.150",
+            "status": "active",
+            "lastSeen": "Just now",
+            "user": "www-data",
+            "privilege": "User",
+            "beacon": "60s"
+          },
+          {
+            "id": "beacon-002",
+            "name": "debian-web-01",
+            "os": "Debian 11",
+            "ip": "192.168.1.155",
+            "status": "active",
+            "lastSeen": "5m ago",
+            "user": "root",
+            "privilege": "Root",
+            "beacon": "2m"
+          }
+        ]
+      },
+      "covenant": {
+        "id": "covenant",
+        "name": "Covenant",
+        "description": "Covenant is a .NET command and control framework with a web interface and customizable implants.",
+        "icon": "fa-cross",
+        "color": "red-600",
+        "version": "4.2.1",
+        "agentType": "Grunt",
+        "capabilities": [
+          ".NET based implants",
+          "Web-based interface",
+          "Task automation",
+          "Encrypted communication"
+        ],
+        "agents": [
+          {
+            "id": "grunt-001",
+            "name": "exchange-srv-01",
+            "os": "Windows Server 2016",
+            "ip": "192.168.1.200",
+            "status": "active",
+            "lastSeen": "3m ago",
+            "user": "SYSTEM",
+            "privilege": "SYSTEM",
+            "beacon": "90s"
+          }
+        ]
+      },
+      "mythic": {
+        "id": "mythic",
+        "name": "Mythic",
+        "description": "Mythic is a cross-platform red teaming framework with a modular architecture and web interface.",
+        "icon": "fa-dragon",
+        "color": "amber-600",
+        "version": "4.2.1",
+        "agentType": "Apollo",
+        "capabilities": [
+          "Modular architecture",
+          "Multi-platform agents",
+          "Web interface",
+          "Container-based deployment"
+        ],
+        "agents": [
+          {
+            "id": "apollo-001",
+            "name": "macbook-pro",
+            "os": "macOS 12.3",
+            "ip": "192.168.1.250",
+            "status": "active",
+            "lastSeen": "Just now",
+            "user": "admin",
+            "privilege": "Admin",
+            "beacon": "45s"
+          },
+          {
+            "id": "apollo-002",
+            "name": "imac-design",
+            "os": "macOS 11.6",
+            "ip": "192.168.1.251",
+            "status": "idle",
+            "lastSeen": "30m ago",
+            "user": "designer",
+            "privilege": "User",
+            "beacon": "3m"
+          }
+        ]
+      }
+    },
+    "commonCommands": [
+      {
+        "command": "whoami",
+        "description": "Show the current user context",
+        "compatibility": ["windows", "linux", "macos"],
+        "example": "whoami",
+        "outputExample": "NT AUTHORITY\\SYSTEM"
+      },
+      {
+        "command": "dir",
+        "description": "List files and directories (Windows)",
+        "compatibility": ["windows"],
+        "example": "dir C:\\Users\\",
+        "outputExample": "Directory listing of C:\\Users\\"
+      },
+      {
+        "command": "ls",
+        "description": "List files and directories (Linux/macOS)",
+        "compatibility": ["linux", "macos"],
+        "example": "ls -la /home",
+        "outputExample": "Directory listing with details"
+      },
+      {
+        "command": "ipconfig",
+        "description": "Display network configuration (Windows)",
+        "compatibility": ["windows"],
+        "example": "ipconfig /all",
+        "outputExample": "Windows IP Configuration with network adapter details"
+      },
+      {
+        "command": "ifconfig",
+        "description": "Display network configuration (Linux/macOS)",
+        "compatibility": ["linux", "macos"],
+        "example": "ifconfig",
+        "outputExample": "Network interface configuration details"
+      },
+      {
+        "command": "netstat",
+        "description": "Display network connections",
+        "compatibility": ["windows", "linux", "macos"],
+        "example": "netstat -ano",
+        "outputExample": "Active network connections with process details"
+      },
+      {
+        "command": "ps",
+        "description": "List running processes (Linux/macOS)",
+        "compatibility": ["linux", "macos"],
+        "example": "ps aux",
+        "outputExample": "Detailed list of running processes"
+      },
+      {
+        "command": "tasklist",
+        "description": "List running processes (Windows)",
+        "compatibility": ["windows"],
+        "example": "tasklist /v",
+        "outputExample": "Detailed list of running Windows processes"
+      }
+    ],
+    "payloadTypes": [
+      {
+        "id": "exe",
+        "name": "Windows Executable",
+        "extension": ".exe",
+        "description": "Standard Windows executable file",
+        "platforms": ["windows"]
+      },
+      {
+        "id": "dll",
+        "name": "Windows DLL",
+        "extension": ".dll",
+        "description": "Dynamic-link library for Windows",
+        "platforms": ["windows"]
+      },
+      {
+        "id": "ps1",
+        "name": "PowerShell Script",
+        "extension": ".ps1",
+        "description": "PowerShell script for Windows",
+        "platforms": ["windows"]
+      },
+      {
+        "id": "elf",
+        "name": "Linux ELF Binary",
+        "extension": "",
+        "description": "Executable and Linkable Format for Linux",
+        "platforms": ["linux"]
+      },
+      {
+        "id": "macho",
+        "name": "macOS Mach-O Binary",
+        "extension": "",
+        "description": "Mach object file format for macOS",
+        "platforms": ["macos"]
+      },
+      {
+        "id": "shellcode",
+        "name": "Raw Shellcode",
+        "extension": ".bin",
+        "description": "Raw binary shellcode for direct memory execution",
+        "platforms": ["windows", "linux", "macos"]
+      }
+    ],
+    "c2Profiles": [
+      {
+        "id": "https",
+        "name": "HTTPS",
+        "port": 443,
+        "description": "Encrypted HTTP communication",
+        "stealth": "High",
+        "reliability": "High"
+      },
+      {
+        "id": "http",
+        "name": "HTTP",
+        "port": 80,
+        "description": "Standard HTTP communication",
+        "stealth": "Medium",
+        "reliability": "High"
+      },
+      {
+        "id": "dns",
+        "name": "DNS",
+        "port": 53,
+        "description": "Communication over DNS queries",
+        "stealth": "Very High",
+        "reliability": "Medium"
+      },
+      {
+        "id": "smb",
+        "name": "SMB",
+        "port": 445,
+        "description": "Communication over Server Message Block protocol",
+        "stealth": "Medium",
+        "reliability": "High"
+      },
+      {
+        "id": "tcp",
+        "name": "TCP Direct",
+        "port": "Custom",
+        "description": "Direct TCP connection",
+        "stealth": "Low",
+        "reliability": "Very High"
+      }
+    ],
+    "networkMap": {
+      "nodes": [
+        {
+          "id": "c2-server",
+          "name": "C2 Server",
+          "category": "C2 Server",
+          "symbolSize": 50,
+          "value": "Command & Control"
+        },
+        {
+          "id": "desktop-fghi456",
+          "name": "DESKTOP-FGHI456",
+          "category": "Compromised Host",
+          "symbolSize": 40,
+          "value": "Windows 10 - SYSTEM",
+          "framework": "empire"
+        },
+        {
+          "id": "laptop-abcd123",
+          "name": "LAPTOP-ABCD123",
+          "category": "Compromised Host",
+          "symbolSize": 30,
+          "value": "Windows 11 - User",
+          "framework": "empire"
+        },
+        {
+          "id": "workstation-xyz",
+          "name": "WORKSTATION-XYZ",
+          "category": "Compromised Host",
+          "symbolSize": 35,
+          "value": "Windows Server 2019 - Admin",
+          "framework": "empire"
+        },
+        {
+          "id": "ubuntu-srv-01",
+          "name": "ubuntu-srv-01",
+          "category": "Compromised Host",
+          "symbolSize": 30,
+          "value": "Ubuntu 20.04 - User",
+          "framework": "sliver"
+        },
+        {
+          "id": "debian-web-01",
+          "name": "debian-web-01",
+          "category": "Compromised Host",
+          "symbolSize": 35,
+          "value": "Debian 11 - Root",
+          "framework": "sliver"
+        },
+        {
+          "id": "exchange-srv-01",
+          "name": "exchange-srv-01",
+          "category": "Compromised Host",
+          "symbolSize": 40,
+          "value": "Windows Server 2016 - SYSTEM",
+          "framework": "covenant"
+        },
+        {
+          "id": "macbook-pro",
+          "name": "macbook-pro",
+          "category": "Compromised Host",
+          "symbolSize": 35,
+          "value": "macOS 12.3 - Admin",
+          "framework": "mythic"
+        },
+        {
+          "id": "imac-design",
+          "name": "imac-design",
+          "category": "Compromised Host",
+          "symbolSize": 25,
+          "value": "macOS 11.6 - User",
+          "framework": "mythic"
+        }
+      ],
+      "links": [
+        {
+          "source": "c2-server",
+          "target": "desktop-fghi456",
+          "value": "Empire Agent"
+        },
+        {
+          "source": "c2-server",
+          "target": "laptop-abcd123",
+          "value": "Empire Agent"
+        },
+        {
+          "source": "c2-server",
+          "target": "workstation-xyz",
+          "value": "Empire Agent"
+        },
+        {
+          "source": "c2-server",
+          "target": "ubuntu-srv-01",
+          "value": "Sliver Beacon"
+        },
+        {
+          "source": "c2-server",
+          "target": "debian-web-01",
+          "value": "Sliver Beacon"
+        },
+        {
+          "source": "c2-server",
+          "target": "exchange-srv-01",
+          "value": "Covenant Grunt"
+        },
+        {
+          "source": "c2-server",
+          "target": "macbook-pro",
+          "value": "Mythic Apollo"
+        },
+        {
+          "source": "c2-server",
+          "target": "imac-design",
+          "value": "Mythic Apollo"
+        },
+        {
+          "source": "desktop-fghi456",
+          "target": "laptop-abcd123",
+          "value": "Lateral Movement"
+        },
+        {
+          "source": "exchange-srv-01",
+          "target": "workstation-xyz",
+          "value": "Lateral Movement"
+        }
+      ]
+    },
+    "metadata": {
+      "version": "1.0",
+      "created": "2025-05-03",
+      "author": "SecurityLab",
+      "description": "Command & Control framework data including agent information, payload types, and network visualization"
+    }
+  }

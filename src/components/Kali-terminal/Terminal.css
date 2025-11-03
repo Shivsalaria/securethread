@@ -1,0 +1,27 @@
+/* Terminal container */
+.terminal-container {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    padding: 5px;
+    background-color: #1e1e1e;
+  }
+  
+  /* Terminal instance */
+  .terminal-instance {
+    height: 100%;
+    width: 100%;
+    /* Important for xterm.js to properly size */
+    display: flex;
+  }
+  
+  /* Override xterm styles for better appearance */
+  .xterm {
+    height: 100%;
+    width: 100%;
+    font-feature-settings: "liga" 0;
+    position: relative;
+    user-select: none;
+    -ms-user-select: none;
+    -webkit-user-select: none;
+  }

@@ -1,0 +1,196 @@
+import React, { useState } from 'react';
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { createProfile, createSubProfile } from "@/actions/profileActions";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/store/store";
+import { NewProfile } from '@/types/topbar';
+
+interface ProfileDialogProps {
+  showProfileDialog: boolean;
+  setShowProfileDialog: (show: boolean) => void;
+  newProfile: NewProfile;
+  setNewProfile: (profile: NewProfile) => void;
+  onAddProfile: () => void;
+}
+
+export const ProfileDialog: React.FC<ProfileDialogProps> = ({
+  showProfileDialog,
+  setShowProfileDialog,
+  newProfile,
+  setNewProfile,
+  onAddProfile
+}) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const profiles = useSelector((state: RootState) => state.profile.profiles);
+  // console.log(profiles);
+  const [isSubProfile, setIsSubProfile] = useState(false);
+
+  const handleCreateProfile = async () => {
+    try {
+      if (!newProfile.name || !newProfile.target) {
+        return;
+      }
+
+      const payload = {
+        name: newProfile.name,
+        target: newProfile.target,
+        description: newProfile.description || "",
+      };
+
+      await dispatch(createProfile(payload));
+      setShowProfileDialog(false);
+      setNewProfile({ name: "", target: "", description: "", });
+      setIsSubProfile(false);
+      onAddProfile();
+    } catch (error) {
+      console.error('API call failed:', error);
+    }
+  };
+
+
+  const handleCreateSubProfile = async () => {
+    try {
+      if (!newProfile.name || !newProfile.target || !newProfile.parentId) {
+        return;
+      }
+      const selectedParentProfile = profiles.find(profile => profile._id === newProfile.parentId);
+      if (!selectedParentProfile) {
+        return;
+      }
+      const payload = {
+        name: newProfile.name,
+        target: newProfile.target,
+        description: newProfile.description || "",
+      };
+
+      await dispatch(createSubProfile({ ...payload, parentName: selectedParentProfile.name }));
+      setShowProfileDialog(false);
+      setNewProfile({ name: "", target: "", description: "", parentId: "" });
+      setIsSubProfile(false);
+      onAddProfile();
+    } catch (error) {
+      console.error('API call failed:', error);
+    }
+  };
+
+
+  return (
+    <Dialog open={showProfileDialog} onOpenChange={setShowProfileDialog}>
+      <DialogTrigger asChild>
+        <Button className="!rounded-button whitespace-nowrap bg-[#171717] hover:bg-[#172020] text-white">
+          <i className="fas fa-plus mr-2"></i>
+          New Profile
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="bg-white">
+        <DialogHeader>
+          <DialogTitle className="text-gray-800">Create New Target Profile</DialogTitle>
+          <DialogDescription className="text-gray-600">
+            Create a new profile or sub-profile to track security assessment for a specific target.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4 py-4">
+          <div className="flex items-center space-x-2 mb-4">
+            <Label>Profile Type</Label>
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2">
+                <input
+                  type="radio"
+                  id="mainProfile"
+                  checked={!isSubProfile}
+                  onChange={() => setIsSubProfile(false)}
+                  className="text-blue-600"
+                />
+                <Label htmlFor="mainProfile">Main Profile</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="radio"
+                  id="subProfile"
+                  checked={isSubProfile}
+                  onChange={() => setIsSubProfile(true)}
+                  className="text-blue-600"
+                />
+                <Label htmlFor="subProfile">Sub Profile</Label>
+              </div>
+            </div>
+          </div>
+
+          {isSubProfile && (
+            <div className="space-y-2">
+              <Label>Parent Profile</Label>
+              <Select 
+                value={newProfile.parentId} 
+                onValueChange={(value) => setNewProfile({ ...newProfile, parentId: value })}
+              >
+                <SelectTrigger className="w-full !rounded-button">
+                  <SelectValue placeholder="Select Parent Profile" />
+                </SelectTrigger>
+                <SelectContent>
+                  {profiles.map((profile) => (
+                    <SelectItem key={profile._id} value={profile._id}>
+                      {profile.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <Label className="text-gray-700">Profile Name</Label>
+            <Input
+              placeholder="e.g. Production Environment"
+              value={newProfile.name}
+              onChange={(e) => setNewProfile({...newProfile, name: e.target.value})}
+              className="bg-white border-gray-300"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-gray-700">Target</Label>
+            <Input
+              placeholder="e.g. example.com"
+              value={newProfile.target}
+              onChange={(e) => setNewProfile({...newProfile, target: e.target.value})}
+              className="bg-white border-gray-300"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-gray-700">Description</Label>
+            <Input
+              placeholder="Brief description of the target"
+              value={newProfile.description}
+              onChange={(e) => setNewProfile({...newProfile, description: e.target.value})}
+              className="bg-white border-gray-300"
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button 
+            variant="outline" 
+            onClick={() => {
+              setShowProfileDialog(false);
+              setIsSubProfile(false);
+              setNewProfile({ name: "", target: "", description: "", parentId: "" });
+            }} 
+            className="!rounded-button whitespace-nowrap border-gray-300 text-gray-700"
+          >
+            Cancel
+          </Button>
+          <Button 
+            onClick={isSubProfile ? handleCreateSubProfile : handleCreateProfile} 
+            className="!rounded-button whitespace-nowrap bg-[#171717] hover:bg-[#172020] text-white"
+          >
+            Create Profile
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}; 
