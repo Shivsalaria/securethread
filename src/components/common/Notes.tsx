@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-import { createNote, updateNote, deleteNote, getAllProfileNotes, getAllSubProfileNotes, createSubProfileNote } from "@/actions/notesActions";
+import { createNote, updateNote, deleteNote, getAllProfileNotes, getAllSubProfileNotes, createSubProfileNote } from "@/redux/asyncthunk/notes";
 import { useDispatch, useSelector } from 'react-redux';
-import { RootState, AppDispatch } from '@/store/store';
-import { clearNotes } from '@/store/slices/notesSlice';
+import { RootState, AppDispatch } from '@/redux/store/store';
+import { clearNotes } from '@/redux/slices/notesSlice';
 import {
   Drawer,
   DrawerContent,
@@ -36,7 +36,8 @@ export const Notes: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const activeProfile = useSelector((state: RootState) => state.profile.activeProfile);
   const profiles = useSelector((state: RootState) => state.profile.profiles);
-  const activeProfileDetails = profiles?.find(profile => profile.name === activeProfile);
+  const profilesArray = Array.isArray(profiles) ? profiles : [];
+  const activeProfileDetails = profilesArray.find(profile => profile.name === activeProfile);
   const selectedSubProfile = localStorage.getItem('selectedSubProfile');
   const selectedSubProfileName = activeProfileDetails?.sub_profiles?.find(
     (subProfile) => subProfile._id === selectedSubProfile

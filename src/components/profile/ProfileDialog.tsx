@@ -4,15 +4,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { createProfile, createSubProfile } from "@/actions/profileActions";
+import { createProfile, createSubProfile } from '@/redux/asyncthunk/profile';
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@/store/store";
+import { AppDispatch, RootState } from "@/redux/store/store";
 import { NewProfile } from '@/types/topbar';
 
 interface ProfileDialogProps {
   showProfileDialog: boolean;
   setShowProfileDialog: (show: boolean) => void;
-  newProfile: NewProfile;
+  newProfile: NewProfile; 
   setNewProfile: (profile: NewProfile) => void;
   onAddProfile: () => void;
 }

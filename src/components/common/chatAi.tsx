@@ -8,7 +8,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { Plus, } from 'lucide-react';
-import WebTerminal from '../Kali-terminal/WebTerminal.jsx';
+import WebTerminal from '../Kali-terminal/WebTerminal';
 
 export const ChatAi: React.FC = () => {
   return (

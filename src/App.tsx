@@ -21,7 +21,7 @@ const App = () => {
   const [profiles] = useState<Profile[]>([]);
   const [showProfileDialog, setShowProfileDialog] = useState(false);
   const [newProfile, setNewProfile] = useState<NewProfileType>({ name: '', target: '', description: '' });
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(true);
 
   const onAddProfile = () => {
     const newId = String(profiles.length + 1);

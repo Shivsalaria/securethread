@@ -5,9 +5,9 @@ import MDEditor from '@uiw/react-md-editor';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEdit, faSave, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useLocation } from 'react-router-dom';
-import { createMd, updateMd, getMd } from '../../actions/mdActions';
+import { createMd, updateMd, getMd } from '../../redux/asyncthunk/md';
 import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '@/store/store';
+import { RootState } from '@/redux/store/store';
 
 interface MarkdownProps {
     value?: string;

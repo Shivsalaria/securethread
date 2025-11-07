@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useDispatch, useSelector } from 'react-redux';
-import { AppDispatch, RootState } from '@/store/store';
-import { setActiveProfile } from '@/store/slices/profileSlice';
-import { fetchSubProfiles } from '@/actions/profileActions';
-import { getAllSubProfileNotes } from '@/actions/notesActions';
+import { AppDispatch, RootState } from '@/redux/store/store';
+import { setActiveProfile } from '@/redux/slices/profileSlice';
+import { fetchSubProfiles } from '@/redux/asyncthunk/profile';
+import { getAllSubProfileNotes } from '@/redux/asyncthunk/notes';
 
 const ProfileSelector: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -53,7 +53,7 @@ const ProfileSelector: React.FC = () => {
     }
   };
 
-  const selectedProfileData = profiles.find(p => p.name === selectedProfile);
+  const selectedProfileData = profiles?.find(p => p.name === selectedProfile);
 
   return (
     <div className="flex flex- gap-2">

@@ -3,7 +3,7 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import { PanelGroup, Panel, PanelResizeHandle } from 'react-resizable-panels';
-import WebTerminal from '../Kali-terminal/WebTerminal.jsx';
+import WebTerminal from '../Kali-terminal/WebTerminal';
 import { Notes } from '../common/Notes';
 import Markdown, { getLastPathSegment } from '../common/markdown';
 

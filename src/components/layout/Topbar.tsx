@@ -3,9 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ProfileDialog } from '@/components/profile/ProfileDialog';
 import { useDispatch, useSelector } from 'react-redux';
-import { AppDispatch, RootState } from '@/store/store';
-import { setActiveProfile, setProfiles } from '@/store/slices/profileSlice';
-import { deleteProfile, fetchProfiles, fetchSubProfiles, deleteSubProfile } from '@/actions/profileActions';
+import { AppDispatch, RootState } from '@/redux/store/store';
+import { setActiveProfile, setProfiles } from '@/redux/slices/profileSlice';
+import { deleteProfile, fetchProfiles, fetchSubProfiles, deleteSubProfile } from '../../redux/asyncthunk/profile';
 import ProfileSelector from './Navbar/ProfileSelector';
 import DeleteProfileDropdown from './Navbar/DeleteProfileDropdown';
 import DeleteProfileDialog from './Navbar/DeleteProfileDialog';
@@ -69,8 +69,9 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout }) => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const response = await dispatch(fetchProfiles());
-        dispatch(setProfiles(response));
+        const response: any = await dispatch(fetchProfiles());
+        const profilesList = response?.payload?.data ?? response?.payload ?? [];
+        dispatch(setProfiles(profilesList));
         
         const savedProfile = localStorage.getItem('selectedProfile');
         if (savedProfile) {
@@ -101,16 +102,18 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout }) => {
   const confirmDelete = async () => {
     try {
       if (subProfileToDelete) {
-        const response = await dispatch(deleteSubProfile(subProfileToDelete.profileName, subProfileToDelete.subProfileName));
-        dispatch(setProfiles(response));
+        const response: any = await dispatch(deleteSubProfile({ profileName: subProfileToDelete.profileName, subProfileName: subProfileToDelete.subProfileName }));
+        const profilesList = response?.payload?.data ?? response?.payload ?? [];
+        dispatch(setProfiles(profilesList));
         setSubProfileToDelete(null);
       } else {
         if (profileToDelete === activeProfile) {
           dispatch(setActiveProfile(''));
           localStorage.removeItem('selectedProfile');
         }
-        const response = await dispatch(deleteProfile(profileToDelete));
-        dispatch(setProfiles(response));
+        const response: any = await dispatch(deleteProfile(profileToDelete));
+        const profilesList = response?.payload?.data ?? response?.payload ?? [];
+        dispatch(setProfiles(profilesList));
       }
       setShowDeleteDialog(false);
     } catch (error) {
@@ -120,8 +123,9 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout }) => {
 
   const onAddProfile = async () => {
     try {
-      const response = await dispatch(fetchProfiles());
-      dispatch(setProfiles(response));
+      const response: any = await dispatch(fetchProfiles());
+      const profilesList = response?.payload?.data ?? response?.payload ?? [];
+      dispatch(setProfiles(profilesList));
 
       if (newProfile.name) {
         dispatch(setActiveProfile(newProfile.name));

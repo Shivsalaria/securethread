@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Provider } from 'react-redux';
-import { store } from './store/store';
+import { store } from './redux/store/store';
 import App from "./App.tsx";
 import "@/styles/globals.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";

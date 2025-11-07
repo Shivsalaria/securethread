@@ -47,3 +47,24 @@
   }
 
 }
+
+/* Xterm: hide scrollbars for a clean CLI look */
+.xterm-viewport {
+  scrollbar-width: none; 
+  -ms-overflow-style: none; 
+}
+.xterm-viewport::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+}
+.xterm-viewport::-webkit-scrollbar-thumb,
+.xterm-viewport::-webkit-scrollbar-track {
+  display: none;
+}
+
+/* Xterm: ensure crisp monospace rendering */
+.xterm {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-variant-ligatures: none;
+}

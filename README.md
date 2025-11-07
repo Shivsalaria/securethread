@@ -1,89 +1,116 @@
-# React + Vite + TypeScript Template (react-vite-ui)
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Dan5py/react-vite-ui/blob/main/LICENSE)
 
-A React + Vite template powered by shadcn/ui.
+## RTF-CLIENT
 
-> [!NOTE]
-> This template uses Tailwind v3, if you want to use Tailwind v4, check the [tw4 branch](https://github.com/dan5py/react-vite-shadcn-ui/tree/tw4).
+Modern React + Vite + TypeScript application with Tailwind CSS, shadcn/ui components, Redux Toolkit state management, and React Router. This README provides accurate setup, development, and build instructions for this codebase.
 
-## 🎉 Features
+## Features
 
-- **React** - A JavaScript library for building user interfaces.
-- **Vite** - A fast, opinionated frontend build tool.
-- **TypeScript** - A typed superset of JavaScript that compiles to plain JavaScript.
-- **Tailwind CSS** - A utility-first CSS framework. (`v3`)
-- **Tailwind Prettier Plugin** - A Prettier plugin for formatting Tailwind CSS classes.
-- **ESLint** - A pluggable linting utility for JavaScript and TypeScript.
-- **PostCSS** - A tool for transforming CSS with JavaScript.
-- **Autoprefixer** - A PostCSS plugin to parse CSS and add vendor prefixes.
-- **shadcn/ui** - Beautifully designed components that you can copy and paste into your apps.
+- React 19 with Vite 6 for fast dev and builds
+- TypeScript 5
+- Tailwind CSS 3 with PostCSS and Autoprefixer
+- shadcn/ui and Radix UI primitives
+- Redux Toolkit + React Redux
+- React Router with guarded routes (simple sign-in gate)
+- ECharts, FontAwesome, Lucide icons
 
-## ⚙️ Prerequisites
+## Prerequisites
 
-Make sure you have the following installed on your development machine:
+- Node.js 22 or newer (required by engines)
+- One package manager: pnpm (recommended), npm, or yarn
 
-- Node.js (version 22 or above)
-- pnpm (package manager)
+## Quick Start
 
-## 🚀 Getting Started
+1) Clone and enter the project directory
 
-Follow these steps to get started with the react-vite-ui template:
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/dan5py/react-vite-ui.git
-   ```
-
-2. Navigate to the project directory:
-
-   ```bash
-   cd react-vite-ui
-   ```
-
-3. Install the dependencies:
-
-   ```bash
-   pnpm install
-   ```
-
-4. Start the development server:
-
-   ```bash
-   pnpm dev
-   ```
-
-## 📜 Available Scripts
-
-- pnpm dev - Starts the development server.
-- pnpm build - Builds the production-ready code.
-- pnpm lint - Runs ESLint to analyze and lint the code.
-- pnpm preview - Starts the Vite development server in preview mode.
-
-## 📂 Project Structure
-
-The project structure follows a standard React application layout:
-
-```python
-react-vite-ui/
-  ├── node_modules/      # Project dependencies
-  ├── public/            # Public assets
-  ├── src/               # Application source code
-  │   ├── components/    # React components
-  │   │   └── ui/        # shadc/ui components
-  │   ├── styles/        # CSS stylesheets
-  │   ├── lib/           # Utility functions
-  │   ├── App.tsx        # Application entry point
-  │   └── index.tsx      # Main rendering file
-  ├── eslint.config.js     # ESLint configuration
-  ├── index.html         # HTML entry point
-  ├── postcss.config.js  # PostCSS configuration
-  ├── tailwind.config.ts # Tailwind CSS configuration
-  ├── tsconfig.json      # TypeScript configuration
-  └── vite.config.ts     # Vite configuration
+```bash
+git clone <your-repo-url>
+cd RTF-CLIENT
 ```
 
-## 📄 License
+2) Install dependencies
 
-This project is licensed under the MIT License. See the [LICENSE](https://choosealicense.com/licenses/mit/) file for details.
+```bash
+pnpm install
+# or
+npm install
+```
+
+3) Start the dev server
+
+```bash
+pnpm dev
+# or
+npm run dev
+```
+
+App runs on `http://localhost:5173` by default.
+
+## Available Scripts
+
+- `pnpm dev` — start Vite dev server
+- `pnpm build` — type-check and build production assets
+- `pnpm lint` — run ESLint
+- `pnpm preview` — preview the production build locally
+
+## Project Structure (key parts)
+
+```text
+RTF-CLIENT/
+  public/                     # Static assets
+  src/
+    components/               # UI and feature components (large library)
+    lib/                      # Utilities
+    redux/
+      slices/                 # Redux Toolkit slices
+      store/                  # Store setup and typed hooks
+    routes/                   # Centralized routing
+    styles/                   # Tailwind global styles
+    App.tsx                   # App shell (router + toasts)
+    main.tsx                  # Entrypoint, Redux Provider
+  index.html                  # App HTML template
+  vite.config.ts              # Vite config with alias "@" -> src
+  tailwind.config.ts          # Tailwind configuration
+  eslint.config.js            # ESLint configuration
+```
+
+### Module Alias
+
+Vite alias `@` resolves to `src`. Example: `import "@/styles/globals.css"`.
+
+## State Management
+
+- Store: `src/redux/store/store.ts`
+- Typed hooks: `src/redux/store/hooks.ts`
+- Slices: `src/redux/slices/*`
+
+Wrap is configured in `src/main.tsx` using `Provider` from React Redux.
+
+## Routing and Auth Gate
+
+- Routes are defined in `src/routes/AppRoutes.tsx` and rendered from `App.tsx` inside `BrowserRouter`.
+- A simple sign-in gate shows `components/auth/SignIn` when not authenticated, then renders the main `Layout` and feature routes after success.
+
+## Styling and UI
+
+- Tailwind CSS is set up via `src/styles/globals.css`, `postcss.config.js`, and `tailwind.config.ts`.
+- UI components leverage shadcn/ui and Radix primitives under `src/components/ui` and other feature directories.
+
+## Build and Preview
+
+```bash
+pnpm build
+pnpm preview
+```
+
+This generates production assets and serves them locally for verification.
+
+## Browser Support
+
+Modern Chromium, Firefox, and Safari. For legacy browsers, additional polyfills may be required.
+
+## Notes
+
+- Ensure Node 22+ to avoid toolchain issues.
+- No environment variables are required by default for local development based on the current codebase.
+
