@@ -15,18 +15,33 @@ export default class MdAction {
     }
 
     public async create(mdData: MdPayload) {
-        const response = await axios.post(`${API_BASE_URL}${this.mdCreateApiuri}`, mdData);
-        return response;
+        try {
+            const response = await axios.post(`${API_BASE_URL}${this.mdCreateApiuri}`, mdData);
+            return response;
+        } catch (error) {
+            const err = error as Error;
+            throw err;
+        }
     }
 
     public async get(pathName: string) {
-        const response = await axios.get(`${API_BASE_URL}${this.mdGetApiuri}/${pathName}`);
-        return response;
+        try {
+            const response = await axios.get(`${API_BASE_URL}${this.mdGetApiuri}/${pathName}`);
+            return response;
+        } catch (error) {
+            const err = error as Error;
+            throw err;
+        }
     }
 
     public async update(mdData: MdPayload) {
-        const response = await axios.put(`${API_BASE_URL}${this.mdUpdateApiuri}`, mdData);
-        return response;
+        try {
+            const response = await axios.put(`${API_BASE_URL}${this.mdUpdateApiuri}`, mdData);
+            return response;
+        } catch (error) {
+            const err = error as Error;
+            throw err;
+        }
     }
 }
 

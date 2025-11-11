@@ -45,8 +45,8 @@ function Workspace() {
     { id: 'ws-2', name: 'Cloud Hardening', description: 'AWS security baseline review', createdAt: '2025-10-10', teamId: 'team-alpha', profiles: [{ id: 'p3' }] },
     { id: 'ws-3', name: 'API Security Review', description: 'Assess internal APIs', createdAt: '2025-09-28', teamId: 'team-alpha', profiles: [] }
   ]);
-  const [selectedWorkspace, setSelectedWorkspace] = useState<string | null>(null);
-  const [currentView, setCurrentView] = useState<"dashboard" | "details">("dashboard");
+  const [, setSelectedWorkspace] = useState<string | null>(null);
+  const [, setCurrentView] = useState<"dashboard" | "details">("dashboard");
 
   const createWorkspace = () => {
     console.log("Creating workspace:", newWorkspace);

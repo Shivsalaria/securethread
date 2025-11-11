@@ -1,0 +1,130 @@
+services:
+  # Red Team Framework Server
+  rtf-server:
+    image: securethreadops2025/rtf-server:1.0.0
+    container_name: rtf-server
+    restart: unless-stopped
+    ports:
+      - 3000:3000
+      
+      
+    environment:
+      # Database Configuration (No authentication)
+      - DB_URL=mongodb://mongodb:27017/rtf_db
+      
+      # MinIO Configuration
+      - MINIO_ENDPOINT=minio
+      - MINIO_PORT=9000
+      - MINIO_ACCESS_KEY=admin
+      - MINIO_SECRET_KEY=admin12345
+      - MINIO_USE_SSL=false
+      - MINIO_BUCKET=images
+      
+      # Application Configuration
+      - NODE_ENV=development
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - APP_ENV=${APP_ENV:-development}
+      - PORT=3000
+    volumes:
+      - rtf-packages:/opt/user-packages
+      - rtf-package-list:/persistent
+      - rtf-data:/usr/src/app/data
+    networks:
+      - rtf-network
+    depends_on:
+      - mongodb
+      - minio
+    entrypoint: ["/entrypoint-with-cache.sh"]
+    command: ["node", "dist/index.js"]
+
+  # MinIO Object Storage
+  minio:
+    image: minio/minio:latest
+    container_name: rtf-minio
+    restart: unless-stopped
+    ports:
+      - "9000:9000"   # API
+      - "9001:9001"   # Console
+    environment:
+      - MINIO_ROOT_USER=admin
+      - MINIO_ROOT_PASSWORD=admin12345
+    volumes:
+      - minio-data:/data
+    networks:
+      - rtf-network
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  # MongoDB Database (No Authentication)
+  mongodb:
+    image: mongo:${MONGODB_VERSION:-7.0}
+    container_name: rtf-mongodb
+    restart: unless-stopped
+    ports:
+      - "${MONGODB_PORT:-27017}:27017"
+    environment:
+      - MONGO_INITDB_DATABASE=${MONGODB_DATABASE:-rtf_db}
+    volumes:
+      - mongodb-data:/data/db
+      - mongodb-config:/data/configdb
+    networks:
+      - rtf-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # MinIO Bucket Initialization (runs once to create bucket)
+  minio-init:
+    image: minio/mc:latest
+    container_name: rtf-minio-init
+    depends_on:
+      - minio
+    networks:
+      - rtf-network
+    entrypoint: >
+      /bin/sh -c "
+      sleep 10;
+      /usr/bin/mc alias set myminio http://minio:9000 ${MINIO_ROOT_USER:-admin} ${MINIO_ROOT_PASSWORD:-admin12345};
+      /usr/bin/mc mb myminio/${MINIO_BUCKET:-rtf-images} --ignore-existing;
+      /usr/bin/mc anonymous set download myminio/${MINIO_BUCKET:-rtf-images};
+      exit 0;
+      "
+
+networks:
+  rtf-network:
+    driver: bridge
+    name: rtf-network
+
+volumes:
+  # RTF Server volumes
+  rtf-packages:
+    driver: local
+    name: rtf-packages
+  rtf-package-list:
+    driver: local
+    name: rtf-package-list
+  rtf-apt-cache:
+    driver: local
+    name: rtf-apt-cache
+  rtf-data:
+    driver: local
+    name: rtf-data
+  
+  # MinIO volume
+  minio-data:
+    driver: local
+    name: rtf-minio-data
+  
+  # MongoDB volumes
+  mongodb-data:
+    driver: local
+    name: rtf-mongodb-data
+  mongodb-config:
+    driver: local
+    name: rtf-mongodb-config

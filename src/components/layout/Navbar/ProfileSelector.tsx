@@ -6,9 +6,37 @@ import { setActiveProfile } from '@/redux/slices/profileSlice';
 import { fetchSubProfiles } from '@/redux/asyncthunk/profile';
 import { getAllSubProfileNotes } from '@/redux/asyncthunk/notes';
 
+interface SubProfile {
+  _id: string;
+  name: string;
+}
+
+interface Profile {
+  _id: string;
+  name: string;
+  target: string;
+  description: string;
+  notes: string[];
+  mds: string[];
+  sub_profiles: SubProfile[];
+  __v: number;
+}
+
+const DEFAULT_PROFILE: Profile = {
+  _id: '682453f90786358821af775e',
+  name: 'default',
+  target: 'example.com',
+  description: 'demo',
+  notes: ['68f0a83191efa8bd2b3e4d1b'],
+  mds: ['6824977d0f56ceb1e530a596', '6825f37079c1be1032ba6dff'],
+  sub_profiles: [],
+  __v: 0
+};
+
 const ProfileSelector: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const profiles = useSelector((state: RootState) => state.profile.profiles) || [];
+  const profiles = useSelector((state: RootState) => state.profile.profiles) as Profile[] | undefined;
+  const profilesOrDefault: Profile[] = Array.isArray(profiles) && profiles.length > 0 ? profiles : [DEFAULT_PROFILE];
   const activeProfile = useSelector((state: RootState) => state.profile.activeProfile);
   const [selectedProfile, setSelectedProfile] = useState<string>('');
   const [selectedSubProfile, setSelectedSubProfile] = useState<string>('');
@@ -53,7 +81,7 @@ const ProfileSelector: React.FC = () => {
     }
   };
 
-  const selectedProfileData = profiles?.find(p => p.name === selectedProfile);
+  const selectedProfileData = profilesOrDefault?.find(p => p.name === selectedProfile) || profilesOrDefault[0];
 
   return (
     <div className="flex flex- gap-2">
@@ -62,7 +90,7 @@ const ProfileSelector: React.FC = () => {
           <SelectValue placeholder="Select Target Profile" />
         </SelectTrigger>
         <SelectContent>
-          {profiles?.map((profile) => (
+          {profilesOrDefault?.map((profile) => (
             <SelectItem
               key={profile._id}
               value={profile.name}
@@ -79,13 +107,13 @@ const ProfileSelector: React.FC = () => {
         </SelectContent>
       </Select>
 
-      {selectedProfileData && selectedProfileData.sub_profiles?.length > 0 && (
+      {selectedProfileData && selectedProfileData?.sub_profiles?.length > 0 && (
         <Select value={selectedSubProfile} onValueChange={handleSubProfileChange}>
           <SelectTrigger className="w-[350px] !rounded-button bg-white">
             <SelectValue placeholder="Select Sub Profile" />
           </SelectTrigger>
           <SelectContent>
-            {selectedProfileData.sub_profiles?.map((subProfile) => (
+            {selectedProfileData?.sub_profiles?.map((subProfile) => (
               <SelectItem
                 key={subProfile._id}
                 value={subProfile._id}

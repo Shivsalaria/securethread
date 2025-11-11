@@ -31,14 +31,14 @@ interface LayoutProps {
 }
 
 const Layout: React.FC<LayoutProps> = ({
-  activeProfile,
-  setActiveProfile,
-  profiles,
-  showProfileDialog,
-  setShowProfileDialog,
-  newProfile,
-  setNewProfile,
-  onAddProfile,
+  // activeProfile,
+  // setActiveProfile,
+  // profiles,
+  // showProfileDialog,
+  // setShowProfileDialog,
+  // newProfile,
+  // setNewProfile,
+  // onAddProfile,
   onLogout,
   children
 }) => {

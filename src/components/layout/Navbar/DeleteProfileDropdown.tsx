@@ -13,6 +13,7 @@ const DeleteProfileDropdown: React.FC<DeleteProfileDropdownProps> = ({ onDeleteP
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [expandedFolders, setExpandedFolders] = useState<{ [key: string]: boolean }>({});
   const profiles = useSelector((state: RootState) => state.profile.profiles);
+  const profilesList = Array.isArray(profiles) ? profiles : (profiles ? [profiles] : []);
 
   const toggleFolder = (profileId: string) => {
     setExpandedFolders(prev => ({
@@ -41,10 +42,10 @@ const DeleteProfileDropdown: React.FC<DeleteProfileDropdownProps> = ({ onDeleteP
           </DialogHeader>
           
           <div className="py-2 max-h-[60vh] overflow-y-auto">
-            {profiles?.length === 0 && (
+            {profilesList.length === 0 && (
               <div className="px-4 py-2 text-gray-500 text-sm">No profiles</div>
             )}
-            {profiles?.map((profile, index) => (
+            {profilesList.map((profile, index) => (
               index !== 0 && (
                 <div key={profile._id} className="mb-2">
                   {/* Main Profile */}

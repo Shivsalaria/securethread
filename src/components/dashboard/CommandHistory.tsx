@@ -6,7 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTerminal, faCopy, faFileDownload, faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
-import { fetchProfileHistory } from '@/redux/actions/profileActions22';
+import { fetchProfileHistory } from '@/redux/asyncthunk/profile';
 
 const CommandHistory: React.FC = () => {
   const dispatch = useAppDispatch();

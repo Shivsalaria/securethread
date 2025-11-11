@@ -88,7 +88,8 @@ const SignIn: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
           <div className="flex items-center gap-4 mb-6 ">
             <div className="relative">
               <div className="rounded-xl bg-gradient-to-br from-[#8B1515] via-red-600 to-[#E03B3B] w-14 h-14 flex items-center justify-center text-white  font-black text-xl shadow-2xl select-none group-hover:scale-110 transition-transform duration-300">
-                <span className="drop-shadow-[0_0_8px_rgba(224,59,59,0.8)]">RTF</span>
+                {/* <span className="drop-shadow-[0_0_8px_rgba(224,59,59,0.8)]">RTF</span> */}
+                <img src="/public/Sandbox.png" alt="logo" className="w-full h-full object-contain" />
               </div>
               {/* Pulse effect */}
               <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-[#8B1515] to-[#E03B3B] animate-ping opacity-20" />
