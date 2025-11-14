@@ -41,6 +41,18 @@ const FileSystem: React.FC<FileSystemProps> = ({ onClose }) => {
 
   // Set up socket event listeners
   useEffect(() => {
+    // Ensure socket is connected
+    if (!socketService.socket) {
+      socketService.connect();
+    }
+    
+    const socket = socketService.socket;
+    if (!socket) {
+      setError('Socket not available');
+      setLoading(false);
+      return;
+    }
+    
     // Handle directory listing response
     const handleDirectoryListed = (data: DirectoryContents): void => {
       setDirectoryContents(data);
@@ -54,13 +66,15 @@ const FileSystem: React.FC<FileSystemProps> = ({ onClose }) => {
     };
     
     // Register event listeners
-    socketService.socket.on('directory_listed', handleDirectoryListed);
-    socketService.socket.on('error', handleError);
+    socket.on('directory_listed', handleDirectoryListed);
+    socket.on('error', handleError);
     
     // Clean up event listeners on unmount
     return () => {
-      socketService.socket.off('directory_listed', handleDirectoryListed);
-      socketService.socket.off('error', handleError);
+      if (socket) {
+        socket.off('directory_listed', handleDirectoryListed);
+        socket.off('error', handleError);
+      }
     };
   }, []);
 

@@ -23,9 +23,10 @@ type AvailableSessionProps = {
   onConnect: (sessionId: string) => void;
   onCancel: () => void;
   onDelete: (sessionId: string) => void;
+  connectedSessionIds?: Set<string>;
 };
 
-const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, onCancel, onDelete }) => {
+const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, onCancel, onDelete, connectedSessionIds }) => {
   // State for sessions list and delete confirmation
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -36,6 +37,19 @@ const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, on
     // Only fetch sessions when dialog is open
     if (open) {
       setLoading(true);
+      
+      // Ensure socket is connected
+      if (!socketService.socket) {
+        socketService.connect();
+      }
+      
+      const socket = socketService.socket;
+      if (!socket) {
+        console.error('Socket not available');
+        setLoading(false);
+        return;
+      }
+      
       // Request available sessions from the server
       socketService.getSessions();
       
@@ -46,11 +60,13 @@ const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, on
       };
       
       // Register the event listener
-      socketService.socket.on('available_sessions', handleAvailableSessions);
+      socket.on('available_sessions', handleAvailableSessions);
       
       // Clean up the event listener when component unmounts or dialog closes
       return () => {
-        socketService.socket.off('available_sessions', handleAvailableSessions);
+        if (socket) {
+          socket.off('available_sessions', handleAvailableSessions);
+        }
       };
     }
   }, [open]);
@@ -128,10 +144,16 @@ const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, on
                         <Button 
                           variant="default"
                           size="sm"
-                          onClick={() => handleConnect(session.sessionId)}
-                          className="bg-green-600 hover:bg-green-700 text-white"
+                          onClick={() => {
+                            const isConnected = connectedSessionIds?.has(session.sessionId);
+                            if (!isConnected) {
+                              handleConnect(session.sessionId);
+                            }
+                          }}
+                          disabled={connectedSessionIds?.has(session.sessionId)}
+                          className={`${connectedSessionIds?.has(session.sessionId) ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700 text-white'}`}
                         >
-                          connect
+                          {connectedSessionIds?.has(session.sessionId) ? 'connected' : 'connect'}
                         </Button>
                       </div>
                     </div>

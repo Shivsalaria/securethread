@@ -189,6 +189,10 @@ class SocketService {
    * @returns Socket.IO instance
    */
   connect(): any {
+    // Reuse existing socket if already created
+    if (this.socket) {
+      return this.socket;
+    }
     const serverUrl = 'http://localhost:3000';
     // const serverUrl = 'http://192.168.23.167:3000';
 
@@ -338,5 +342,6 @@ class SocketService {
 // Create a singleton instance
 const socketService = new SocketService();
 export default socketService;
+
 
 
