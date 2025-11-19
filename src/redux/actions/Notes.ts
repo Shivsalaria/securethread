@@ -1,4 +1,4 @@
-import { NOTES_API_PATH } from "../services/apiPath";
+import { NOTES_API_PATH } from "../services/AllApi";
 import axios from "axios";
 import { API_BASE_URL } from "../services/apiPath";
 import { NoteCreatePayload, NoteUpdatePayload, SubProfileNoteCreatePayload } from "../types/Notes";

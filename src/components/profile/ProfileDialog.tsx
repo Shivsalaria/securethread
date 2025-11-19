@@ -8,6 +8,7 @@ import { createProfile, createSubProfile } from '@/redux/asyncthunk/profile';
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/redux/store/store";
 import { NewProfile } from '@/types/topbar';
+import { SubProfileCreatePayload } from '@/redux/types/Profile';
 
 interface ProfileDialogProps {
   showProfileDialog: boolean;
@@ -26,7 +27,7 @@ export const ProfileDialog: React.FC<ProfileDialogProps> = ({
 }) => {
   const dispatch = useDispatch<AppDispatch>();
   const profiles = useSelector((state: RootState) => state.profile.profiles);
-  // console.log(profiles);
+  const profilesArray = Array.isArray(profiles) ? profiles : [];
   const [isSubProfile, setIsSubProfile] = useState(false);
 
   const handleCreateProfile = async () => {
@@ -57,17 +58,18 @@ export const ProfileDialog: React.FC<ProfileDialogProps> = ({
       if (!newProfile.name || !newProfile.target || !newProfile.parentId) {
         return;
       }
-      const selectedParentProfile = profiles.find(profile => profile._id === newProfile.parentId);
+      const selectedParentProfile = profilesArray.find(profile => profile._id === newProfile.parentId);
       if (!selectedParentProfile) {
         return;
       }
-      const payload = {
+      const payload: SubProfileCreatePayload = {
         name: newProfile.name,
         target: newProfile.target,
         description: newProfile.description || "",
+        profile: selectedParentProfile._id,
       };
 
-      await dispatch(createSubProfile({ ...payload, parentName: selectedParentProfile.name }));
+      await dispatch(createSubProfile(payload));
       setShowProfileDialog(false);
       setNewProfile({ name: "", target: "", description: "", parentId: "" });
       setIsSubProfile(false);
@@ -131,7 +133,7 @@ export const ProfileDialog: React.FC<ProfileDialogProps> = ({
                   <SelectValue placeholder="Select Parent Profile" />
                 </SelectTrigger>
                 <SelectContent>
-                  {profiles.map((profile) => (
+                  {profilesArray.map((profile) => (
                     <SelectItem key={profile._id} value={profile._id}>
                       {profile.name}
                     </SelectItem>

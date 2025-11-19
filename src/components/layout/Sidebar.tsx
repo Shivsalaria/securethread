@@ -49,6 +49,12 @@ const RedTeamFramework = () => {
     const initialState: ExpandedCategories = {};
     frameworkData.forEach(cat => {
       initialState[cat.id] = false;
+      // Also initialize nested categories
+      if (cat.categories) {
+        cat.categories.forEach(nestedCat => {
+          initialState[nestedCat.id] = false;
+        });
+      }
     });
     return initialState;
   });
@@ -72,21 +78,46 @@ const RedTeamFramework = () => {
     if (activeCategory) {
       setExpandedCategories(prev => {
         const newState = { ...prev };
-        Object.keys(newState).forEach(key => {
-          newState[key] = false;
+        
+        // Check if active category is a nested category
+        const parentCategory = frameworkData.find(cat => 
+          cat.categories && cat.categories.some(nested => nested.id === activeCategory)
+        );
+        
+        // Only collapse top-level categories, keep nested categories as they are
+        frameworkData.forEach(cat => {
+          if (!cat.categories) {
+            // Only collapse top-level categories
+            newState[cat.id] = false;
+          }
         });
+        
+        // Open the active category
         newState[activeCategory] = true;
+        
+        // If it's a nested category, also open its parent
+        if (parentCategory) {
+          newState[parentCategory.id] = true;
+        }
+        
         return newState;
       });
     }
   }, [location.pathname]);
 
-  const toggleCategory = (category: string) => {
+  const toggleCategory = (category: string, isNested: boolean = false) => {
     setExpandedCategories(prev => {
       const newState = { ...prev };
-      Object.keys(newState).forEach(key => {
-        newState[key] = false;
-      });
+      // Only collapse all top-level categories if it's a top-level category, not nested
+      if (!isNested) {
+        frameworkData.forEach(cat => {
+          // Only collapse top-level categories, not nested ones
+          if (!cat.categories) {
+            newState[cat.id] = false;
+          }
+        });
+      }
+      // Toggle the clicked category
       newState[category] = !prev[category];
       return newState;
     });
@@ -200,7 +231,9 @@ const RedTeamFramework = () => {
                 {isExpanded && (
                   <>
                     <h2 className="text-sm font-semibold">{category.title}</h2>
-                    <span className="ml-2 text-xs text-slate-400">({category.techniques.length})</span>
+                    <span className="ml-2 text-xs text-slate-400">
+                      ({category.categories ? category.categories.length : category.techniques.length})
+                    </span>
                     <FontAwesomeIcon 
                       icon={faChevronDown} 
                       className={`ml-auto transition-transform ${expandedCategories[category.id] ? "rotate-180" : ""}`} 
@@ -210,9 +243,110 @@ const RedTeamFramework = () => {
               </div>
               
               {isExpanded && expandedCategories[category.id] && (
-                <div className="px-4 pb-4 bg-slate-800">
-                  <ul className="space-y-2">
-                    {category.techniques.map((technique, techniqueIndex) => {
+                <div className="px-0.5 pb-4 bg-slate-800">
+                  {category.categories ? (
+                    // Render nested categories
+                    <div className="space-y-2">
+                      {category.categories.map((nestedCategory) => (
+                        <div key={nestedCategory.id} className="bg-slate-700 rounded-lg overflow-hidden border border-slate-600">
+                          <div 
+                            className="flex items-center p-3 cursor-pointer hover:bg-slate-600 transition-colors"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleCategory(nestedCategory.id, true);
+                            }}
+                          >
+                            <div className="flex items-center justify-center mr-3 w-4 h-4 text-base">
+                              <FontAwesomeIcon icon={nestedCategory.icon} className="text-slate-300 text-base" />
+                            </div>
+                            <h3 className="text-sm font-semibold">{nestedCategory.title}</h3>
+                            <span className="ml-2 text-xs text-slate-400">({nestedCategory.techniques.length})</span>
+                            <FontAwesomeIcon 
+                              icon={faChevronDown} 
+                              className={`ml-auto transition-transform ${expandedCategories[nestedCategory.id] ? "rotate-180" : ""}`} 
+                            />
+                          </div>
+                          
+                          {expandedCategories[nestedCategory.id] && (
+                            <div className="px-4 pb-4 bg-slate-700">
+                              <ul className="space-y-2">
+                                {nestedCategory.techniques.map((technique, techniqueIndex) => {
+                                  const techniqueKey = `${nestedCategory.id}-${techniqueIndex}`;
+                                  const isTechniqueExpanded = expandedTechniques[techniqueKey] === true;
+                                  const isActive = isActiveTab(nestedCategory.id, technique.name);
+                                  
+                                  return (
+                                    <li key={techniqueIndex} className="mb-2">
+                                      <div 
+                                        className={`flex items-center py-2 px-3 text-sm font-medium
+                                          hover:bg-slate-600 hover:text-white rounded-md cursor-pointer transition-colors
+                                          ${isActive ? 'bg-slate-600 text-white' : 'text-slate-300'}`}
+                                        onClick={() => {
+                                          if (technique.subtechniques && technique.subtechniques.length > 0) {
+                                            toggleTechnique(nestedCategory.id, techniqueIndex);
+                                          } else {
+                                            handleTechniqueClick(nestedCategory.id, technique.name);
+                                          }
+                                        }}
+                                      >
+                                        <div className="w-6 flex justify-center mr-2">
+                                          {technique.subtechniques && technique.subtechniques.length > 0 ? (
+                                            <FontAwesomeIcon 
+                                              icon={isTechniqueExpanded ? faChevronDown : faChevronRight} 
+                                              className="text-xs text-slate-400" 
+                                            />
+                                          ) : (
+                                            <FontAwesomeIcon 
+                                              icon={technique.icon} 
+                                              className="text-xs text-slate-400" 
+                                            />
+                                          )}
+                                        </div>
+                                        <span>{technique.name}</span>
+                                        {technique.subtechniques && technique.subtechniques.length > 0 && (
+                                          <span className="ml-2 text-xs text-slate-400">({technique.subtechniques.length})</span>
+                                        )}
+                                      </div>
+                                      
+                                      {isTechniqueExpanded && technique.subtechniques && technique.subtechniques.length > 0 && (
+                                        <ul className="ml-6 mt-2 space-y-1">
+                                          {technique.subtechniques.map((subtech, subtechIndex) => {
+                                            const isSubActive = isActiveTab(nestedCategory.id, technique.name, subtech.name);
+                                            return (
+                                              <li 
+                                                key={subtechIndex}
+                                                className={`py-1.5 px-3 text-sm hover:bg-slate-600 
+                                                  hover:text-white rounded-md cursor-pointer transition-colors
+                                                  ${isSubActive ? 'bg-slate-600 text-white' : 'text-slate-300'}`}
+                                                onClick={() => handleSubTechniqueClick(nestedCategory.id, technique.name, subtech.name)}
+                                              >
+                                                <div className="flex items-center">
+                                                  <div className="w-4 flex justify-center mr-2">
+                                                    <FontAwesomeIcon 
+                                                      icon={subtech.icon} 
+                                                      className="text-xs text-slate-400" 
+                                                    />
+                                                  </div>
+                                                  <span>{subtech.name}</span>
+                                                </div>
+                                              </li>
+                                            );
+                                          })}
+                                        </ul>
+                                      )}
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    // Render techniques (original behavior)
+                    <ul className="space-y-2">
+                      {category.techniques.map((technique, techniqueIndex) => {
                       const techniqueKey = `${category.id}-${techniqueIndex}`;
                       const isTechniqueExpanded = expandedTechniques[techniqueKey] === true;
                       const isActive = isActiveTab(category.id, technique.name);
@@ -280,6 +414,7 @@ const RedTeamFramework = () => {
                       );
                     })}
                   </ul>
+                  )}
                 </div>
               )}
             </div>
@@ -287,15 +422,15 @@ const RedTeamFramework = () => {
         </div>
       </ScrollArea>
 
-      {/* <div className="p-4 border-t border-slate-700 flex items-center">
+      <div className="p-4 border-t border-slate-700 flex items-center">
         <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-medium text-sm">
-          BK
+          SS
         </div>
         <div className="ml-3">
-          <p className="text-sm font-medium">Bharat Kaistha</p>
+          <p className="text-sm font-medium">Shiv Salaria</p>
           <p className="text-xs text-slate-400">Lead Security Analyst</p>
         </div>
-      </div> */}
+      </div>
       </div>
     </div>
   );

@@ -29,7 +29,6 @@ interface ProfileHistory {
 
 export interface ProfileState {
   profiles: Profile[];
-  subProfiles: SubProfile[];
   activeProfile: string | null;
   loading: boolean;
   error: string | null;
@@ -38,7 +37,6 @@ export interface ProfileState {
 
 const initialState: ProfileState = {
   profiles: [],
-  subProfiles: [],
   activeProfile: localStorage.getItem('selectedProfile') || 'default',
   loading: false,
   error: null,
@@ -64,21 +62,6 @@ const profileSlice = createSlice({
       state.error = action.payload;
     },
 
-    // Create Sub Profile
-    createSubProfileStart: (state) => {
-      state.loading = true;
-      state.error = null;
-    },
-    createSubProfileSuccess: (state, action: any) => {
-      state.subProfiles = action.payload;
-      state.loading = false;
-      state.error = null;
-    },
-    createSubProfileFailure: (state, action: PayloadAction<string>) => {
-      state.loading = false;
-      state.error = action.payload;
-    },
-
     // Fetch Profiles
     fetchProfilesStart: (state) => {
       state.loading = true;
@@ -90,21 +73,6 @@ const profileSlice = createSlice({
       state.error = null;
     },
     fetchProfilesFailure: (state, action: PayloadAction<string>) => {
-      state.loading = false;
-      state.error = action.payload;
-    },
-
-    // Fetch Sub Profiles
-    fetchSubProfilesStart: (state) => {
-      state.loading = true;
-      state.error = null;
-    },
-    fetchSubProfilesSuccess: (state, action: PayloadAction<SubProfile[]>) => {
-      state.subProfiles = action.payload;
-      state.loading = false;
-      state.error = null;
-    },
-    fetchSubProfilesFailure: (state, action: PayloadAction<string>) => {
       state.loading = false;
       state.error = action.payload;
     },
@@ -156,24 +124,6 @@ const profileSlice = createSlice({
       state.loading = false;
       state.error = action.payload;
     },
-
-    // Delete Sub Profile
-    deleteSubProfileStart: (state) => {
-      state.loading = true;
-      state.error = null;
-    },
-    deleteSubProfileSuccess: (state, action: PayloadAction<{profileName: string, subProfileName: string}>) => {
-      const profile = state.profiles.find(p => p.name === action.payload.profileName);
-      if (profile) {
-        profile.sub_profiles = profile.sub_profiles.filter(sp => sp.name !== action.payload.subProfileName);
-      }
-      state.loading = false;
-      state.error = null;
-    },
-    deleteSubProfileFailure: (state, action: PayloadAction<string>) => {
-      state.loading = false;
-      state.error = action.payload;
-    }
   },
 });
 
@@ -181,15 +131,9 @@ export const {
   createProfileStart,
   createProfileSuccess,
   createProfileFailure,
-  createSubProfileStart,
-  createSubProfileSuccess,
-  createSubProfileFailure,
   fetchProfilesStart,
   fetchProfilesSuccess,
   fetchProfilesFailure,
-  fetchSubProfilesStart,
-  fetchSubProfilesSuccess,
-  fetchSubProfilesFailure,
   fetchProfileHistoryStart,
   fetchProfileHistorySuccess,
   fetchProfileHistoryFailure,
@@ -199,10 +143,7 @@ export const {
   setProfiles,
   deleteProfileStart,
   deleteProfileSuccess,
-  deleteProfileFailure,
-  deleteSubProfileStart,
-  deleteSubProfileSuccess,
-  deleteSubProfileFailure
+  deleteProfileFailure
 } = profileSlice.actions;
 
 export default profileSlice.reducer;

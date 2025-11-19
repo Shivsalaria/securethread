@@ -4,8 +4,14 @@ export interface ProfileCreatePayload {
     description?: string;
 }
 
-export interface SubProfileCreatePayload extends ProfileCreatePayload {
-    parentName: string;
+export interface SubProfileCreatePayload {
+    name: string;
+    target: string;
+    description?: string;
+    /**
+     * Parent profile identifier returned by `/profile` GET API.
+     */
+    profile: string;
 }
 
 

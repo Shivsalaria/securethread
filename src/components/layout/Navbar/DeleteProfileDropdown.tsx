@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/redux/store/store';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -6,7 +6,12 @@ import { Button } from "@/components/ui/button";
 
 interface DeleteProfileDropdownProps {
   onDeleteProfile: (profileName: string, e: React.MouseEvent) => void;
-  onDeleteSubProfile: (profileName: string, subProfileName: string, e: React.MouseEvent) => void;
+  onDeleteSubProfile: (
+    profileName: string,
+    subProfileName: string,
+    subProfileId: string,
+    e: React.MouseEvent
+  ) => void;
 }
 
 const DeleteProfileDropdown: React.FC<DeleteProfileDropdownProps> = ({ onDeleteProfile, onDeleteSubProfile }) => {
@@ -73,30 +78,36 @@ const DeleteProfileDropdown: React.FC<DeleteProfileDropdownProps> = ({ onDeleteP
                   {/* Sub Profiles */}
                   {profile.sub_profiles && profile.sub_profiles.length > 0 && expandedFolders[profile._id] && (
                     <div className="ml-6 mt-1 space-y-1">
-                      {profile.sub_profiles.map((subProfile) => (
-                        <div
-                          key={subProfile._id}
-                          className="flex items-center justify-between px-4 py-2 hover:bg-gray-50 rounded-md transition-colors duration-200"
-                        >
-                          <div className="flex items-center">
-                            <i className="fas fa-file mr-2 text-blue-500"></i>
-                            <span className="font-medium text-gray-800">{subProfile.name}</span>
-                          </div>
-                          <Button 
-                            className="rounded-full bg-white hover:bg-gray-200 transition-colors duration-200"
-                            variant="destructive"
-                            size="sm"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              onDeleteSubProfile(profile.name, subProfile.name, e);
-                              setShowDeleteModal(false);
-                            }}
+                      {profile.sub_profiles.map((subProfile, idx) => {
+                        if (!subProfile?._id || !subProfile?.name) {
+                          console.warn('Skipping invalid sub profile entry in delete dropdown', idx, subProfile);
+                          return null;
+                        }
+                        return (
+                          <div
+                            key={subProfile._id}
+                            className="flex items-center justify-between px-4 py-2 hover:bg-gray-50 rounded-md transition-colors duration-200"
                           >
-                            <i className="fas fa-trash text-red-500"></i>
-                          </Button>
-                        </div>
-                      ))}
+                            <div className="flex items-center">
+                              <i className="fas fa-file mr-2 text-blue-500"></i>
+                              <span className="font-medium text-gray-800">{subProfile.name}</span>
+                            </div>
+                            <Button 
+                              className="rounded-full bg-white hover:bg-gray-200 transition-colors duration-200"
+                              variant="destructive"
+                              size="sm"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                onDeleteSubProfile(profile.name, subProfile.name, subProfile._id, e);
+                                setShowDeleteModal(false);
+                              }}
+                            >
+                              <i className="fas fa-trash text-red-500"></i>
+                            </Button>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>

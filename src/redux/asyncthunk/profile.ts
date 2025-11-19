@@ -1,28 +1,29 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import ProfileAction from '../actions/Profile.ts';
+import ProfileAction from '../actions/Profile';
 import { toast } from '@/components/ui/use-toast';
 import { ProfileCreatePayload, SubProfileCreatePayload } from '../types/Profile';
+import { RootState } from '../store/store';
 import {
   createProfileStart,
+  createProfileSuccess,
   createProfileFailure,
+  fetchProfilesStart,
+  fetchProfilesSuccess,
+  fetchProfilesFailure,
+  deleteProfileStart,
+  deleteProfileFailure,
+} from '../slices/profileSlice';
+import {
   createSubProfileStart,
   createSubProfileSuccess,
   createSubProfileFailure,
-  fetchProfilesStart,
-  fetchProfilesFailure,
   fetchSubProfilesStart,
   fetchSubProfilesFailure,
   fetchSubProfilesSuccess,
-  fetchProfileHistoryStart,
-  fetchProfileHistorySuccess,
-  fetchProfileHistoryFailure,
-  deleteProfileStart,
-  deleteProfileFailure,
-  setProfiles,
   deleteSubProfileStart,
   deleteSubProfileSuccess,
-  deleteSubProfileFailure
-} from '../slices/profileSlice';
+  deleteSubProfileFailure,
+} from '../slices/Subprofile';
 
 const profileAction = new ProfileAction();
 
@@ -32,9 +33,10 @@ export const createProfile = createAsyncThunk(
     try {
       dispatch(createProfileStart());
       const response = await profileAction.createProfile(profileData);
-      dispatch(setProfiles(response.data.data));
+      const profilesData = response.data?.data ?? [];
+      dispatch(createProfileSuccess(profilesData));
       toast({ title: 'Success', description: response.data.message || 'Profile created successfully' });
-      return fulfillWithValue(response.data.data);
+      return fulfillWithValue(profilesData);
     } catch (error: any) {
       const errorMessage = error?.message || 'Failed to create profile';
       dispatch(createProfileFailure(errorMessage));
@@ -51,8 +53,8 @@ export const createSubProfile = createAsyncThunk(
       dispatch(createSubProfileStart());
       const response = await profileAction.createSubProfile(profileData);
       dispatch(createSubProfileSuccess(response.data.data));
-      await dispatch(fetchProfiles());
-      await dispatch(fetchSubProfiles(profileData.parentName));
+      await dispatch(fetchProfiles({}));
+      await dispatch(fetchSubProfiles({ profileId: profileData.profile }));
       toast({ title: 'Success', description: response.data.message || 'Sub profile created successfully' });
       return fulfillWithValue(response.data.data);
     } catch (error: any) {
@@ -66,11 +68,18 @@ export const createSubProfile = createAsyncThunk(
 
 export const fetchProfiles = createAsyncThunk(
   'profile/fetchProfiles',
-  async (_, { rejectWithValue, fulfillWithValue, dispatch }) => {
+  async ({ page = 1, limit = 10 }: { page?: number; limit?: number } = {}, { rejectWithValue, fulfillWithValue, dispatch }) => {
     try {
       dispatch(fetchProfilesStart());
-      const response = await profileAction.fetchProfiles();
-      return fulfillWithValue(response.data);
+      const response = await profileAction.fetchProfiles(page, limit);
+      const rawData = response?.data;
+      const profilesData =
+        (Array.isArray(rawData?.profiles) && rawData?.profiles) ??
+        (Array.isArray(rawData?.data) && rawData?.data) ??
+        (Array.isArray(rawData) ? rawData : []);
+      const normalizedProfiles = Array.isArray(profilesData) ? profilesData : [];
+      dispatch(fetchProfilesSuccess(normalizedProfiles));
+      return fulfillWithValue(normalizedProfiles);
     } catch (error: any) {
       const errorMessage = error?.message || 'Failed to fetch profiles';
       dispatch(fetchProfilesFailure(errorMessage));
@@ -79,15 +88,25 @@ export const fetchProfiles = createAsyncThunk(
   }
 );
 
+interface FetchSubProfilesArgs {
+  profileId: string;
+  page?: number;
+  limit?: number;
+}
+
 export const fetchSubProfiles = createAsyncThunk(
   'profile/fetchSubProfiles',
-  async (profileName: string, { rejectWithValue, fulfillWithValue, dispatch }) => {
+  async ({ profileId, page = 1, limit = 10 }: FetchSubProfilesArgs, { rejectWithValue, fulfillWithValue, dispatch }) => {
     try {
-      dispatch(fetchSubProfilesStart());
-      const response = await profileAction.fetchSubProfiles(profileName);
-      const subProfilesData = response.data.data || [];
+      dispatch(fetchSubProfilesStart(profileId));
+      const response = await profileAction.fetchSubProfiles(profileId, page, limit);
+      const payload = response?.data ?? {};
+      const subProfilesData =
+        (Array.isArray(payload?.subprofiles) && payload.subprofiles) ??
+        (Array.isArray(payload?.data) && payload.data) ??
+        [];
       dispatch(fetchSubProfilesSuccess(subProfilesData));
-      return fulfillWithValue(response.data);
+      return fulfillWithValue(subProfilesData);
     } catch (error: any) {
       const errorMessage = error?.message || 'Failed to fetch sub profiles';
       dispatch(fetchSubProfilesFailure(errorMessage));
@@ -96,21 +115,6 @@ export const fetchSubProfiles = createAsyncThunk(
   }
 );
 
-export const fetchProfileHistory = createAsyncThunk(
-  'profile/fetchProfileHistory',
-  async (activeProfile: string, { rejectWithValue, fulfillWithValue, dispatch }) => {
-    try {
-      dispatch(fetchProfileHistoryStart());
-      const response = await profileAction.fetchProfileHistory(activeProfile);
-      dispatch(fetchProfileHistorySuccess({ profileId: activeProfile, history: response.data.data }));
-      return fulfillWithValue(response.data.data);
-    } catch (error: any) {
-      const errorMessage = error?.message || 'Failed to fetch profile history';
-      dispatch(fetchProfileHistoryFailure(errorMessage));
-      return rejectWithValue(error.response?.data || '');
-    }
-  }
-);
 
 export const deleteProfile = createAsyncThunk(
   'profile/deleteProfile',
@@ -118,7 +122,7 @@ export const deleteProfile = createAsyncThunk(
     try {
       dispatch(deleteProfileStart());
       const response = await profileAction.deleteProfile(profileName);
-      const profilesResponse: any = await dispatch(fetchProfiles());
+      const profilesResponse: any = await dispatch(fetchProfiles({}));
       toast({ title: 'Success', description: response.data.message || 'Profile deleted successfully' });
       return fulfillWithValue(profilesResponse.payload);
     } catch (error: any) {
@@ -130,14 +134,30 @@ export const deleteProfile = createAsyncThunk(
   }
 );
 
+interface DeleteSubProfileArgs {
+  profileName?: string;
+  subProfileName: string;
+  subProfileId?: string;
+}
+
 export const deleteSubProfile = createAsyncThunk(
   'profile/deleteSubProfile',
-  async ({ profileName, subProfileName }: { profileName: string; subProfileName: string }, { rejectWithValue, fulfillWithValue, dispatch }) => {
+  async (
+    { profileName, subProfileName, subProfileId }: DeleteSubProfileArgs,
+    { rejectWithValue, fulfillWithValue, dispatch, getState }
+  ) => {
     try {
       dispatch(deleteSubProfileStart());
-      const response = await profileAction.deleteSubProfile(profileName, subProfileName);
-      dispatch(deleteSubProfileSuccess({ profileName, subProfileName }));
-      const profilesResponse: any = await dispatch(fetchProfiles());
+      const response = await profileAction.deleteSubProfile(subProfileName);
+      dispatch(deleteSubProfileSuccess({ id: subProfileId, name: subProfileName }));
+      const profilesResponse: any = await dispatch(fetchProfiles({}));
+      const state = getState() as RootState;
+      const targetProfileName = profileName ?? state.profile.activeProfile ?? '';
+      const profileList = Array.isArray(state.profile.profiles) ? state.profile.profiles : [];
+      const profileId = profileList.find((profile) => profile.name === targetProfileName)?._id;
+      if (profileId) {
+        await dispatch(fetchSubProfiles({ profileId }));
+      }
       toast({ title: 'Success', description: response.data.message || 'Sub profile deleted successfully' });
       return fulfillWithValue(profilesResponse.payload);
     } catch (error: any) {

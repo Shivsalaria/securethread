@@ -1,5 +1,6 @@
 import axios from 'axios';
-import { API_BASE_URL, MD_API_PATH } from '../services/apiPath';
+import {  MD_API_PATH } from '../services/AllApi';
+import { API_BASE_URL } from "../services/apiPath";
 import { MdPayload } from '../types/Md';
 
 export default class MdAction {

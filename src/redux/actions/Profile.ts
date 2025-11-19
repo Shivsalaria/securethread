@@ -1,95 +1,99 @@
 import axios from 'axios';
-import { API_BASE_URL, PROFILE_API_PATH } from '../services/apiPath';
+import { API_BASE_URL } from '../services/apiPath';
+import { PROFILE_API_PATH, SUB_PROFILE_API_PATH } from '../services/AllApi';
 import { ProfileCreatePayload, SubProfileCreatePayload } from '../types/Profile';
 
 export default class ProfileAction {
-    private profileCreateApiuri: string;
-    private profileCreateSubProfileApiuri: string;
-    private profileGetApiuri: string;
-    private profileGetSubProfileApiuri: string;
-    private profileGetProfileHistoryApiuri: string;
-    private profileDeleteApiuri: string;
-    private profileDeleteSubProfileApiuri: string;
-    
-    constructor() {
-        this.profileCreateApiuri = PROFILE_API_PATH.PROFILE.CREATE;
-        this.profileCreateSubProfileApiuri = PROFILE_API_PATH.PROFILE.CREATE_SUB_PROFILE;
-        this.profileGetApiuri = PROFILE_API_PATH.PROFILE.GET;
-        this.profileGetSubProfileApiuri = PROFILE_API_PATH.PROFILE.GET_SUB_PROFILE;
-        this.profileGetProfileHistoryApiuri = PROFILE_API_PATH.PROFILE.HISTORY;
-        this.profileDeleteApiuri = PROFILE_API_PATH.PROFILE.DELETE;
-        this.profileDeleteSubProfileApiuri = PROFILE_API_PATH.PROFILE.DELETE_SUB_PROFILE;
-    }
+  private profileCreateApiUri: string;
+  private subProfileCreateApiUri: string;
+  private profileGetApiUri: string;
+  private subProfileGetApiUri: string;
+  private profileDeleteApiUri: string;
+  private subProfileDeleteApiUri: string;
 
-    public async createProfile(profileData: ProfileCreatePayload) {
-        try {
-            const response = await axios.post(`${API_BASE_URL}${this.profileCreateApiuri}`, profileData);
-            return response;
-        } catch (error) {
-            const err = error as Error;
-            throw err;
-        }
-    }
+  constructor() {
+    this.profileCreateApiUri = PROFILE_API_PATH.PROFILE.CREATE;
+    this.subProfileCreateApiUri = SUB_PROFILE_API_PATH.SUB_PROFILE.CREATE;
+    this.profileGetApiUri = PROFILE_API_PATH.PROFILE.GET;
+    this.subProfileGetApiUri = SUB_PROFILE_API_PATH.SUB_PROFILE.GET;
+    this.profileDeleteApiUri = PROFILE_API_PATH.PROFILE.DELETE;
+    this.subProfileDeleteApiUri = SUB_PROFILE_API_PATH.SUB_PROFILE.DELETE;
+  }
 
-    public async createSubProfile(profileData: SubProfileCreatePayload) {
-        try {
-            const response = await axios.post(`${API_BASE_URL}${this.profileCreateSubProfileApiuri}/${profileData.parentName}`, profileData);
-            return response;
-        } catch (error) {
-            const err = error as Error;
-            throw err;
-        }
+  public async createProfile(profileData: ProfileCreatePayload) {
+    try {
+      const response = await axios.post(`${API_BASE_URL}${this.profileCreateApiUri}`, profileData);
+      return response;
+    } catch (error) {
+      const err = error as Error;
+      throw err;
     }
+  }
 
-    public async fetchProfiles() {
-        try {
-            const response = await axios.get(`${API_BASE_URL}${this.profileGetApiuri}`);
-            return response;
-        } catch (error) {
-            const err = error as Error;
-            throw err;
-        }
+  public async createSubProfile(profileData: SubProfileCreatePayload) {
+    try {
+      const response = await axios.post(
+        `${API_BASE_URL}${this.subProfileCreateApiUri}`,
+        profileData,
+      );
+      return response;
+    } catch (error) {
+      const err = error as Error;
+      throw err;
     }
+  }
 
-    public async fetchSubProfiles(profileName: string) {
-        try {
-            const response = await axios.get(`${API_BASE_URL}${this.profileGetSubProfileApiuri}/${profileName}`);
-            return response;
-        } catch (error) {
-            const err = error as Error;
-            throw err;
-        }
+  public async fetchProfiles(page = 1, limit = 10) {
+    try {
+      const response = await axios.get(`${API_BASE_URL}${this.profileGetApiUri}`, {
+        params: { page, limit },
+      });
+      return response;
+    } catch (error) {
+      const err = error as Error;
+      throw err;
     }
+  }
 
-    public async fetchProfileHistory(activeProfile: string) {
-        try {
-            const response = await axios.get(`${API_BASE_URL}${this.profileGetProfileHistoryApiuri}/${activeProfile}`);
-            return response;
-        } catch (error) {
-            const err = error as Error;
-            throw err;
-        }
+  public async fetchSubProfiles(profileId: string, page = 1, limit = 10) {
+    if (!profileId) {
+      throw new Error('profileId is required to fetch sub-profiles');
     }
+    try {
+      const response = await axios.get(
+        `${API_BASE_URL}${this.subProfileGetApiUri}/${encodeURIComponent(profileId)}`,
+        {
+        params: { page, limit },
+        },
+      );
+      return response;
+    } catch (error) {
+      const err = error as Error;
+      throw err;
+    }
+  }
 
-    public async deleteProfile(profileName: string) {
-        try {
-            const response = await axios.delete(`${API_BASE_URL}${this.profileDeleteApiuri}/${profileName}`);
-            return response;
-        } catch (error) {
-            const err = error as Error;
-            throw err;
-        }
+  public async deleteProfile(profileName: string) {
+    try {
+      const response = await axios.delete(
+        `${API_BASE_URL}${this.profileDeleteApiUri}/${encodeURIComponent(profileName)}`,
+      );
+      return response;
+    } catch (error) {
+      const err = error as Error;
+      throw err;
     }
+  }
 
-    public async deleteSubProfile(profileName: string, subProfileName: string) {
-        try {
-            const response = await axios.delete(`${API_BASE_URL}${this.profileDeleteSubProfileApiuri}/${profileName}/${subProfileName}`);
-            return response;
-        } catch (error) {
-            const err = error as Error;
-            throw err;
-        }
+  public async deleteSubProfile(subProfileName: string) {
+    try {
+      const response = await axios.delete(
+        `${API_BASE_URL}${this.subProfileDeleteApiUri}/${encodeURIComponent(subProfileName)}`,
+      );
+      return response;
+    } catch (error) {
+      const err = error as Error;
+      throw err;
     }
+  }
 }
-
-
