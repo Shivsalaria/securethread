@@ -1,19 +1,21 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import MdAction from '../actions/Md.ts';
+import MdAction from '../actions/Md';
 import { toast } from '@/components/ui/use-toast';
-import { MdPayload } from '../types/Md';
+import { MdCreatePayload, MdQueryPayload, MdUpdatePayload } from '../types/Md';
 
 const mdAction = new MdAction();
 
-type Payload = MdPayload;
-
 export const createMd = createAsyncThunk(
     'md/createMd',
-    async (mdData: Payload, { rejectWithValue, fulfillWithValue, dispatch }) => {
+    async (mdData: MdCreatePayload, { rejectWithValue, fulfillWithValue, dispatch }) => {
         try {
             const response = await mdAction.create(mdData);
             toast({ title: 'Success', description: 'Content saved successfully' });
-            await dispatch(getMd(mdData.path_name));
+            await dispatch(getMd({
+                profileId: mdData.profile,
+                subprofileId: mdData.subprofile,
+                pathName: mdData.path_name,
+            }));
             return fulfillWithValue(response.data);
         } catch (error: any) {
             toast({ title: 'Error', description: 'Failed to save content', variant: 'destructive' });
@@ -24,9 +26,9 @@ export const createMd = createAsyncThunk(
 
 export const getMd = createAsyncThunk(
     'md/getMd',
-    async (pathName: string, { rejectWithValue, fulfillWithValue }) => {
+    async (query: MdQueryPayload, { rejectWithValue, fulfillWithValue }) => {
         try {
-            const response = await mdAction.get(pathName);
+            const response = await mdAction.get(query);
             return fulfillWithValue(response.data);
         } catch (error: any) {
             return rejectWithValue(error.response?.data || '');
@@ -36,11 +38,15 @@ export const getMd = createAsyncThunk(
 
 export const updateMd = createAsyncThunk(
     'md/updateMd',
-    async (mdData: Payload, { rejectWithValue, fulfillWithValue, dispatch }) => {
+    async (mdData: MdUpdatePayload, { rejectWithValue, fulfillWithValue, dispatch }) => {
         try {
             const response = await mdAction.update(mdData);
             toast({ title: 'Success', description: 'Content updated successfully' });
-            await dispatch(getMd(mdData.path_name));
+            await dispatch(getMd({
+                profileId: mdData.profile,
+                subprofileId: mdData.subprofile,
+                pathName: mdData.path_name,
+            }));
             return fulfillWithValue(response.data);
         } catch (error: any) {
             toast({ title: 'Error', description: 'Failed to update content', variant: 'destructive' });
@@ -48,5 +54,4 @@ export const updateMd = createAsyncThunk(
         }
     }
 );
-
 

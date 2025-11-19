@@ -2,9 +2,8 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import {
   createNote,
   updateNote,
-  getAllProfileNotes,
+  getAllNotes,
   deleteNote,
-  getAllSubProfileNotes,
 } from '../asyncthunk/notes';
 
 interface Note {
@@ -53,9 +52,8 @@ const notesSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(createNote.fulfilled, (state, action: PayloadAction<Note>) => {
+      .addCase(createNote.fulfilled, (state) => {
         state.loading = false;
-        state.notes.push(action.payload);
       })
       .addCase(createNote.rejected, (state, action) => {
         state.loading = false;
@@ -67,45 +65,25 @@ const notesSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-      .addCase(updateNote.fulfilled, (state, action: PayloadAction<Note>) => {
+      .addCase(updateNote.fulfilled, (state) => {
         state.loading = false;
-        const index = state.notes.findIndex((note) => note.id === action.payload.id);
-        if (index !== -1) {
-          state.notes[index] = action.payload;
-        }
-        if (state.currentNote?.id === action.payload.id) {
-          state.currentNote = action.payload;
-        }
+        state.currentNote = null;
       })
       .addCase(updateNote.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       })
 
-      // Get All Profile Notes
-      .addCase(getAllProfileNotes.pending, (state) => {
+      // Get All Notes
+      .addCase(getAllNotes.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
-      .addCase(getAllProfileNotes.fulfilled, (state, action: PayloadAction<Note[]>) => {
+      .addCase(getAllNotes.fulfilled, (state, action: PayloadAction<Note[]>) => {
         state.loading = false;
         state.notes = action.payload;
       })
-      .addCase(getAllProfileNotes.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload as string;
-      })
-
-      // Get All Sub Profile Notes
-      .addCase(getAllSubProfileNotes.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(getAllSubProfileNotes.fulfilled, (state, action: PayloadAction<Note[]>) => {
-        state.loading = false;
-        state.notes = action.payload;
-      })
-      .addCase(getAllSubProfileNotes.rejected, (state, action) => {
+      .addCase(getAllNotes.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       })

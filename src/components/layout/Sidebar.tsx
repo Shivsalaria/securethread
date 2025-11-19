@@ -422,14 +422,16 @@ const RedTeamFramework = () => {
         </div>
       </ScrollArea>
 
-      <div className="p-4 border-t border-slate-700 flex items-center">
-        <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-medium text-sm">
+      <div className={`p-4 border-t border-slate-700 flex items-center ${!isExpanded ? 'justify-center' : ''}`}>
+        <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center text-white font-medium text-sm">
           SS
         </div>
-        <div className="ml-3">
-          <p className="text-sm font-medium">Shiv Salaria</p>
-          <p className="text-xs text-slate-400">Lead Security Analyst</p>
-        </div>
+        {isExpanded && (
+          <div className="ml-3">
+            <p className="text-sm font-medium">Shiv Salaria</p>
+            <p className="text-xs text-slate-400">Lead Security Analyst</p>
+          </div>
+        )}
       </div>
       </div>
     </div>

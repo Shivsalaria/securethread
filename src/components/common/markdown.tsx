@@ -5,60 +5,102 @@ import MDEditor from '@uiw/react-md-editor';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faEdit, faSave, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useLocation } from 'react-router-dom';
-import { createMd, updateMd, getMd } from '../../redux/asyncthunk/md';
+import { createMd, updateMd, getMd } from '@/redux/asyncthunk/md';
 import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '@/redux/store/store';
+import { AppDispatch, RootState } from '@/redux/store/store';
+import { Button } from '@/components/ui/button';
 
 interface MarkdownProps {
     value?: string;
     onChange?: (value: string | undefined) => void;
     path_name?: string;
+    actionSlot?: React.ReactNode;
 }
 
 export const getLastPathSegment = (path: string) => {
     return path.split('/').pop() || '';
 };
 
-const Markdown: React.FC<MarkdownProps> = ({ onChange }) => {
-    const activeProfile = useSelector((state: RootState) => state.profile.activeProfile);
-    const [markdownValue, setMarkdownValue] = useState<string | undefined>("");
-    const [isEditing, setIsEditing] = useState(false);
-    const [savedContent, setSavedContent] = useState<string | undefined>("");
-    const [isSaving, setIsSaving] = useState(false);
-    const [isLoading, setIsLoading] = useState(true);
+const getInitialMessage = (hasSubprofile: boolean) => {
+    const base = '##  Welcome to Red Team Framework';
+    const subtitle = hasSubprofile
+        ? '### 🎯 Start Here for Sub-Profile Md Editor'
+        : '### 🎯 Start Here for Profile Md Editor';
+    const intro =
+        'Use this Markdown editor to plan, brief, and document everything for your profile or sub-profile.';
+    const steps = [
+        'Click `Add Markdown` (or `Edit`) to unlock the editor.',
+        'Use headings for phases, bullet lists for actions, and code blocks for commands.',
+        'Hit `Save` anytime—your draft stays tied to this route and profile.',
+    ];
+    const checklist = steps.map((step, idx) => `${idx + 1}. ${step}`).join('\n');
+    return `${base}\n${subtitle}\n\n${intro}\n\n---\n\n**Quick Launch Checklist**\n${checklist}\n\n> Need inspo? Drop intel, SOPs, or next-run ideas right here.`;
+};
+
+const Markdown: React.FC<MarkdownProps> = ({ onChange, actionSlot }) => {
+    const dispatch = useDispatch<AppDispatch>();
     const location = useLocation();
-    const dispatch = useDispatch() as any;
+    const activeProfile = useSelector((state: RootState) => state.profile.activeProfile);
+    const profiles = useSelector((state: RootState) => state.profile.profiles);
+    const { document: mdDocument, loading: mdLoading, saving: mdSaving } = useSelector((state: RootState) => state.md);
+
+    const profilesArray = Array.isArray(profiles) ? profiles : [];
+    const activeProfileDetails = profilesArray.find(profile => profile.name === activeProfile);
+    const activeProfileId = activeProfileDetails?._id || '';
+
+    const [markdownValue, setMarkdownValue] = useState<string | undefined>('');
+    const [isEditing, setIsEditing] = useState(false);
+    const [selectedSubProfileId, setSelectedSubProfileId] = useState<string>(() => localStorage.getItem('selectedSubProfile') || '');
+
+    const effectiveSubProfileId = selectedSubProfileId && selectedSubProfileId !== 'null' ? selectedSubProfileId : '';
+    const subprofileId = effectiveSubProfileId || undefined;
+    const currentPathName = location.pathname || '/';
+    const documentContent = mdDocument?.content ?? '';
+    const initialMessage = getInitialMessage(Boolean(subprofileId));
+    const hasExistingDoc = Boolean(mdDocument?._id ?? mdDocument?.id);
 
     useEffect(() => {
-        const fetchData = async () => {
-            setIsLoading(true);
-            try {
-                const pathname = `${getLastPathSegment(location.pathname)}`;
-                if (!pathname) {
-                    setMarkdownValue("");
-                    setSavedContent("");
-                    return;
-                }
-                
-                const response = await dispatch(getMd(pathname)).unwrap();
-                if (response && response.data && response.data.content) {
-                    setMarkdownValue(response.data.content);
-                    setSavedContent(response.data.content);
-                } else {
-                    setMarkdownValue("");
-                    setSavedContent("");
-                }
-            } catch (error) {
-                console.error('Error fetching markdown:', error);
-                setMarkdownValue("");
-                setSavedContent("");
-            } finally {
-                setIsLoading(false);
-            }
+        const handleSubProfileChange = (event: Event) => {
+            const detail = (event as CustomEvent<string>).detail || '';
+            setSelectedSubProfileId(detail);
         };
 
-        fetchData();
-    }, [location.pathname, activeProfile, dispatch]);
+        window.addEventListener('subprofilechange', handleSubProfileChange);
+        return () => {
+            window.removeEventListener('subprofilechange', handleSubProfileChange);
+        };
+    }, []);
+
+    useEffect(() => {
+        const savedSubProfile = localStorage.getItem('selectedSubProfile') || '';
+        setSelectedSubProfileId(savedSubProfile);
+    }, [activeProfileId]);
+
+    useEffect(() => {
+        if (!activeProfileId) {
+            setMarkdownValue('');
+            return;
+        }
+
+        dispatch(getMd({
+            profileId: activeProfileId,
+            subprofileId,
+            pathName: currentPathName || '/',
+        }));
+    }, [dispatch, activeProfileId, subprofileId, currentPathName]);
+
+    useEffect(() => {
+        if (!isEditing) {
+            setMarkdownValue(documentContent);
+            if (onChange) {
+                onChange(documentContent);
+            }
+        }
+    }, [documentContent, isEditing, onChange]);
+
+    useEffect(() => {
+        setIsEditing(false);
+    }, [activeProfileId, subprofileId, currentPathName]);
 
     const handleChange = (newValue: string | undefined) => {
         setMarkdownValue(newValue);
@@ -68,104 +110,110 @@ const Markdown: React.FC<MarkdownProps> = ({ onChange }) => {
     };
 
     const handleSave = async () => {
+        if (!activeProfileId) return;
+
+        const payload = {
+            path_name: currentPathName || '/',
+            content: markdownValue || '',
+            profile: activeProfileId,
+            subprofile: subprofileId,
+        };
+
         try {
-            if (!activeProfile) return;
-            
-            setIsSaving(true);
-            const payload = {
-                path_name: getLastPathSegment(location.pathname),
-                content: markdownValue || "",
-                profileName: activeProfile
-            };
-            
-            if (savedContent) {
-                await dispatch(updateMd(payload));
+            if (hasExistingDoc) {
+                const id = mdDocument?._id || mdDocument?.id;
+                if (!id) return;
+                await dispatch(updateMd({ ...payload, id })).unwrap();
             } else {
-                await dispatch(createMd(payload));
+                await dispatch(createMd(payload)).unwrap();
             }
-            
-            setSavedContent(markdownValue);
             setIsEditing(false);
         } catch (error) {
             console.error('Error saving content:', error);
-        } finally {
-            setIsSaving(false);
         }
     };
 
     const handleEdit = () => {
+        if (!documentContent) {
+            const initialContent = initialMessage;
+            setMarkdownValue(initialContent);
+            if (onChange) {
+                onChange(initialContent);
+            }
+        }
         setIsEditing(true);
     };
 
     const renderButton = () => {
-        if (isLoading) return null;
-        
+        if (mdLoading && !mdDocument && !isEditing) {
+            return null;
+        }
+
+        if (!activeProfileId) return null;
+
+        const baseClasses = "rounded-md shadow-lg hover:shadow-xl transition-all duration-200";
+
         if (isEditing) {
             return (
-                <button
+                <Button
                     onClick={handleSave}
-                    disabled={isSaving}
-                    className="px-4 bg-blue-500 text-white rounded hover:bg-blue-600 flex items-center gap-2 disabled:opacity-50 mt-2"
+                    disabled={mdSaving}
+                    className={`${baseClasses} bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60`}
                 >
-                    <FontAwesomeIcon icon={faSave} className="w-4 h-4" />
-                    {isSaving ? 'Saving...' : 'Update'}
-                </button>
+                    <FontAwesomeIcon icon={faSave} className="w-4 h-4 mr-2" />
+                    {mdSaving ? 'Saving...' : hasExistingDoc ? 'Update' : 'Create'}
+                </Button>
             );
         }
 
-        if (!savedContent) {
+        if (!hasExistingDoc) {
             return (
-                <button
+                <Button
                     onClick={handleEdit}
-                    className="px-4 bg-green-500 text-white rounded hover:bg-green-600 flex items-center gap-2 mt-2"
+                    className={`${baseClasses} bg-black text-white`}
                 >
-                    <FontAwesomeIcon icon={faPlus} className="w-4 h-4" />
-                    Add
-                </button>
+                    <FontAwesomeIcon icon={faPlus} className="w-4 h-4 mr-2" />
+                    Add Markdown
+                </Button>
             );
         }
 
         return (
-            <button
+            <Button
                 onClick={handleEdit}
-                className="px-4 bg-green-500 text-white rounded hover:bg-green-600 flex items-center gap-2 mt-2"
+                className={`${baseClasses} bg-black text-white`}
             >
-                <FontAwesomeIcon icon={faEdit} className="w-4 h-4" />
-                Edit
-            </button>
+                <FontAwesomeIcon icon={faEdit} className="w-4 h-4 mr-2" />
+                Edit Markdown
+            </Button>
         );
     };
 
-    if (isLoading) {
-        return null;
-    }
-
-    if (!getLastPathSegment(location.pathname)) {
+    if (!activeProfileId || (mdLoading && !mdDocument)) {
         return null;
     }
 
     return (
-        <div>
-            <div className="w-full h-[88vh] flex flex-col">
-                <div className="flex justify-start mb-1">
-                    {renderButton()}
-                </div>
-                <div className="flex-1 min-h-0 mt-[50px] border p-2 border-gray-300 rounded-sm">
+        <div className="relative h-full">
+            <div className="flex justify-end gap-2 mb-2">
+                {actionSlot}
+                {renderButton()}
+            </div>
+            <div className="w-full h-[calc(100%-40px)] flex flex-col">
+                <div className="flex-1 min-h-0 border border-gray-300 rounded-sm p-2 bg-white">
                     {isEditing ? (
                         <div className="h-full">
                             <MDEditor
                                 value={markdownValue}
                                 onChange={handleChange}
-                                height="100%"
                                 preview="edit"
-                                className="w-full h-full mt-8 border-2 border-gray-300 rounded-lg"
+                                height="100%"
+                                className="w-full h-full border-2 border-gray-200 rounded-lg"
                             />
                         </div>
                     ) : (
                         <div className="h-full overflow-y-auto prose max-w-none">
-                            {savedContent ? (
-                                <MDEditor.Markdown source={savedContent} />
-                            ) : null}
+                            <MDEditor.Markdown source={documentContent || initialMessage} />
                         </div>
                     )}
                 </div>

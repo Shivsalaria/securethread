@@ -1,8 +1,37 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import NotesAction from '@/redux/actions/Notes';
-import { NoteCreatePayload, NoteUpdatePayload, SubProfileNoteCreatePayload } from '@/redux/types/Notes';
+import { AppDispatch } from '@/redux/store/store';
+import {
+    DeleteNotePayload,
+    NoteCreatePayload,
+    NoteUpdatePayload,
+    NotesQueryPayload
+} from '@/redux/types/Notes';
 
 const notesAction = new NotesAction();
+
+const defaultPagination = {
+    page: 1,
+    limit: 10,
+};
+
+const buildQueryPayload = (payload: NotesQueryPayload) => ({
+    profileId: payload.profileId,
+    path_name: payload.path_name,
+    subprofileId: payload.subprofileId,
+    page: payload.page ?? defaultPagination.page,
+    limit: payload.limit ?? defaultPagination.limit,
+});
+
+const refreshNotes = (
+    dispatch: AppDispatch,
+    payload: Pick<NotesQueryPayload, 'profileId' | 'path_name'> & { subprofileId?: string }
+) =>
+    dispatch(getAllNotes(buildQueryPayload({
+        profileId: payload.profileId,
+        path_name: payload.path_name,
+        subprofileId: payload.subprofileId,
+    })));
 
 // Create Note
 export const createNote = createAsyncThunk(
@@ -10,13 +39,15 @@ export const createNote = createAsyncThunk(
     async (noteData: NoteCreatePayload, { rejectWithValue, fulfillWithValue, dispatch }) => {
         try {
             const response = await notesAction.createNote(noteData);
-            if (response.status && response.status === 200) {
-                if (noteData.profileId) {
-                    await dispatch(getAllProfileNotes(noteData.profileId));
-                }
-                return fulfillWithValue(response.data);
+            const shouldRefresh = response.status === 201 && response.data?.success;
+            if (shouldRefresh) {
+                await refreshNotes(dispatch as AppDispatch, {
+                    profileId: noteData.profileId,
+                    path_name: noteData.path_name,
+                    subprofileId: noteData.subprofileId,
+                });
             }
-            return rejectWithValue('');
+            return fulfillWithValue(response.data);
         } catch (error: any) {
             console.error('Error creating note:', error);
             return rejectWithValue(error.response?.data || '');
@@ -30,11 +61,15 @@ export const updateNote = createAsyncThunk(
     async (noteData: NoteUpdatePayload, { rejectWithValue, fulfillWithValue, dispatch }) => {
         try {
             const response = await notesAction.updateNote(noteData);
-            if (response.status && response.status === 200) {
-                await dispatch(getAllProfileNotes(noteData.profileId));
-                return fulfillWithValue(response.data);
+            const shouldRefresh = response.status === 201 && response.data?.success;
+            if (shouldRefresh) {
+                await refreshNotes(dispatch as AppDispatch, {
+                    profileId: noteData.profileId,
+                    path_name: noteData.path_name,
+                    subprofileId: noteData.subprofileId,
+                });
             }
-            return rejectWithValue('');
+            return fulfillWithValue(response.data);
         } catch (error: any) {
             return rejectWithValue(error.response?.data || '');
         }
@@ -44,12 +79,16 @@ export const updateNote = createAsyncThunk(
 // Delete Note
 export const deleteNote = createAsyncThunk(
     'notes/deleteNote',
-    async ({ id, profileId }: { id: string; profileId: string }, { rejectWithValue, fulfillWithValue, dispatch }) => {
+    async (payload: DeleteNotePayload, { rejectWithValue, fulfillWithValue, dispatch }) => {
         try {
-            const response = await notesAction.deleteNote(id);
+            const response = await notesAction.deleteNote(payload.id);
             if (response.status && response.status === 200) {
-                await dispatch(getAllProfileNotes(profileId));
-                return fulfillWithValue(id);
+                await refreshNotes(dispatch as AppDispatch, {
+                    profileId: payload.profileId,
+                    path_name: payload.path_name,
+                    subprofileId: payload.subprofileId,
+                });
+                return fulfillWithValue(payload.id);
             }
             return rejectWithValue('');
         } catch (error: any) {
@@ -58,29 +97,12 @@ export const deleteNote = createAsyncThunk(
     }
 );
 
-// Get All Profile Notes
-export const getAllProfileNotes = createAsyncThunk(
-    'notes/getAllProfileNotes',
-    async (profileId: string, { rejectWithValue, fulfillWithValue }) => {
+// Get All Notes
+export const getAllNotes = createAsyncThunk(
+    'notes/getAllNotes',
+    async (params: NotesQueryPayload, { rejectWithValue, fulfillWithValue }) => {
         try {
-            const response = await notesAction.getAllProfileNotes(profileId);
-            if (response.status && response.status === 200) {
-                return fulfillWithValue(response.data.data);
-            }
-            return rejectWithValue('');
-        } catch (error: any) {
-            console.error('Error fetching notes:', error);
-            return rejectWithValue(error.response?.data || '');
-        }
-    }
-);
-
-// Get All Sub Profile Notes
-export const getAllSubProfileNotes = createAsyncThunk(
-    'notes/getAllSubProfileNotes',
-    async (subprofileId: string, { rejectWithValue, fulfillWithValue }) => {
-        try {
-            const response = await notesAction.getAllSubProfileNotes(subprofileId);
+            const response = await notesAction.getAllNotes(buildQueryPayload(params));
             if (response.status && response.status === 200) {
                 return fulfillWithValue(response.data.data);
             }
@@ -91,20 +113,3 @@ export const getAllSubProfileNotes = createAsyncThunk(
         }
     }
 );
-
-// Create Sub Profile Note
-export const createSubProfileNote = createAsyncThunk(
-    'notes/createSubProfileNote',
-    async (noteData: SubProfileNoteCreatePayload, { rejectWithValue, fulfillWithValue }) => {
-        try {
-            const response = await notesAction.createSubProfileNote(noteData);
-            if (response.status && response.status === 200) {
-                return fulfillWithValue(response.data);
-            }
-            return rejectWithValue('');
-        } catch (error: any) {
-            return rejectWithValue(error.response?.data || '');
-        }
-    }
-);
-

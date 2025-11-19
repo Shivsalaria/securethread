@@ -1,7 +1,7 @@
 import axios from 'axios';
-import {  MD_API_PATH } from '../services/AllApi';
-import { API_BASE_URL } from "../services/apiPath";
-import { MdPayload } from '../types/Md';
+import { MD_API_PATH } from '../services/AllApi';
+import { API_BASE_URL } from "../services/ApiPath";
+import { MdCreatePayload, MdQueryPayload, MdUpdatePayload } from '../types/Md';
 
 export default class MdAction {
 
@@ -15,7 +15,14 @@ export default class MdAction {
         this.mdUpdateApiuri = MD_API_PATH.MD.UPDATE;
     }
 
-    public async create(mdData: MdPayload) {
+    private interpolateEndpoint(template: string, params: Record<string, string | undefined>) {
+        return template.replace(/\{(\w+)\}/g, (_, key) => {
+            const value = params[key];
+            return value !== undefined && value !== null ? String(value) : "";
+        });
+    }
+
+    public async create(mdData: MdCreatePayload) {
         try {
             const response = await axios.post(`${API_BASE_URL}${this.mdCreateApiuri}`, mdData);
             return response;
@@ -25,9 +32,14 @@ export default class MdAction {
         }
     }
 
-    public async get(pathName: string) {
+    public async get(params: MdQueryPayload) {
         try {
-            const response = await axios.get(`${API_BASE_URL}${this.mdGetApiuri}/${pathName}`);
+            const endpoint = this.interpolateEndpoint(this.mdGetApiuri, {
+                profileId: params.profileId,
+                subprofileId: params.subprofileId ?? 'undefined',
+                pathName: encodeURIComponent(params.pathName),
+            });
+            const response = await axios.get(`${API_BASE_URL}${endpoint}`);
             return response;
         } catch (error) {
             const err = error as Error;
@@ -35,9 +47,10 @@ export default class MdAction {
         }
     }
 
-    public async update(mdData: MdPayload) {
+    public async update(mdData: MdUpdatePayload) {
         try {
-            const response = await axios.put(`${API_BASE_URL}${this.mdUpdateApiuri}`, mdData);
+            const endpoint = this.interpolateEndpoint(this.mdUpdateApiuri, { id: mdData.id });
+            const response = await axios.put(`${API_BASE_URL}${endpoint}`, mdData);
             return response;
         } catch (error) {
             const err = error as Error;
@@ -45,5 +58,4 @@ export default class MdAction {
         }
     }
 }
-
 

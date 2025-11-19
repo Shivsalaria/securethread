@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { API_BASE_URL } from '../services/apiPath';
+import { API_BASE_URL } from '../services/ApiPath';
 import { PROFILE_API_PATH, SUB_PROFILE_API_PATH } from '../services/AllApi';
 import { ProfileCreatePayload, SubProfileCreatePayload } from '../types/Profile';
 

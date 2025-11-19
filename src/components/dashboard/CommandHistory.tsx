@@ -1,27 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTerminal, faCopy, faFileDownload, faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
-import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
-import { fetchProfileHistory } from '@/redux/asyncthunk/profile';
+import { useAppSelector } from '@/redux/store/hooks';
 
 const CommandHistory: React.FC = () => {
-  const dispatch = useAppDispatch();
   const activeProfile = useAppSelector((state) => state.profile.activeProfile);
   const profileHistory = useAppSelector((state) => activeProfile ? state.profile.profileHistory[activeProfile] || [] : []);
   const loading = useAppSelector((state) => state.profile.loading);
   // console.log(profileHistory);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
-
-  useEffect(() => {
-    if (activeProfile) {
-      dispatch(fetchProfileHistory(activeProfile));
-    }
-  }, [dispatch, activeProfile]);
 
   const totalPages = Math.ceil(profileHistory.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;

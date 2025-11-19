@@ -109,6 +109,10 @@ const ProfileSelector: React.FC<ProfileSelectorProps> = ({ subProfiles: external
     }
   }, [activeProfile, profiles, selectedProfileId, dispatch]);
 
+  const emitSubProfileChange = (subprofileId: string) => {
+    window.dispatchEvent(new CustomEvent('subprofilechange', { detail: subprofileId }));
+  };
+
   const handleProfileChange = async (value: string) => {
     setSelectedProfileId(value);
     const selectedProfileDetails = profilesOrDefault.find((profile) => profile._id === value);
@@ -124,6 +128,7 @@ const ProfileSelector: React.FC<ProfileSelectorProps> = ({ subProfiles: external
 
     setSelectedSubProfileId('');
     localStorage.removeItem('selectedSubProfile');
+    emitSubProfileChange('');
     dispatch(resetSubProfiles());
     try {
       const loadedSubProfiles = await dispatch(fetchSubProfiles({ profileId: value })).unwrap();
@@ -136,6 +141,7 @@ const ProfileSelector: React.FC<ProfileSelectorProps> = ({ subProfiles: external
   const handleSubProfileChange = (subprofileId: string) => {
     setSelectedSubProfileId(subprofileId);
     localStorage.setItem('selectedSubProfile', subprofileId);
+    emitSubProfileChange(subprofileId);
   };
 
   return (

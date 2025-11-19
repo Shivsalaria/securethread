@@ -373,4 +373,4 @@ const WebTerminal: React.FC = () => {
   );
 };
 
-export default WebTerminal;
+export default React.memo(WebTerminal);
