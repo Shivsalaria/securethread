@@ -6,6 +6,7 @@ import { PanelGroup, Panel, PanelResizeHandle } from 'react-resizable-panels';
 import WebTerminal from '../Kali-terminal/WebTerminal';
 import { Notes } from '../common/Notes';
 import Markdown, { getLastPathSegment } from '../common/markdown';
+import { ScrollArea } from '../ui/scroll-area';
 
 interface LayoutProps {
   activeProfile: string | null;
@@ -41,7 +42,7 @@ const Layout: React.FC<LayoutProps> = ({
   children
 }) => {
   const location = useLocation();
-  const isDashboardRoute = location.pathname.startsWith('/dashboard');
+  const isDashboardRoute = location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/mitre');
   return (
     <div className="flex h-screen bg-slate-50 text-slate-900 overflow-hidden">
       <Sidebar />
@@ -52,9 +53,11 @@ const Layout: React.FC<LayoutProps> = ({
         <main className="flex-1 min-h-0 p-1 relative flex flex-col overflow-hidden">
           <div className="flex flex-col flex-1 min-h-0 w-full">
             {isDashboardRoute ? (
-              <div className="w-full mt-1">
-                {children || <Outlet />}
-              </div>
+              <ScrollArea className="w-full mt-1 flex-1 min-h-0 pr-2">
+                <div className="min-h-full">
+                  {children || <Outlet />}
+                </div>
+              </ScrollArea>
             ) : (
               <>
                 <div className="flex-1 min-h-0">

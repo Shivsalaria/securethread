@@ -10,7 +10,7 @@ import {
   faUsers, faTasks, faPowerOff, faCogs, faUserCog, faSyringe, faMemory,
   faHdd, faEyeSlash, faFolder, faHistory, faTrash, faBox, faImage,
   faGlobe, faPlug, faInfoCircle, faMapMarker, faDesktop, faShare,
-  faMicrophone, faRobot, faClipboard, faKeyboard, faVideo
+  faMicrophone, faRobot, faClipboard, faKeyboard, faVideo, faHome
 } from '@fortawesome/free-solid-svg-icons';
 
 export interface SubTechnique {
@@ -62,6 +62,18 @@ export const frameworkData: Category[] = [
     icon: faGhost,
     techniques: [],
     categories: [
+      {
+        id: "mitreHome",
+        title: "MITRE HOME",
+        icon: faHome,
+        techniques: [
+          {
+            name: "MITRE Home",
+            icon: faHome,
+            subtechniques: []
+          }
+        ]
+      },
       {
         id: "reconnaissance",
         title: "RECONNAISSANCE",

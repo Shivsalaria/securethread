@@ -284,6 +284,7 @@ import RemoteAccessTools from '../components/Commands And Control/remoteAccessTo
 import WebService from '../components/Commands And Control/webService';
 import DomainGenerationAlgorithmsCommands from '../components/Commands And Control/domainGenerationAlgorithms';
 import CredentialAccess from '../components/credentials Access/credentialAccess';
+import MitreHome from '../components/mitre/MitreHome';
 
 type Profile = {
   id: string;
@@ -361,6 +362,7 @@ const AppRoutes = ({
         <Route path="/dashboard/dashboard" element={<Dashboard />} />
         <Route path="/dashboard/teams" element={<Teams />} />
         {/* <Route path="/dashboard/workspace" element={<Workspace />} /> */}
+        <Route path="/mitreHome/mitre-home" element={<MitreHome />} />
         <Route path="/reconnaissance/recon" element={<Dashboard />} />
         <Route path="/execution/payload-generation" element={<PayloadGeneration />} />
         <Route path="/initialAccess/cve-exploits" element={<CVEExploitsDatabase />} />

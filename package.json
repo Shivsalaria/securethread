@@ -35,6 +35,7 @@
     "@types/socket.io-client": "^1.4.36",
     "@uiw/react-md-editor": "^4.0.6",
     "axios": "^1.9.0",
+    "chart.js": "^4.5.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",

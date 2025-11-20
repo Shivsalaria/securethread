@@ -32,3 +32,11 @@ export const MD_API_PATH = {
     GET: '/md/{profileId}/{subprofileId}?pathName={pathName}',
   }
 }
+
+
+export const MITRE_API_PATH = {
+  MITRE: {
+    GET: '/mitre/{profileName}',
+    PUT: '/mitre/{profileName}',
+  }
+}
