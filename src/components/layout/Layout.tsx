@@ -43,6 +43,7 @@ const Layout: React.FC<LayoutProps> = ({
 }) => {
   const location = useLocation();
   const isDashboardRoute = location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/mitre');
+  const isMitreRoute = location.pathname.startsWith('/mitre');
   return (
     <div className="flex h-screen bg-slate-50 text-slate-900 overflow-hidden">
       <Sidebar />
@@ -53,11 +54,19 @@ const Layout: React.FC<LayoutProps> = ({
         <main className="flex-1 min-h-0 p-1 relative flex flex-col overflow-hidden">
           <div className="flex flex-col flex-1 min-h-0 w-full">
             {isDashboardRoute ? (
-              <ScrollArea className="w-full mt-1 flex-1 min-h-0 pr-2">
-                <div className="min-h-full">
-                  {children || <Outlet />}
+              isMitreRoute ? (
+                <div className="w-full mt-1 flex-1 min-h-0 overflow-x-auto overflow-y-auto scroll-smooth mitre-horizontal-scroll">
+                  <div className="min-h-full w-full">
+                    {children || <Outlet />}
+                  </div>
                 </div>
-              </ScrollArea>
+              ) : (
+                <ScrollArea className="w-full mt-1 flex-1 min-h-0 pr-2">
+                  <div className="min-h-full">
+                    {children || <Outlet />}
+                  </div>
+                </ScrollArea>
+              )
             ) : (
               <>
                 <div className="flex-1 min-h-0">

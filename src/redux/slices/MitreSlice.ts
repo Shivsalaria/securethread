@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { fetchMitreMatrix, persistMitreMatrix } from '../asyncthunk/Mitre';
+import { fetchMitreMatrix, persistMitreMatrix } from '../asyncthunk/mitre';
 import { MitreDataset } from '../types/Mitre';
 import {
   deepClone,
@@ -17,7 +17,7 @@ interface ToggleSubTechniquePayload extends ToggleTechniquePayload {
   subIndex: number;
 }
 
-interface MitreState {
+export interface MitreState {
   dataset: MitreDataset | null;
   originalDataset: MitreDataset | null;
   loading: boolean;

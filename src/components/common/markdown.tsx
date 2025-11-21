@@ -24,12 +24,12 @@ export const getLastPathSegment = (path: string) => {
 const getInitialMessage = (hasSubprofile: boolean) => {
     const base = '##  Welcome to Red Team Framework';
     const subtitle = hasSubprofile
-        ? '### 🎯 Start Here for Sub-Profile Md Editor'
-        : '### 🎯 Start Here for Profile Md Editor';
+        ? '### 🎯 Start Here for Sub-Profile Tool Tracking'
+        : '### 🎯 Start Here for Profile Tool Tracking';
     const intro =
-        'Use this Markdown editor to plan, brief, and document everything for your profile or sub-profile.';
+        'Use this Tool Tracking editor to plan, brief, and document everything for your profile or sub-profile.';
     const steps = [
-        'Click `Add Markdown` (or `Edit`) to unlock the editor.',
+        'Click `Add Tool Tracking` (or `Edit`) to unlock the editor.',
         'Use headings for phases, bullet lists for actions, and code blocks for commands.',
         'Hit `Save` anytime—your draft stays tied to this route and profile.',
     ];
@@ -161,7 +161,7 @@ const Markdown: React.FC<MarkdownProps> = ({ onChange, actionSlot }) => {
                     className={`${baseClasses} bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60`}
                 >
                     <FontAwesomeIcon icon={faSave} className="w-4 h-4 mr-2" />
-                    {mdSaving ? 'Saving...' : hasExistingDoc ? 'Update' : 'Create'}
+                    {mdSaving ? 'Saving...' : hasExistingDoc ? 'Update' : 'Save'}
                 </Button>
             );
         }
@@ -173,7 +173,7 @@ const Markdown: React.FC<MarkdownProps> = ({ onChange, actionSlot }) => {
                     className={`${baseClasses} bg-black text-white`}
                 >
                     <FontAwesomeIcon icon={faPlus} className="w-4 h-4 mr-2" />
-                    Add Markdown
+                    Tool Tracking
                 </Button>
             );
         }
@@ -184,7 +184,7 @@ const Markdown: React.FC<MarkdownProps> = ({ onChange, actionSlot }) => {
                 className={`${baseClasses} bg-black text-white`}
             >
                 <FontAwesomeIcon icon={faEdit} className="w-4 h-4 mr-2" />
-                Edit Markdown
+                    Edit Tool Tracking
             </Button>
         );
     };

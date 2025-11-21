@@ -15,7 +15,7 @@ import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
 import {
   fetchMitreMatrix,
   persistMitreMatrix,
-} from '@/redux/asyncthunk/Mitre';
+} from '@/redux/asyncthunk/mitre';
 import { fetchProfiles as fetchProfilesThunk } from '@/redux/asyncthunk/profile';
 import {
   resetMitreData,
@@ -180,10 +180,13 @@ const MitreHome: React.FC = () => {
   }, [currentProfile, dataset]);
 
   const toggleTacticExpansion = useCallback((key: string) => {
-    setExpandedTactics((prev) => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
+    setExpandedTactics((prev) => {
+      const currentState = prev[key] !== false;
+      return {
+        ...prev,
+        [key]: !currentState,
+      };
+    });
   }, []);
 
   const toggleSubtechExpansion = useCallback((key: string) => {
@@ -558,7 +561,7 @@ const MitreHome: React.FC = () => {
   }, [chartStats]);
   return (
     <div className="bg-gray-900 text-gray-100 min-h-screen p-4">
-      <div className=" mx-auto px-4">
+      <div className="mx-auto px-4 max-w-full overflow-x-hidden">
         <MitreControls
           profiles={availableProfiles}
           currentProfile={currentProfile}
