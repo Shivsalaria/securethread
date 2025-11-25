@@ -156,12 +156,12 @@ const RedTeamFramework = () => {
   const isExpanded = isPinned || isHovered;
 
   return (
-    <div className={`relative h-screen ${isPinned ? 'w-[300px]' : 'w-[100px]'}`}>
+    <div className={`relative h-screen ${isPinned ? 'w-[320px]' : 'w-[100px]'}`}>
       <div 
         className={`bg-slate-900 b text-white flex flex-col h-screen transition-all duration-300 ${
           isPinned 
             ? 'relative w-full' 
-            : `absolute inset-y-0 left-0 z-40 ${isExpanded ? 'w-[300px]' : 'w-[100px]'}`
+            : `absolute inset-y-0 left-0 z-40 ${isExpanded ? 'w-[320px]' : 'w-[100px]'}`
         }`}
         onMouseEnter={() => !isPinned && setIsHovered(true)}
         onMouseLeave={() => !isPinned && setIsHovered(false)}
@@ -194,7 +194,7 @@ const RedTeamFramework = () => {
           <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-lg ${isExpanded ? 'mr-3' : ''}`}>
             <img src={logo} alt="logo" className="w-full h-full object-contain" />
           </div>
-          {isExpanded && <h1 className="text-lg font-bold">RED TEAM FRAMEWORK</h1>}
+          {isExpanded && <h1 className="text-lg font-bold w-32">RED TEAM FRAMEWORK</h1>}
         </div>  
       </Link>
 
@@ -278,7 +278,7 @@ const RedTeamFramework = () => {
                                   return (
                                     <li key={techniqueIndex} className="mb-2">
                                       <div 
-                                        className={`flex items-center py-2 px-3 text-sm font-medium
+                                        className={`flex items-center py-2 px-3 text-base font-medium
                                           hover:bg-slate-600 hover:text-white rounded-md cursor-pointer transition-colors
                                           ${isActive ? 'bg-slate-600 text-white' : 'text-slate-300'}`}
                                         onClick={() => {
@@ -315,7 +315,7 @@ const RedTeamFramework = () => {
                                             return (
                                               <li 
                                                 key={subtechIndex}
-                                                className={`py-1.5 px-3 text-sm hover:bg-slate-600 
+                                                className={`py-1.5 px-3 text-[0.95rem] hover:bg-slate-600 
                                                   hover:text-white rounded-md cursor-pointer transition-colors
                                                   ${isSubActive ? 'bg-slate-600 text-white' : 'text-slate-300'}`}
                                                 onClick={() => handleSubTechniqueClick(nestedCategory.id, technique.name, subtech.name)}
@@ -354,7 +354,7 @@ const RedTeamFramework = () => {
                       return (
                         <li key={techniqueIndex} className="mb-2">
                           <div 
-                            className={`flex items-center py-2 px-3 text-sm font-medium
+                            className={`flex items-center py-2 px-3 text-base font-medium
                               hover:bg-slate-700 hover:text-white rounded-md cursor-pointer transition-colors
                               ${isActive ? 'bg-slate-700 text-white' : 'text-slate-300'}`}
                             onClick={() => {
@@ -391,7 +391,7 @@ const RedTeamFramework = () => {
                                 return (
                                   <li 
                                     key={subtechIndex}
-                                    className={`py-1.5 px-3 text-sm hover:bg-slate-700 
+                                    className={`py-1.5 px-3 text-[0.95rem] hover:bg-slate-700 
                                       hover:text-white rounded-md cursor-pointer transition-colors
                                       ${isSubActive ? 'bg-slate-700 text-white' : 'text-slate-300'}`}
                                     onClick={() => handleSubTechniqueClick(category.id, technique.name, subtech.name)}
