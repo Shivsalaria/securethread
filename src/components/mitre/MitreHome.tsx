@@ -560,8 +560,8 @@ const MitreHome: React.FC = () => {
     }
   }, [chartStats]);
   return (
-    <div className="bg-gray-900 text-gray-100 min-h-screen p-4">
-      <div className="mx-auto px-4 max-w-full overflow-x-hidden">
+    <div className="bg-gray-900 text-gray-100 min-h-screen p-2">
+      <div className=" max-w-full overflow-x-hidden">
         <MitreControls
           profiles={availableProfiles}
           currentProfile={currentProfile}

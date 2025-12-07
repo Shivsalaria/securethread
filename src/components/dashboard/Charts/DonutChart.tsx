@@ -26,16 +26,23 @@ const DonutChart: React.FC<DonutChartProps> = ({ title, data, height = 260 }) =>
       title: {
         text: title,
         left: 'left',
-        textStyle: { color: '#0f172a', fontSize: 14, fontWeight: 600 }
+        textStyle: { color: '#e2e8f0', fontSize: 14, fontWeight: 600 },
       },
-      tooltip: { trigger: 'item' },
+      tooltip: {
+        trigger: 'item',
+        backgroundColor: 'rgba(2, 6, 23, 0.95)',
+        borderColor: '#22d3ee',
+        textStyle: { color: '#f8fafc' },
+      },
       legend: {
         orient: 'vertical',
         right: 0,
         top: 20,
-        textStyle: { color: '#334155' }
+        textStyle: { color: '#cbd5f5' },
+        itemWidth: 12,
+        itemHeight: 12,
       },
-      color: ['#0ea5e9', '#22d3ee', '#10b981', '#f59e0b', '#ef4444', '#6366f1'],
+      color: ['#22d3ee', '#0ea5e9', '#10b981', '#f59e0b', '#f472b6', '#6366f1'],
       animationDuration: 600,
       series: [
         {
@@ -43,12 +50,12 @@ const DonutChart: React.FC<DonutChartProps> = ({ title, data, height = 260 }) =>
           radius: ['55%', '80%'],
           center: ['35%', '55%'],
           avoidLabelOverlap: true,
-          itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 2 },
+          itemStyle: { borderRadius: 10, borderColor: '#020617', borderWidth: 2 },
           label: { show: false },
           labelLine: { show: false },
-          data
-        }
-      ]
+          data,
+        },
+      ],
     };
 
     // Cast to any to satisfy echarts v4 typings installed with echarts v5 runtime

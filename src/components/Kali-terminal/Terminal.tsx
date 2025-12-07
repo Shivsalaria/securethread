@@ -227,7 +227,7 @@ const Terminal: React.FC<TerminalProps> = ({ sessionId, initialOutput }) => {
         fastScrollModifier: 'shift',
         scrollback: 10000,
         theme: {
-          background: '#0c0c0c',
+          background: '#000000',
           foreground: '#00ff00',
           cursor: '#00ff00',
           cursorAccent: '#0c0c0c',
@@ -353,7 +353,7 @@ const Terminal: React.FC<TerminalProps> = ({ sessionId, initialOutput }) => {
   }, [sessionId, initialOutput]);
 
   return (
-    <div className="h-full w-full overflow-hidden p-1.5 bg-[#1e1e1e]">
+    <div className="h-full w-full overflow-hidden p-1.5 bg-[#000000]">
       <div ref={terminalRef} className="h-full w-full flex" />
     </div>
   );

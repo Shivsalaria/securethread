@@ -45,10 +45,10 @@ const Layout: React.FC<LayoutProps> = ({
   const isDashboardRoute = location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/mitre');
   const isMitreRoute = location.pathname.startsWith('/mitre');
   return (
-    <div className="flex h-screen bg-slate-50 text-slate-900 overflow-hidden">
+    <div className="flex h-screen bg-[#0f172a] text-slate-100 overflow-hidden">
       <Sidebar />
 
-      <div className="flex-1 flex flex-col overflow-hidden min-h-0">
+      <div className="flex-1 flex flex-col overflow-hidden min-h-0 bg-[#0b1325]">
         <Topbar getLastPathSegment={getLastPathSegment} onLogout={onLogout} />
 
         <main className="flex-1 min-h-0 p-1 relative flex flex-col overflow-hidden">
@@ -56,13 +56,13 @@ const Layout: React.FC<LayoutProps> = ({
             {isDashboardRoute ? (
               isMitreRoute ? (
                 <div className="w-full mt-1 flex-1 min-h-0 overflow-x-auto overflow-y-auto scroll-smooth mitre-horizontal-scroll">
-                  <div className="min-h-full w-full">
+                  <div className="min-h-full w-full bg-[#0f172a]">
                     {children || <Outlet />}
                   </div>
                 </div>
               ) : (
                 <ScrollArea className="w-full mt-1 flex-1 min-h-0 pr-2">
-                  <div className="min-h-full">
+                  <div className="min-h-full bg-[#0f172a]">
                     {children || <Outlet />}
                   </div>
                 </ScrollArea>
@@ -70,25 +70,28 @@ const Layout: React.FC<LayoutProps> = ({
             ) : (
               <>
                 <div className="flex-1 min-h-0">
-                  <PanelGroup direction="horizontal" className="h-full min-h-0 rounded-md border border-gray-200 bg-white">
+                  <PanelGroup
+                    direction="horizontal"
+                    className="h-full min-h-0 rounded-xl border border-white/10 bg-[#0b1120] shadow-2xl shadow-black/40"
+                  >
                     <Panel defaultSize={70} className="h-full">
-                      <div className="h-full">
+                      <div className="h-full bg-[#020617]">
                         <WebTerminal />
                       </div>
                     </Panel>
-                    <PanelResizeHandle className="w-1 bg-gradient-to-r from-gray-200 via-blue-200 to-gray-200 hover:from-blue-400 hover:via-blue-500 hover:to-blue-400 transition-all duration-200" />
+                    <PanelResizeHandle className="w-1 bg-gradient-to-r from-emerald-500/30 via-cyan-500/30 to-emerald-500/30 hover:from-emerald-400 hover:via-cyan-400 hover:to-emerald-400 transition-all duration-200" />
                     <Panel defaultSize={30} className="h-full">
-                      <div className="p-1 h-full">
+                      <div className="h-full p-1 bg-[#050911]">
                         <Markdown
                           actionSlot={
-                            <Notes triggerClassName="bg-black text-white" />
+                            <Notes />
                           }
                         />
                       </div>
                     </Panel>
                   </PanelGroup>
                 </div>
-                <div className="w-full mt-2">
+                <div className="w-full mt-2 bg-[#0f172a] rounded-md border border-white/5 p-2">
                   {children || <Outlet />}
                 </div>
               </>

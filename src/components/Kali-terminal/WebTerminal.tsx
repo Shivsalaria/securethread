@@ -187,16 +187,18 @@ const WebTerminal: React.FC = () => {
     setShowFileSystem(!showFileSystem);
   }, [showFileSystem]);
 
+  const baseClasses = "group flex items-center gap-2 rounded-sm border border-emerald-400/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-white hover:bg-emerald-500/20 hover:text-blue-300";
+
   return (
-    <div className="flex flex-col h-full w-full bg-gray-100">
+    <div className="flex flex-col h-full w-full bg-gradient-to-b from-[#050b18] via-[#040814] to-[#010409] text-slate-100 border border-white/5 rounded-md shadow-[0_30px_120px_rgba(2,6,23,0.75)]">
       {/* Header with title and buttons */}
-      <div className="flex flex-col bg-[#2d2d2d] border-b border-gray-700">
+      <div className="flex flex-col border-b border-white/5 bg-gradient-to-b from-[#060f21]/90 via-[#040a17] to-transparent backdrop-blur">
         {/* Top action row */}
-        <div className="flex gap-2 px-4 py-2 bg-[#2d2d2d]">
+        <div className="flex flex-wrap gap-2 px-4 py-3">
           <Button
             variant="outline"
             onClick={handleNewTerminal}
-            className="bg-[#3a3a3a] hover:bg-[#454545] text-gray-200 border-gray-600"
+            className={baseClasses}
           >
             <Plus className="inline-block w-4 h-4 mr-1" />
             NEW TERMINAL
@@ -204,7 +206,7 @@ const WebTerminal: React.FC = () => {
           <Button
             variant="outline"
             onClick={handleAvailableSession}
-            className="bg-[#3a3a3a] hover:bg-[#454545] text-gray-200 border-gray-600"
+            className={baseClasses}
           >
             <List className="inline-block w-4 h-4 mr-1" />
             AVAILABLE SESSION
@@ -212,7 +214,7 @@ const WebTerminal: React.FC = () => {
           <Button
             variant="outline"
             onClick={handleFileSystem}
-            className="bg-[#3a3a3a] hover:bg-[#454545] text-gray-200 border-gray-600"
+            className={baseClasses}
           >
             <FolderOpen className="inline-block w-4 h-4 mr-1" />
             FILE SYSTEM
@@ -220,9 +222,9 @@ const WebTerminal: React.FC = () => {
         </div>
 
         {/* Tabs row */}
-        <div className="flex items-center bg-[#1e1e1e] px-2 overflow-x-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800">
+        <div className="flex items-center bg-[#050b16] px-2 overflow-x-auto scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
           {sessions.length === 0 ? (
-            <div className="text-gray-500 text-sm py-2 px-4">No active sessions</div>
+            <div className="text-slate-500 text-sm py-2 px-4">No active sessions</div>
           ) : (
             sessions.map((s) => {
               const isActive = s.id === activeSessionId;
@@ -234,16 +236,16 @@ const WebTerminal: React.FC = () => {
                   className={`
                     relative flex items-center gap-2 px-4 py-2 cursor-pointer 
                     transition-all duration-200 min-w-fit
-                    border-r border-gray-700 select-none
+                    border-r border-white/5 select-none
                     ${isActive 
-                      ? 'bg-[#0c0c0c] text-[#00ff00] shadow-lg' 
-                      : 'bg-[#2d2d2d] text-gray-300 hover:bg-[#353535]'
+                      ? 'bg-[#07142d] text-emerald-200 shadow-lg shadow-emerald-500/20' 
+                      : 'bg-[#0f1b33] text-slate-300 hover:bg-[#142545]'
                     }
                   `}
                   title={isConnected ? 'Connected' : 'Connecting...'}
                 >
                   {/* Terminal Icon/Indicator */}
-                  <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-[#00ff00]' : 'bg-gray-500 animate-pulse'}`} />
+                  <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.8)]' : 'bg-slate-500 animate-pulse'}`} />
                   
                   {/* Session Name */}
                   <span className="text-xs font-mono whitespace-nowrap">
@@ -252,7 +254,7 @@ const WebTerminal: React.FC = () => {
                   
                   {/* Connecting Status */}
                   {!isConnected && (
-                    <span className="text-[10px] text-gray-500 animate-pulse">
+                    <span className="text-[10px] text-slate-400 animate-pulse">
                       connecting...
                     </span>
                   )}
@@ -265,7 +267,7 @@ const WebTerminal: React.FC = () => {
                     }}
                     className={`
                       ml-1 p-0.5 rounded hover:bg-red-600/20 
-                      ${isActive ? 'text-[#00ff00] hover:text-red-400' : 'text-gray-400 hover:text-red-400'}
+                      ${isActive ? 'text-emerald-200 hover:text-red-400' : 'text-slate-400 hover:text-red-400'}
                       transition-colors
                     `}
                     aria-label="Close session"
@@ -275,7 +277,7 @@ const WebTerminal: React.FC = () => {
                   
                   {/* Active Tab Indicator Line */}
                   {isActive && (
-                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#00ff00]" />
+                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-400" />
                   )}
                 </div>
               );
@@ -285,7 +287,7 @@ const WebTerminal: React.FC = () => {
           {/* Add New Tab Button */}
           <button
             onClick={handleNewTerminal}
-            className="flex items-center justify-center p-2 text-gray-400 hover:text-gray-200 hover:bg-[#2d2d2d] transition-colors min-w-[40px]"
+            className="flex items-center justify-center p-2 text-slate-400 hover:text-slate-100 hover:bg-[#142545] transition-colors min-w-[40px]"
             title="New Terminal"
           >
             <Plus className="w-4 h-4" />
@@ -294,7 +296,7 @@ const WebTerminal: React.FC = () => {
       </div>
 
       {/* Terminal content area */}
-      <div className="flex-1 overflow-hidden bg-[#0c0c0c] relative">
+      <div className="flex-1 overflow-hidden bg-[#030915] relative">
         {activeSessionId ? (
           connectedSessionIds.has(activeSessionId) ? (
             <Terminal
@@ -302,34 +304,34 @@ const WebTerminal: React.FC = () => {
               initialOutput={sessions.find((s) => s.id === activeSessionId)?.lastOutput || ''}
             />
           ) : (
-            <div className="flex justify-center items-center h-full text-[#00ff00] text-center p-5 bg-[#0c0c0c]">
-              <div className="max-w-md">
-                <div className="animate-spin w-12 h-12 border-4 border-[#00ff00] border-t-transparent rounded-full mx-auto mb-4" />
-                <p className="text-lg mb-2">Connecting to session…</p>
-                <p className="text-sm text-gray-400">Please wait while we establish the connection.</p>
+            <div className="flex justify-center items-center h-full text-emerald-300 text-center p-5 bg-[#030915]">
+              <div className="max-w-md border border-emerald-400/30 rounded-md p-8 bg-[#030915]/80 shadow-2xl shadow-emerald-500/10">
+                <div className="animate-spin w-12 h-12 border-4 border-emerald-400 border-t-transparent rounded-full mx-auto mb-4" />
+                <p className="text-lg mb-2 font-semibold tracking-wide">Connecting to session…</p>
+                <p className="text-sm text-slate-400">Please wait while we establish the connection.</p>
               </div>
             </div>
           )
         ) : (
-          <div className="flex justify-center items-center h-full text-[#00ff00] text-center p-5 bg-[#0c0c0c]">
-            <div className="max-w-md border border-[#00ff00]/30 rounded-lg p-8 bg-[#0c0c0c]/50">
-              <div className="text-6xl mb-4">🐉</div>
+          <div className="flex justify-center items-center h-full text-emerald-300 text-center p-5 bg-[#030915]">
+            <div className="max-w-md border border-emerald-400/40 rounded-md p-8 bg-[#030915]/70 shadow-2xl shadow-emerald-500/10">
+              <div className="text-6xl mb-4 drop-shadow-[0_0_25px_rgba(16,185,129,0.35)]">🐉</div>
               <p className="text-xl mb-4 font-mono">
                 Welcome to Kali Linux Terminal
               </p>
-              <p className="text-sm text-gray-400 mb-6">
+              <p className="text-sm text-slate-400 mb-6">
                 Click "NEW TERMINAL" to create a session or "AVAILABLE SESSION" to connect to an existing one.
               </p>
               <div className="flex gap-3 justify-center">
                 <button
                   onClick={handleNewTerminal}
-                  className="px-4 py-2 bg-[#00ff00]/10 border border-[#00ff00] text-[#00ff00] rounded hover:bg-[#00ff00]/20 transition-colors"
+                  className="px-4 py-2 bg-emerald-500/10 border border-emerald-400 text-emerald-200 rounded-sm hover:bg-emerald-500/20 transition-colors"
                 >
                   New Terminal
                 </button>
                 <button
                   onClick={() => setShowAvailableSessions(true)}
-                  className="px-4 py-2 bg-transparent border border-gray-600 text-gray-400 rounded hover:bg-gray-800 transition-colors"
+                  className="px-4 py-2 bg-transparent border border-white/20 text-slate-300 rounded-sm hover:bg-white/5 transition-colors"
                 >
                   Available Sessions
                 </button>
@@ -340,14 +342,14 @@ const WebTerminal: React.FC = () => {
       </div>
 
       {/* Status Bar */}
-      <div className="flex items-center justify-between bg-[#1e1e1e] border-t border-gray-800 px-4 py-1 text-xs text-gray-400">
+      <div className="flex items-center justify-between bg-[#050b16] border-t border-white/5 px-4 py-2 text-xs text-slate-400">
         <div className="flex items-center gap-4">
           <span>Sessions: {sessions.length}</span>
           <span>Active: {activeSessionId ? sessions.find(s => s.id === activeSessionId)?.name : 'None'}</span>
         </div>
         <div className="flex items-center gap-4">
           <span>Kali Linux 2025.1</span>
-          <span className="text-[#00ff00]">●</span>
+          <span className="text-emerald-400 drop-shadow-[0_0_6px_rgba(16,185,129,0.9)]">●</span>
         </div>
       </div>
 

@@ -16,6 +16,7 @@ import { frameworkData } from './Routes';
 import Swal from 'sweetalert2';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { faHome, faWrench, faBook, faLifeRing, faGear, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
+import AttackPlanDrawer from './AttackPlanDrawer';
 
 interface TopbarProps {
   getLastPathSegment: (path: string) => string;
@@ -26,6 +27,7 @@ interface ProfileRecord {
   _id: string;
   name: string;
   target?: string;
+  description?: string;
 }
 
 const getIconForPath = (path: string) => {
@@ -60,6 +62,7 @@ const getIconForPath = (path: string) => {
 const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout }) => {
   const dispatch = useDispatch<AppDispatch>();
   const activeProfile = useSelector((state: RootState) => state.profile.activeProfile);
+  const profiles = useSelector((state: RootState) => state.profile.profiles);
   const subProfiles = useSelector((state: RootState) => state.subprofile.subProfiles);
   const location = useLocation();  
   const [showProfileDialog, setShowProfileDialog] = useState(false);
@@ -75,6 +78,7 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout }) => {
     target: '',
     description: ''
   });
+  const [isAttckPlanOpen, setIsAttckPlanOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -114,6 +118,14 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout }) => {
     };
     fetchProfile();
   }, [dispatch]);
+
+  const profilesArray = Array.isArray(profiles) ? profiles : [];
+  const activeProfileDetails = profilesArray.find(profile => profile.name === activeProfile);
+  const activeProfileId = activeProfileDetails?._id || '';
+  const profileName = activeProfileDetails?.name || '';
+  const profileTarget = activeProfileDetails?.target || '';
+  const profileDescription = activeProfileDetails?.description || '';
+  const targetDescription = profileTarget || profileDescription || '';
 
   const handleDeleteProfile = (profileName: string, e: React.MouseEvent) => {
     e.preventDefault();
@@ -213,15 +225,28 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout }) => {
   };
 
   return (
-    <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6">
+    <header className="h-16 bg-[#0f172a] border-b border-white/10 flex items-center justify-between px-6 text-slate-100 shadow-lg shadow-black/50">
       <div className="flex items-center">
-        <Badge variant="outline" className="bg-blue-50 capitalize text-blue-600 border-blue-200 text-sm">
-          <FontAwesomeIcon icon={getIconForPath(location.pathname) || faChartLine} className="mr-1" />
+        <Badge
+          variant="outline"
+          className="border-white/20 bg-[#1e293b]/80 text-slate-100 uppercase tracking-[0.2em] text-xs shadow-sm shadow-black/30"
+        >
+          <FontAwesomeIcon
+            icon={getIconForPath(location.pathname) || faChartLine}
+            className="mr-1 text-emerald-300"
+          />
           {getLastPathSegment(location.pathname)}
         </Badge>
       </div>
 
       <div className="flex items-center space-x-4">
+        <AttackPlanDrawer
+          isOpen={isAttckPlanOpen}
+          onOpenChange={setIsAttckPlanOpen}
+          activeProfileId={activeProfileId}
+          profileName={profileName}
+          targetDescription={targetDescription}
+        />
         <ProfileSelector subProfiles={subProfiles} />
         <DeleteProfileDropdown 
           onDeleteProfile={handleDeleteProfile} 
@@ -229,7 +254,7 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout }) => {
         />
 
         {/* Vertical Divider */}
-        <div className="border-l border-gray-300 h-10" />
+        <div className="h-10 border-l border-white/10" />
 
         <ProfileDialog
           showProfileDialog={showProfileDialog}
@@ -248,50 +273,73 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout }) => {
 
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" className="rounded-full p-0 w-9 h-9">
-              <div className="w-9 h-9 rounded bg-gray-200 border-gray-300 text-gray-700 flex items-center justify-center font-medium">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 rounded-full border border-white/10 bg-[#1e293b] p-0 text-slate-100 hover:bg-[#1e293b]/70"
+            >
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1e293b]/70 text-sm font-medium text-white">
                 {activeProfile ? activeProfile[0]?.toUpperCase() : 'U'}
               </div>
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-64 mx-4 p-0">
-            <div className="px-4 py-3 border-b">
+          <PopoverContent className="w-64 border border-white/10 bg-[#0b1120]/95 p-0 text-slate-100 shadow-2xl shadow-black/60 backdrop-blur">
+            <div className="border-b border-white/5 px-4 py-3">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-gray-200 text-gray-700 flex items-center justify-center font-semibold">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1e293b] font-semibold text-white">
                   {activeProfile ? activeProfile[0]?.toUpperCase() : 'U'}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-medium truncate">{activeProfile || 'User'}</div>
-                  <div className="text-xs text-gray-500 truncate">Profile</div>
+                  <div className="truncate text-sm font-medium">{activeProfile || 'User'}</div>
+                  <div className="truncate text-xs text-slate-400">Profile</div>
                 </div>
               </div>
             </div>
             <div className="py-1">
-              <Link to="/" className="flex items-center gap-3 px-4 py-2 hover:bg-gray-100">
-                <FontAwesomeIcon icon={faHome} className="text-gray-600" />
-                <span className="text-sm">Dashboard</span>
+              <Link
+                to="/"
+                className="flex items-center gap-3 px-4 py-2 text-sm text-slate-200 transition hover:bg-white/5"
+              >
+                <FontAwesomeIcon icon={faHome} className="text-emerald-300" />
+                <span>Dashboard</span>
               </Link>
-              <Link to="/tools" className="flex items-center gap-3 px-4 py-2 hover:bg-gray-100">
-                <FontAwesomeIcon icon={faWrench} className="text-gray-600" />
-                <span className="text-sm">Tools</span>
+              <Link
+                to="/tools"
+                className="flex items-center gap-3 px-4 py-2 text-sm text-slate-200 transition hover:bg-white/5"
+              >
+                <FontAwesomeIcon icon={faWrench} className="text-cyan-300" />
+                <span>Tools</span>
               </Link>
-              <Link to="/knowledge" className="flex items-center gap-3 px-4 py-2 hover:bg-gray-100">
-                <FontAwesomeIcon icon={faBook} className="text-gray-600" />
-                <span className="text-sm">Knowledge Base</span>
+              <Link
+                to="/knowledge"
+                className="flex items-center gap-3 px-4 py-2 text-sm text-slate-200 transition hover:bg-white/5"
+              >
+                <FontAwesomeIcon icon={faBook} className="text-purple-300" />
+                <span>Knowledge Base</span>
               </Link>
             </div>
-            <div className="py-1 border-t">
-              <button className="w-full flex items-center gap-3 px-4 py-2 hover:bg-gray-100 text-left" onClick={() => {}}>
-                <FontAwesomeIcon icon={faGear} className="text-gray-600" />
-                <span className="text-sm">Settings</span>
+            <div className="border-t border-white/5 py-1">
+              <button
+                className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-slate-200 transition hover:bg-white/5"
+                onClick={() => {}}
+              >
+                <FontAwesomeIcon icon={faGear} className="text-slate-300" />
+                <span>Settings</span>
               </button>
-              <button className="w-full flex items-center gap-3 px-4 py-2 hover:bg-gray-100 text-left" onClick={() => {}}>
-                <FontAwesomeIcon icon={faLifeRing} className="text-gray-600" />
-                <span className="text-sm">Support</span>
+              <button
+                className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-slate-200 transition hover:bg-white/5"
+                onClick={() => {}}
+              >
+                <FontAwesomeIcon icon={faLifeRing} className="text-slate-300" />
+                <span>Support</span>
               </button>
             </div>
-            <div className="border-t p-3">
-              <Button size="sm" onClick={handleLogoutClick} className="w-full bg-red-600 hover:bg-red-700 text-white flex items-center gap-2">
+            <div className="border-t border-white/5 p-3">
+              <Button
+                size="sm"
+                onClick={handleLogoutClick}
+                className="flex w-full items-center gap-2 bg-red-600 text-white hover:bg-red-700"
+              >
                 <FontAwesomeIcon icon={faRightFromBracket} />
                 Logout
               </Button>

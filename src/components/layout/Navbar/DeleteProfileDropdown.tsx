@@ -29,13 +29,15 @@ const DeleteProfileDropdown: React.FC<DeleteProfileDropdownProps> = ({ onDeleteP
 
   return (
     <>
-      <button
-        className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors duration-200"
+      <Button
+        variant="ghost"
+        size="icon"
+        className="h-9 w-9 rounded-full border border-red-400/30 bg-red-500/10 text-red-200 shadow-[0_4px_14px_rgba(248,113,113,0.25)] transition hover:border-red-300 hover:bg-red-500/25 hover:text-white"
         onClick={() => setShowDeleteModal(true)}
         title="Delete Profiles"
       >
-        <i className="fas fa-trash text-red-500"></i>
-      </button>
+        <i className="fas fa-trash text-current"></i>
+      </Button>
 
       <Dialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>
         <DialogContent className="sm:max-w-md">

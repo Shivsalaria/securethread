@@ -71,7 +71,7 @@ const Layout: React.FC<LayoutProps> = ({
                       <div className="p-1 h-full">
                         <Markdown
                           actionSlot={
-                            <Notes triggerClassName="bg-black text-white" />
+                            <Notes  />
                           }
                         />
                       </div>

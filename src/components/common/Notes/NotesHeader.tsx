@@ -19,13 +19,13 @@ export const NotesHeader: React.FC<NotesHeaderProps> = ({
   activeProfile,
   isEditing,
 }) => (
-  <DrawerHeader className="bg-white rounded-t-lg shadow-sm">
-    <DrawerTitle className=" text-2xl font-bold text-gray-800">
+  <DrawerHeader className="bg-gradient-to-b from-[#050f22] to-transparent rounded-t-lg border-b border-white/10">
+    <DrawerTitle className="text-2xl font-bold text-white">
       {currentView === 'subprofile'
         ? `Notes for Sub-Profile: ${selectedSubProfileName || ''}`
         : `Notes for Profile: ${activeProfile ?? ''}`}
     </DrawerTitle>
-    <DrawerDescription className="text-gray-600 px-2 py-2">
+    <DrawerDescription className="text-slate-400 px-2 py-2">
       {isEditing ? 'Edit your existing note' : 'Create a new note'}
     </DrawerDescription>
   </DrawerHeader>

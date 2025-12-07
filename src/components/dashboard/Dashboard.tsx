@@ -1,50 +1,85 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
-import StatCard from '@/components/dashboard/Cards/StatCard';
-import ToolCategoryBar from '@/components/dashboard/ToolCategoryBar';
-import StatusDonut from '@/components/dashboard/StatusDonut';
-import RecentCommands from '@/components/dashboard/RecentCommands';
-import TopTools from '@/components/dashboard/TopTools';
-import { toolCategories, tools } from '@/components/dashboard/toolsData';
-import { commandHistoryData } from '@/components/dashboard/staticData';
+import OverviewCards from '@/components/dashboard/analytics/OverviewCards';
+import CategoriesChartCard from '@/components/dashboard/analytics/CategoriesChartCard';
+import PathsChartCard from '@/components/dashboard/analytics/PathsChartCard';
+import TopToolsTable from '@/components/dashboard/analytics/TopToolsTable';
+import RecentCommandsList from '@/components/dashboard/analytics/RecentCommandsList';
+import EmptyState from '@/components/dashboard/analytics/EmptyState';
+import { Button } from '@/components/ui/button';
+import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
+import { fetchAnalyticsDashboard } from '@/redux/asyncthunk/analytics';
 
 const Dashboard = () => {
   const location = useLocation();
+  const dispatch = useAppDispatch();
+  const { data, loading, error } = useAppSelector((state) => state.analytics);
+  const { profiles, activeProfile } = useAppSelector((state) => state.profile);
+
+  const profileRecord = useMemo(
+    () => profiles.find((profile) => profile.name === activeProfile),
+    [profiles, activeProfile]
+  );
+
+  const resolvedProfileId =
+    profileRecord?._id ||
+    (typeof window !== 'undefined' ? localStorage.getItem('selectedProfileId') || '' : '');
+
+  useEffect(() => {
+    if (!location.pathname.startsWith('/dashboard')) return;
+    if (!resolvedProfileId) return;
+    dispatch(fetchAnalyticsDashboard({ profileId: resolvedProfileId, days: 30 }));
+  }, [dispatch, resolvedProfileId, location.pathname]);
+
+  const handleRefresh = () => {
+    if (resolvedProfileId) {
+      dispatch(fetchAnalyticsDashboard({ profileId: resolvedProfileId, days: 30 }));
+    }
+  };
+
   if (!location.pathname.startsWith('/dashboard')) {
     return null;
   }
-  const [stats, setStats] = useState({
-    totalTools: 0,
-    totalCategories: 0,
-    totalCommands: 0,
-    completed: 0
-  });
 
-  useEffect(() => {
-    const totalTools = tools.length;
-    const totalCategories = toolCategories.length;
-    const totalCommands = commandHistoryData.length;
-    const completed = commandHistoryData.filter(c => c.status === 'Completed').length;
-    setStats({ totalTools, totalCategories, totalCommands, completed });
-  }, []);
+  if (!resolvedProfileId) {
+    return (
+      <div className="min-h-[calc(100vh-4rem)] bg-slate-950 p-6">
+        <EmptyState
+          title="No profile selected"
+          description="Select or create a profile to view analytics."
+        />
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-2">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="Total Tools" value={stats.totalTools} hint="Across all categories" />
-        <StatCard title="Categories" value={stats.totalCategories} hint="Tool groups" />
-        <StatCard title="Commands Run" value={stats.totalCommands} hint="History records" />
-        <StatCard title="Completed" value={stats.completed} hint="Successful executions" />
-      </div>
+    <div className="min-h-[calc(100vh-4rem)] bg-[#0f172a] text-slate-100">
+      <div className="mx-auto flex w-full flex-col gap-2 px-2 py-2 lg:px-3">
+        {error && (
+          <div className="flex items-center justify-between rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200 shadow-lg shadow-red-900/30">
+            <span>{error}</span>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-red-100 hover:bg-red-500/20"
+              onClick={handleRefresh}
+            >
+              Retry
+            </Button>
+          </div>
+        )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2"><ToolCategoryBar /></div>
-        <div className="lg:col-span-1"><StatusDonut /></div>
-      </div>
+        <OverviewCards overview={data?.overview} loading={loading} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2"><RecentCommands /></div>
-        <div className="lg:col-span-1"><TopTools /></div>
+        <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
+          <CategoriesChartCard categories={data?.categoriesChart} loading={loading} />
+          <PathsChartCard paths={data?.pathsChart} loading={loading} />
+        </div>
+
+        <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
+          <TopToolsTable topTools={data?.topTools} loading={loading} />
+          <RecentCommandsList recentCommands={data?.recentCommands} loading={loading} />
+        </div>
       </div>
     </div>
   );
@@ -52,13 +87,3 @@ const Dashboard = () => {
 
 export default Dashboard;
 
-
-// function Dashboard() {
-//   return (
-//     <div>
-//       Hello Dashboard
-//     </div>
-//   )
-// }
-
-// export default Dashboard

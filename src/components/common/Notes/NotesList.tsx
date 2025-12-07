@@ -29,12 +29,12 @@ export const NotesList: React.FC<NotesListProps> = ({
     onEdit,
     onDelete,
 }) => (
-    <ScrollArea className="h-[70vh] mt-4 pb-20 ">
+    <ScrollArea className="h-[70vh] mt-4 pb-20">
         <div className="space-y-4">
             {loading ? (
-                <div className="text-center text-gray-600">Loading notes...</div>
+                <div className="text-center text-slate-400">Loading notes...</div>
             ) : notes.length === 0 ? (
-                <div className="text-center text-gray-500">No notes found</div>
+                <div className="text-center text-slate-500">No notes found</div>
             ) : (
                 <Accordion
                     type="single"
@@ -47,13 +47,13 @@ export const NotesList: React.FC<NotesListProps> = ({
                         <AccordionItem
                             key={note._id}
                             value={note._id}
-                            className="border rounded-lg mb-3 px-4 bg-white shadow-sm hover:shadow-md transition-shadow duration-200"
+                            className="border border-white/10 rounded-lg mb-3 px-4 bg-[#040c1b] shadow-lg shadow-black/40 hover:shadow-emerald-500/20 transition-shadow duration-200 text-slate-100"
                         >
                             <AccordionTrigger className="hover:no-underline py-3">
                                 <div className="flex justify-between items-center w-full pr-4">
                                     <div className="flex flex-col items-start">
-                                        <h3 className="font-semibold text-left text-gray-800">{note.title}</h3>
-                                        <p className="text-xs text-gray-500">
+                                        <h3 className="font-semibold text-left text-white">{note.title}</h3>
+                                        <p className="text-xs text-slate-400">
                                             {new Date(note.createdAt).toLocaleString()}
                                         </p>
                                     </div>
@@ -65,9 +65,9 @@ export const NotesList: React.FC<NotesListProps> = ({
                                                 e.stopPropagation();
                                                 onEdit(note);
                                             }}
-                                            className="h-8 w-8 hover:bg-gray-100"
+                                            className="h-8 w-8 text-slate-300 hover:bg-white/10"
                                         >
-                                            <Pencil className="h-4 w-4 text-gray-600" />
+                                            <Pencil className="h-4 w-4" />
                                         </Button>
                                         <Button
                                             variant="ghost"
@@ -76,9 +76,9 @@ export const NotesList: React.FC<NotesListProps> = ({
                                                 e.stopPropagation();
                                                 onDelete(note._id);
                                             }}
-                                            className="h-8 w-8 hover:bg-red-50"
+                                            className="h-8 w-8 text-rose-300 hover:bg-rose-500/10"
                                         >
-                                            <Trash2 className="h-4 w-4 text-red-500" />
+                                            <Trash2 className="h-4 w-4" />
                                         </Button>
                                     </div>
                                 </div>
@@ -86,7 +86,7 @@ export const NotesList: React.FC<NotesListProps> = ({
                             <AccordionContent className="mx-auto">
                                 <div className="space-y-2">
                                     <div className="overflow-y-auto overflow-x-auto w-full">
-                                        <p className="text-sm bg-gray-100 p-2 text-gray-600 whitespace-pre-wrap break-all">
+                                        <p className="text-sm bg-[#050f22] p-4 text-slate-200 whitespace-pre-wrap break-all rounded-lg border border-white/5">
                                             {note.description}
                                         </p>
                                     </div>
@@ -95,7 +95,7 @@ export const NotesList: React.FC<NotesListProps> = ({
                                             <img
                                                 src={note.image}
                                                 alt={`${note.title} attachment`}
-                                                className="w-[300px] h-[300px] object-contain rounded border bg-gray-50"
+                                                className="w-[300px] h-[300px] object-contain rounded border border-white/10 bg-[#050f22]"
                                             />
                                         </div>
                                     )}

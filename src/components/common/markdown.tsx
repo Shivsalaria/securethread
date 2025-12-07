@@ -9,6 +9,7 @@ import { createMd, updateMd, getMd } from '@/redux/asyncthunk/md';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/redux/store/store';
 import { Button } from '@/components/ui/button';
+import ToolSuggestionDrawer from '@/components/common/ToolSuggestionDrawer';
 
 interface MarkdownProps {
     value?: string;
@@ -151,26 +152,27 @@ const Markdown: React.FC<MarkdownProps> = ({ onChange, actionSlot }) => {
 
         if (!activeProfileId) return null;
 
-        const baseClasses = "rounded-md shadow-lg hover:shadow-xl transition-all duration-200";
+        const baseClasses = "group flex items-center gap-2 rounded-sm border border-emerald-400/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-emerald-500/20 hover:text-blue-300";
 
         if (isEditing) {
             return (
                 <Button
                     onClick={handleSave}
                     disabled={mdSaving}
-                    className={`${baseClasses} bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60`}
+                    className={`${baseClasses} disabled:opacity-50`}
                 >
                     <FontAwesomeIcon icon={faSave} className="w-4 h-4 mr-2" />
                     {mdSaving ? 'Saving...' : hasExistingDoc ? 'Update' : 'Save'}
                 </Button>
             );
         }
+        
 
         if (!hasExistingDoc) {
             return (
                 <Button
                     onClick={handleEdit}
-                    className={`${baseClasses} bg-black text-white`}
+                    className={baseClasses}
                 >
                     <FontAwesomeIcon icon={faPlus} className="w-4 h-4 mr-2" />
                     Tool Tracking
@@ -181,7 +183,7 @@ const Markdown: React.FC<MarkdownProps> = ({ onChange, actionSlot }) => {
         return (
             <Button
                 onClick={handleEdit}
-                className={`${baseClasses} bg-black text-white`}
+                className={baseClasses}
             >
                 <FontAwesomeIcon icon={faEdit} className="w-4 h-4 mr-2" />
                     Edit Tool Tracking
@@ -194,26 +196,36 @@ const Markdown: React.FC<MarkdownProps> = ({ onChange, actionSlot }) => {
     }
 
     return (
-        <div className="relative h-full">
-            <div className="flex justify-end gap-2 mb-2">
+        <div className="relative h-full text-slate-100">
+            <div className="flex justify-end gap-2 mb-3">
                 {actionSlot}
                 {renderButton()}
+                <ToolSuggestionDrawer disabled={!activeProfileId} />
             </div>
             <div className="w-full h-[calc(100%-40px)] flex flex-col">
-                <div className="flex-1 min-h-0 border border-gray-300 rounded-sm p-2 bg-white">
+                <div className="flex-1 min-h-0 border border-white/10 rounded-md p-0 bg-[#030817] shadow-[0_25px_80px_rgba(2,8,23,0.85)]">
                     {isEditing ? (
-                        <div className="h-full">
+                        <div className="h-full rounded-md border border-white/5 bg-[#050f22] p-1" data-color-mode="dark">
                             <MDEditor
                                 value={markdownValue}
                                 onChange={handleChange}
                                 preview="edit"
                                 height="100%"
-                                className="w-full h-full border-2 border-gray-200 rounded-lg"
+                                className="w-full h-full rounded-md"
+                                style={{
+                                    backgroundColor: '#050f22',
+                                    color: '#e2e8f0',
+                                }}
                             />
                         </div>
                     ) : (
-                        <div className="h-full overflow-y-auto prose max-w-none">
-                            <MDEditor.Markdown source={documentContent || initialMessage} />
+                        <div className="h-full overflow-y-auto prose prose-invert max-w-none rounded-md border border-white/5 bg-[#050f22] p-4 shadow-inner shadow-black/40">
+                            <div data-color-mode="dark">
+                                <MDEditor.Markdown
+                                    source={documentContent || initialMessage}
+                                    className="text-slate-100"
+                                />
+                            </div>
                         </div>
                     )}
                 </div>

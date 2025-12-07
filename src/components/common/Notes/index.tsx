@@ -16,11 +16,8 @@ import { NoteForm } from './NoteForm.tsx';
 import { NotesList } from './NotesList.tsx';
 import { Note, CurrentView } from './types.ts';
 
-interface NotesProps {
-  triggerClassName?: string;
-}
 
-export const Notes: React.FC<NotesProps> = ({ triggerClassName }) => {
+export const Notes: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const location = useLocation();
   const activeProfile = useSelector((state: RootState) => state.profile.activeProfile);
@@ -196,20 +193,20 @@ export const Notes: React.FC<NotesProps> = ({ triggerClassName }) => {
       <DrawerTrigger asChild>
         <Button
           variant="outline"
-          className={`${triggerClassName ?? 'fixed top-24 right-8'} rounded-md shadow-lg hover:shadow-xl transition-all duration-200 bg-black text-white`}
+          className={'group flex items-center gap-2 rounded-sm border border-emerald-400/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-white hover:bg-emerald-500/20 hover:text-blue-300'}
         >
           <Plus className="h-5 w-5 mr-2" />
           Notes
         </Button>
       </DrawerTrigger>
-      <DrawerContent className="sm:max-w-[600px] bg-gray-50">
+      <DrawerContent className="sm:max-w-[640px] bg-[#020714] text-slate-100 border border-white/10 shadow-[0_35px_140px_rgba(1,5,16,0.85)]">
         <NotesHeader
           currentView={currentView}
           selectedSubProfileName={selectedSubProfileName}
           activeProfile={activeProfile}
           isEditing={isEditing}
         />
-        <div className="space-y-4 mt-4 ">
+        <div className="space-y-4 mt-4 px-4 pb-6">
           <NoteForm
             title={title}
             description={description}
@@ -225,15 +222,17 @@ export const Notes: React.FC<NotesProps> = ({ triggerClassName }) => {
             onCancel={handleCancel}
           />
         </div>
-        <NotesList
-          notes={notes}
-          orderedNotes={orderedNotes}
-          loading={loading}
-          expandedNote={expandedNote}
-          onExpandedChange={setExpandedNote}
-          onEdit={handleEditNote}
-          onDelete={handleDeleteNote}
-        />
+        <div className="px-4 pb-6">
+          <NotesList
+            notes={notes}
+            orderedNotes={orderedNotes}
+            loading={loading}
+            expandedNote={expandedNote}
+            onExpandedChange={setExpandedNote}
+            onEdit={handleEditNote}
+            onDelete={handleDeleteNote}
+          />
+        </div>
       </DrawerContent>
     </Drawer>
   );

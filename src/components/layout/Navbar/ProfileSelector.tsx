@@ -147,7 +147,7 @@ const ProfileSelector: React.FC<ProfileSelectorProps> = ({ subProfiles: external
   return (
     <div className="flex flex- gap-2">
       <Select value={selectedProfileId} onValueChange={handleProfileChange}>
-        <SelectTrigger className="w-[350px] !rounded-button bg-white">
+        <SelectTrigger className="w-[350px] !rounded-button ">
           <SelectValue placeholder="Select Target Profile" />
         </SelectTrigger>
         <SelectContent>
@@ -157,9 +157,9 @@ const ProfileSelector: React.FC<ProfileSelectorProps> = ({ subProfiles: external
               value={profile._id}
             >
               <div className="flex items-center">
-                <i className="fas fa-crosshairs mr-2 text-gray-500"></i>
+                <i className="fas fa-crosshairs mr-2 text-white"></i>
                 <div>
-                  <div className="font-medium text-gray-800 w-60">{profile.name}</div>
+                  <div className="font-medium text-white w-60">{profile.name}</div>
                   <div className="text-xs text-gray-500">{profile.target}</div>
                 </div>
               </div>
@@ -170,7 +170,7 @@ const ProfileSelector: React.FC<ProfileSelectorProps> = ({ subProfiles: external
 
       {subProfiles && subProfiles.length > 0 && (
         <Select value={selectedSubProfileId} onValueChange={handleSubProfileChange}>
-          <SelectTrigger className="w-[350px] !rounded-button bg-white">
+          <SelectTrigger className="w-[350px] !rounded-button">
             <SelectValue placeholder="Select Sub Profile" />
           </SelectTrigger>
           <SelectContent>
@@ -186,9 +186,9 @@ const ProfileSelector: React.FC<ProfileSelectorProps> = ({ subProfiles: external
                   value={subProfile._id}
                 >
                   <div className="flex items-center">
-                    <i className="fas fa-crosshairs mr-2 text-gray-500"></i>
+                    <i className="fas fa-crosshairs mr-2 text-white"></i>
                     <div>
-                      <div className="font-medium text-gray-800 w-60">{subProfile.name}</div>
+                      <div className="font-medium text-white w-60">{subProfile.name}</div>
                     </div>
                   </div>
                 </SelectItem>

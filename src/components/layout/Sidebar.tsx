@@ -190,7 +190,7 @@ const RedTeamFramework = () => {
       )}
 
       <Link to="/">
-        <div className={`flex items-center p-1 mt-2 mb-2 border-b border-slate-700 ${isExpanded ? 'ml-5' : 'justify-center'}`}>
+        <div className={`flex items-center p-1 mt-2 mb-2  border-slate-700 ${isExpanded ? 'ml-5' : 'justify-center'}`}>
           <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-lg ${isExpanded ? 'mr-3' : ''}`}>
             <img src={logo} alt="logo" className="w-full h-full object-contain" />
           </div>
@@ -424,7 +424,7 @@ const RedTeamFramework = () => {
 
       <div className={`p-4 border-t border-slate-700 flex items-center ${!isExpanded ? 'justify-center' : ''}`}>
         <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center text-white font-medium text-sm">
-          SS
+          S
         </div>
         {isExpanded && (
           <div className="ml-3">

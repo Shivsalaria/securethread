@@ -192,7 +192,7 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
   };
 
   return (
-    <div className="w-full -mx-4 px-4">
+    <div className="w-full -mx-4 px-3">
       <div 
         className="mitre-horizontal-scroll overflow-x-auto overflow-y-hidden scroll-smooth pb-2"
         style={{ 

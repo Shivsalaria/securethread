@@ -40,3 +40,11 @@ export const MITRE_API_PATH = {
     PUT: '/mitre/{profileName}',
   }
 }
+
+
+
+export const ANALYTICS_API_PATH = {
+  ANALYTICS: {
+    GET: '/analytics/dashboard/{profileId}',
+  }
+}
