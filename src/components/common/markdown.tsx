@@ -2,14 +2,11 @@ import React, { useState, useEffect } from 'react';
 import '@uiw/react-md-editor/markdown-editor.css';
 import '@uiw/react-markdown-preview/markdown.css';
 import MDEditor from '@uiw/react-md-editor';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEdit, faSave, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useLocation } from 'react-router-dom';
 import { createMd, updateMd, getMd } from '@/redux/asyncthunk/md';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '@/redux/store/store';
-import { Button } from '@/components/ui/button';
-import ToolSuggestionDrawer from '@/components/common/ToolSuggestionDrawer';
+import { ActionButtons } from '@/components/common/ActionButtons';
 
 interface MarkdownProps {
     value?: string;
@@ -145,51 +142,6 @@ const Markdown: React.FC<MarkdownProps> = ({ onChange, actionSlot }) => {
         setIsEditing(true);
     };
 
-    const renderButton = () => {
-        if (mdLoading && !mdDocument && !isEditing) {
-            return null;
-        }
-
-        if (!activeProfileId) return null;
-
-        const baseClasses = "group flex items-center gap-2 rounded-sm border border-emerald-400/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-emerald-500/20 hover:text-blue-300";
-
-        if (isEditing) {
-            return (
-                <Button
-                    onClick={handleSave}
-                    disabled={mdSaving}
-                    className={`${baseClasses} disabled:opacity-50`}
-                >
-                    <FontAwesomeIcon icon={faSave} className="w-4 h-4 mr-2" />
-                    {mdSaving ? 'Saving...' : hasExistingDoc ? 'Update' : 'Save'}
-                </Button>
-            );
-        }
-        
-
-        if (!hasExistingDoc) {
-            return (
-                <Button
-                    onClick={handleEdit}
-                    className={baseClasses}
-                >
-                    <FontAwesomeIcon icon={faPlus} className="w-4 h-4 mr-2" />
-                    Tool Tracking
-                </Button>
-            );
-        }
-
-        return (
-            <Button
-                onClick={handleEdit}
-                className={baseClasses}
-            >
-                <FontAwesomeIcon icon={faEdit} className="w-4 h-4 mr-2" />
-                    Edit Tool Tracking
-            </Button>
-        );
-    };
 
     if (!activeProfileId || (mdLoading && !mdDocument)) {
         return null;
@@ -199,8 +151,15 @@ const Markdown: React.FC<MarkdownProps> = ({ onChange, actionSlot }) => {
         <div className="relative h-full text-slate-100">
             <div className="flex justify-end gap-2 mb-3">
                 {actionSlot}
-                {renderButton()}
-                <ToolSuggestionDrawer disabled={!activeProfileId} />
+                <ActionButtons
+                    isEditing={isEditing}
+                    mdLoading={mdLoading}
+                    mdDocument={mdDocument}
+                    hasExistingDoc={hasExistingDoc}
+                    mdSaving={mdSaving}
+                    onEdit={handleEdit}
+                    onSave={handleSave}
+                />
             </div>
             <div className="w-full h-[calc(100%-40px)] flex flex-col">
                 <div className="flex-1 min-h-0 border border-white/10 rounded-md p-0 bg-[#030817] shadow-[0_25px_80px_rgba(2,8,23,0.85)]">

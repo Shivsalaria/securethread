@@ -11,16 +11,18 @@ import DeleteProfileDropdown from './Navbar/DeleteProfileDropdown';
 import DeleteProfileDialog from './Navbar/DeleteProfileDialog';
 import { useLocation, Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faChartLine } from '@fortawesome/free-solid-svg-icons';
+import { faChartLine, faAnglesLeft, faAnglesRight } from '@fortawesome/free-solid-svg-icons';
 import { frameworkData } from './Routes';
 import Swal from 'sweetalert2';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { faHome, faWrench, faBook, faLifeRing, faGear, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faGear, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import AttackPlanDrawer from './AttackPlanDrawer';
 
 interface TopbarProps {
   getLastPathSegment: (path: string) => string;
   onLogout: () => void;
+  isSidebarPinned: boolean;
+  setIsSidebarPinned: (pinned: boolean) => void;
 }
 
 interface ProfileRecord {
@@ -38,17 +40,17 @@ const getIconForPath = (path: string) => {
   if (!category) return null;
 
   if (segments.length > 1) {
-    const technique = category.techniques.find(tech => 
+    const technique = category.techniques.find(tech =>
       tech.name.toLowerCase().replace(/\s+/g, '-') === segments[1]
     );
     if (technique) return technique.icon;
 
     if (segments.length > 2) {
-      const technique = category.techniques.find(tech => 
+      const technique = category.techniques.find(tech =>
         tech.name.toLowerCase().replace(/\s+/g, '-') === segments[1]
       );
       if (technique?.subtechniques) {
-        const subtechnique = technique.subtechniques.find(sub => 
+        const subtechnique = technique.subtechniques.find(sub =>
           sub.name.toLowerCase().replace(/\s+/g, '-') === segments[2]
         );
         if (subtechnique) return subtechnique.icon;
@@ -59,12 +61,12 @@ const getIconForPath = (path: string) => {
   return category.icon;
 };
 
-const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout }) => {
+const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout, isSidebarPinned, setIsSidebarPinned }) => {
   const dispatch = useDispatch<AppDispatch>();
   const activeProfile = useSelector((state: RootState) => state.profile.activeProfile);
   const profiles = useSelector((state: RootState) => state.profile.profiles);
   const subProfiles = useSelector((state: RootState) => state.subprofile.subProfiles);
-  const location = useLocation();  
+  const location = useLocation();
   const [showProfileDialog, setShowProfileDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [profileToDelete, setProfileToDelete] = useState<string>('');
@@ -85,7 +87,7 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout }) => {
     const fetchProfile = async () => {
       try {
         const profilesList = await dispatch(fetchProfiles({})).unwrap() as ProfileRecord[] | undefined;
-        
+
         let savedProfileName = localStorage.getItem('selectedProfile');
         let savedProfileId = localStorage.getItem('selectedProfileId');
 
@@ -225,15 +227,28 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout }) => {
   };
 
   return (
-    <header className="h-16 bg-[#0f172a] border-b border-white/10 flex items-center justify-between px-6 text-slate-100 shadow-lg shadow-black/50">
-      <div className="flex items-center">
+    <header className="h-16 bg-[#1d1d26] border-b border-white/10 flex items-center justify-between px-6 text-slate-100 shadow-lg shadow-black/50">
+      <div className="flex items-center gap-4">
+        {/* Sidebar Toggle Button */}
+        <button
+          onClick={() => setIsSidebarPinned(!isSidebarPinned)}
+          className={`w-8 h-8 flex items-center justify-center rounded-lg border transition-all duration-200
+            ${isSidebarPinned
+              ? 'bg-indigo-600 border-indigo-500 text-white shadow-[0_0_10px_rgba(99,102,241,0.3)]'
+              : 'bg-[#1e293b] border-slate-700 text-slate-400 hover:bg-slate-700 hover:text-white'
+            }`}
+          title={isSidebarPinned ? "Unpin Sidebar" : "Pin Sidebar"}
+        >
+          <FontAwesomeIcon icon={isSidebarPinned ? faAnglesLeft : faAnglesRight} size="xs" />
+        </button>
+
         <Badge
           variant="outline"
-          className="border-white/20 bg-[#1e293b]/80 text-slate-100 uppercase tracking-[0.2em] text-xs shadow-sm shadow-black/30"
+          className="border-white/5 bg-[#1e293b]/80 text-slate-100 text-md shadow-sm shadow-black/30 rounded-sm"
         >
           <FontAwesomeIcon
             icon={getIconForPath(location.pathname) || faChartLine}
-            className="mr-1 text-emerald-300"
+            className="mr-4 text-emerald-300"
           />
           {getLastPathSegment(location.pathname)}
         </Badge>
@@ -248,8 +263,8 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout }) => {
           targetDescription={targetDescription}
         />
         <ProfileSelector subProfiles={subProfiles} />
-        <DeleteProfileDropdown 
-          onDeleteProfile={handleDeleteProfile} 
+        <DeleteProfileDropdown
+          onDeleteProfile={handleDeleteProfile}
           onDeleteSubProfile={handleDeleteSubProfile}
         />
 
@@ -303,35 +318,14 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout }) => {
                 <FontAwesomeIcon icon={faHome} className="text-emerald-300" />
                 <span>Dashboard</span>
               </Link>
-              <Link
-                to="/tools"
-                className="flex items-center gap-3 px-4 py-2 text-sm text-slate-200 transition hover:bg-white/5"
-              >
-                <FontAwesomeIcon icon={faWrench} className="text-cyan-300" />
-                <span>Tools</span>
-              </Link>
-              <Link
-                to="/knowledge"
-                className="flex items-center gap-3 px-4 py-2 text-sm text-slate-200 transition hover:bg-white/5"
-              >
-                <FontAwesomeIcon icon={faBook} className="text-purple-300" />
-                <span>Knowledge Base</span>
-              </Link>
             </div>
             <div className="border-t border-white/5 py-1">
               <button
                 className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-slate-200 transition hover:bg-white/5"
-                onClick={() => {}}
+                onClick={() => { }}
               >
                 <FontAwesomeIcon icon={faGear} className="text-slate-300" />
                 <span>Settings</span>
-              </button>
-              <button
-                className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-slate-200 transition hover:bg-white/5"
-                onClick={() => {}}
-              >
-                <FontAwesomeIcon icon={faLifeRing} className="text-slate-300" />
-                <span>Support</span>
               </button>
             </div>
             <div className="border-t border-white/5 p-3">
@@ -359,4 +353,4 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout }) => {
   );
 };
 
-export default Topbar; 
+export default Topbar;

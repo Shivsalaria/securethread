@@ -7,6 +7,7 @@ import mitreReducer from '../slices/MitreSlice';
 import attackPlanReducer from '../slices/attackPlanSlice';
 import toolSuggestionReducer from '../slices/toolSuggestionSlice';
 import analyticsReducer from '../slices/analyticsSlice';
+import scopeSuggestionReducer from '../slices/scopeSuggestionSlice';
 export const store = configureStore({
   reducer: {
     profile: profileReducer,
@@ -17,6 +18,7 @@ export const store = configureStore({
     attackPlan: attackPlanReducer,
     toolSuggestion: toolSuggestionReducer,
     analytics: analyticsReducer,
+    scopeSuggestion: scopeSuggestionReducer,
   },
 });
 

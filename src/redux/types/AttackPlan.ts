@@ -10,6 +10,7 @@ export interface RefineAttackPlanPayload {
 
 export interface ExistingAttackPlanPayload {
   profileId: string;
+  attackProfile?: 'mitre-attack' | 'mitre-atlas';
 }
 
 export interface AttackPlanResponsePayload {

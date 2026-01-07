@@ -166,11 +166,11 @@ const ToolSuggestionDrawer: React.FC<ToolSuggestionDrawerProps> = ({ disabled })
   return (
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       <DrawerTrigger asChild>
-        <Button className="group flex items-center gap-2 rounded-sm border border-emerald-400/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-emerald-500/20 hover:text-blue-300">
+        <Button className="group flex items-center gap-2 rounded-sm border border-white/5 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500/20 hover:text-blue-300">
           Tool Suggestion
         </Button>
       </DrawerTrigger>
-      <DrawerContent className="flex w-full max-w-3xl flex-col bg-[#020714] text-slate-100 border border-white/10 shadow-[0_40px_140px_rgba(1,6,22,0.9)]">
+      <DrawerContent className="flex w-full max-w-3xl flex-col bg-[#1d1d26] text-slate-100 border border-white/10 shadow-[0_40px_140px_rgba(1,6,22,0.9)]">
         <DrawerHeader className="pb-2 text-slate-100">
           <DrawerTitle className="text-2xl font-semibold text-white">{techniqueLabel}</DrawerTitle>
           <DrawerDescription className="flex flex-wrap items-center justify-between gap-3 text-slate-400">

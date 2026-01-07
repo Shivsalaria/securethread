@@ -40,7 +40,8 @@ import {
   faCloud,
   faUnlock,
   faUserCog,
-  faSyringe
+  faSyringe,
+  faSitemap
 } from '@fortawesome/free-solid-svg-icons';
 import attackMatrixData from './AppRoutes';
 
@@ -273,49 +274,21 @@ export const frameworkData: Category[] = [
         name: "Teams",
         icon: faUsers,
         subtechniques: []
-      },
-      // {
-      //   name: "Workspace",
-      //   icon: faSitemap,
-      //   subtechniques: []
-      // }
+      }
     ]
   },
   {
     id: "mitreAttack",
     title: "MITRE ATT&CK",
-    icon: faGhost,
+    icon: faBug,
     techniques: [],
     categories: dynamicMitreCategories
   },
   {
     id: "mitreAtlas",
     title: "MITRE ATLAS",
-    icon: faGhost,
+    icon: faSitemap,
     techniques: []
-  },  {
-    id: "Other-Technologies",
-    title: "Other Technologies",
-    icon: faGhost,
-    techniques: [
-      {
-        name: "Technologies",
-        icon: faGhost,
-        subtechniques: []
-      },
-    ]
   },
-  {
-    id: "simulationDocs",
-    title: "Simulation Docs",
-    icon: faGhost,
-    techniques: [
-      {
-        name: "Simulation Docs",
-        icon: faGhost,
-        subtechniques: []
-      },
     ]
-  },
 
-]; 

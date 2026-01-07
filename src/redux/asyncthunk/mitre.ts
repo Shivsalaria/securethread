@@ -7,7 +7,7 @@ const mitreAction = new MitreAction();
 
 export const fetchMitreMatrix = createAsyncThunk(
   'mitre/fetchMitreMatrix',
-  async (profileName: string, { rejectWithValue }) => {
+  async ({ profileName }: { profileName: string }, { rejectWithValue }) => {
     try {
       if (!profileName) {
         throw new Error('Profile name is required');
@@ -41,7 +41,7 @@ export const persistMitreMatrix = createAsyncThunk(
         throw new Error('Profile name is required');
       }
       await mitreAction.save(params.profileName, params.dataset);
-      await dispatch(fetchMitreMatrix(params.profileName));
+      await dispatch(fetchMitreMatrix({ profileName: params.profileName }));
       return true;
     } catch (error: any) {
       const message =

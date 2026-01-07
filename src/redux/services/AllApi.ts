@@ -36,8 +36,15 @@ export const MD_API_PATH = {
 
 export const MITRE_API_PATH = {
   MITRE: {
-    GET: '/mitre/{profileName}',
-    PUT: '/mitre/{profileName}',
+    GET: '/mitre/attack/{profileName}',
+    PUT: '/mitre/attack/{profileName}',
+  }
+}
+
+export const ATLAS_API_PATH = {
+  ATLAS: {
+    GET: '/mitre/atlas/{profileName}',
+    PUT: '/mitre/atlas/{profileName}',
   }
 }
 

@@ -1,10 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import { PanelGroup, Panel, PanelResizeHandle } from 'react-resizable-panels';
 import WebTerminal from '../Kali-terminal/WebTerminal';
-import { Notes } from '../common/Notes';
 import Markdown, { getLastPathSegment } from '../common/markdown';
 import { ScrollArea } from '../ui/scroll-area';
 
@@ -29,6 +28,8 @@ interface LayoutProps {
   children?: React.ReactNode;
 }
 
+const SIDEBAR_PIN_KEY = 'sidebarPinned';
+
 const Layout: React.FC<LayoutProps> = ({
   // activeProfile,
   // setActiveProfile,
@@ -44,25 +45,40 @@ const Layout: React.FC<LayoutProps> = ({
   const location = useLocation();
   const isDashboardRoute = location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/mitre');
   const isMitreRoute = location.pathname.startsWith('/mitre');
-  return (
-    <div className="flex h-screen bg-[#0f172a] text-slate-100 overflow-hidden">
-      <Sidebar />
 
-      <div className="flex-1 flex flex-col overflow-hidden min-h-0 bg-[#0b1325]">
-        <Topbar getLastPathSegment={getLastPathSegment} onLogout={onLogout} />
+  // Lifted state for sidebar pinning
+  const [isSidebarPinned, setIsSidebarPinned] = useState<boolean>(() => {
+    return localStorage.getItem(SIDEBAR_PIN_KEY) === 'true';
+  });
+
+  useEffect(() => {
+    localStorage.setItem(SIDEBAR_PIN_KEY, isSidebarPinned.toString());
+  }, [isSidebarPinned]);
+
+  return (
+    <div className="flex h-screen bg-[#282828] text-slate-100 overflow-hidden">
+      <Sidebar isPinned={isSidebarPinned} />
+
+      <div className="flex-1 flex flex-col overflow-hidden min-h-0 bg-[#282828]">
+        <Topbar
+          getLastPathSegment={getLastPathSegment}
+          onLogout={onLogout}
+          isSidebarPinned={isSidebarPinned}
+          setIsSidebarPinned={setIsSidebarPinned}
+        />
 
         <main className="flex-1 min-h-0 p-1 relative flex flex-col overflow-hidden">
           <div className="flex flex-col flex-1 min-h-0 w-full">
             {isDashboardRoute ? (
               isMitreRoute ? (
                 <div className="w-full mt-1 flex-1 min-h-0 overflow-x-auto overflow-y-auto scroll-smooth mitre-horizontal-scroll">
-                  <div className="min-h-full w-full bg-[#0f172a]">
+                  <div className="min-h-full w-full ">
                     {children || <Outlet />}
                   </div>
                 </div>
               ) : (
                 <ScrollArea className="w-full mt-1 flex-1 min-h-0 pr-2">
-                  <div className="min-h-full bg-[#0f172a]">
+                  <div className="min-h-full ">
                     {children || <Outlet />}
                   </div>
                 </ScrollArea>
@@ -72,28 +88,24 @@ const Layout: React.FC<LayoutProps> = ({
                 <div className="flex-1 min-h-0">
                   <PanelGroup
                     direction="horizontal"
-                    className="h-full min-h-0 rounded-xl border border-white/10 bg-[#0b1120] shadow-2xl shadow-black/40"
+                    className="h-full min-h-0 rounded-sm border border-white/10 bg-[#282828] shadow-2xl shadow-black/40"
                   >
-                    <Panel defaultSize={70} className="h-full">
-                      <div className="h-full bg-[#020617]">
+                    <Panel defaultSize={75} className="h-full">
+                      <div className="h-full bg-[#282828]">
                         <WebTerminal />
                       </div>
                     </Panel>
                     <PanelResizeHandle className="w-1 bg-gradient-to-r from-emerald-500/30 via-cyan-500/30 to-emerald-500/30 hover:from-emerald-400 hover:via-cyan-400 hover:to-emerald-400 transition-all duration-200" />
-                    <Panel defaultSize={30} className="h-full">
+                    <Panel defaultSize={25} className="h-full">
                       <div className="h-full p-1 bg-[#050911]">
-                        <Markdown
-                          actionSlot={
-                            <Notes />
-                          }
-                        />
+                        <Markdown />
                       </div>
                     </Panel>
                   </PanelGroup>
                 </div>
-                <div className="w-full mt-2 bg-[#0f172a] rounded-md border border-white/5 p-2">
+                {/* <div className="w-full mt-2 bg-[#282828] rounded-md border border-white/5 p-2">
                   {children || <Outlet />}
-                </div>
+                </div> */}
               </>
             )}
           </div>

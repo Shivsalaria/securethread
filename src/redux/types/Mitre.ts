@@ -4,6 +4,7 @@ export interface MitreSubTechnique {
   subtechnique_name: string;
   subtechniqueId: string;
   state: boolean;
+  inScope?: boolean;
 }
 
 export interface MitreTechnique {
@@ -11,6 +12,7 @@ export interface MitreTechnique {
   techniqueId: string;
   sub_techniques: MitreSubTechnique[];
   state: boolean;
+  inScope?: boolean;
   progress?: number;
 }
 

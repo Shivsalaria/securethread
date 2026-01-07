@@ -1,13 +1,20 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Drawer, DrawerTrigger, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
+import { Drawer, DrawerTrigger, DrawerContent } from '@/components/ui/drawer';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faInbox, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons';
+import { faInbox, faWandMagicSparkles, faSearch } from '@fortawesome/free-solid-svg-icons';
 import MDEditor from '@uiw/react-md-editor';
 import '@uiw/react-markdown-preview/markdown.css';
 import { fetchAttackPlan, fetchExistingAttackPlan, refineAttackPlan } from '@/redux/asyncthunk/attackPlan';
 import { AppDispatch, RootState } from '@/redux/store/store';
+import { clearAttackPlan } from '@/redux/slices/attackPlanSlice';
+import { clearScopeSuggestion } from '@/redux/slices/scopeSuggestionSlice';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { frameworkData } from './Routes';
+import ScopeSuggestion from './ScopeSuggestion';
 
 interface AttackPlanDrawerProps {
   isOpen: boolean;
@@ -25,16 +32,33 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
   targetDescription,
 }) => {
   const dispatch = useDispatch<AppDispatch>();
+  const location = useLocation();
   const attackPlanState = useSelector((state: RootState) => state.attackPlan);
   const hasAttackPlan = Boolean(attackPlanState.markdown?.trim());
   const [showFeedbackInput, setShowFeedbackInput] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [loadTimeoutReached, setLoadTimeoutReached] = useState(false);
 
+  // Determine the active attack profile based on current route
+  const getActiveAttackProfile = (): 'mitre-attack' | 'mitre-atlas' => {
+    const currentRoot = location.pathname.split('/').filter(Boolean)[0];
+    if (!currentRoot) return 'mitre-attack';
+
+    // Find which main category this path belongs to 
+    const matchedCategory = frameworkData.find(cat => 
+      cat.id === currentRoot || 
+      cat.categories?.some(sub => sub.id === currentRoot)
+    );
+
+    // Return based on matched category, default to mitre-attack
+    return matchedCategory?.id === 'mitreAtlas' ? 'mitre-atlas' : 'mitre-attack';
+  };
+
   useEffect(() => {
     if (!isOpen || !activeProfileId) return;
-    dispatch(fetchExistingAttackPlan({ profileId: activeProfileId }));
-  }, [dispatch, isOpen, activeProfileId]);
+    const attackProfile = getActiveAttackProfile();
+    dispatch(fetchExistingAttackPlan({ profileId: activeProfileId, attackProfile }));
+  }, [dispatch, isOpen, activeProfileId, location.pathname]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -95,6 +119,16 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
 
   const skeletonWidths = ['100%', '92%', '85%', '97%', '78%', '90%', '82%', '95%'];
 
+  const handleDrawerOpenChange = (open: boolean) => {
+    if (!open) {
+      dispatch(clearAttackPlan());
+      dispatch(clearScopeSuggestion());
+      setShowFeedbackInput(false);
+      setFeedback('');
+    }
+    onOpenChange(open);
+  };
+
   const renderSkeletonLines = () => (
     <div className="space-y-3">
       {skeletonWidths.map((width, index) => (
@@ -109,47 +143,74 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
   );
 
   return (
-    <Drawer open={isOpen} onOpenChange={onOpenChange}>
+    <Drawer open={isOpen} onOpenChange={handleDrawerOpenChange}>
       <DrawerTrigger asChild>
         <Button
           variant="ghost"
-          className="group flex items-center gap-2 rounded-sm border border-emerald-400/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-emerald-500/20 hover:text-blue-300 "
+          className="group flex items-center gap-2 rounded-sm border border-white/5 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500/20 hover:text-blue-300"
         >
-          <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,0.9)] group-hover:bg-white" />
-          ATT&CK Plan
+          Attack Plan
         </Button>
       </DrawerTrigger>
-      <DrawerContent className="flex w-full max-w-xl flex-col">
-        <DrawerHeader className="pb-4">
-          <DrawerTitle>ATT&CK Plan</DrawerTitle>
-          <DrawerDescription>
-            Track and brief your current profile or sub-profile directly from the topbar.
-          </DrawerDescription>
-        </DrawerHeader>
-        <div className="flex-1 overflow-y-auto px-3 pb-4">
-          {!activeProfileId ? (
-            <div className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">
-              Select or create a profile to view ATT&CK plans.
-            </div>
-          ) : shouldShowInitialSkeleton ? (
-                <div className="rounded-md border border-blue-100 bg-white p-4 shadow-sm">
-                  <div className="mb-3 text-sm font-medium text-blue-700">Fetching latest ATT&CK plan…</div>
-                  {renderSkeletonLines()}
-                </div>
-              ) : (
-            <div className="flex h-full flex-col gap-3">
-              {attackPlanState.error && (
-                <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-                  {attackPlanState.error}
-                </div>
-              )}
+      <DrawerContent className="flex h-[100vh] w-full max-w-3xl flex-col border border-white/10 bg-[#1d1d26] text-slate-100 shadow-[0_40px_140px_rgba(1,6,22,0.9)]">
+        <Tabs defaultValue="attack-plan" className="flex min-h-[calc(100vh-1rem)] w-full flex-1 flex-col">
+          <div className="px-3 pt-2">
+            <TabsList className="mb-3 w-full rounded-sm bg-slate-900/80 p-1 text-slate-200">
+              <TabsTrigger
+                value="attack-plan"
+                className="flex-1 rounded-md data-[state=active]:bg-slate-700 data-[state=active]:text-slate-100"
+              >
+                Attack plan
+              </TabsTrigger>
+              <TabsTrigger
+                value="scope-suggestion"
+                className="flex-1 rounded-md data-[state=active]:bg-slate-700 data-[state=active]:text-slate-100"
+              >
+                Scope suggestion
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
-              {hasAttackPlan ? (
-                <>
-                      <div className="flex flex-col gap-2 rounded-md border border-blue-100 bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50 p-3 text-sm text-blue-900 shadow-sm md:flex-row md:items-center md:justify-between">
-                    <div>
-                      Latest ATT&CK plan loaded for <span className="font-semibold">{profileName}</span>.
+          <TabsContent value="attack-plan" className="mt-0 flex-1 overflow-hidden px-3 pb-4">
+            <ScrollArea className="h-full w-full">
+              <div className="pr-4">
+              {!activeProfileId ? (
+                  <div className="rounded-md border border-dashed border-slate-700 bg-[#050f22] p-4 text-center text-sm text-slate-400">
+                    Select or create a profile to view ATT&CK plans.
+                  </div>
+              ) : shouldShowInitialSkeleton ? (
+                  <div className="rounded-md border border-emerald-400/40 bg-[#05122d] p-4 shadow-sm shadow-emerald-500/30">
+                    <div className="mb-3 text-sm font-medium text-emerald-100">Fetching latest ATT&CK plan…</div>
+                    {renderSkeletonLines()}
+                  </div>
+              ) : (
+                <div className="flex h-full flex-col gap-3">
+                  {attackPlanState.error && (
+                    <div className="rounded border border-red-400/40 bg-red-950/40 px-3 py-2 text-xs text-red-200">
+                      {attackPlanState.error}
                     </div>
+                  )}
+
+                  {!hasAttackPlan && !attackPlanState.loading && !attackPlanState.generating && !attackPlanState.error && (
+                    <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-amber-400/40 bg-amber-950/40 p-4 shadow-sm shadow-amber-500/30">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-900/60">
+                        <FontAwesomeIcon icon={faSearch} className="text-xl text-amber-300" />
+                      </div>
+                      <div className="text-center">
+                        <p className="text-sm font-semibold text-amber-100">No Data Found</p>
+                        <p className="mt-1 text-xs text-amber-200">
+                          No attack plan data available for this profile.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {hasAttackPlan ? (
+                    <>
+                      <div className="flex flex-col gap-2 rounded-md border border-emerald-400/40 bg-gradient-to-r from-[#05122d] via-[#030a18] to-[#010409] p-3 text-sm text-slate-100 shadow-xl shadow-emerald-500/30 md:flex-row md:items-center md:justify-between">
+                        <div>
+                          Latest ATT&CK plan loaded for <span className="font-semibold">{profileName}</span>.
+                        </div>
                         <Button
                           size="sm"
                           onClick={handleToggleFeedback}
@@ -157,15 +218,15 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
                         >
                           <FontAwesomeIcon icon={faWandMagicSparkles} className="text-xs" />
                           {showFeedbackInput ? 'Close AI Refinement' : 'Ask AI to Refine'}
-                    </Button>
-                  </div>
+                        </Button>
+                      </div>
                       {showFeedbackInput && (
-                        <div className="rounded-md border border-blue-100 bg-white p-4 shadow-sm">
-                          <div className="mb-3 text-sm font-semibold text-gray-700">
+                        <div className="rounded-md border border-white/10 bg-[#020c1c] p-4 shadow-xl shadow-black/50">
+                          <div className="mb-3 text-sm font-semibold text-slate-100">
                             How should our AI refine this plan?
                           </div>
                           <textarea
-                            className="min-h-[140px] w-full rounded-md border border-blue-100 bg-gradient-to-b from-gray-50 to-white p-3 text-sm text-gray-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-70"
+                            className="min-h-[140px] w-full rounded-md border border-white/10 bg-[#020c1c] p-3 text-sm text-slate-100 outline-none transition focus:border-emerald-400/60 focus:ring-2 focus:ring-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-70 placeholder:text-slate-500"
                             placeholder="Share feedback or additional context to refine the plan."
                             value={feedback}
                             onChange={(event) => setFeedback(event.target.value)}
@@ -187,8 +248,8 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
                             </Button>
                           </div>
                           {isRefining && (
-                            <div className="mt-4 rounded-md border border-dashed border-blue-200 bg-blue-50/60 p-4">
-                              <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-blue-600">
+                            <div className="mt-4 rounded-md border border-dashed border-emerald-400/40 bg-emerald-500/10 p-4">
+                              <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-emerald-200">
                                 AI is drafting improvements
                               </div>
                               {renderSkeletonLines()}
@@ -197,14 +258,14 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
                         </div>
                       )}
                       <div
-                        className={`relative prose max-w-none rounded-md border bg-white/95 p-4 transition-all duration-200 ${
+                        className={`relative prose prose-invert max-w-none rounded-md border border-white/10 bg-[#030a16]/95 p-4 text-slate-100 transition-all duration-200 ${
                           showFeedbackInput ? 'opacity-40 blur-[0.2px]' : ''
                         }`}
                       >
                         <MDEditor.Markdown source={attackPlanState.markdown} />
                         {showPlanSkeleton && (
-                          <div className="absolute inset-0 flex flex-col justify-center gap-4 rounded-md bg-white/70 p-4 backdrop-blur-[2px]">
-                            <div className="text-sm font-medium text-blue-600">
+                          <div className="absolute inset-0 flex flex-col justify-center gap-4 rounded-md bg-[#020617]/80 p-4 backdrop-blur-[2px]">
+                            <div className="text-sm font-medium text-emerald-100">
                               {attackPlanState.refining
                                 ? 'Applying your refinements…'
                                 : 'Syncing the latest ATT&CK plan…'}
@@ -213,39 +274,56 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
                           </div>
                         )}
                       </div>
-                </>
-              ) : (
-                <div className="flex flex-1 flex-col items-center justify-center gap-4 rounded-2xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 p-8 text-center text-sm text-blue-900 shadow-inner">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-md">
-                    <FontAwesomeIcon icon={faInbox} className="text-2xl text-blue-500" />
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-lg font-semibold text-blue-900">Ready for mission intel?</p>
-                    <p className="text-xs text-blue-700">
-                      Pull the latest ATT&CK brief or let AI craft one from scratch.
-                    </p>
-                  </div>
-                  <Button
-                    onClick={handleGenerateAttackPlan}
-                    disabled={!profileName || isGenerating}
-                    className="flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-500 px-6 py-2 text-white shadow-lg transition hover:scale-[1.01]"
-                  >
-                    <FontAwesomeIcon icon={faWandMagicSparkles} className="text-xs" />
-                    {isGenerating ? 'Summoning plan…' : 'View ATT&CK Plan'}
-                  </Button>
-                  {isGenerating && (
-                    <div className="w-full max-w-sm rounded-lg border border-blue-100 bg-white/80 p-4 text-left shadow">
-                      <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-blue-600">
-                        Crafting your attack plan
+                    </>
+                  ) : (
+                    <div className="flex flex-1 flex-col items-center justify-center gap-4 rounded-2xl border border-white/10 bg-gradient-to-br from-[#05122d] via-[#030a18] to-[#010409] p-8 text-center text-sm text-slate-100 shadow-inner shadow-black/70">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#020617] shadow-md shadow-black/60">
+                        <FontAwesomeIcon icon={faInbox} className="text-2xl text-emerald-400" />
                       </div>
-                      {renderSkeletonLines()}
+                      <div className="space-y-1">
+                        <p className="text-lg font-semibold text-slate-100">Ready for mission intel?</p>
+                        <p className="text-xs text-slate-300">
+                          Pull the latest ATT&CK brief or let AI craft one from scratch.
+                        </p>
+                      </div>
+                      <Button
+                        onClick={handleGenerateAttackPlan}
+                        disabled={!profileName || isGenerating}
+                        className="flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-500 px-6 py-2 text-white shadow-lg transition hover:scale-[1.01]"
+                      >
+                        <FontAwesomeIcon icon={faWandMagicSparkles} className="text-xs" />
+                        {isGenerating ? 'Summoning plan…' : 'View ATT&CK Plan'}
+                      </Button>
+                      {isGenerating && (
+                        <div className="w-full max-w-sm rounded-lg border border-emerald-400/40 bg-[#020617]/80 p-4 text-left shadow-lg shadow-emerald-500/30">
+                          <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-emerald-200">
+                            Crafting your attack plan
+                          </div>
+                          {renderSkeletonLines()}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
               )}
-            </div>
-          )}
-        </div>
+              </div>
+            </ScrollArea>
+          </TabsContent>
+
+          <TabsContent value="scope-suggestion" className="flex-1 overflow-hidden px-3 pb-4 mt-0">
+            <ScrollArea className="h-full w-full">
+              <div className="pr-4">
+                {!activeProfileId ? (
+                  <div className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">
+                    Select or create a profile to use scope suggestions.
+                  </div>
+                ) : (
+                  <ScopeSuggestion profileName={profileName} />
+                )}
+              </div>
+            </ScrollArea>
+          </TabsContent>
+        </Tabs>
       </DrawerContent>
     </Drawer>
   );

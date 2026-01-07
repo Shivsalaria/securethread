@@ -17,6 +17,15 @@ interface ToggleSubTechniquePayload extends ToggleTechniquePayload {
   subIndex: number;
 }
 
+interface ToggleTechniqueScopePayload {
+  tacticIndex: number;
+  techniqueIndex: number;
+}
+
+interface ToggleSubTechniqueScopePayload extends ToggleTechniqueScopePayload {
+  subIndex: number;
+}
+
 export interface MitreState {
   dataset: MitreDataset | null;
   originalDataset: MitreDataset | null;
@@ -114,6 +123,61 @@ const mitreSlice = createSlice({
       state.dataset = dataset;
       state.hasUnsavedChanges = true;
     },
+    toggleMitreTechniqueScope(state, action: PayloadAction<ToggleTechniqueScopePayload>) {
+      if (!state.dataset) {
+        return;
+      }
+
+      const dataset = deepClone(state.dataset);
+      const { tacticIndex, techniqueIndex } = action.payload;
+      const tactic = dataset.techniques[tacticIndex];
+      if (!tactic) return;
+
+      const technique = tactic.sub_tactics[techniqueIndex];
+      if (!technique) return;
+
+      const newInScope = !(technique.inScope ?? false);
+      technique.inScope = newInScope;
+      technique.sub_techniques = (technique.sub_techniques ?? []).map((sub) => ({
+        ...sub,
+        inScope: newInScope ? true : (sub.inScope ?? false),
+      }));
+
+      tactic.sub_tactics[techniqueIndex] = updateTechniqueProgress(technique);
+      dataset.techniques[tacticIndex] = updateTacticProgress(tactic);
+
+      state.dataset = dataset;
+      state.hasUnsavedChanges = true;
+    },
+    toggleMitreSubTechniqueScope(
+      state,
+      action: PayloadAction<ToggleSubTechniqueScopePayload>,
+    ) {
+      if (!state.dataset) {
+        return;
+      }
+
+      const dataset = deepClone(state.dataset);
+      const { tacticIndex, techniqueIndex, subIndex } = action.payload;
+      const tactic = dataset.techniques[tacticIndex];
+      if (!tactic) return;
+
+      const technique = tactic.sub_tactics[techniqueIndex];
+      if (!technique || !technique.sub_techniques?.length) return;
+
+      technique.sub_techniques = technique.sub_techniques.map((sub, index) =>
+        index === subIndex ? { ...sub, inScope: !(sub.inScope ?? false) } : sub,
+      );
+
+      const allInScope = technique.sub_techniques.every((sub) => sub.inScope ?? false);
+      technique.inScope = allInScope ? true : (technique.inScope ?? false);
+
+      tactic.sub_tactics[techniqueIndex] = updateTechniqueProgress(technique);
+      dataset.techniques[tacticIndex] = updateTacticProgress(tactic);
+
+      state.dataset = dataset;
+      state.hasUnsavedChanges = true;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -157,6 +221,8 @@ export const {
   setMitreDataset,
   toggleMitreTechnique,
   toggleMitreSubTechnique,
+  toggleMitreTechniqueScope,
+  toggleMitreSubTechniqueScope,
 } = mitreSlice.actions;
 
 export default mitreSlice.reducer;

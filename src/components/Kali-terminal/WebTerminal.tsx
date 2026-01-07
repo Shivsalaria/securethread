@@ -187,7 +187,7 @@ const WebTerminal: React.FC = () => {
     setShowFileSystem(!showFileSystem);
   }, [showFileSystem]);
 
-  const baseClasses = "group flex items-center gap-2 rounded-sm border border-emerald-400/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-white hover:bg-emerald-500/20 hover:text-blue-300";
+  const baseClasses = "group flex items-center gap-2 rounded-sm border border-white/5 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500/20 hover:text-blue-300";
 
   return (
     <div className="flex flex-col h-full w-full bg-gradient-to-b from-[#050b18] via-[#040814] to-[#010409] text-slate-100 border border-white/5 rounded-md shadow-[0_30px_120px_rgba(2,6,23,0.75)]">
@@ -201,7 +201,7 @@ const WebTerminal: React.FC = () => {
             className={baseClasses}
           >
             <Plus className="inline-block w-4 h-4 mr-1" />
-            NEW TERMINAL
+            New Terminal  
           </Button>
           <Button
             variant="outline"
@@ -209,7 +209,7 @@ const WebTerminal: React.FC = () => {
             className={baseClasses}
           >
             <List className="inline-block w-4 h-4 mr-1" />
-            AVAILABLE SESSION
+            Available Sessions
           </Button>
           <Button
             variant="outline"
@@ -217,7 +217,7 @@ const WebTerminal: React.FC = () => {
             className={baseClasses}
           >
             <FolderOpen className="inline-block w-4 h-4 mr-1" />
-            FILE SYSTEM
+            File System
           </Button>
         </div>
 

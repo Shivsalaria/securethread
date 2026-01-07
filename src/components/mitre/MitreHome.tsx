@@ -8,8 +8,9 @@ import React, {
 import Chart from 'chart.js/auto';
 import MitreControls from './MitreControls';
 import MitreCharts from './MitreCharts';
-import MitreOverallProgress from './MitreOverallProgress';
+// import MitreOverallProgress from './MitreOverallProgress';
 import MitreTacticsGrid from './MitreTacticsGrid';
+import MitreTacticsGridScope from './MitreTacticsGridScope';
 import { MitreProfile, StatusState, StatusType } from './types';
 import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
 import {
@@ -22,8 +23,12 @@ import {
   restoreMitreFromOriginal,
   toggleMitreSubTechnique,
   toggleMitreTechnique,
+  toggleMitreTechniqueScope,
+  toggleMitreSubTechniqueScope,
 } from '@/redux/slices/MitreSlice';
 import { setActiveProfile } from '@/redux/slices/profileSlice';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useToast } from '@/components/ui/use-toast';
 
 const statusIcons: Record<StatusType, string> = {
   success: '✓',
@@ -43,6 +48,7 @@ const statusClasses: Record<StatusType, string> = {
 
 const MitreHome: React.FC = () => {
   const dispatch = useAppDispatch();
+  const { toast } = useToast();
   const { dataset, loading, saving, hasUnsavedChanges, error } = useAppSelector(
     (state) => state.mitre,
   );
@@ -63,14 +69,13 @@ const MitreHome: React.FC = () => {
   const [expandedTechniques, setExpandedTechniques] = useState<
     Record<string, boolean>
   >({});
+  const [activeTab, setActiveTab] = useState<string>('kill-chain');
 
   const tacticsCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const coverageCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const topTacticsCanvasRef = useRef<HTMLCanvasElement | null>(null);
-
   const tacticsChartRef = useRef<Chart | null>(null);
   const coverageChartRef = useRef<Chart | null>(null);
-  const topTacticsChartRef = useRef<Chart | null>(null);
   const autoSelectedProfileRef = useRef(false);
 
   const availableProfiles = useMemo<MitreProfile[]>(
@@ -148,7 +153,7 @@ const MitreHome: React.FC = () => {
       return;
     }
     dispatch(restoreMitreFromOriginal());
-    await dispatch(fetchMitreMatrix(currentProfile));
+    await dispatch(fetchMitreMatrix({ profileName: currentProfile }));
     setStatus({ message: 'Reset complete', type: 'success' });
   }, [currentProfile, dispatch]);
 
@@ -157,7 +162,7 @@ const MitreHome: React.FC = () => {
       window.alert('Please select a profile first');
       return;
     }
-    await dispatch(fetchMitreMatrix(currentProfile));
+    await dispatch(fetchMitreMatrix({ profileName: currentProfile }));
     setStatus({ message: 'Data refreshed', type: 'success' });
   }, [currentProfile, dispatch]);
 
@@ -210,6 +215,108 @@ const MitreHome: React.FC = () => {
     [dispatch],
   );
 
+  const handleTechniqueScopeToggle = useCallback(
+    async (tacticIndex: number, techniqueIndex: number) => {
+      if (!dataset || !currentProfile) return;
+      
+      const tactic = dataset.techniques[tacticIndex];
+      if (!tactic) return;
+      
+      const technique = tactic.sub_tactics[techniqueIndex];
+      if (!technique) return;
+      
+      const currentInScope = technique.inScope ?? false;
+      const techniqueName = technique.technique_name;
+      
+      // Dispatch the toggle action
+      dispatch(toggleMitreTechniqueScope({ tacticIndex, techniqueIndex }));
+      
+      // Create updated dataset for API call
+      const updatedDataset = JSON.parse(JSON.stringify(dataset));
+      const updatedTactic = updatedDataset.techniques[tacticIndex];
+      const updatedTechnique = updatedTactic.sub_tactics[techniqueIndex];
+      const newInScope = !currentInScope;
+      
+      updatedTechnique.inScope = newInScope;
+      updatedTechnique.sub_techniques = (updatedTechnique.sub_techniques ?? []).map((sub: any) => ({
+        ...sub,
+        inScope: newInScope ? true : (sub.inScope ?? false),
+      }));
+      
+      // Save to API
+      try {
+        await dispatch(
+          persistMitreMatrix({ profileName: currentProfile, dataset: updatedDataset }),
+        ).unwrap();
+        
+        // Show toast only after successful API response (status 200)
+        toast({
+          title: currentInScope ? 'Removed from Scope' : 'Added to Scope',
+          description: `${techniqueName} ${currentInScope ? 'removed from' : 'added to'} project scope`,
+        });
+      } catch (error) {
+        toast({
+          title: 'Save failed',
+          description: 'Failed to save scope changes',
+          variant: 'destructive',
+        });
+      }
+    },
+    [dispatch, dataset, currentProfile, toast],
+  );
+
+  const handleSubTechniqueScopeToggle = useCallback(
+    async (tacticIndex: number, techniqueIndex: number, subIndex: number) => {
+      if (!dataset || !currentProfile) return;
+      
+      const tactic = dataset.techniques[tacticIndex];
+      if (!tactic) return;
+      
+      const technique = tactic.sub_tactics[techniqueIndex];
+      if (!technique || !technique.sub_techniques?.[subIndex]) return;
+      
+      const subTechnique = technique.sub_techniques[subIndex];
+      const currentInScope = subTechnique.inScope ?? false;
+      const subTechniqueName = subTechnique.subtechnique_name;
+      
+      // Dispatch the toggle action
+      dispatch(toggleMitreSubTechniqueScope({ tacticIndex, techniqueIndex, subIndex }));
+      
+      // Create updated dataset for API call
+      const updatedDataset = JSON.parse(JSON.stringify(dataset));
+      const updatedTactic = updatedDataset.techniques[tacticIndex];
+      const updatedTechnique = updatedTactic.sub_tactics[techniqueIndex];
+      const updatedSubTechnique = updatedTechnique.sub_techniques[subIndex];
+      const newInScope = !currentInScope;
+      
+      updatedSubTechnique.inScope = newInScope;
+      
+      // Update parent technique if all sub-techniques are in scope
+      const allInScope = updatedTechnique.sub_techniques.every((sub: any) => sub.inScope ?? false);
+      updatedTechnique.inScope = allInScope ? true : (updatedTechnique.inScope ?? false);
+      
+      // Save to API
+      try {
+        await dispatch(
+          persistMitreMatrix({ profileName: currentProfile, dataset: updatedDataset }),
+        ).unwrap();
+        
+        // Show toast only after successful API response (status 200)
+        toast({
+          title: currentInScope ? 'Removed from Scope' : 'Added to Scope',
+          description: `${subTechniqueName} ${currentInScope ? 'removed from' : 'added to'} project scope`,
+        });
+      } catch (error) {
+        toast({
+          title: 'Save failed',
+          description: 'Failed to save scope changes',
+          variant: 'destructive',
+        });
+      }
+    },
+    [dispatch, dataset, currentProfile, toast],
+  );
+
   const chartStats = useMemo(() => {
     if (!dataset) return null;
 
@@ -245,7 +352,6 @@ const MitreHome: React.FC = () => {
     });
 
     tacticProgress.sort((a, b) => b.progress - a.progress);
-    const top5 = tacticProgress.slice(0, 5);
 
     return {
       completedTactics,
@@ -255,7 +361,7 @@ const MitreHome: React.FC = () => {
       completedTechniques,
       totalSubtechniques,
       completedSubtechniques,
-      top5,
+      tacticsProgress: tacticProgress,
     };
   }, [dataset]);
 
@@ -284,6 +390,16 @@ const MitreHome: React.FC = () => {
     const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
     return { total, completed, progress };
   }, [dataset]);
+
+  const statsSummary = useMemo(
+    () => ({
+      totalTechniques: overallStats.total,
+      completedTechniques: overallStats.completed,
+      inProgressTechniques: chartStats?.inProgressTactics ?? 0,
+      coveragePercent: overallStats.progress,
+    }),
+    [chartStats?.inProgressTactics, overallStats.completed, overallStats.progress, overallStats.total],
+  );
 
   useEffect(() => {
     if (saving) {
@@ -338,7 +454,7 @@ const MitreHome: React.FC = () => {
     if (!hasCurrentProfile) {
       return;
     }
-    void dispatch(fetchMitreMatrix(currentProfile));
+    void dispatch(fetchMitreMatrix({ profileName: currentProfile }));
   }, [currentProfile, hasCurrentProfile, dispatch]);
 
   useEffect(() => {
@@ -353,6 +469,7 @@ const MitreHome: React.FC = () => {
     return () => clearInterval(interval);
   }, [handleSave]);
 
+  // Chart configuration with new colors/styles
   useEffect(() => {
     if (!tacticsCanvasRef.current) return;
     tacticsChartRef.current?.destroy();
@@ -364,16 +481,17 @@ const MitreHome: React.FC = () => {
           {
             data: [0, 0, 0],
             backgroundColor: [
-              'rgba(34, 197, 94, 0.8)',
-              'rgba(59, 130, 246, 0.8)',
-              'rgba(107, 114, 128, 0.8)',
+              '#4CAF50', // Green for Completed
+              '#FFC107', // Amber for In Progress
+              '#F44336', // Red for Not Started
             ],
             borderColor: [
-              'rgba(34, 197, 94, 1)',
-              'rgba(59, 130, 246, 1)',
-              'rgba(107, 114, 128, 1)',
+              'transparent',
+              'transparent',
+              'transparent',
             ],
-            borderWidth: 2,
+            borderWidth: 0,
+            hoverOffset: 4,
           },
         ],
       },
@@ -397,6 +515,7 @@ const MitreHome: React.FC = () => {
             borderWidth: 1,
           },
         },
+        cutout: '75%', // Thinner donut
       },
     });
     return () => {
@@ -415,16 +534,20 @@ const MitreHome: React.FC = () => {
           {
             label: 'Completed',
             data: [0, 0],
-            backgroundColor: 'rgba(34, 197, 94, 0.8)',
-            borderColor: 'rgba(34, 197, 94, 1)',
-            borderWidth: 2,
+            backgroundColor: '#4CAF50', // Green for Completed
+            borderColor: 'transparent',
+            borderRadius: 4, // Rounded bars
+            borderWidth: 0,
+            barPercentage: 0.6,
           },
           {
             label: 'Pending',
             data: [0, 0],
-            backgroundColor: 'rgba(107, 114, 128, 0.8)',
-            borderColor: 'rgba(107, 114, 128, 1)',
-            borderWidth: 2,
+            backgroundColor: '#F44336', // Red for Pending
+            borderColor: 'transparent',
+            borderRadius: 4,
+            borderWidth: 0,
+            barPercentage: 0.6,
           },
         ],
       },
@@ -452,11 +575,11 @@ const MitreHome: React.FC = () => {
           y: {
             beginAtZero: true,
             ticks: { color: '#9CA3AF' },
-            grid: { color: 'rgba(75, 85, 99, 0.3)' },
+            grid: { color: 'rgba(75, 85, 99, 0.1)' },
           },
           x: {
             ticks: { color: '#9CA3AF' },
-            grid: { color: 'rgba(75, 85, 99, 0.3)' },
+            grid: { color: 'rgba(75, 85, 99, 0.1)' },
           },
         },
       },
@@ -466,61 +589,6 @@ const MitreHome: React.FC = () => {
     };
   }, []);
 
-  useEffect(() => {
-    if (!topTacticsCanvasRef.current) return;
-    topTacticsChartRef.current?.destroy();
-    topTacticsChartRef.current = new Chart(topTacticsCanvasRef.current, {
-      type: 'bar',
-      data: {
-        labels: [],
-        datasets: [
-          {
-            label: 'Progress %',
-            data: [],
-            backgroundColor: 'rgba(59, 130, 246, 0.8)',
-            borderColor: 'rgba(59, 130, 246, 1)',
-            borderWidth: 2,
-          },
-        ],
-      },
-      options: {
-        indexAxis: 'y',
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: 'rgba(17, 24, 39, 0.95)',
-            titleColor: '#60A5FA',
-            bodyColor: '#E5E7EB',
-            borderColor: '#374151',
-            borderWidth: 1,
-            callbacks: {
-              label: (context) => `Progress: ${context.parsed.x}%`,
-            },
-          },
-        },
-        scales: {
-          x: {
-            beginAtZero: true,
-            max: 100,
-            ticks: { color: '#9CA3AF' },
-            grid: { color: 'rgba(75, 85, 99, 0.3)' },
-          },
-          y: {
-            ticks: {
-              color: '#9CA3AF',
-              font: { size: 10 },
-            },
-            grid: { display: false },
-          },
-        },
-      },
-    });
-    return () => {
-      topTacticsChartRef.current?.destroy();
-    };
-  }, []);
 
   useEffect(() => {
     if (!chartStats) return;
@@ -543,25 +611,11 @@ const MitreHome: React.FC = () => {
       ];
       coverageChartRef.current.update();
     }
-    if (topTacticsChartRef.current) {
-      topTacticsChartRef.current.data.labels = chartStats.top5.map((t) =>
-        t.name.length > 15 ? `${t.name.substring(0, 15)}...` : t.name,
-      );
-      topTacticsChartRef.current.data.datasets[0].data = chartStats.top5.map(
-        (t) => t.progress,
-      );
-      topTacticsChartRef.current.data.datasets[0].backgroundColor =
-        chartStats.top5.map((t) => {
-          if (t.progress === 100) return 'rgba(34, 197, 94, 0.8)';
-          if (t.progress > 50) return 'rgba(59, 130, 246, 0.8)';
-          return 'rgba(251, 191, 36, 0.8)';
-        });
-      topTacticsChartRef.current.update();
-    }
   }, [chartStats]);
+
   return (
-    <div className="bg-gray-900 text-gray-100 min-h-screen p-2">
-      <div className=" max-w-full overflow-x-hidden">
+    <div className="min-h-screen p-2 md:p-2 lg:p-2 text-slate-100 font-sans">
+      <div className=" overflow-x-hidden">
         <MitreControls
           profiles={availableProfiles}
           currentProfile={currentProfile}
@@ -574,25 +628,62 @@ const MitreHome: React.FC = () => {
           onReset={() => void handleReset()}
           onExport={handleExport}
           onRefresh={() => void handleRefresh()}
+          showActionButtons={activeTab === 'kill-chain'}
         />
 
         <MitreCharts
           tacticsCanvasRef={tacticsCanvasRef}
           coverageCanvasRef={coverageCanvasRef}
           topTacticsCanvasRef={topTacticsCanvasRef}
+          stats={statsSummary}
+          tacticsProgress={chartStats?.tacticsProgress ?? []}
         />
 
-        <MitreOverallProgress overallStats={overallStats} />
+        {/* <MitreOverallProgress overallStats={overallStats} /> */}
 
-        <MitreTacticsGrid
-          data={dataset}
-          expandedTactics={expandedTactics}
-          expandedTechniques={expandedTechniques}
-          onToggleTactic={toggleTacticExpansion}
-          onToggleTechniqueExpansion={toggleSubtechExpansion}
-          onToggleTechnique={handleTechniqueToggle}
-          onToggleSubTechnique={handleSubTechniqueToggle}
-        />
+        <div className="mt-6">
+          <Tabs defaultValue="kill-chain" value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsList className="bg-slate-800 text-slate-300 rounded-lg p-1">
+              <TabsTrigger
+                value="kill-chain"
+                className="data-[state=active]:bg-slate-900 data-[state=active]:text-slate-100 rounded-md"
+              >
+                Kill chain
+              </TabsTrigger>
+              <TabsTrigger
+                value="project-scope"
+                className="data-[state=active]:bg-slate-900 data-[state=active]:text-slate-100 rounded-md"
+              >
+                Project scope
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="kill-chain" className="mt-4">
+              <MitreTacticsGrid
+                data={dataset}
+                expandedTactics={expandedTactics}
+                expandedTechniques={expandedTechniques}
+                onToggleTactic={toggleTacticExpansion}
+                onToggleTechniqueExpansion={toggleSubtechExpansion}
+                onToggleTechnique={handleTechniqueToggle}
+                onToggleSubTechnique={handleSubTechniqueToggle}
+              />
+            </TabsContent>
+
+            <TabsContent value="project-scope" className="mt-4">
+              <MitreTacticsGridScope
+                data={dataset}
+                expandedTactics={expandedTactics}
+                expandedTechniques={expandedTechniques}
+                onToggleTactic={toggleTacticExpansion}
+                onToggleTechniqueExpansion={toggleSubtechExpansion}
+                onToggleTechnique={handleTechniqueScopeToggle}
+                onToggleSubTechnique={handleSubTechniqueScopeToggle}
+              />
+            </TabsContent>
+          </Tabs>
+        </div>
+
       </div>
     </div>
   );

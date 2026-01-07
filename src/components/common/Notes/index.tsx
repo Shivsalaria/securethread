@@ -10,7 +10,6 @@ import {
   DrawerContent,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import { Plus } from 'lucide-react';
 import { NotesHeader } from './NotesHeader.tsx';
 import { NoteForm } from './NoteForm.tsx';
 import { NotesList } from './NotesList.tsx';
@@ -189,17 +188,16 @@ export const Notes: React.FC = () => {
   };
 
   return (
-    <Drawer>
+    <Drawer modal={false}>
       <DrawerTrigger asChild>
         <Button
           variant="outline"
-          className={'group flex items-center gap-2 rounded-sm border border-emerald-400/40 bg-emerald-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-white hover:bg-emerald-500/20 hover:text-blue-300'}
+          className={'group flex items-center gap-2 rounded-sm border border-white/5 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500/20 hover:text-blue-300'}
         >
-          <Plus className="h-5 w-5 mr-2" />
-          Notes
+          Findings 
         </Button>
       </DrawerTrigger>
-      <DrawerContent className="sm:max-w-[640px] bg-[#020714] text-slate-100 border border-white/10 shadow-[0_35px_140px_rgba(1,5,16,0.85)]">
+      <DrawerContent overlay={false} className="sm:max-w-[640px] bg-[#1d1d26] text-slate-100 border border-white/10">
         <NotesHeader
           currentView={currentView}
           selectedSubProfileName={selectedSubProfileName}

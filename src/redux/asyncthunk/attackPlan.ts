@@ -23,9 +23,9 @@ export const fetchAttackPlan = createAsyncThunk(
 
 export const fetchExistingAttackPlan = createAsyncThunk(
   'attackPlan/fetchExisting',
-  async ({ profileId }: ExistingAttackPlanPayload, { rejectWithValue, fulfillWithValue }) => {
+  async ({ profileId, attackProfile = 'mitre-attack' }: ExistingAttackPlanPayload, { rejectWithValue, fulfillWithValue }) => {
     try {
-      const response = await attackPlanAction.fetchExistingAttackPlan(profileId);
+      const response = await attackPlanAction.fetchExistingAttackPlan(profileId, attackProfile);
       return fulfillWithValue(response.data);
     } catch (error: any) {
       const fallbackMessage = error?.response?.data?.message || 'Failed to load ATT&CK plan';

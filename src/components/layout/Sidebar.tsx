@@ -4,438 +4,409 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { library } from '@fortawesome/fontawesome-svg-core';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
-  faChartLine, faCode, faBug, faGhost, faSync, faLevelUpAlt, 
-  faShieldAlt, faDownload, faStickyNote, faIdCard, faFolderOpen, 
+  faChartLine, faCode, faBug, faGhost, faSync, faLevelUpAlt,
+  faShieldAlt, faDownload, faStickyNote, faIdCard, faFolderOpen,
   faServer, faFileExport, faSearch, faUserNinja, faChevronDown,
   faEye, faTools, faShieldVirus, faLock, faLockOpen, faSatelliteDish,
   faNetworkWired, faDatabase, faSitemap, faUserSecret, faExchangeAlt,
   faCloudDownloadAlt, faArrowsAltH, faWrench, faRunning, faChevronRight,
-  faChevronLeft, faBars
+  faChevronLeft, faBars, faSignOutAlt, faCog, faHome
 } from '@fortawesome/free-solid-svg-icons';
 import { frameworkData } from '../layout/Routes';
 import logo from '../../assets/Sandbox-logo-2.png';
 
+// Initialize FontAwesome library
 library.add(
   faChartLine, faCode, faBug, faGhost, faSync, faLevelUpAlt,
   faShieldAlt, faDownload, faStickyNote, faIdCard, faFolderOpen,
   faServer, faFileExport, faSearch, faUserNinja, faChevronDown, faChevronRight, faChevronLeft,
   faEye, faTools, faShieldVirus, faLock, faLockOpen, faSatelliteDish,
   faNetworkWired, faDatabase, faSitemap, faUserSecret, faExchangeAlt,
-  faCloudDownloadAlt, faArrowsAltH, faWrench, faRunning, faBars
+  faCloudDownloadAlt, faArrowsAltH, faWrench, faRunning, faBars, faSignOutAlt, faCog, faHome
 );
 
-interface ExpandedCategories {
+interface ExpandedStates {
   [key: string]: boolean;
 }
 
-interface ExpandedTechniques {
-  [key: string]: boolean;
+// Props interface
+interface SidebarProps {
+  isPinned: boolean;
 }
 
-const SIDEBAR_PIN_KEY = 'sidebarPinned';
-
-const RedTeamFramework = () => {
+const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [isPinned, setIsPinned] = useState<boolean>(() => {
-    const saved = localStorage.getItem(SIDEBAR_PIN_KEY);
-    return saved === 'true';
-  });
-  const [isHovered, setIsHovered] = useState<boolean>(() => {
-    const saved = localStorage.getItem(SIDEBAR_PIN_KEY);
-    return saved === 'true';
-  });
-  const [expandedCategories, setExpandedCategories] = useState<ExpandedCategories>(() => {
-    const initialState: ExpandedCategories = {};
-    frameworkData.forEach(cat => {
-      initialState[cat.id] = false;
-      // Also initialize nested categories
-      if (cat.categories) {
-        cat.categories.forEach(nestedCat => {
-          initialState[nestedCat.id] = false;
-        });
-      }
-    });
-    return initialState;
-  });
-  const [expandedTechniques, setExpandedTechniques] = useState<ExpandedTechniques>({});
 
-  const getActiveCategoryFromPath = () => {
+  // State for the layout
+  const [activeCategory, setActiveCategory] = useState<string>('');
+  // Internal hover state only
+  const [isPanelHovered, setIsPanelHovered] = useState(false);
+
+  // State for accordion items in the panel
+  const [expandedItems, setExpandedItems] = useState<ExpandedStates>({});
+
+  // Determine active category based on current path
+  useEffect(() => {
     const pathParts = location.pathname.split('/').filter(Boolean);
-    if (pathParts.length > 0) {
-      return pathParts[0];
+
+    // Default to Dashboard if root
+    if (pathParts.length === 0) {
+      setActiveCategory('dashboard');
+      return;
     }
-    return null;
-  };
 
-  // Save pinned state to localStorage whenever it changes
-  useEffect(() => {
-    localStorage.setItem(SIDEBAR_PIN_KEY, isPinned.toString());
-  }, [isPinned]);
+    const currentRoot = pathParts[0]; // e.g., 'reconnaissance' or 'dashboard'
 
-  useEffect(() => {
-    const activeCategory = getActiveCategoryFromPath();
-    if (activeCategory) {
-      setExpandedCategories(prev => {
-        const newState = { ...prev };
-        
-        // Check if active category is a nested category
-        const parentCategory = frameworkData.find(cat => 
-          cat.categories && cat.categories.some(nested => nested.id === activeCategory)
-        );
-        
-        // Only collapse top-level categories, keep nested categories as they are
-        frameworkData.forEach(cat => {
-          if (!cat.categories) {
-            // Only collapse top-level categories
-            newState[cat.id] = false;
+    // Find which main category this path belongs to
+    const matchedCategory = frameworkData.find(cat => {
+      // Direct match (e.g. id="dashboard")
+      if (cat.id === currentRoot) return true;
+
+      // Nested match (e.g. cat="mitreAttack" contains sub="reconnaissance")
+      if (cat.categories) {
+        return cat.categories.some(sub => sub.id === currentRoot);
+      }
+      return false;
+    });
+
+    if (matchedCategory) {
+      setActiveCategory(matchedCategory.id);
+
+      // Auto-expand logic for nested items
+      if (matchedCategory.categories) {
+        matchedCategory.categories.forEach(sub => {
+          // If we are in this sub-category (like 'reconnaissance')
+          if (sub.id === currentRoot) {
+            setExpandedItems(prev => ({ ...prev, [sub.id]: true }));
+
+            // Check for technique (level 2)
+            if (pathParts.length > 1) {
+              const techniqueSlug = pathParts[1];
+              const tech = sub.techniques.find(t =>
+                encodeURIComponent(t.name.toLowerCase().replace(/\s+/g, '-')) === techniqueSlug
+              );
+
+              if (tech) {
+                const techKey = `${sub.id}-${tech.name}`;
+                // If it has subtechniques, expand it
+                if (tech.subtechniques && tech.subtechniques.length > 0) {
+                  setExpandedItems(prev => ({ ...prev, [techKey]: true }));
+                }
+              }
+            }
           }
         });
-        
-        // Open the active category
-        newState[activeCategory] = true;
-        
-        // If it's a nested category, also open its parent
-        if (parentCategory) {
-          newState[parentCategory.id] = true;
-        }
-        
-        return newState;
-      });
+      }
     }
   }, [location.pathname]);
 
-  const toggleCategory = (category: string, isNested: boolean = false) => {
-    setExpandedCategories(prev => {
-      const newState = { ...prev };
-      // Only collapse all top-level categories if it's a top-level category, not nested
-      if (!isNested) {
-        frameworkData.forEach(cat => {
-          // Only collapse top-level categories, not nested ones
-          if (!cat.categories) {
-            newState[cat.id] = false;
-          }
-        });
+  const handleRailItemClick = (categoryId: string) => {
+    setActiveCategory(categoryId);
+    if (!isPinned) {
+      setIsPanelHovered(true);
+    }
+
+    // Find the category data
+    const categoryData = frameworkData.find(c => c.id === categoryId);
+
+    if (categoryData) {
+      // If category has techniques (like Dashboard), navigate to first technique
+      if (categoryData.techniques && categoryData.techniques.length > 0) {
+        const firstTech = categoryData.techniques[0];
+        const firstTechPath = `/${categoryId}/${encodeURIComponent(firstTech.name.toLowerCase().replace(/\s+/g, '-'))}`;
+        navigate(firstTechPath);
       }
-      // Toggle the clicked category
-      newState[category] = !prev[category];
-      return newState;
-    });
+      // If category has nested categories (like MITRE ATT&CK), navigate to first category
+      else if (categoryData.categories && categoryData.categories.length > 0) {
+        const firstSubCat = categoryData.categories[0];
+
+        // Expand the first sub-category
+        setExpandedItems(prev => ({ ...prev, [firstSubCat.id]: true }));
+
+        // If first sub-category has techniques, navigate to first technique
+        if (firstSubCat.techniques && firstSubCat.techniques.length > 0) {
+          const firstTech = firstSubCat.techniques[0];
+          const firstTechPath = `/${firstSubCat.id}/${encodeURIComponent(firstTech.name.toLowerCase().replace(/\s+/g, '-'))}`;
+          navigate(firstTechPath);
+        } else {
+          // Otherwise navigate to the sub-category itself
+          navigate(`/${firstSubCat.id}`);
+        }
+      }
+    }
   };
-  
-  const toggleTechnique = (categoryId: string, techniqueIndex: number) => {
-    const techniqueKey = `${categoryId}-${techniqueIndex}`;
-    setExpandedTechniques(prev => ({
+
+  const toggleAccordion = (id: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    setExpandedItems(prev => ({
       ...prev,
-      [techniqueKey]: !prev[techniqueKey]
+      [id]: !prev[id]
     }));
   };
 
-  const handleTechniqueClick = (categoryId: string, techniqueName: string) => {
-    const path = `/${categoryId}/${encodeURIComponent(techniqueName.toLowerCase().replace(/\s+/g, '-'))}`;
-    navigate(path);
-  };
+  const isPanelVisible = isPinned || isPanelHovered;
 
-  const handleSubTechniqueClick = (categoryId: string, techniqueName: string, subtechniqueName: string) => {
-    const path = `/${categoryId}/${encodeURIComponent(techniqueName.toLowerCase().replace(/\s+/g, '-'))}/${encodeURIComponent(subtechniqueName.toLowerCase().replace(/\s+/g, '-'))}`;
-    navigate(path);
-  };
-
-  const isActiveTab = (categoryId: string, techniqueName: string, subtechniqueName?: string) => {
-    const currentPath = location.pathname;
-    const techniquePath = `/${categoryId}/${encodeURIComponent(techniqueName.toLowerCase().replace(/\s+/g, '-'))}`;
-    
-    if (subtechniqueName) {
-      const subtechniquePath = `${techniquePath}/${encodeURIComponent(subtechniqueName.toLowerCase().replace(/\s+/g, '-'))}`;
-      return currentPath === subtechniquePath;
-    }
-    
-    return currentPath === techniquePath;
-  };
-
-  const isExpanded = isPinned || isHovered;
+  // Helper to get active category data
+  const currentCategoryData = frameworkData.find(c => c.id === activeCategory);
 
   return (
-    <div className={`relative h-screen ${isPinned ? 'w-[320px]' : 'w-[100px]'}`}>
-      <div 
-        className={`bg-slate-900 b text-white flex flex-col h-screen transition-all duration-300 ${
-          isPinned 
-            ? 'relative w-full' 
-            : `absolute inset-y-0 left-0 z-40 ${isExpanded ? 'w-[320px]' : 'w-[100px]'}`
-        }`}
-        onMouseEnter={() => !isPinned && setIsHovered(true)}
-        onMouseLeave={() => !isPinned && setIsHovered(false)}
+    <div className="flex h-screen bg-[#1d1d26]" onMouseLeave={() => !isPinned && setIsPanelHovered(false)}>
+
+      {/* 1. Navigation Rail (Fixed Left) */}
+      <div
+        className="w-[80px] bg-[#1d1d26] flex flex-col items-center py-6 z-30 border-r border-slate-800 flex-shrink-0 h-full relative"
+        onMouseEnter={() => !isPinned && setIsPanelHovered(true)}
       >
-      {/* Hamburger Menu Button - Only show when expanded */}
-      {isExpanded && (
-        <button
-          onClick={() => {
-            setIsPinned(!isPinned);
-            if (!isPinned) {
-              setIsHovered(true);
-            }
-          }}
-          className={`absolute top-4 right-2 z-50 p-2 rounded-md transition-all duration-200 ${
-            isPinned 
-              ? ' hover:bg-blue-700 text-white' 
-              : 'hover:bg-slate-700 text-slate-300'
-          }`}
-          title={isPinned ? "Unpin Sidebar" : "Pin Sidebar"}
-        >
-          <FontAwesomeIcon 
-            icon={isPinned ? faChevronLeft : faBars} 
-            className="text-base"
-          />
-        </button>
-      )}
+        {/* Logo */}
+        <div className="w-16 h-16 mb-8 rounded-md flex items-center justify-center p-2 shadow-lg shadow-indigo-900/20 cursor-pointer transition-transform hover:scale-105"
+          onClick={() => navigate('/')}>
+          <img src={logo} alt="RTF" className="w-full h-full object-contain filter brightness-200" />
+        </div>
 
-      <Link to="/">
-        <div className={`flex items-center p-1 mt-2 mb-2  border-slate-700 ${isExpanded ? 'ml-5' : 'justify-center'}`}>
-          <div className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-lg ${isExpanded ? 'mr-3' : ''}`}>
-            <img src={logo} alt="logo" className="w-full h-full object-contain" />
+        {/* Rail Icons */}
+        <ScrollArea className="flex-1 w-full flex flex-col items-center gap-6 overflow-visible px-2 no-scrollbar">
+          <div className="flex flex-col gap-4 items-center w-full pb-4">
+            {frameworkData.map((cat) => {
+              const isActive = activeCategory === cat.id;
+              return (
+                <div key={cat.id} className="group relative w-full flex justify-center">
+                  <button
+                    onClick={() => handleRailItemClick(cat.id)}
+                    className={`w-12 h-12 rounded-md flex items-center justify-center transition-all duration-300 relative
+                      ${isActive
+                        ? 'bg-indigo-600/10 text-indigo-400 shadow-[0_0_15px_rgba(99,102,241,0.15)] ring-1 ring-indigo-500/20'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                      }`}
+                  >
+                    <FontAwesomeIcon icon={cat.icon} size="lg" className="transition-transform group-hover:scale-110" />
+
+                    {/* Active Bar Indicator */}
+                    {isActive && (
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-indigo-500 rounded-r-full" />
+                    )}
+                  </button>
+
+                  {/* Tooltip */}
+                  {!isPanelVisible && (
+                    <div className="absolute left-16 top-1/2 -translate-y-1/2 bg-slate-900 text-white text-xs font-semibold py-1.5 px-3 rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50 shadow-xl border border-slate-700">
+                      {cat.title}
+                      <div className="absolute top-1/2 -left-1 -translate-y-1/2 border-r-4 border-r-slate-900 border-y-4 border-y-transparent h-0 w-0"></div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
-          {isExpanded && <h1 className="text-lg font-bold w-32">RED TEAM FRAMEWORK</h1>}
-        </div>  
-      </Link>
+        </ScrollArea>
 
-      <div className="p-4 border-b border-slate-700">
-        {isExpanded && (
-          <button 
-            className="w-full bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium py-2 px-4 rounded-lg transition-colors"
-            onClick={() => {
-              const allExpanded = Object.values(expandedCategories).every(v => v);
-              const newState = !allExpanded;
-              const newExpandedState: ExpandedCategories = {};
-              frameworkData.forEach(cat => {
-                newExpandedState[cat.id] = newState;
-              });
-              setExpandedCategories(newExpandedState);
-            }}
+        {/* Bottom Actions */}
+        <div className="mt-auto flex flex-col gap-4 items-center w-full pt-6 border-slate-800 pb-6">
+          <button
+            className="w-10 h-10 rounded-lg text-slate-500 hover:text-white hover:bg-slate-800 flex items-center justify-center transition-colors"
+            title="Settings"
           >
-            {Object.values(expandedCategories).every(v => v) ? "Collapse All" : "Expand All"}
+            <FontAwesomeIcon icon={faCog} />
           </button>
-        )}
+        </div>
+        <div className="mt-auto flex flex-col gap-4 items-center w-full pt-2 border-slate-800 pb-6">
+          <button
+            className="w-10 h-10 rounded-lg text-slate-500 hover:text-white hover:bg-slate-800 flex items-center justify-center transition-colors"
+            title="Logout"
+          >
+            <FontAwesomeIcon icon={faSignOutAlt} />
+          </button>
+        </div>
       </div>
 
-      <ScrollArea className="flex-1">
-        <div className={`p-4 space-y-4 ${!isExpanded ? 'flex flex-col items-center' : ''}`}>
-          {frameworkData.map((category) => (
-            <div key={category.id} className={`bg-slate-800 rounded-lg overflow-hidden border border-slate-700 ${!isExpanded ? 'w-16 mx-auto' : ''}`}>
-              <div 
-                className={`flex items-center p-3 cursor-pointer hover:bg-slate-700 transition-colors ${!isExpanded ? 'justify-center' : ''}`}
-                onClick={() => toggleCategory(category.id)}
-              >
-                <div className={`flex items-center justify-center mr-3 ${!isExpanded ? 'w-8 text-md ml-3' : 'w-4 h-4 text-base'}`}>
-                  <FontAwesomeIcon icon={category.icon} className={`text-slate-300 ${!isExpanded ? 'text-lg' : 'text-base'}`} />
-                </div>
-                {isExpanded && (
-                  <>
-                    <h2 className="text-sm font-semibold">{category.title}</h2>
-                    <span className="ml-2 text-xs text-slate-400">
-                      ({category.categories ? category.categories.length : category.techniques.length})
-                    </span>
-                    <FontAwesomeIcon 
-                      icon={faChevronDown} 
-                      className={`ml-auto transition-transform ${expandedCategories[category.id] ? "rotate-180" : ""}`} 
-                    />
-                  </>
-                )}
-              </div>
-              
-              {isExpanded && expandedCategories[category.id] && (
-                <div className="px-0.5 pb-4 bg-slate-800">
-                  {category.categories ? (
-                    // Render nested categories
-                    <div className="space-y-2">
-                      {category.categories.map((nestedCategory) => (
-                        <div key={nestedCategory.id} className="bg-slate-700 rounded-lg overflow-hidden border border-slate-600">
-                          <div 
-                            className="flex items-center p-3 cursor-pointer hover:bg-slate-600 transition-colors"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleCategory(nestedCategory.id, true);
-                            }}
-                          >
-                            <div className="flex items-center justify-center mr-3 w-4 h-4 text-base">
-                              <FontAwesomeIcon icon={nestedCategory.icon} className="text-slate-300 text-base" />
-                            </div>
-                            <h3 className="text-sm font-semibold">{nestedCategory.title}</h3>
-                            <span className="ml-2 text-xs text-slate-400">({nestedCategory.techniques.length})</span>
-                            <FontAwesomeIcon 
-                              icon={faChevronDown} 
-                              className={`ml-auto transition-transform ${expandedCategories[nestedCategory.id] ? "rotate-180" : ""}`} 
-                            />
+      {/* 2. Detail Panel (Expandable) */}
+      <div
+        className={`bg-[#1d1d26] border-r border-slate-700/50 flex flex-col transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] relative overflow-hidden h-full
+          ${isPanelVisible ? 'w-[280px] opacity-100 translate-x-0' : 'w-0 opacity-0 -translate-x-4'}
+        `}
+        onMouseEnter={() => setIsPanelHovered(true)}
+      >
+        <div className="flex flex-col h-full w-[280px]">
+
+          {/* Panel Header */}
+          <div className="p-2 flex flex-col justify-center px-6  border-slate-700/50 flex-shrink-0 bg-slate-800/20">
+            <span className="text-xs font-bold text-indigo-400 tracking-wider uppercase mb-1">
+              {currentCategoryData?.title ? 'Menu' : 'RTF'}
+            </span>
+            <h2 className="text-xl font-bold text-white tracking-tight truncate">
+              {currentCategoryData?.title || 'Select Category'}
+            </h2>
+          </div>
+
+          {/* Panel Content (Scrollable) */}
+          <ScrollArea className="flex-1">
+            <div className="p-4 space-y-3">
+              {currentCategoryData?.categories ? (
+                // Case 1: Nested Categories (e.g. MITRE ATT&CK -> Tactics list)
+                <>
+                  {currentCategoryData.categories.map((subCat) => {
+                    const isCatExpanded = expandedItems[subCat.id];
+
+                    return (
+                      <div key={subCat.id} className="rounded-lg bg-slate-800/30 overflow-hidden border border-slate-700/30 transition-all duration-200">
+                        <button
+                          onClick={(e) => toggleAccordion(subCat.id, e)}
+                          className={`w-full flex items-center justify-between p-3 text-sm font-semibold transition-colors text-left
+                         ${isCatExpanded ? 'text-white bg-slate-700/40' : 'text-slate-300 hover:bg-slate-700/30'}`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <FontAwesomeIcon icon={subCat.icon} className={`w-4 transition-colors ${isCatExpanded ? 'text-indigo-400' : 'text-slate-500'}`} />
+                            <span className="truncate">{subCat.title}</span>
                           </div>
-                          
-                          {expandedCategories[nestedCategory.id] && (
-                            <div className="px-4 pb-4 bg-slate-700">
-                              <ul className="space-y-2">
-                                {nestedCategory.techniques.map((technique, techniqueIndex) => {
-                                  const techniqueKey = `${nestedCategory.id}-${techniqueIndex}`;
-                                  const isTechniqueExpanded = expandedTechniques[techniqueKey] === true;
-                                  const isActive = isActiveTab(nestedCategory.id, technique.name);
-                                  
-                                  return (
-                                    <li key={techniqueIndex} className="mb-2">
-                                      <div 
-                                        className={`flex items-center py-2 px-3 text-base font-medium
-                                          hover:bg-slate-600 hover:text-white rounded-md cursor-pointer transition-colors
-                                          ${isActive ? 'bg-slate-600 text-white' : 'text-slate-300'}`}
-                                        onClick={() => {
-                                          if (technique.subtechniques && technique.subtechniques.length > 0) {
-                                            toggleTechnique(nestedCategory.id, techniqueIndex);
-                                          } else {
-                                            handleTechniqueClick(nestedCategory.id, technique.name);
-                                          }
-                                        }}
-                                      >
-                                        <div className="w-6 flex justify-center mr-2">
-                                          {technique.subtechniques && technique.subtechniques.length > 0 ? (
-                                            <FontAwesomeIcon 
-                                              icon={isTechniqueExpanded ? faChevronDown : faChevronRight} 
-                                              className="text-xs text-slate-400" 
-                                            />
-                                          ) : (
-                                            <FontAwesomeIcon 
-                                              icon={technique.icon} 
-                                              className="text-xs text-slate-400" 
-                                            />
-                                          )}
-                                        </div>
-                                        <span>{technique.name}</span>
-                                        {technique.subtechniques && technique.subtechniques.length > 0 && (
-                                          <span className="ml-2 text-xs text-slate-400">({technique.subtechniques.length})</span>
+                          <FontAwesomeIcon
+                            icon={faChevronDown}
+                            className={`text-slate-500 text-xs transition-transform duration-300 ${isCatExpanded ? 'rotate-180' : ''}`}
+                          />
+                        </button>
+
+                        {/* Techniques List (Level 2) - Animated container */}
+                        <div
+                          className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${isCatExpanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+                        >
+                          <div className="overflow-hidden">
+                            <div className="px-2 pb-2 pt-1 space-y-1 bg-black/10">
+
+                              {/* Loop through Techniques */}
+                              {subCat.techniques.map((tech, idx) => {
+                                const hasSubtechniques = tech.subtechniques && tech.subtechniques.length > 0;
+                                const techKey = `${subCat.id}-${tech.name}`;
+                                const isTechExpanded = expandedItems[techKey];
+
+                                // Helper path builder
+                                const buildTechPath = () => `/${subCat.id}/${encodeURIComponent(tech.name.toLowerCase().replace(/\s+/g, '-'))}`;
+
+                                return (
+                                  <div key={`${subCat.id}-${idx}`}>
+                                    {hasSubtechniques ? (
+                                      // Technique WITH Sub-techniques (Nested Accordion)
+                                      <div className="mt-1">
+                                        <button
+                                          onClick={(e) => toggleAccordion(techKey, e)}
+                                          className={`w-full flex items-center justify-between py-2 px-3 pl-8 rounded-md text-xs font-medium transition-colors text-left
+                                        ${isTechExpanded ? 'text-indigo-300 bg-white/5' : 'text-slate-400 hover:text-white hover:bg-white/5'}
+                                      `}
+                                        >
+                                          <div className="flex items-center gap-2 truncate">
+                                            <div className="w-1 h-1 rounded-full bg-current opacity-50" />
+                                            <span className="truncate">{tech.name}</span>
+                                          </div>
+                                          <FontAwesomeIcon
+                                            icon={faChevronDown}
+                                            className={`text-[10px] opacity-70 transition-transform duration-200 ${isTechExpanded ? 'rotate-180' : ''}`}
+                                          />
+                                        </button>
+
+                                        {/* Sub-techniques List (Level 3) */}
+                                        {isTechExpanded && (
+                                          <div className="pl-6 mt-1 space-y-0.5 border-l border-slate-700/30 ml-9 my-1">
+                                            {tech.subtechniques?.map((subTech, subIdx) => {
+                                              const subTechPath = `${buildTechPath()}/${encodeURIComponent(subTech.name.toLowerCase().replace(/\s+/g, '-'))}`;
+                                              const isSubActive = location.pathname === subTechPath;
+
+                                              return (
+                                                <Link
+                                                  key={subIdx}
+                                                  to={subTechPath}
+                                                  className={`block py-1.5 px-3 rounded text-[11px] font-medium transition-colors truncate
+                                                ${isSubActive
+                                                      ? 'text-white bg-indigo-500/20 border-l-2 border-indigo-500 -ml-[1px]'
+                                                      : 'text-slate-500 hover:text-indigo-300 hover:bg-white/5'
+                                                    }
+                                              `}
+                                                >
+                                                  {subTech.name}
+                                                </Link>
+                                              );
+                                            })}
+                                          </div>
                                         )}
                                       </div>
-                                      
-                                      {isTechniqueExpanded && technique.subtechniques && technique.subtechniques.length > 0 && (
-                                        <ul className="ml-6 mt-2 space-y-1">
-                                          {technique.subtechniques.map((subtech, subtechIndex) => {
-                                            const isSubActive = isActiveTab(nestedCategory.id, technique.name, subtech.name);
-                                            return (
-                                              <li 
-                                                key={subtechIndex}
-                                                className={`py-1.5 px-3 text-[0.95rem] hover:bg-slate-600 
-                                                  hover:text-white rounded-md cursor-pointer transition-colors
-                                                  ${isSubActive ? 'bg-slate-600 text-white' : 'text-slate-300'}`}
-                                                onClick={() => handleSubTechniqueClick(nestedCategory.id, technique.name, subtech.name)}
-                                              >
-                                                <div className="flex items-center">
-                                                  <div className="w-4 flex justify-center mr-2">
-                                                    <FontAwesomeIcon 
-                                                      icon={subtech.icon} 
-                                                      className="text-xs text-slate-400" 
-                                                    />
-                                                  </div>
-                                                  <span>{subtech.name}</span>
-                                                </div>
-                                              </li>
-                                            );
-                                          })}
-                                        </ul>
-                                      )}
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    // Render techniques (original behavior)
-                    <ul className="space-y-2">
-                      {category.techniques.map((technique, techniqueIndex) => {
-                      const techniqueKey = `${category.id}-${techniqueIndex}`;
-                      const isTechniqueExpanded = expandedTechniques[techniqueKey] === true;
-                      const isActive = isActiveTab(category.id, technique.name);
-                      
-                      return (
-                        <li key={techniqueIndex} className="mb-2">
-                          <div 
-                            className={`flex items-center py-2 px-3 text-base font-medium
-                              hover:bg-slate-700 hover:text-white rounded-md cursor-pointer transition-colors
-                              ${isActive ? 'bg-slate-700 text-white' : 'text-slate-300'}`}
-                            onClick={() => {
-                              if (technique.subtechniques && technique.subtechniques.length > 0) {
-                                toggleTechnique(category.id, techniqueIndex);
-                              } else {
-                                handleTechniqueClick(category.id, technique.name);
-                              }
-                            }}
-                          >
-                            <div className="w-6 flex justify-center mr-2">
-                              {technique.subtechniques && technique.subtechniques.length > 0 ? (
-                                <FontAwesomeIcon 
-                                  icon={isTechniqueExpanded ? faChevronDown : faChevronRight} 
-                                  className="text-xs text-slate-400" 
-                                />
-                              ) : (
-                                <FontAwesomeIcon 
-                                  icon={technique.icon} 
-                                  className="text-xs text-slate-400" 
-                                />
-                              )}
-                            </div>
-                            <span>{technique.name}</span>
-                            {technique.subtechniques && technique.subtechniques.length > 0 && (
-                              <span className="ml-2 text-xs text-slate-400">({technique.subtechniques.length})</span>
-                            )}
-                          </div>
-                          
-                          {isTechniqueExpanded && technique.subtechniques && technique.subtechniques.length > 0 && (
-                            <ul className="ml-6 mt-2 space-y-1">
-                              {technique.subtechniques.map((subtech, subtechIndex) => {
-                                const isSubActive = isActiveTab(category.id, technique.name, subtech.name);
-                                return (
-                                  <li 
-                                    key={subtechIndex}
-                                    className={`py-1.5 px-3 text-[0.95rem] hover:bg-slate-700 
-                                      hover:text-white rounded-md cursor-pointer transition-colors
-                                      ${isSubActive ? 'bg-slate-700 text-white' : 'text-slate-300'}`}
-                                    onClick={() => handleSubTechniqueClick(category.id, technique.name, subtech.name)}
-                                  >
-                                    <div className="flex items-center">
-                                      <div className="w-4 flex justify-center mr-2">
-                                        <FontAwesomeIcon 
-                                          icon={subtech.icon} 
-                                          className="text-xs text-slate-400" 
-                                        />
-                                      </div>
-                                      <span>{subtech.name}</span>
-                                    </div>
-                                  </li>
+                                    ) : (
+                                      // Technique WITHOUT Sub-techniques (Direct Link)
+                                      <Link
+                                        to={buildTechPath()}
+                                        className={`block py-2 px-3 pl-8 rounded-md text-xs font-medium transition-all truncate
+                                      ${location.pathname === buildTechPath()
+                                            ? 'text-white bg-indigo-500/20 shadow-sm'
+                                            : 'text-slate-400 hover:text-white hover:bg-white/5'
+                                          }
+                                    `}
+                                      >
+                                        <div className="flex items-center gap-2">
+                                          <div className={`w-1 h-1 rounded-full ${location.pathname === buildTechPath() ? 'bg-indigo-400' : 'bg-slate-600'} transition-colors`} />
+                                          <span>{tech.name}</span>
+                                        </div>
+                                      </Link>
+                                    )}
+                                  </div>
                                 );
                               })}
-                            </ul>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                  )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </>
+              ) : (
+                // Case 2: Flat List (e.g. Dashboard, Teams)
+                <div className="space-y-1">
+                  {currentCategoryData?.techniques.map((tech, idx) => {
+                    const techPath = `/${activeCategory}/${encodeURIComponent(tech.name.toLowerCase().replace(/\s+/g, '-'))}`;
+                    const isActive = location.pathname === techPath;
+                    return (
+                      <div key={idx} className="group">
+                        <Link
+                          to={techPath}
+                          className={`flex items-center gap-3 p-2 rounded-md transition-all group-hover:shadow-lg group-hover:shadow-black/20
+                             ${isActive ? 'bg-indigo-500/20 shadow-md shadow-indigo-900/40 text-white' : 'text-slate-300 hover:text-white hover:bg-slate-800'}`}
+                        >
+                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors shadow-inner shadow-black/20
+                             ${isActive ? 'bg-white/20 text-white' : 'bg-slate-800 group-hover:bg-indigo-500 group-hover:text-white'}`}>
+                            <FontAwesomeIcon icon={tech.icon} className="text-sm" />
+                          </div>
+                          <span className="text-sm font-medium">{tech.name}</span>
+                        </Link>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Fallback */}
+              {(!currentCategoryData?.categories && (!currentCategoryData?.techniques || currentCategoryData.techniques.length === 0)) && (
+                <div className="flex flex-col items-center justify-center h-40 text-slate-500">
+                  <FontAwesomeIcon icon={faGhost} className="text-2xl mb-2 opacity-20" />
+                  <p className="text-sm font-medium">No items found</p>
+                  <p className="text-xs opacity-60">Category is empty</p>
                 </div>
               )}
             </div>
-          ))}
-        </div>
-      </ScrollArea>
+          </ScrollArea>
 
-      <div className={`p-4 border-t border-slate-700 flex items-center ${!isExpanded ? 'justify-center' : ''}`}>
-        <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center text-white font-medium text-sm">
-          S
+          {/* User Profile */}
+          {/* <div className="p-4 border-t border-slate-700/50 bg-slate-800/20">
+            <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer group">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold text-sm shadow-lg ring-2 ring-transparent group-hover:ring-indigo-500/50 transition-all">
+                S
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-white truncate">Shiv Salaria</p>
+                <p className="text-xs text-slate-400 truncate group-hover:text-indigo-300 transition-colors">Lead Security Analyst</p>
+              </div>
+              <FontAwesomeIcon icon={faSignOutAlt} className="text-slate-500 hover:text-red-400 transition-colors" />
+            </div>
+          </div> */}
         </div>
-        {isExpanded && (
-          <div className="ml-3">
-            <p className="text-sm font-medium">Shiv Salaria</p>
-            <p className="text-xs text-slate-400">Lead Security Analyst</p>
-          </div>
-        )}
       </div>
-      </div>
+
     </div>
   );
 };
 
-export default RedTeamFramework;
+export default RedTeamSidebar;

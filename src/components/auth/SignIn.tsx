@@ -4,11 +4,10 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import logo from '../../assets/Sandbox-logo-2.png';
 
 const SignIn: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
   const navigate = useNavigate();
-  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [status, setStatus] = useState<string>("");
@@ -25,7 +24,7 @@ const SignIn: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
     setStatus("");
     setStatusType("");
     setBusy(true);
-    if (!username.trim() || !password.trim()) {
+    if (!email.trim() || !password.trim()) {
       setTimeout(() => {
         setStatus("❌ ACCESS DENIED — Invalid credentials");
         setStatusType("fail");
@@ -36,7 +35,7 @@ const SignIn: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
     setStatusType("ok");
     setStatus("🔐 Authenticating...");
     setTimeout(() => {
-      setStatus(`✅ ACCESS GRANTED — Welcome, ${username.length>14 ? username.slice(0,14)+"…" : username}`);
+      setStatus(`✅ ACCESS GRANTED — Welcome, ${email.split('@')[0]}`);
       setStatusType("ok");
       setBusy(false);
       if(onSuccess) onSuccess();
@@ -44,150 +43,119 @@ const SignIn: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
     }, 700);
   };
 
+
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-b from-[#0E0F12] via-[#0A0B0E] to-[#050506] font-sans overflow-hidden">
-      {/* Grid background */}
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(224,59,59,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(224,59,59,0.03)_1px,transparent_1px)] bg-[size:80px_80px] [mask-image:radial-gradient(ellipse_100%_50%_at_50%_0%,#000_70%,transparent)]" />
-      
-      {/* Animated scanning line */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-red-600/30 to-transparent animate-scan" />
-      </div>
-      
-      {/* Animated particles */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute w-1 h-1 bg-red-600/40 rounded-full animate-float"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 5}s`,
-              animationDuration: `${3 + Math.random() * 4}s`,
-            }}
+    <div className="min-h-screen flex bg-[#2c2b37] font-sans">
+      {/* Left Side - Illustration */}
+      <div className="hidden lg:flex lg:w-[60%] relative overflow-hidden">
+        <div className="flex items-center justify-center h-full w-full p-8">
+          <img 
+            src="/signin.svg" 
+            alt="Sign In Illustration" 
+            className="w-full h-full object-contain max-w-xl"
           />
-        ))}
-      </div>
-      
-      {/* Glitch effect overlay */}
-      <div className="absolute inset-0 pointer-events-none opacity-0 hover:opacity-100 transition-opacity">
-        <div className="absolute inset-0 bg-[url('/glitch.svg')] opacity-5 animate-pulse" />
+        </div>
       </div>
 
-
-      <main className={`z-10 flex justify-center items-center w-full transition-all duration-1000 ${bootSequence ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
-        <Card className="w-full max-w-md p-8 md:p-10 bg-gradient-to-b from-slate-900/90 to-black/90 border border-red-900/30 rounded-3xl shadow-2xl relative group backdrop-blur-xl overflow-hidden pointer-events-auto" role="region" aria-label="Login card">
-          {/* Card glow effect */}
-          <div className="absolute inset-0 bg-gradient-to-br from-red-600/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-          
-          {/* Corner accent lines */}
-          <div className="absolute top-0 left-0 w-20 h-20 border-t-2 border-l-2 border-red-600/30 rounded-tl-3xl pointer-events-none" />
-          <div className="absolute bottom-0 right-0 w-20 h-20 border-b-2 border-r-2 border-red-600/30 rounded-br-3xl pointer-events-none" />
-          
-          {/* Header with enhanced branding */}
-          <div className="flex items-center gap-4 mb-6 ">
-            <div className="relative">
-              <div className="rounded-xl bg-gradient-to-br from-[#8B1515] via-red-600 to-[#E03B3B] w-14 h-14 flex items-center justify-center text-white  font-black text-xl shadow-2xl select-none group-hover:scale-110 transition-transform duration-300">
-                {/* <span className="drop-shadow-[0_0_8px_rgba(224,59,59,0.8)]">RTF</span> */}
-                <img src={logo} alt="logo" className="w-full h-full object-contain" />
+      {/* Right Side - Login Form */}
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-6 lg:p-8">
+        <div className={`w-full max-w-[26rem] transition-all duration-1000 ${bootSequence ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+          <Card className="w-full p-8 md:p-10 bg-[#1e1e1e]/95 backdrop-blur-xl border border-gray-800/50 rounded-xl shadow-2xl">
+            {/* Logo and Header */}
+            <div className="mb-8 text-center">
+              <div className="flex justify-center mb-6">
+                {/* <div className="w-16 h-16 flex items-center justify-center shadow-lg">
+                  <img src={logo} alt=" Red Team Framework Logo " className="w-full h-full object-contain p-2" />
+                </div> */}
               </div>
-              {/* Pulse effect */}
-              <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-[#8B1515] to-[#E03B3B] animate-ping opacity-20" />
+              <h1 className="text-xl font-bold text-white mb-2">Welcome to Red Team Framework</h1>
+              <p className="text-gray-400 text-sm">Sign in to access your secure dashboard.</p>
             </div>
-            <div className="flex flex-col">
-              <span className="text-white font-bold text-lg ">RED TEAM FRAMEWORK</span>
-              <span className="text-xs text-red-400/70 mt-1">[SECURE ACCESS PROTOCOL]</span>
-            </div>
-          </div>
-          
-          {/* <div className="mb-6">
-            <h1 className="text-2xl font-bold mb-1 text-white  tracking-tight">SIGN IN</h1>
-            <p className="text-xs text-red-400/60 ">Operator authentication required</p>
-          </div> */}
-          
-          <form autoComplete="off" noValidate onSubmit={handleSubmit} className="grid gap-4 mt-1">
-            <div className="space-y-2">
-              <Label htmlFor="username" className="text-sm font-semibold text-red-400/80 ">USERNAME</Label>
-              <div className="relative">
+
+            <form autoComplete="off" noValidate onSubmit={handleSubmit} className="space-y-6">
+              {/* Email Input */}
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-sm font-medium text-gray-300">
+                  Email Address
+                </Label>
                 <Input 
-                  id="username" 
-                  type="text" 
-                  placeholder="operator@rtf.sec" 
-                  autoComplete="username" 
+                  id="email" 
+                  type="email" 
+                  placeholder="info@example.com" 
+                  autoComplete="email" 
                   required 
-                  value={username} 
-                  onChange={e=>setUsername(e.target.value)} 
-                  className="bg-slate-950/50 border-red-900/30 focus:border-red-600 focus:ring-red-600/20 text-white placeholder:text-slate-600 transition-all duration-200 hover:border-red-600/40" 
+                  value={email} 
+                  onChange={e => setEmail(e.target.value)} 
+                  className="h-10 bg-[#0F0F23]/50 border-gray-700 focus:border-blue-500 focus:ring-blue-500/20 text-white placeholder:text-gray-500 rounded-sm transition-all duration-200" 
                 />
               </div>
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm font-semibold text-red-400/80 ">PASSWORD</Label>
-              <div className="flex items-center gap-1 relative">
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="••••••••••••"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={e=>setPassword(e.target.value)}
-                  className="pr-20 bg-slate-950/50 border-red-900/30 focus:border-red-600 focus:ring-red-600/20 text-white placeholder:text-slate-600 transition-all duration-200 hover:border-red-600/40"
-                  onKeyDown={e=>e.key==='Enter' && (e.currentTarget.form as HTMLFormElement)?.requestSubmit()}
-                />
-                <button
-                  type="button"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-red-500/70 hover:text-red-400 transition-colors focus:outline-none px-3 py-1 cursor-pointer z-10"
-                  onClick={()=>setShowPassword(v=>!v)}
-                  tabIndex={0}
-                >
-                  {showPassword ? 'HIDE' : 'SHOW'}
-                </button>
+
+              {/* Password Input */}
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-sm font-medium text-gray-300">
+                  Password
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••••••"
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                    className="h-10 pr-12 bg-[#0F0F23]/50 border-gray-700 focus:border-blue-500 focus:ring-blue-500/20 text-white placeholder:text-gray-500 rounded-sm transition-all duration-200"
+                    onKeyDown={e => e.key === 'Enter' && (e.currentTarget.form as HTMLFormElement)?.requestSubmit()}
+                  />
+                  <button
+                    type="button"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 hover:text-gray-300 transition-colors focus:outline-none"
+                    onClick={() => setShowPassword(v => !v)}
+                  >
+                    {showPassword ? (
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                      </svg>
+                    ) : (
+                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                      </svg>
+                    )}
+                  </button>
+                </div>
               </div>
-            </div>
-            
-            <div className="flex gap-3 items-center mt-4">
+
+              {/* Status Message */}
+              {status && (
+                <div className={`text-sm text-center py-2 rounded-lg ${statusType === 'fail' ? 'text-red-400 bg-red-400/10' : statusType === 'ok' ? 'text-green-400 bg-green-400/10' : 'text-gray-400'}`}>
+                  {status}
+                </div>
+              )}
+
+              {/* Login Button */}
               <Button 
                 type="submit" 
-                className="flex-1 font-bold px-6 py-2.5 bg-gradient-to-r from-red-700 via-red-600 to-red-700 hover:from-red-600 hover:via-red-500 hover:to-red-600 text-white shadow-lg shadow-red-900/50 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:hover:scale-100 disabled:opacity-50 disabled:cursor-not-allowed relative z-10" 
-                disabled={busy} 
-                aria-busy={busy}
+                className="w-full h-12 bg-gradient-to-r from-blue-600 via-blue-500 to-purple-600 hover:from-blue-500 hover:via-blue-400 hover:to-purple-500 text-white font-semibold rounded-lg shadow-lg shadow-blue-500/25 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100" 
+                disabled={busy}
               >
                 {busy ? (
-                  <span className="flex items-center gap-2">
-                    <span className="animate-spin">⏳</span>
-                    PROCESSING...
+                  <span className="flex items-center justify-center gap-2">
+                    <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                    </svg>
+                    Processing...
                   </span>
                 ) : (
-                  '→ AUTHENTICATE'
+                  'Login'
                 )}
               </Button>
-              <div className={`text-xs  transition-all duration-300 ${status ? 'opacity-100' : 'opacity-0'} ${statusType==='fail' ? 'text-red-400' : statusType==='ok' ? 'text-green-400' : 'text-muted-foreground'}`} aria-live="polite">
-                {status}
-              </div>
-            </div>
-          </form>
-          
-          <div className="mt-6 pt-4 border-t border-red-900/20">
-            <div className="flex items-center justify-between text-xs text-red-400/60 ">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-                <span>SECURE CONNECTION ACTIVE</span>
-              </div>
-              <span>v2.0</span>
-            </div>
-            <p className="text-xs text-slate-600 mt-3 text-center ">
-              ⚠️ NO PASSWORD RECOVERY — LOST CREDENTIALS = LOST ACCESS
-            </p>
-          </div>
-          
-          {/* Bottom decoration */}
-          <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-red-600/50 to-transparent pointer-events-none" />
-        </Card>
-      </main>
+            </form>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 };
