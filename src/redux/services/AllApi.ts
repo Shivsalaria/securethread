@@ -17,10 +17,14 @@ export const SUB_PROFILE_API_PATH = {
 
 export const NOTES_API_PATH = {
   NOTES: {
-    CREATE: '/notes',
-    UPDATE: '/notes/{id}',
-    GET_ALL_NOTES: '/notes/{profileId}/{subprofileId}?path_name={path_name}&page={page}&limit={limit}',
-    DELETE: '/notes/{id}',
+    CREATE: '/finding',
+    UPDATE: '/finding/{id}',
+    GET_ALL_NOTES: '/findings/{profileId}/{subprofileId}?path_name={path_name}&page={page}&limit={limit}',
+    GET_ALL_FINDINGS: '/finding/{profileId}/undefined?path=all&page=1&limit=10&attackProfile={attackProfile}',
+    DELETE: '/finding/{id}',
+    GET_FINDINGS_BY_TACTIC: '/finding/{profileId}/undefined?path={path}&page={page}&limit={limit}&attackProfile={attackProfile}',
+    GET_FINDINGS_BY_TECHNIQUE: '/finding/{profileId}/undefined?path={path}&page={page}&limit={limit}&attackProfile={attackProfile}',
+    GET_FINDINGS_BY_SUBTECHNIQUE: '/finding/{profileId}/undefined?path={path}&page={page}&limit={limit}&attackProfile={attackProfile}',
   },
 };
 

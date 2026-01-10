@@ -1,22 +1,27 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Button } from "@/components/ui/button";
-import { createNote, updateNote, deleteNote, getAllNotes } from "@/redux/asyncthunk/notes";
+import { createNote, updateNote, deleteNote, getAllNotes, getFindingsBySubTechnique } from "@/redux/asyncthunk/notes";
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '@/redux/store/store';
-import { clearNotes } from '@/redux/slices/notesSlice';
+import { clearNotes, clearFindings } from '@/redux/slices/notesSlice';
 import { useLocation } from 'react-router-dom';
 import {
   Drawer,
   DrawerContent,
-  DrawerTrigger,
 } from "@/components/ui/drawer";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { NotesHeader } from './NotesHeader.tsx';
 import { NoteForm } from './NoteForm.tsx';
 import { NotesList } from './NotesList.tsx';
+import { FindingsList } from './FindingsList.tsx';
 import { Note, CurrentView } from './types.ts';
+import { extractTitleFromPath, extractAttackProfileFromPath, removeFirstSegmentFromPath } from '@/utils/findingsUtils';
 
+interface NotesProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
 
-export const Notes: React.FC = () => {
+export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
   const dispatch = useDispatch<AppDispatch>();
   const location = useLocation();
   const activeProfile = useSelector((state: RootState) => state.profile.activeProfile);
@@ -28,21 +33,47 @@ export const Notes: React.FC = () => {
     (subProfile) => subProfile._id === selectedSubProfileId
   )?.name;
 
-  const { notes: reduxNotes, loading } = useSelector((state: RootState) => state.notes);
+  const { notes: reduxNotes, loading, findings } = useSelector((state: RootState) => state.notes);
   const notes = Array.isArray(reduxNotes) ? reduxNotes : [];
+  const findingsList = Array.isArray(findings) ? findings : [];
   const [isEditing, setIsEditing] = useState(false);
   const [currentNote, setCurrentNote] = useState<Note | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [status, setStatus] = useState<string>('in_progress');
   const [attachment, setAttachment] = useState<File | null>(null);
   const [attachmentPreview, setAttachmentPreview] = useState<string | null>(null);
   const [expandedNote, setExpandedNote] = useState<string | undefined>(undefined);
   const [currentView, setCurrentView] = useState<CurrentView>('profile');
+  const [activeTab, setActiveTab] = useState<string>('findings');
   const currentPathName = location.pathname || '/';
   const effectiveSubProfileId = selectedSubProfileId && selectedSubProfileId !== 'null' ? selectedSubProfileId : '';
   const subprofileId = effectiveSubProfileId || undefined;
+  
+  // Extract title and attackProfile from path
+  const extractedTitle = useMemo(() => extractTitleFromPath(currentPathName), [currentPathName]);
+  const extractedAttackProfile = useMemo(() => extractAttackProfileFromPath(currentPathName), [currentPathName]);
+  // Format path_name by removing the first segment (e.g., /mitreAttack)
+  const formattedPathName = useMemo(() => removeFirstSegmentFromPath(currentPathName), [currentPathName]);
 
   const orderedNotes = useMemo(() => [...notes].reverse(), [notes]);
+  
+  // Check if notes or findings exist for current path to hide add button
+  const hasNotesForCurrentPath = useMemo(() => {
+    // Check notes
+    const hasNotes = notes.length > 0 && notes.some(note => 
+      note.path_name === formattedPathName || 
+      (note as any).path === formattedPathName
+    );
+    
+    // Check findings
+    const hasFindings = findingsList.length > 0 && findingsList.some(finding => 
+      (finding as any).path === formattedPathName ||
+      (finding as any).path_name === formattedPathName
+    );
+    
+    return hasNotes || hasFindings;
+  }, [notes, findingsList, formattedPathName]);
 
   const revokeAttachmentPreview = useCallback(() => {
     if (attachmentPreview) {
@@ -53,12 +84,13 @@ export const Notes: React.FC = () => {
   const resetForm = useCallback(() => {
     setIsEditing(false);
     setCurrentNote(null);
-    setTitle('');
+    setTitle(extractedTitle);
     setDescription('');
+    setStatus('in_progress');
     setAttachment(null);
     revokeAttachmentPreview();
     setAttachmentPreview(null);
-  }, [revokeAttachmentPreview]);
+  }, [revokeAttachmentPreview, extractedTitle]);
   const handleFileChange = useCallback(
     (file: File | null) => {
       if (attachmentPreview) {
@@ -106,19 +138,40 @@ export const Notes: React.FC = () => {
 
     dispatch(getAllNotes({
       profileId: activeProfileDetails._id,
-      path_name: currentPathName,
+      path_name: formattedPathName,
       subprofileId,
       page: 1,
       limit: 10,
     }));
 
     setCurrentView(subprofileId ? 'subprofile' : 'profile');
-  }, [activeProfileDetails?._id, currentPathName, dispatch, subprofileId]);
+  }, [activeProfileDetails?._id, formattedPathName, dispatch, subprofileId]);
+
+  // Helper function to refresh findings by sub-technique
+  const refreshFindingsBySubTechnique = useCallback(() => {
+    if (!activeProfileDetails?._id || !extractedAttackProfile || !formattedPathName) return;
+
+    dispatch(clearFindings());
+    dispatch(getFindingsBySubTechnique({
+      profileId: activeProfileDetails._id,
+      path: formattedPathName,
+      page: 1,
+      limit: 100,
+      attackProfile: extractedAttackProfile,
+    }));
+  }, [dispatch, activeProfileDetails?._id, extractedAttackProfile, formattedPathName]);
 
   useEffect(() => {
     dispatch(clearNotes());
     fetchNotes();
   }, [dispatch, fetchNotes]);
+
+  // Set initial title when path changes
+  useEffect(() => {
+    if (!isEditing && extractedTitle) {
+      setTitle(extractedTitle);
+    }
+  }, [extractedTitle, isEditing]);
 
   const handleAddNote = async () => {
     if (!title.trim() || !description.trim() || !activeProfileDetails?._id) return;
@@ -127,7 +180,9 @@ export const Notes: React.FC = () => {
       title: title.trim(),
       description: description.trim(),
       profileId: activeProfileDetails._id,
-      path_name: currentPathName,
+      path_name: formattedPathName,
+      attackProfile: extractedAttackProfile,
+      status: status,
       subprofileId,
       file: attachment,
     };
@@ -136,6 +191,8 @@ export const Notes: React.FC = () => {
 
     try {
       await dispatch(createNote(payload)).unwrap();
+      // Refresh findings after creating note
+      refreshFindingsBySubTechnique();
     } catch (error) {
       console.error('Failed to create note:', error);
     }
@@ -146,6 +203,7 @@ export const Notes: React.FC = () => {
     setCurrentNote(note);
     setTitle(note.title);
     setDescription(note.description);
+    setStatus((note as any).status || 'in_progress');
     handleClearAttachment();
   };
 
@@ -158,11 +216,15 @@ export const Notes: React.FC = () => {
         title: title.trim(),
         description: description.trim(),
         profileId: activeProfileDetails._id,
-        path_name: currentPathName,
+        path_name: formattedPathName,
+        attackProfile: extractedAttackProfile,
+        status: status,
         subprofileId,
         file: attachment,
       })).unwrap();
       resetForm();
+      // Refresh findings after updating note
+      refreshFindingsBySubTechnique();
     } catch (error) {
       console.error('Failed to update note:', error);
     }
@@ -175,9 +237,11 @@ export const Notes: React.FC = () => {
       await dispatch(deleteNote({
         id: _id,
         profileId: activeProfileDetails._id,
-        path_name: currentPathName,
+        path_name: formattedPathName,
         subprofileId,
       })).unwrap();
+      // Refresh findings after deleting note
+      refreshFindingsBySubTechnique();
     } catch (error) {
       console.error('Failed to delete note:', error);
     }
@@ -188,49 +252,56 @@ export const Notes: React.FC = () => {
   };
 
   return (
-    <Drawer modal={false}>
-      <DrawerTrigger asChild>
-        <Button
-          variant="outline"
-          className={'group flex items-center gap-2 rounded-sm border border-white/5 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500/20 hover:text-blue-300'}
-        >
-          Findings 
-        </Button>
-      </DrawerTrigger>
-      <DrawerContent overlay={false} className="sm:max-w-[640px] bg-[#1d1d26] text-slate-100 border border-white/10">
+    <Drawer modal={false} open={open} onOpenChange={onOpenChange}>
+      <DrawerContent overlay={false} className="sm:max-w-[740px] bg-[#1d1d26] text-slate-100 border border-white/10 flex flex-col  max-h-[100vh]">
         <NotesHeader
           currentView={currentView}
           selectedSubProfileName={selectedSubProfileName}
           activeProfile={activeProfile}
           isEditing={isEditing}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
         />
-        <div className="space-y-4 mt-4 px-4 pb-6">
-          <NoteForm
-            title={title}
-            description={description}
-            isEditing={isEditing}
-            attachmentPreview={attachmentPreview}
-            existingImageUrl={currentNote?.image}
-            onTitleChange={setTitle}
-            onDescriptionChange={setDescription}
-            onFileChange={handleFileChange}
-            onClearAttachment={handleClearAttachment}
-            onAddNote={handleAddNote}
-            onUpdateNote={handleUpdateNote}
-            onCancel={handleCancel}
-          />
-        </div>
-        <div className="px-4 pb-6">
-          <NotesList
-            notes={notes}
-            orderedNotes={orderedNotes}
-            loading={loading}
-            expandedNote={expandedNote}
-            onExpandedChange={setExpandedNote}
-            onEdit={handleEditNote}
-            onDelete={handleDeleteNote}
-          />
-        </div>
+        {activeTab === 'findings' && <FindingsList />}
+        {activeTab === 'notes' && (
+          <ScrollArea className="flex-1 px-4">
+            <div className="space-y-6 py-4">
+              {/* Show form only if no notes/findings exist OR if editing */}
+              {(!hasNotesForCurrentPath || isEditing) && (
+                <div className="space-y-4">
+                  <NoteForm
+                    title={title}
+                    description={description}
+                    status={status}
+                    isEditing={isEditing}
+                    attachmentPreview={attachmentPreview}
+                    existingImageUrl={currentNote?.image}
+                    showAddButton={!hasNotesForCurrentPath && !isEditing}
+                    onTitleChange={setTitle}
+                    onDescriptionChange={setDescription}
+                    onStatusChange={setStatus}
+                    onFileChange={handleFileChange}
+                    onClearAttachment={handleClearAttachment}
+                    onAddNote={handleAddNote}
+                    onUpdateNote={handleUpdateNote}
+                    onCancel={handleCancel}
+                  />
+                </div>
+              )}
+              <div>
+                <NotesList
+                  notes={notes}
+                  orderedNotes={orderedNotes}
+                  loading={loading}
+                  expandedNote={expandedNote}
+                  onExpandedChange={setExpandedNote}
+                  onEdit={handleEditNote}
+                  onDelete={handleDeleteNote}
+                />
+              </div>
+            </div>
+          </ScrollArea>
+        )}
       </DrawerContent>
     </Drawer>
   );

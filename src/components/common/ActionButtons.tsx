@@ -7,7 +7,7 @@ import { faEdit, faSave, faPlus } from '@fortawesome/free-solid-svg-icons';
 import { Button } from '@/components/ui/button';
 import { Notes } from './Notes';
 import ToolSuggestionDrawer from './ToolSuggestionDrawer';
-import { C2Channel } from './C2Channel';
+import { C2Channel } from '../C2Channel';
 import {
     Dialog,
     DialogContent,
@@ -43,6 +43,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
     const activeProfileId = activeProfileDetails?._id || '';
 
     const [c2DialogOpen, setC2DialogOpen] = useState(false);
+    const [notesDrawerOpen, setNotesDrawerOpen] = useState(false);
     const currentPathName = location.pathname || '/';
 
     const baseClasses = "group flex items-center gap-2 rounded-sm border border-white/5 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500/20 hover:text-blue-300";
@@ -127,7 +128,14 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
 
     return (
         <>
-            <Notes />
+            <Button
+                onClick={() => setNotesDrawerOpen(true)}
+                variant="outline"
+                className={baseClasses}
+            >
+                Findings
+            </Button>
+            <Notes open={notesDrawerOpen} onOpenChange={setNotesDrawerOpen} />
             {renderToolTrackingButton()}
             {renderC2ChannelButton()}
             <ToolSuggestionDrawer disabled={!activeProfileId} />

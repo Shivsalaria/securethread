@@ -5,7 +5,8 @@ import {
     DeleteNotePayload,
     NoteCreatePayload,
     NoteUpdatePayload,
-    NotesQueryPayload
+    NotesQueryPayload,
+    FindingsQueryPayload
 } from '@/redux/types/Notes';
 
 const notesAction = new NotesAction();
@@ -109,6 +110,82 @@ export const getAllNotes = createAsyncThunk(
             return rejectWithValue('');
         } catch (error: any) {
             console.error('Error fetching notes:', error);
+            return rejectWithValue(error.response?.data || '');
+        }
+    }
+);
+
+// Get All Findings
+const buildFindingsQueryPayload = (payload: FindingsQueryPayload) => ({
+    profileId: payload.profileId,
+    path: payload.path ?? 'all',
+    page: payload.page ?? defaultPagination.page,
+    limit: payload.limit ?? defaultPagination.limit,
+    attackProfile: payload.attackProfile,
+});
+
+export const getAllFindings = createAsyncThunk(
+    'notes/getAllFindings',
+    async (params: FindingsQueryPayload, { rejectWithValue, fulfillWithValue }) => {
+        try {
+            const response = await notesAction.getAllFindings(buildFindingsQueryPayload(params));
+            if (response.status && response.status === 200) {
+                return fulfillWithValue(response.data.data || response.data);
+            }
+            return rejectWithValue('');
+        } catch (error: any) {
+            console.error('Error fetching findings:', error);
+            return rejectWithValue(error.response?.data || '');
+        }
+    }
+);
+
+// Get Findings By Tactic
+export const getFindingsByTactic = createAsyncThunk(
+    'notes/getFindingsByTactic',
+    async (params: FindingsQueryPayload, { rejectWithValue, fulfillWithValue }) => {
+        try {
+            const response = await notesAction.getFindingsByTactic(buildFindingsQueryPayload(params));
+            if (response.status && response.status === 200) {
+                return fulfillWithValue(response.data.data || response.data);
+            }
+            return rejectWithValue('');
+        } catch (error: any) {
+            console.error('Error fetching findings by tactic:', error);
+            return rejectWithValue(error.response?.data || '');
+        }
+    }
+);
+
+// Get Findings By Technique
+export const getFindingsByTechnique = createAsyncThunk(
+    'notes/getFindingsByTechnique',
+    async (params: FindingsQueryPayload, { rejectWithValue, fulfillWithValue }) => {
+        try {
+            const response = await notesAction.getFindingsByTechnique(buildFindingsQueryPayload(params));
+            if (response.status && response.status === 200) {
+                return fulfillWithValue(response.data.data || response.data);
+            }
+            return rejectWithValue('');
+        } catch (error: any) {
+            console.error('Error fetching findings by technique:', error);
+            return rejectWithValue(error.response?.data || '');
+        }
+    }
+);
+
+// Get Findings By Sub Technique
+export const getFindingsBySubTechnique = createAsyncThunk(
+    'notes/getFindingsBySubTechnique',
+    async (params: FindingsQueryPayload, { rejectWithValue, fulfillWithValue }) => {
+        try {
+            const response = await notesAction.getFindingsBySubTechnique(buildFindingsQueryPayload(params));
+            if (response.status && response.status === 200) {
+                return fulfillWithValue(response.data.data || response.data);
+            }
+            return rejectWithValue('');
+        } catch (error: any) {
+            console.error('Error fetching findings by sub-technique:', error);
             return rejectWithValue(error.response?.data || '');
         }
     }

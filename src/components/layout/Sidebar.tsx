@@ -56,15 +56,28 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
       return;
     }
 
-    const currentRoot = pathParts[0]; // e.g., 'reconnaissance' or 'dashboard'
+    const currentRoot = pathParts[0]; // e.g., 'reconnaissance', 'dashboard', 'mitreAttack', or 'mitreAtlas'
 
     // Find which main category this path belongs to
+    // IMPORTANT: Check parent category ID first to avoid conflicts between mitreAttack and mitreAtlas
     const matchedCategory = frameworkData.find(cat => {
-      // Direct match (e.g. id="dashboard")
+      // For nested categories (mitreAttack, mitreAtlas), check if first path part matches category ID
+      if (cat.categories && pathParts.length > 1) {
+        // First check if the first path part matches this category ID
+        if (cat.id === currentRoot) {
+          // Then check if second path part matches a sub-category
+          const secondPart = pathParts[1];
+          return cat.categories.some(sub => sub.id === secondPart);
+        }
+        return false;
+      }
+      
+      // Direct match for non-nested categories (e.g. id="dashboard")
       if (cat.id === currentRoot) return true;
-
-      // Nested match (e.g. cat="mitreAttack" contains sub="reconnaissance")
-      if (cat.categories) {
+      
+      // Legacy support: if path is just the sub-category ID (old format)
+      // Only match if no parent category ID is in the path
+      if (cat.categories && pathParts.length === 1) {
         return cat.categories.some(sub => sub.id === currentRoot);
       }
       return false;
@@ -76,13 +89,22 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
       // Auto-expand logic for nested items
       if (matchedCategory.categories) {
         matchedCategory.categories.forEach(sub => {
-          // If we are in this sub-category (like 'reconnaissance')
-          if (sub.id === currentRoot) {
+          // Check if we are in this sub-category
+          // New format: /mitreAttack/reconnaissance/... (pathParts[0] = mitreAttack, pathParts[1] = reconnaissance)
+          // Legacy format: /reconnaissance/... (pathParts[0] = reconnaissance)
+          const subCategoryMatch = 
+            (pathParts.length > 1 && pathParts[1] === sub.id) || // New format with parent prefix
+            (pathParts.length > 0 && pathParts[0] === sub.id);   // Legacy format
+          
+          if (subCategoryMatch) {
             setExpandedItems(prev => ({ ...prev, [sub.id]: true }));
 
-            // Check for technique (level 2)
-            if (pathParts.length > 1) {
-              const techniqueSlug = pathParts[1];
+            // Check for technique (level 2 or 3 depending on format)
+            // New format: /mitreAttack/reconnaissance/active-scanning (pathParts[2] = technique)
+            // Legacy format: /reconnaissance/active-scanning (pathParts[1] = technique)
+            const techniqueIndex = pathParts[0] === matchedCategory.id ? 2 : 1;
+            if (pathParts.length > techniqueIndex) {
+              const techniqueSlug = pathParts[techniqueIndex];
               const tech = sub.techniques.find(t =>
                 encodeURIComponent(t.name.toLowerCase().replace(/\s+/g, '-')) === techniqueSlug
               );
@@ -117,7 +139,7 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
         const firstTechPath = `/${categoryId}/${encodeURIComponent(firstTech.name.toLowerCase().replace(/\s+/g, '-'))}`;
         navigate(firstTechPath);
       }
-      // If category has nested categories (like MITRE ATT&CK), navigate to first category
+      // If category has nested categories (like MITRE ATT&CK or MITRE ATLAS), navigate to first category
       else if (categoryData.categories && categoryData.categories.length > 0) {
         const firstSubCat = categoryData.categories[0];
 
@@ -125,13 +147,23 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
         setExpandedItems(prev => ({ ...prev, [firstSubCat.id]: true }));
 
         // If first sub-category has techniques, navigate to first technique
+        // Prefix with parent category ID to avoid conflicts
         if (firstSubCat.techniques && firstSubCat.techniques.length > 0) {
           const firstTech = firstSubCat.techniques[0];
-          const firstTechPath = `/${firstSubCat.id}/${encodeURIComponent(firstTech.name.toLowerCase().replace(/\s+/g, '-'))}`;
-          navigate(firstTechPath);
+          // Special handling for home pages and C2 Flow Chart
+          if (firstSubCat.id === 'mitreHome' && firstTech.name === 'MITRE Home') {
+            navigate(`/${categoryId}/${firstSubCat.id}/mitre-home`);
+          } else if (firstSubCat.id === 'mitreHome' && firstTech.name === 'C2 Flow Chart') {
+            navigate(`/${categoryId}/${firstSubCat.id}/c2-flow-chart`);
+          } else if (firstSubCat.id === 'atlasHome' && firstTech.name === 'ATLAS Home') {
+            navigate(`/${categoryId}/${firstSubCat.id}/atlas-home`);
+          } else {
+            const firstTechPath = `/${categoryId}/${firstSubCat.id}/${encodeURIComponent(firstTech.name.toLowerCase().replace(/\s+/g, '-'))}`;
+            navigate(firstTechPath);
+          }
         } else {
           // Otherwise navigate to the sub-category itself
-          navigate(`/${firstSubCat.id}`);
+          navigate(`/${categoryId}/${firstSubCat.id}`);
         }
       }
     }
@@ -277,8 +309,19 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
                                 const techKey = `${subCat.id}-${tech.name}`;
                                 const isTechExpanded = expandedItems[techKey];
 
-                                // Helper path builder
-                                const buildTechPath = () => `/${subCat.id}/${encodeURIComponent(tech.name.toLowerCase().replace(/\s+/g, '-'))}`;
+                                // Helper path builder - prefix with parent category ID to avoid conflicts
+                                const buildTechPath = () => {
+                                  // Special handling for home pages and C2 Flow Chart
+                                  if (subCat.id === 'mitreHome' && tech.name === 'MITRE Home') {
+                                    return `/${activeCategory}/${subCat.id}/mitre-home`;
+                                  } else if (subCat.id === 'mitreHome' && tech.name === 'C2 Flow Chart') {
+                                    return `/${activeCategory}/${subCat.id}/c2-flow-chart`;
+                                  } else if (subCat.id === 'atlasHome' && tech.name === 'ATLAS Home') {
+                                    return `/${activeCategory}/${subCat.id}/atlas-home`;
+                                  } else {
+                                    return `/${activeCategory}/${subCat.id}/${encodeURIComponent(tech.name.toLowerCase().replace(/\s+/g, '-'))}`;
+                                  }
+                                };
 
                                 return (
                                   <div key={`${subCat.id}-${idx}`}>

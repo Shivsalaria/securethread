@@ -44,6 +44,7 @@ import {
   faSitemap
 } from '@fortawesome/free-solid-svg-icons';
 import attackMatrixData from './AppRoutes';
+import atlasData from './AtlasRoutes';
 
 export interface SubTechnique {
   name: string;
@@ -95,7 +96,9 @@ const tacticIdMap: Record<string, string> = {
   Collection: 'collection',
   'Command and Control': 'commandAndControl',
   Exfiltration: 'exfiltration',
-  Impact: 'impact'
+  Impact: 'impact',
+  'AI Model Access': 'aiModelAccess',
+  'AI Attack Staging': 'aiAttackStaging'
 };
 
 const tacticIconMap: Record<string, any> = {
@@ -112,7 +115,9 @@ const tacticIconMap: Record<string, any> = {
   Collection: faDatabase,
   'Command and Control': faSatelliteDish,
   Exfiltration: faCloudDownloadAlt,
-  Impact: faExclamation
+  Impact: faExclamation,
+  'AI Model Access': faCogs,
+  'AI Attack Staging': faSitemap
 };
 
 const nameIconOverrides: Record<string, any> = {
@@ -170,7 +175,11 @@ const keywordIconMap: Array<{ pattern: RegExp; icon: any }> = [
   { pattern: /exfiltration|transfer/i, icon: faCloudDownloadAlt },
   { pattern: /execute|script|code|shell/i, icon: faFileCode },
   { pattern: /video|screen/i, icon: faVideo },
-  { pattern: /audio|microphone/i, icon: faMicrophone }
+  { pattern: /audio|microphone/i, icon: faMicrophone },
+  { pattern: /ai|ml|model|llm|prompt|inference/i, icon: faCogs },
+  { pattern: /poison|adversarial|attack.*staging/i, icon: faSitemap },
+  { pattern: /rag|retrieval/i, icon: faDatabase },
+  { pattern: /agent|tool.*invocation/i, icon: faTools }
 ];
 
 const toCamelCase = (value: string): string => {
@@ -252,15 +261,56 @@ const mitreHomeCategory: Category = {
       name: "MITRE Home",
       icon: faHome,
       subtechniques: []
+    },
+    {
+      name: "C2 Flow Chart",
+      icon: faSatelliteDish,
+      subtechniques: []
+    }
+  ]
+};
+
+const buildAtlasCategories = (): Category[] => {
+  if (!Array.isArray(atlasData.techniques)) {
+    return [];
+  }
+
+  return atlasData.techniques.map((tactic: MatrixTactic) => {
+    const subTactics: MatrixSubTactic[] = Array.isArray(tactic.sub_tactics) ? tactic.sub_tactics : [];
+    const tacticIcon = tacticIconMap[tactic.tactic] ?? faGhost;
+
+    return {
+      id: getCategoryId(tactic.tactic),
+      title: tactic.tactic.toUpperCase(),
+      icon: tacticIcon,
+      techniques: subTactics.map((subTactic) => ({
+        name: subTactic.technique_name,
+        icon: getIconForName(subTactic.technique_name, tacticIcon),
+        subtechniques: mapSubtechniques(subTactic)
+      }))
+    };
+  });
+};
+
+const atlasHomeCategory: Category = {
+  id: "atlasHome",
+  title: "ATLAS HOME",
+  icon: faHome,
+  techniques: [
+    {
+      name: "ATLAS Home",
+      icon: faHome,
+      subtechniques: []
     }
   ]
 };
 
 const dynamicMitreCategories: Category[] = [mitreHomeCategory, ...buildMitreCategories()];
+const dynamicAtlasCategories: Category[] = [atlasHomeCategory, ...buildAtlasCategories()];
 
 export const frameworkData: Category[] = [
 
-  {
+  { 
     id: "dashboard",
     title: "DASHBOARD",
     icon: faChartLine,
@@ -288,7 +338,8 @@ export const frameworkData: Category[] = [
     id: "mitreAtlas",
     title: "MITRE ATLAS",
     icon: faSitemap,
-    techniques: []
+    techniques: [],
+    categories: dynamicAtlasCategories
   },
     ]
 

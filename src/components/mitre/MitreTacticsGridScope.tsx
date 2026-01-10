@@ -90,7 +90,7 @@ const MitreTacticsGridScope: React.FC<MitreTacticsGridScopeProps> = ({
                       className={cn(
                         "text-xs font-medium",
                         sub.inScope
-                          ? "text-green-400 line-through"
+                          ? "text-green-400"
                           : "text-gray-300"
                       )}
                     >

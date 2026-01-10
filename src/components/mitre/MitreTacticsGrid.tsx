@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ChevronDown, ChevronRight, CheckCircle2, Circle } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface MitreTacticsGridProps {
@@ -90,7 +90,7 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
                       className={cn(
                         "text-xs font-medium",
                         sub.state
-                          ? "text-green-400 line-through"
+                          ? "text-green-400"
                           : "text-gray-300"
                       )}
                     >
@@ -126,8 +126,6 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
           const totalSubs = technique.sub_techniques?.length ?? 0;
           const completedSubs =
             technique.sub_techniques?.filter((sub) => sub.state).length ?? 0;
-          const subProgress =
-            totalSubs > 0 ? Math.round((completedSubs / totalSubs) * 100) : 0;
 
           return (
             <div
@@ -171,15 +169,6 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
                   </div>
                   {hasSubs && (
                     <div className="mt-2 space-y-1.5">
-                      <div className="h-1.5 w-full bg-gray-800 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-[#a4b8e4] transition-all duration-300"
-                          style={{ width: `${subProgress}%` }}
-                        />
-                      </div>
-                      <div className="text-[10px] text-gray-500">
-                        {subProgress}% complete
-                      </div>
                       {renderSubTechniques(tacticIndex, techIndex, technique)}
                     </div>
                   )}
@@ -209,20 +198,6 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
             // Default to expanded if not explicitly set to false
             const isExpanded = expandedTactics[key] !== false;
             const totalTechniques = tactic.sub_tactics.length;
-            const completedTechniques = tactic.sub_tactics.filter((t) => t.state).length;
-            const progress =
-              totalTechniques > 0
-                ? Math.round((completedTechniques / totalTechniques) * 100)
-                : 0;
-            const totalSubtechniques = tactic.sub_tactics.reduce(
-              (sum, technique) => sum + (technique.sub_techniques?.length ?? 0),
-              0,
-            );
-            const completedSubtechniques = tactic.sub_tactics.reduce(
-              (sum, technique) =>
-                sum + (technique.sub_techniques?.filter((sub) => sub.state).length ?? 0),
-              0,
-            );
 
             return (
               <Card
@@ -256,47 +231,6 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
                         <ChevronRight className="h-4 w-4 text-gray-400" />
                       )}
                     </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span
-                        className={cn(
-                          "text-2xl font-bold",
-                          progress === 100 ? "text-green-400" : "text-[#6366f1]"
-                        )}
-                      >
-                        {progress}%
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        {tactic.state ? (
-                          <CheckCircle2 className="h-4 w-4 text-green-400" />
-                        ) : (
-                          <Circle className="h-4 w-4 text-gray-500" />
-                        )}
-                        <span className="text-xs text-gray-400">
-                          {completedTechniques}/{totalTechniques}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="h-2 w-full bg-gray-800 rounded-full overflow-hidden">
-                      <div
-                        className={cn(
-                          "h-full transition-all duration-300",
-                          progress === 100
-                            ? "bg-gradient-to-r from-green-500 to-emerald-500"
-                            : "bg-gradient-to-r from-blue-600 to-purple-600 shadow-[0_0_10px_rgba(99,102,241,0.5)]"
-                        )}
-                        style={{ width: `${progress}%` }}
-                      />
-                    </div>
-
-                    {totalSubtechniques > 0 && (
-                      <div className="text-xs text-gray-500 pt-1">
-                        Sub-techniques: {completedSubtechniques}/{totalSubtechniques}
-                      </div>
-                    )}
                   </div>
                 </CardHeader>
 

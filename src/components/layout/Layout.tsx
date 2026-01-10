@@ -43,8 +43,15 @@ const Layout: React.FC<LayoutProps> = ({
   children
 }) => {
   const location = useLocation();
-  const isDashboardRoute = location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/mitre');
-  const isMitreRoute = location.pathname.startsWith('/mitre');
+  // Check if route is dashboard
+  const isDashboardRoute = location.pathname.startsWith('/dashboard');
+  
+  // Check if route is MITRE/ATLAS home pages or C2 Flow Chart (these don't show terminal)
+  const isMitreHomeRoute = location.pathname === '/mitreAttack/mitreHome/mitre-home' || 
+                           location.pathname === '/mitreAttack/mitreHome/c2-flow-chart' ||
+                           location.pathname === '/mitreAtlas/atlasHome/atlas-home' ||
+                           location.pathname === '/mitreHome/mitre-home' || // Legacy route
+                           location.pathname === '/atlasHome/atlas-home'; // Legacy route
 
   // Lifted state for sidebar pinning
   const [isSidebarPinned, setIsSidebarPinned] = useState<boolean>(() => {
@@ -69,8 +76,8 @@ const Layout: React.FC<LayoutProps> = ({
 
         <main className="flex-1 min-h-0 p-1 relative flex flex-col overflow-hidden">
           <div className="flex flex-col flex-1 min-h-0 w-full">
-            {isDashboardRoute ? (
-              isMitreRoute ? (
+            {isDashboardRoute || isMitreHomeRoute ? (
+              isMitreHomeRoute ? (
                 <div className="w-full mt-1 flex-1 min-h-0 overflow-x-auto overflow-y-auto scroll-smooth mitre-horizontal-scroll">
                   <div className="min-h-full w-full ">
                     {children || <Outlet />}
@@ -90,13 +97,13 @@ const Layout: React.FC<LayoutProps> = ({
                     direction="horizontal"
                     className="h-full min-h-0 rounded-sm border border-white/10 bg-[#282828] shadow-2xl shadow-black/40"
                   >
-                    <Panel defaultSize={75} className="h-full">
+                    <Panel defaultSize={71} className="h-full">
                       <div className="h-full bg-[#282828]">
                         <WebTerminal />
                       </div>
                     </Panel>
                     <PanelResizeHandle className="w-1 bg-gradient-to-r from-emerald-500/30 via-cyan-500/30 to-emerald-500/30 hover:from-emerald-400 hover:via-cyan-400 hover:to-emerald-400 transition-all duration-200" />
-                    <Panel defaultSize={25} className="h-full">
+                    <Panel defaultSize={29} className="h-full">
                       <div className="h-full p-1 bg-[#050911]">
                         <Markdown />
                       </div>

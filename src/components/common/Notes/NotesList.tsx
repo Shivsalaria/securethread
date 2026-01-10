@@ -1,13 +1,18 @@
-import React from 'react';
-import { ScrollArea } from "@/components/ui/scroll-area";
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState, AppDispatch } from '@/redux/store/store';
+import { getFindingsBySubTechnique } from '@/redux/asyncthunk/notes';
+import { clearFindings } from '@/redux/slices/notesSlice';
+import { useLocation } from 'react-router-dom';
+import { extractAttackProfileFromPath, removeFirstSegmentFromPath } from '@/utils/findingsUtils';
 import {
-    Accordion,
-    AccordionContent,
-    AccordionItem,
-    AccordionTrigger,
-} from "@/components/ui/accordion";
+    Card,
+    CardHeader,
+    CardTitle,
+    CardContent,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2, Calendar, FileText, CheckCircle2 } from 'lucide-react';
 import { Note } from './types.ts';
 
 interface NotesListProps {
@@ -21,91 +26,138 @@ interface NotesListProps {
 }
 
 export const NotesList: React.FC<NotesListProps> = ({
-    notes,
     orderedNotes,
     loading,
-    expandedNote,
-    onExpandedChange,
+    expandedNote: _expandedNote,
+    onExpandedChange: _onExpandedChange,
     onEdit,
     onDelete,
-}) => (
-    <ScrollArea className="h-[70vh] mt-4 pb-20">
+}) => {
+    const dispatch = useDispatch<AppDispatch>();
+    const location = useLocation();
+    const activeProfile = useSelector((state: RootState) => state.profile.activeProfile);
+    const profiles = useSelector((state: RootState) => state.profile.profiles);
+    const profilesArray = Array.isArray(profiles) ? profiles : [];
+    const activeProfileDetails = profilesArray.find(profile => profile.name === activeProfile);
+    const currentPathName = location.pathname || '/';
+    
+    // Extract attackProfile from path
+    const extractedAttackProfile = extractAttackProfileFromPath(currentPathName);
+    
+    // Get findings from Redux state
+    const { findings, loading: findingsLoading } = useSelector((state: RootState) => state.notes);
+    const findingsList = Array.isArray(findings) ? findings : [];
+
+    // Build sub-technique path from current route
+    // Use the utility function to remove first segment and convert to snake_case
+    const subTechniquePath = removeFirstSegmentFromPath(currentPathName);
+
+    // Fetch findings by sub-technique when component mounts or path changes
+    useEffect(() => {
+        if (!activeProfileDetails?._id || !extractedAttackProfile || !subTechniquePath) return;
+
+        dispatch(clearFindings());
+        dispatch(getFindingsBySubTechnique({
+            profileId: activeProfileDetails._id,
+            path: subTechniquePath,
+            page: 1,
+            limit: 100,
+            attackProfile: extractedAttackProfile,
+        }));
+    }, [dispatch, activeProfileDetails?._id, extractedAttackProfile, subTechniquePath]);
+
+    // Use findings if available, otherwise fall back to notes
+    const displayData = findingsList.length > 0 ? findingsList : orderedNotes;
+    const isLoading = findingsLoading || loading;
+
+    return (
         <div className="space-y-4">
-            {loading ? (
-                <div className="text-center text-slate-400">Loading notes...</div>
-            ) : notes.length === 0 ? (
-                <div className="text-center text-slate-500">No notes found</div>
+            {isLoading ? (
+                <div className="text-center text-slate-400 py-8">Loading findings...</div>
+            ) : displayData.length === 0 ? (
+                <div className="text-center text-slate-500 py-8">No findings found</div>
             ) : (
-                <Accordion
-                    type="single"
-                    collapsible
-                    className="w-full"
-                    value={expandedNote}
-                    onValueChange={(value) => onExpandedChange(value || undefined)}
-                >
-                    {orderedNotes.map((note) => (
-                        <AccordionItem
-                            key={note._id}
-                            value={note._id}
-                            className="border border-white/10 rounded-lg mb-3 px-4 bg-[#040c1b] shadow-lg shadow-black/40 hover:shadow-emerald-500/20 transition-shadow duration-200 text-slate-100"
+                <div className="grid grid-cols-1 gap-4">
+                    {displayData.map((item) => (
+                        <Card
+                            key={item._id || item.id}
+                            className="border border-white/10 h-[] rounded-lg bg-[#040c1b] shadow-lg shadow-black/40 hover:shadow-emerald-500/20 transition-all duration-200 text-slate-100 overflow-hidden"
                         >
-                            <AccordionTrigger className="hover:no-underline py-3">
-                                <div className="flex justify-between items-center w-full pr-4">
-                                    <div className="flex flex-col items-start">
-                                        <h3 className="font-semibold text-left text-white">{note.title}</h3>
-                                        <p className="text-xs text-slate-400">
-                                            {new Date(note.createdAt).toLocaleString()}
-                                        </p>
+                            <CardHeader className="pb-3">
+                                <div className="flex justify-between items-start gap-4">
+                                    <div className="flex-1 min-w-0">
+                                        <CardTitle className="text-lg font-semibold text-white mb-2 break-words">
+                                            {item.title}
+                                        </CardTitle>
+                                        <div className="flex items-center gap-3 text-xs text-slate-400">
+                                            <div className="flex items-center gap-1">
+                                                <Calendar className="h-3 w-3" />
+                                                <span>{new Date(item.createdAt).toLocaleString()}</span>
+                                            </div>
+                                            {(item as any).status && (
+                                                <div className="flex items-center gap-1">
+                                                    <CheckCircle2 className="h-3 w-3" />
+                                                    <span className="capitalize">{(item as any).status}</span>
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
-                                    <div className="flex space-x-2">
+                                    <div className="flex space-x-2 flex-shrink-0">
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                onEdit(note);
-                                            }}
-                                            className="h-8 w-8 text-slate-300 hover:bg-white/10"
+                                            onClick={() => onEdit(item as Note)}
+                                            className="h-8 w-8 text-slate-300 hover:bg-white/10 hover:text-white"
+                                            title="Edit"
                                         >
                                             <Pencil className="h-4 w-4" />
                                         </Button>
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                onDelete(note._id);
-                                            }}
-                                            className="h-8 w-8 text-rose-300 hover:bg-rose-500/10"
+                                            onClick={() => onDelete(item._id || item.id)}
+                                            className="h-8 w-8 text-rose-300 hover:bg-rose-500/10 hover:text-rose-400"
+                                            title="Delete"
                                         >
                                             <Trash2 className="h-4 w-4" />
                                         </Button>
                                     </div>
                                 </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="mx-auto">
-                                <div className="space-y-2">
-                                    <div className="overflow-y-auto overflow-x-auto w-full">
-                                        <p className="text-sm bg-[#050f22] p-4 text-slate-200 whitespace-pre-wrap break-all rounded-lg border border-white/5">
-                                            {note.description}
-                                        </p>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                {item.description && (
+                                    <div className="space-y-1">
+                                        <div className="flex items-center gap-2 text-xs font-medium text-slate-400 uppercase tracking-wide">
+                                            <FileText className="h-3 w-3" />
+                                            <span>Description</span>
+                                        </div>
+                                        <div className="bg-[#050f22] p-4 rounded-lg border border-white/5">
+                                            <p className="text-sm text-slate-200 whitespace-pre-wrap break-words leading-relaxed">
+                                                {item.description}
+                                            </p>
+                                        </div>
                                     </div>
-                                    {note.image && (
-                                        <div className="flex justify-center">
+                                )}
+                                {item.image && (
+                                    <div className="space-y-1">
+                                        <div className="flex items-center gap-2 text-xs font-medium text-slate-400 uppercase tracking-wide">
+                                            <span>Attachment</span>
+                                        </div>
+                                        <div className="flex justify-center bg-[#050f22] p-4 rounded-lg border border-white/5">
                                             <img
-                                                src={note.image}
-                                                alt={`${note.title} attachment`}
-                                                className="w-[300px] h-[300px] object-contain rounded border border-white/10 bg-[#050f22]"
+                                                src={item.image}
+                                                alt={`${item.title} attachment`}
+                                                className="max-w-full h-auto max-h-[400px] object-contain rounded border border-white/10"
                                             />
                                         </div>
-                                    )}
-                                </div>
-                            </AccordionContent>
-                        </AccordionItem>
+                                    </div>
+                                )}
+                            </CardContent>
+                        </Card>
                     ))}
-                </Accordion>
+                </div>
             )}
         </div>
-    </ScrollArea>
-);
+    );
+};
 

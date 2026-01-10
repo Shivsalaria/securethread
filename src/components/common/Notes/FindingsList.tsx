@@ -1,0 +1,484 @@
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState, AppDispatch } from '@/redux/store/store';
+import { getAllFindings, getFindingsByTactic, getFindingsByTechnique, getFindingsBySubTechnique } from '@/redux/asyncthunk/notes';
+import { clearFindings } from '@/redux/slices/notesSlice';
+import { useLocation } from 'react-router-dom';
+import { extractAttackProfileFromPath, titleCaseToSnakeCase } from '@/utils/findingsUtils';
+import { attackMatrixData } from '@/components/layout/AppRoutes';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import { CheckCircle2, Clock, Circle, Eye, X } from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Button } from '@/components/ui/button';
+
+export const FindingsList: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const location = useLocation();
+  const activeProfile = useSelector((state: RootState) => state.profile.activeProfile);
+  const profiles = useSelector((state: RootState) => state.profile.profiles);
+  const profilesArray = Array.isArray(profiles) ? profiles : [];
+  const activeProfileDetails = profilesArray.find(profile => profile.name === activeProfile);
+  const currentPathName = location.pathname || '/';
+  
+  // Extract attackProfile from path
+  const extractedAttackProfile = extractAttackProfileFromPath(currentPathName);
+  
+  const { findings, loading } = useSelector((state: RootState) => state.notes);
+  const findingsList = Array.isArray(findings) ? findings : [];
+
+  // Filter states
+  const [tacticFilter, setTacticFilter] = useState<string>('all');
+  const [techniqueFilter, setTechniqueFilter] = useState<string>('all');
+  const [subTechniqueFilter, setSubTechniqueFilter] = useState<string>('all');
+  
+  // Image preview dialog state
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [imageDialogOpen, setImageDialogOpen] = useState(false);
+
+  // Extract tactics, techniques, and sub-techniques from attackMatrixData
+  const tactics = useMemo(() => {
+    return attackMatrixData.techniques.map((tactic) => ({
+      value: tactic.tactic.toLowerCase().replace(/\s+/g, '_'),
+      label: tactic.tactic,
+      actualName: tactic.tactic, // Store actual name for path building
+    }));
+  }, []);
+
+  const techniques = useMemo(() => {
+    if (tacticFilter === 'all') return [];
+    const selectedTactic = attackMatrixData.techniques.find(
+      (t) => t.tactic.toLowerCase().replace(/\s+/g, '_') === tacticFilter
+    );
+    if (!selectedTactic || !Array.isArray(selectedTactic.sub_tactics)) return [];
+    
+    return selectedTactic.sub_tactics
+      .filter((technique: any) => technique.technique_name)
+      .map((technique: any) => ({
+        value: technique.techniqueId || technique.technique_name.toLowerCase().replace(/\s+/g, '_'),
+        label: technique.technique_name,
+        actualName: technique.technique_name, // Store actual name for path building
+        techniqueId: technique.techniqueId,
+      }));
+  }, [tacticFilter]);
+
+  const subTechniques = useMemo(() => {
+    if (techniqueFilter === 'all' || !techniqueFilter) return [];
+    if (tacticFilter === 'all') return [];
+    
+    const selectedTactic = attackMatrixData.techniques.find(
+      (t) => t.tactic.toLowerCase().replace(/\s+/g, '_') === tacticFilter
+    );
+    if (!selectedTactic || !Array.isArray(selectedTactic.sub_tactics)) return [];
+    
+    const selectedTechnique = selectedTactic.sub_tactics.find(
+      (t) => (t.techniqueId || (t.technique_name?.toLowerCase().replace(/\s+/g, '_') || '')) === techniqueFilter
+    );
+    if (!selectedTechnique || !Array.isArray(selectedTechnique.sub_techniques) || selectedTechnique.sub_techniques.length === 0) return [];
+    
+    return selectedTechnique.sub_techniques
+      .filter((subTechnique: any) => subTechnique.subtechnique_name)
+      .map((subTechnique: any) => ({
+        value: subTechnique.subtechniqueId || subTechnique.subtechnique_name.toLowerCase().replace(/\s+/g, '_'),
+        label: subTechnique.subtechnique_name,
+        actualName: subTechnique.subtechnique_name, // Store actual name for path building
+        subtechniqueId: subTechnique.subtechniqueId,
+      }));
+  }, [techniqueFilter, tacticFilter]);
+
+  // Build the API path based on selected filters - SIMPLE LOGIC
+  const buildFilterPath = useCallback(() => {
+    // Sub-technique selected: tactic/technique/subTechnique (e.g., "reconnaissance/active_scanning/scanning_ip_blocks")
+    if (subTechniqueFilter !== 'all' && subTechniqueFilter && techniqueFilter !== 'all' && tacticFilter !== 'all') {
+      const selectedTactic = tactics.find(t => t.value === tacticFilter);
+      const selectedTechnique = techniques.find(t => t.value === techniqueFilter);
+      const selectedSubTechnique = subTechniques.find((st: any) => st.value === subTechniqueFilter);
+      
+      if (selectedTactic && selectedTechnique && selectedSubTechnique) {
+        const tacticPath = titleCaseToSnakeCase(selectedTactic.actualName);
+        const techniquePath = titleCaseToSnakeCase(selectedTechnique.actualName);
+        const subTechniquePath = titleCaseToSnakeCase(selectedSubTechnique.actualName);
+        return { path: `${tacticPath}/${techniquePath}/${subTechniquePath}`, type: 'subTechnique' };
+      }
+    }
+    // Technique selected: tactic/technique (e.g., "reconnaissance/active_scanning")
+    else if (techniqueFilter !== 'all' && techniqueFilter && tacticFilter !== 'all') {
+      const selectedTactic = tactics.find(t => t.value === tacticFilter);
+      const selectedTechnique = techniques.find(t => t.value === techniqueFilter);
+      
+      if (selectedTactic && selectedTechnique) {
+        const tacticPath = titleCaseToSnakeCase(selectedTactic.actualName);
+        const techniquePath = titleCaseToSnakeCase(selectedTechnique.actualName);
+        return { path: `${tacticPath}/${techniquePath}`, type: 'technique' };
+      }
+    }
+    // Tactic selected: tactic (e.g., "reconnaissance")
+    else if (tacticFilter !== 'all' && tacticFilter) {
+      const selectedTactic = tactics.find(t => t.value === tacticFilter);
+      if (selectedTactic) {
+        return { path: titleCaseToSnakeCase(selectedTactic.actualName), type: 'tactic' };
+      }
+    }
+    
+    // Default: return 'all' to get all findings
+    return { path: 'all', type: 'all' };
+  }, [tacticFilter, techniqueFilter, subTechniqueFilter, tactics, techniques, subTechniques]);
+
+  // Reset dependent filters when parent filter changes
+  useEffect(() => {
+    // Reset technique and sub-technique filters when tactic changes
+    // This ensures filters are properly reset when a new tactic is selected
+    setTechniqueFilter('all');
+    setSubTechniqueFilter('all');
+  }, [tacticFilter]);
+
+  useEffect(() => {
+    // Reset sub-technique filter when technique changes
+    setSubTechniqueFilter('all');
+  }, [techniqueFilter]);
+
+  // Fetch findings when filters change or on mount - SIMPLE API CALLS
+  useEffect(() => {
+    if (!activeProfileDetails?._id || !extractedAttackProfile) return;
+
+    const filterResult = buildFilterPath();
+    dispatch(clearFindings());
+    
+    // Call appropriate API based on filter type
+    const baseParams = {
+      profileId: activeProfileDetails._id,
+      path: filterResult.path,
+      page: 1,
+      limit: 10,
+      attackProfile: extractedAttackProfile,
+    };
+
+    if (filterResult.type === 'subTechnique') {
+      dispatch(getFindingsBySubTechnique(baseParams));
+    } else if (filterResult.type === 'technique') {
+      dispatch(getFindingsByTechnique(baseParams));
+    } else if (filterResult.type === 'tactic') {
+      dispatch(getFindingsByTactic(baseParams));
+    } else {
+      dispatch(getAllFindings(baseParams));
+    }
+  }, [dispatch, activeProfileDetails?._id, extractedAttackProfile, buildFilterPath]);
+
+  // Clear all filters handler
+  const handleClearFilters = useCallback(() => {
+    setTacticFilter('all');
+    setTechniqueFilter('all');
+    setSubTechniqueFilter('all');
+  }, []);
+
+  const getStatusBadge = (status?: string) => {
+    const statusText = status?.replace(/_/g, ' ') || 'Pending';
+    const formattedStatus = statusText.charAt(0).toUpperCase() + statusText.slice(1).toLowerCase();
+
+    switch (status?.toLowerCase()) {
+      case 'completed':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+            <CheckCircle2 className="h-3 w-3" />
+            {formattedStatus}
+          </span>
+        );
+      case 'in_progress':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium bg-blue-500/20 text-blue-300 border border-blue-500/40">
+            <Clock className="h-3 w-3" />
+            {formattedStatus}
+          </span>
+        );
+      case 'pending':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium bg-slate-500/20 text-slate-300 border border-slate-500/40">
+            <Circle className="h-3 w-3" />
+            {formattedStatus}
+          </span>
+        );
+      default:
+        return (
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium bg-slate-500/20 text-slate-300 border border-slate-500/40">
+            <Circle className="h-3 w-3" />
+            {formattedStatus}
+          </span>
+        );
+    }
+  };
+
+  const formatDate = (dateString?: string) => {
+    if (!dateString) return 'N/A';
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  const handleImageClick = (imageUrl: string) => {
+    setSelectedImage(imageUrl);
+    setImageDialogOpen(true);
+  };
+
+  if (loading) {
+    return (
+      <div className="px-4 py-6">
+        <div className="text-white text-center text-lg">
+          Loading findings...
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="px-0 py-6 space-y-4">
+      {/* Header with Filters */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-white text-xl font-bold tracking-tight">
+            Findings 
+            <span className="ml-2 text-sm font-normal text-slate-400">
+              ({findingsList.length} {findingsList.length === 1 ? 'result' : 'results'})
+            </span>
+          </h2>
+          {(tacticFilter !== 'all' || techniqueFilter !== 'all' || subTechniqueFilter !== 'all') && (
+            <Button
+              onClick={handleClearFilters}
+              variant="outline"
+              size="sm"
+              className="gap-2 bg-slate-800/50 border-slate-600/50 text-slate-300 hover:bg-slate-700/50 hover:text-white hover:border-slate-500 transition-all"
+            >
+              <X className="h-4 w-4" />
+              Clear Filters
+            </Button>
+          )}
+        </div>
+
+        {/* Filter Section */}
+        <div className="relative p-5 rounded-xl border border-white/10 bg-gradient-to-br from-[#050f22] to-[#0a1829] shadow-lg shadow-black/20">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="space-y-2.5">
+              <label className="text-sm font-semibold text-emerald-400 block tracking-wide">
+                Get Finding By Tactics
+              </label>
+              <Select value={tacticFilter} onValueChange={setTacticFilter}>
+                <SelectTrigger className="w-full h-11 bg-slate-900/50 border-slate-700/50 text-white hover:border-emerald-500/50 focus:border-emerald-500 transition-colors">
+                  <SelectValue placeholder="Select Tactic" />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-900 border-slate-700">
+                  <SelectItem value="all" className="text-slate-300 focus:bg-slate-800 focus:text-white">
+                    All Tactics
+                  </SelectItem>
+                  {tactics.map((tactic) => (
+                    <SelectItem 
+                      key={tactic.value} 
+                      value={tactic.value}
+                      className="text-slate-300 focus:bg-slate-800 focus:text-white cursor-pointer"
+                    >
+                      {tactic.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2.5">
+              <label className="text-sm font-semibold text-emerald-400 block tracking-wide">
+                Get Finding By Technique
+              </label>
+              <Select 
+                value={techniqueFilter} 
+                onValueChange={setTechniqueFilter}
+                disabled={tacticFilter === 'all'}
+              >
+                <SelectTrigger 
+                  className={`w-full h-11 bg-slate-900/50 border-slate-700/50 text-white hover:border-emerald-500/50 focus:border-emerald-500 transition-colors ${
+                    tacticFilter === 'all' ? 'opacity-50 cursor-not-allowed' : ''
+                  }`}
+                >
+                  <SelectValue placeholder={tacticFilter === 'all' ? 'Select Tactic first' : 'Select Technique'} />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-900 border-slate-700">
+                  <SelectItem value="all" className="text-slate-300 focus:bg-slate-800 focus:text-white">
+                    All Techniques
+                  </SelectItem>
+                  {techniques.map((technique) => (
+                    <SelectItem 
+                      key={technique.value} 
+                      value={technique.value}
+                      className="text-slate-300 focus:bg-slate-800 focus:text-white cursor-pointer"
+                    >
+                      {technique.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2.5">
+              <label className="text-sm font-semibold text-emerald-400 block tracking-wide">
+                Get Finding By Sub Technique
+              </label>
+              <Select 
+                value={subTechniqueFilter} 
+                onValueChange={setSubTechniqueFilter}
+                disabled={techniqueFilter === 'all' || tacticFilter === 'all'}
+              >
+                <SelectTrigger 
+                  className={`w-full h-11 bg-slate-900/50 border-slate-700/50 text-white hover:border-emerald-500/50 focus:border-emerald-500 transition-colors ${
+                    (techniqueFilter === 'all' || tacticFilter === 'all') ? 'opacity-50 cursor-not-allowed' : ''
+                  }`}
+                >
+                  <SelectValue placeholder={techniqueFilter === 'all' ? 'Select Technique first' : 'Select Sub Technique'} />
+                </SelectTrigger>
+                <SelectContent className="bg-slate-900 border-slate-700">
+                  <SelectItem value="all" className="text-slate-300 focus:bg-slate-800 focus:text-white">
+                    All Sub Techniques
+                  </SelectItem>
+                  {subTechniques.map((subTechnique: any) => (
+                    <SelectItem 
+                      key={subTechnique.value} 
+                      value={subTechnique.value}
+                      className="text-slate-300 focus:bg-slate-800 focus:text-white cursor-pointer"
+                    >
+                      {subTechnique.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Table */}
+      {findingsList.length === 0 && !loading ? (
+        <div className="text-center py-16 border border-white/10 rounded-xl bg-gradient-to-br from-[#050f22] to-[#0a1829] shadow-lg shadow-black/20">
+          <div className="flex flex-col items-center justify-center space-y-3">
+            <Circle className="h-12 w-12 text-slate-600/50" />
+            <p className="text-slate-400 text-lg font-medium">No findings found</p>
+            <p className="text-slate-500 text-sm">
+              {tacticFilter !== 'all' || techniqueFilter !== 'all' || subTechniqueFilter !== 'all' 
+                ? 'Try adjusting your filters to see more results'
+                : 'Start by creating a finding or adjusting your search criteria'}
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="border border-white/10 rounded-xl bg-gradient-to-br from-[#050f22] to-[#0a1829] overflow-hidden shadow-lg shadow-black/20">
+          <ScrollArea className="h-[calc(100vh-450px)]">
+            <Table>
+              <TableHeader className="sticky top-0 z-10">
+                <TableRow className="border-white/10 bg-gradient-to-r from-[#061528] to-[#0a1f35] hover:from-[#061528] hover:to-[#0a1f35]">
+                  <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Title</TableHead>
+                  <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Description</TableHead>
+                  <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Status</TableHead>
+                  <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider text-center">Image</TableHead>
+                  <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Created At</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {findingsList.map((finding, index) => (
+                  <TableRow
+                    key={finding._id || finding.id}
+                    className={`border-white/10 hover:bg-gradient-to-r hover:from-slate-800/30 hover:to-slate-900/30 transition-all duration-200 ${
+                      index % 2 === 0 ? 'bg-slate-900/20' : 'bg-slate-900/10'
+                    }`}
+                  >
+                    <TableCell className="font-semibold text-white py-5">
+                      <div className="flex items-center gap-2">
+                        <div className="h-2 w-2 rounded-full bg-emerald-400/60"></div>
+                        {finding.title || 'N/A'}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-slate-300 max-w-md py-5">
+                      <div className="line-clamp-2 leading-relaxed">
+                        {finding.description || <span className="text-slate-500 italic">No description</span>}
+                      </div>
+                    </TableCell>
+                    <TableCell className="py-5">
+                      {getStatusBadge(finding.status)}
+                    </TableCell>
+                    <TableCell className="py-5 text-center">
+                      {finding.image ? (
+                        <button
+                          onClick={() => handleImageClick(finding.image!)}
+                          className="relative h-12 w-12 rounded-xl overflow-hidden border-2 border-emerald-400/40 hover:border-emerald-400 transition-all hover:ring-2 hover:ring-emerald-500/30 cursor-pointer group mx-auto shadow-lg shadow-emerald-500/10"
+                          title="Click to view image"
+                        >
+                          <img
+                            src={finding.image}
+                            alt={finding.title || 'Finding image'}
+                            className="h-full w-full object-cover"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"%3E%3Crect x="3" y="3" width="18" height="18" rx="2"/%3E%3Cpath d="M9 9h6v6H9z"/%3E%3C/svg%3E';
+                            }}
+                          />
+                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                            <Eye className="h-5 w-5 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-lg" />
+                          </div>
+                        </button>
+                      ) : (
+                        <div className="h-12 w-12 rounded-xl bg-slate-800/50 border-2 border-slate-700/50 flex items-center justify-center mx-auto">
+                          <Circle className="h-5 w-5 text-slate-600" />
+                        </div>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-slate-300 text-sm py-5 font-medium">
+                      {formatDate(finding.createdAt)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </ScrollArea>
+        </div>
+      )}
+
+      {/* Image Preview Dialog */}
+      <Dialog open={imageDialogOpen} onOpenChange={setImageDialogOpen}>
+        <DialogContent className="max-w-4xl bg-[#0b1a30] border-white/10">
+          <DialogHeader>
+            <DialogTitle className="text-white">Image Preview</DialogTitle>
+            <DialogDescription className="text-slate-400">
+              Click outside or press ESC to close
+            </DialogDescription>
+          </DialogHeader>
+          {selectedImage && (
+            <div className="flex justify-center items-center p-4">
+              <img
+                src={selectedImage}
+                alt="Finding preview"
+                className="max-w-full max-h-[70vh] object-contain rounded-lg border border-white/10 bg-[#050f22]"
+              />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
