@@ -2,6 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
+/* C2 Channel Graph Styles */
+.origin-svg .node {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.origin-svg .node:hover {
+  fill: rgba(15, 23, 42, 1) !important;
+  stroke: #0ea5e9 !important;
+  filter: drop-shadow(0 6px 30px rgba(34, 211, 238, 0.4));
+}
+
+.origin-svg .edge {
+  transition: all 0.3s ease;
+}
+
+.origin-svg .edge:hover {
+  opacity: 1 !important;
+  stroke-width: 3 !important;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;

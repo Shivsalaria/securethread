@@ -1,7 +1,7 @@
 import React from 'react';
 import { MitreProfile, StatusState, StatusType } from './types';
-import { Button } from '@/components/ui/button';
-import { useToast } from '@/components/ui/use-toast';
+// import { Button } from '@/components/ui/button';
+// import { useToast } from '@/components/ui/use-toast';
 
 interface MitreControlsProps {
   profiles: MitreProfile[];
@@ -20,31 +20,31 @@ interface MitreControlsProps {
 }
 
 const MitreControls: React.FC<MitreControlsProps> = ({
-  disableActions,
-  status,
-  statusIcons,
-  statusClasses,
-  onSave,
-  onRefresh,
-  autoSaveActive = true,
-  showActionButtons = true,
+  // disableActions,
+  // status,
+  // statusIcons,
+  // statusClasses,
+  // onSave,
+  // onRefresh,
+  // autoSaveActive = true,
+  // showActionButtons = true,
 }) => {
-  const { toast } = useToast();
+  // const { toast } = useToast();
 
-  const handleSave = () => {
-    if (onSave) {
-      onSave();
-      toast({
-        title: 'Progress saved',
-        description: 'Latest changes synced successfully.',
-        duration: 3500,
-      });
-    }
-  };
+  // const handleSave = () => {
+  //   if (onSave) {
+  //     onSave();
+  //     toast({
+  //       title: 'Progress saved',
+  //       description: 'Latest changes synced successfully.',
+  //       duration: 3500,
+  //     });
+  //   }
+  // };
 
   return (
     <div className="mb-0 absolute top-0 left-[1500px] right-0">
-      <div className="flex items-center gap-4 flex-wrap mt-6 pr-48">
+      {/* <div className="flex items-center gap-4 flex-wrap mt-6 pr-48">
         <div className="flex items-center gap-3 text-sm text-gray-400">
           <span className="text-gray-500">
             Auto-save: <span className="text-green-400">{autoSaveActive ? 'Active' : 'Paused'}</span>
@@ -53,9 +53,9 @@ const MitreControls: React.FC<MitreControlsProps> = ({
             {statusIcons[status.type]} {status.message}
           </span>
         </div>
-      </div>
+      </div> */}
 
-      {showActionButtons && (
+      {/* {showActionButtons && (
         <div className="absolute bottom-6 right-6 md:fixed z-40 flex flex-col gap-3 items-end">
           <div className="w-full  p-4 flex flex-col gap-3">
             {onSave && (
@@ -75,7 +75,7 @@ const MitreControls: React.FC<MitreControlsProps> = ({
             )}
           </div>
         </div>
-      )}
+      )} */}
     </div>
   );
 };

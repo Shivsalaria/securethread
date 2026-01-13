@@ -19,12 +19,11 @@ export const NOTES_API_PATH = {
   NOTES: {
     CREATE: '/finding',
     UPDATE: '/finding/{id}',
-    GET_ALL_NOTES: '/findings/{profileId}/{subprofileId}?path_name={path_name}&page={page}&limit={limit}',
-    GET_ALL_FINDINGS: '/finding/{profileId}/undefined?path=all&page=1&limit=10&attackProfile={attackProfile}',
+    GET_ALL_FINDINGS: '/finding/{profileId}/{subprofileId}?path=all&page=1&limit=10&attackProfile={attackProfile}',
     DELETE: '/finding/{id}',
-    GET_FINDINGS_BY_TACTIC: '/finding/{profileId}/undefined?path={path}&page={page}&limit={limit}&attackProfile={attackProfile}',
-    GET_FINDINGS_BY_TECHNIQUE: '/finding/{profileId}/undefined?path={path}&page={page}&limit={limit}&attackProfile={attackProfile}',
-    GET_FINDINGS_BY_SUBTECHNIQUE: '/finding/{profileId}/undefined?path={path}&page={page}&limit={limit}&attackProfile={attackProfile}',
+    GET_FINDINGS_BY_TACTIC: '/finding/{profileId}/{subprofileId}?path={path}&page={page}&limit={limit}&attackProfile={attackProfile}',
+    GET_FINDINGS_BY_TECHNIQUE: '/finding/{profileId}/{subprofileId}?path={path}&page={page}&limit={limit}&attackProfile={attackProfile}',
+    GET_FINDINGS_BY_SUBTECHNIQUE: '/finding/{profileId}/{subprofileId}?path={path}&page={page}&limit={limit}&attackProfile={attackProfile}',
   },
 };
 
@@ -58,4 +57,25 @@ export const ANALYTICS_API_PATH = {
   ANALYTICS: {
     GET: '/analytics/dashboard/{profileId}',
   }
+}
+
+
+export const C2_FRAMEWORK_API_PATH = {
+  C2_FRAMEWORK: {
+    GET: '/c2/frameworks?profileId={profileId}',
+    POST: '/c2/frameworks/initialize',
+    CREATE: '/c2/frameworks',
+    DELETE: '/c2/frameworks/{frameworkId}?profileId={profileId}&subprofileId={subprofileId}',
+    
+  },
+  C2_NODES: {
+    GET: '/c2/nodes?profileId={profileId}&frameworkId={frameworkId}&originIp={originIp}',
+    POST: '/c2/nodes',
+  },
+  C2_ORIGINS: {
+    GET: '/c2/origins?profileId={profileId}&frameworkId={frameworkId}',
+  },
+  C2_STATISTICS: {
+    GET: '/c2/statistics?profileId={profileId}&frameworkId={frameworkId}',
+  },
 }

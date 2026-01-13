@@ -8,6 +8,7 @@ import attackPlanReducer from '../slices/attackPlanSlice';
 import toolSuggestionReducer from '../slices/toolSuggestionSlice';
 import analyticsReducer from '../slices/analyticsSlice';
 import scopeSuggestionReducer from '../slices/scopeSuggestionSlice';
+import c2FrameworkReducer from '../slices/c2FrameworkSlice';
 export const store = configureStore({
   reducer: {
     profile: profileReducer,
@@ -19,6 +20,7 @@ export const store = configureStore({
     toolSuggestion: toolSuggestionReducer,
     analytics: analyticsReducer,
     scopeSuggestion: scopeSuggestionReducer,
+    c2Framework: c2FrameworkReducer,
   },
 });
 

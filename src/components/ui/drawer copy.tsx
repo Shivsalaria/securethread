@@ -18,7 +18,7 @@ const DrawerOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-black/80 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "fixed inset-0 z-50 bg-black/10 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className
     )}
     {...props}
@@ -28,26 +28,52 @@ DrawerOverlay.displayName = DialogPrimitive.Overlay.displayName
 
 const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { overlay?: boolean }
->(({ className, children, overlay = true, ...props }, ref) => (
-  <DrawerPortal>
-    {overlay && <DrawerOverlay />}
-    <DialogPrimitive.Content
-      ref={ref}
-      className={cn(
-        "fixed right-0 top-0 z-50 h-full w-full max-w-md border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
-        className
-      )}
-      {...props}
-    >
-      {children}
-      <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-        <X className="h-4 w-4" />
-        <span className="sr-only">Close</span>
-      </DialogPrimitive.Close>
-    </DialogPrimitive.Content>
-  </DrawerPortal>
-))
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+    overlay?: boolean
+    /**
+     * If true, interacting outside will close the drawer.
+     * Defaults to false so the drawer stays open while the user
+     * types or clicks on the rest of the screen.
+     */
+    closeOnInteractOutside?: boolean
+  }
+>(
+  (
+    {
+      className,
+      children,
+      overlay = true,
+      closeOnInteractOutside = false,
+      onInteractOutside,
+      ...props
+    },
+    ref
+  ) => (
+    <DrawerPortal>
+      {overlay && <DrawerOverlay />}
+      <DialogPrimitive.Content
+        ref={ref}
+        className={cn(
+          "fixed right-0 top-0 z-50 h-full w-full max-w-md border bg-background p-2 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
+          className
+        )}
+        onInteractOutside={(event) => {
+          onInteractOutside?.(event)
+          if (!closeOnInteractOutside) {
+            event.preventDefault()
+          }
+        }}
+        {...props}
+      >
+        {children}
+        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
+          <X className="h-4 w-4" />
+          <span className="sr-only">Close</span>
+        </DialogPrimitive.Close>
+      </DialogPrimitive.Content>
+    </DrawerPortal>
+  )
+)
 DrawerContent.displayName = DialogPrimitive.Content.displayName
 
 const DrawerHeader = ({

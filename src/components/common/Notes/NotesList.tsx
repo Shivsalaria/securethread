@@ -47,6 +47,7 @@ export const NotesList: React.FC<NotesListProps> = ({
     // Get findings from Redux state
     const { findings, loading: findingsLoading } = useSelector((state: RootState) => state.notes);
     const findingsList = Array.isArray(findings) ? findings : [];
+    console.log('findingsList', findingsList);
 
     // Build sub-technique path from current route
     // Use the utility function to remove first segment and convert to snake_case
@@ -81,7 +82,7 @@ export const NotesList: React.FC<NotesListProps> = ({
                     {displayData.map((item) => (
                         <Card
                             key={item._id || item.id}
-                            className="border border-white/10 h-[] rounded-lg bg-[#040c1b] shadow-lg shadow-black/40 hover:shadow-emerald-500/20 transition-all duration-200 text-slate-100 overflow-hidden"
+                            className="border border-white/10 rounded-lg bg-[#040c1b] shadow-lg shadow-black/40 hover:shadow-emerald-500/20 transition-all duration-200 text-slate-100 overflow-hidden"
                         >
                             <CardHeader className="pb-3">
                                 <div className="flex justify-between items-start gap-4">

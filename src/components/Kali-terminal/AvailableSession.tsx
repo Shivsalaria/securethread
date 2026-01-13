@@ -107,30 +107,30 @@ const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, on
     <>
       {/* Main Available Sessions Dialog */}
       <Dialog open={open} onOpenChange={onCancel}>
-        <DialogContent className="max-w-[600px] sm:max-w-[600px]">
+        <DialogContent className="max-w-[600px] sm:max-w-[600px] bg-gray-900 border-gray-700 text-gray-100">
           <DialogHeader>
-            <DialogTitle>Available Sessions</DialogTitle>
+            <DialogTitle className="text-gray-100 text-xl font-semibold">Available Sessions</DialogTitle>
           </DialogHeader>
           
-          <Separator />
+          <Separator className="bg-gray-700" />
           
           {/* Content */}
-          <div className="max-h-[400px] overflow-y-auto">
+          <div className="max-h-[400px] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-800">
             {loading ? (
-              <div className="py-8 text-center text-muted-foreground">Loading sessions...</div>
+              <div className="py-8 text-center text-gray-400">Loading sessions...</div>
             ) : sessions.length === 0 ? (
-              <div className="py-8 text-center text-muted-foreground">No available sessions</div>
+              <div className="py-8 text-center text-gray-400">No available sessions</div>
             ) : (
               <div className="space-y-0">
                 {sessions.map((session, index) => (
                   <div key={session.sessionId}>
-                    <div className="flex items-center justify-between py-4">
+                    <div className="flex items-center justify-between py-4 px-1 hover:bg-gray-800 rounded-md transition-colors">
                       <div className="flex-1">
-                        <div className="mb-1.5 font-medium">
-                          session: "{session.name}"
+                        <div className="mb-1.5 font-medium text-gray-100">
+                          session: <span className="text-blue-400">"{session.name}"</span>
                         </div>
-                        <div className="text-sm text-muted-foreground">
-                          last activity: {formatDate(session.lastActivity)}
+                        <div className="text-sm text-gray-400">
+                          last activity: <span className="text-gray-300">{formatDate(session.lastActivity)}</span>
                         </div>
                       </div>
                       <div className="flex gap-2 ml-4">
@@ -138,6 +138,7 @@ const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, on
                           variant="destructive"
                           size="sm"
                           onClick={() => handleDeleteClick(session.sessionId)}
+                          className="bg-red-600 hover:bg-red-700 text-white border-0"
                         >
                           delete
                         </Button>
@@ -151,26 +152,27 @@ const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, on
                             }
                           }}
                           disabled={connectedSessionIds?.has(session.sessionId)}
-                          className={`${connectedSessionIds?.has(session.sessionId) ? 'bg-gray-300 text-gray-600 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700 text-white'}`}
+                          className={`${connectedSessionIds?.has(session.sessionId) ? 'bg-gray-700 text-gray-400 cursor-not-allowed border-gray-600' : 'bg-green-600 hover:bg-green-700 text-white border-0'}`}
                         >
                           {connectedSessionIds?.has(session.sessionId) ? 'connected' : 'connect'}
                         </Button>
                       </div>
                     </div>
-                    {index < sessions.length - 1 && <Separator />}
+                    {index < sessions.length - 1 && <Separator className="bg-gray-700" />}
                   </div>
                 ))}
               </div>
             )}
           </div>
           
-          <Separator />
+          <Separator className="bg-gray-700" />
           
           {/* Footer */}
           <DialogFooter>
             <Button 
               variant="outline"
               onClick={onCancel}
+              className="border-gray-600 text-gray-300 bg-gray-800"
             >
               Cancel
             </Button>
@@ -180,25 +182,27 @@ const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, on
       
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent className="max-w-[350px] sm:max-w-[350px]">
+        <DialogContent className="max-w-[350px] sm:max-w-[350px] bg-gray-900 border-gray-700 text-gray-100">
           <DialogHeader>
-            <DialogTitle>Delete Session</DialogTitle>
-            <DialogDescription className="text-center">
+            <DialogTitle className="text-gray-100 text-xl font-semibold">Delete Session</DialogTitle>
+            <DialogDescription className="text-center text-gray-400">
               Are you sure you want to delete this session?
               <br />
-              This action cannot be undone.
+              <span className="text-red-400 font-medium">This action cannot be undone.</span>
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="sm:justify-center">
             <Button 
               variant="outline"
               onClick={cancelDelete}
+              className="border-gray-600 text-gray-300 hover:bg-gray-800 hover:text-gray-100"
             >
               Cancel
             </Button>
             <Button 
               variant="destructive"
               onClick={confirmDelete}
+              className="bg-red-600 hover:bg-red-700 text-white border-0"
             >
               Delete
             </Button>

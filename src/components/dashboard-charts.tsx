@@ -21,12 +21,11 @@ const BaseChart = ({ option, height = '300px', className }: { option: echarts.EC
     return <div ref={chartRef} style={{ width: '100%', height }} className={className} />;
 };
 
-const commonChartOptions = {
-    textStyle: { fontFamily: 'Inter, sans-serif' },
-    grid: { containLabel: true, left: 10, right: 10, bottom: 0, top: 30 },
-};
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const _used = commonChartOptions;
+// Keep for potential future use
+// const commonChartOptions = {
+//     textStyle: { fontFamily: 'Inter, sans-serif' },
+//     grid: { containLabel: true, left: 10, right: 10, bottom: 0, top: 30 },
+// };
 
 export const TotalContactsChart = () => {
     const option: echarts.EChartsOption = {
@@ -78,23 +77,7 @@ export const LeadAnalyticsChart = () => {
 };
 
 export const TrafficSourcesChart = () => {
-    const option: echarts.EChartsOption = {
-        grid: { top: 10, bottom: 20, left: 0, right: 0 },
-        xAxis: { type: 'category', show: false, data: ['Organic', 'Direct', 'Referral', 'Social'] },
-        yAxis: { type: 'value', show: false },
-        series: [{
-            data: [40, 27, 18, 10],
-            type: 'bar',
-            barWidth: '60%',
-            itemStyle: {
-                color: '#4f46e5',
-                borderRadius: 4
-            },
-            showBackground: true,
-            backgroundStyle: { color: '#1e293b', borderRadius: 4 }
-        }],
-        tooltip: { trigger: 'item', backgroundColor: '#1e293b', borderColor: '#334155', textStyle: { color: '#f1f5f9' } },
-    };
+
     const barOption: echarts.EChartsOption = {
         grid: { top: 10, bottom: 20, left: 0, right: 0 },
         xAxis: { type: 'category', show: false, data: ['Organic', 'Direct', 'Referral', 'Social'] },

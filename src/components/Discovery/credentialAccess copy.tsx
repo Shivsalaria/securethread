@@ -9,7 +9,56 @@ import { Switch } from "@/components/ui/switch";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import credentialAccessJson from './credentialAccess.json';
+import credentialAccessJson from '../credentials Access/credentialAccess.json';
+
+// Type definitions for the JSON structure
+interface Technique {
+  id: string;
+  name: string;
+  description: string;
+  difficulty: string;
+  risk: string;
+  details?: string;
+  requirements?: string;
+  mitigation?: string;
+}
+
+interface Category {
+  id: string;
+  name: string;
+  description: string;
+  difficulty?: string;
+  risk?: string;
+  details?: string;
+  techniques: Technique[];
+}
+
+interface Tool {
+  id: string;
+  name: string;
+  description: string;
+  platforms: string[];
+  commands?: Array<{
+    id: string;
+    name: string;
+    description: string;
+  }>;
+}
+
+interface CredentialAccessData {
+  credentialAccessTechniques: {
+    windows: Category[];
+    linux: Category[];
+    macos: Category[];
+  };
+  tools?: {
+    memoryDumping?: Tool[];
+  };
+}
+
+interface TechniqueWithCategory extends Technique {
+  category: string;
+}
 
 const credentialAccess: React.FC = () => {
   const [activeOS, setActiveOS] = useState<string>("windows");
@@ -21,7 +70,7 @@ const credentialAccess: React.FC = () => {
   const [riskFilter, setRiskFilter] = useState<string>("all");
   
   // Use the imported JSON data directly
-  const credentialAccessData = credentialAccessJson;
+  const credentialAccessData = credentialAccessJson as CredentialAccessData;
   
   // Set initial selected technique using useEffect
   useEffect(() => {
@@ -46,14 +95,14 @@ const credentialAccess: React.FC = () => {
     }
   };
 
-  const allTechniques = getTechniquesByOS(activeOS).flatMap(category =>
-    category.techniques.map(technique => ({
+  const allTechniques: TechniqueWithCategory[] = getTechniquesByOS(activeOS).flatMap((category: Category) =>
+    category.techniques.map((technique: Technique) => ({
       ...technique,
       category: category.name
     }))
   );
 
-  const filteredTechniques = allTechniques.filter(technique => {
+  const filteredTechniques = allTechniques.filter((technique: TechniqueWithCategory) => {
     const matchesSearch = searchQuery === "" ||
       technique.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       technique.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -69,10 +118,10 @@ const credentialAccess: React.FC = () => {
   });
 
   const selectedTechniqueData = selectedTechnique ?
-    allTechniques.find(technique => technique.id === selectedTechnique) : null;
+    allTechniques.find((technique: TechniqueWithCategory) => technique.id === selectedTechnique) : null;
 
   const selectedToolData = selectedTool && credentialAccessData.tools ?
-    credentialAccessData.tools.memoryDumping.find(tool => tool.id === selectedTool) : null;
+    credentialAccessData.tools.memoryDumping?.find((tool: Tool) => tool.id === selectedTool) : null;
 
   const getRiskBadgeColor = (risk: string) => {
     switch (risk) {
@@ -116,9 +165,9 @@ const credentialAccess: React.FC = () => {
     setConfigDialogOpen(true);
   };
 
-  const getCompatibleTools = (techniqueCategory: string) => {
+  const getCompatibleTools = (techniqueCategory: string): Tool[] => {
     if (techniqueCategory === "Memory Dumping" && credentialAccessData.tools) {
-      return credentialAccessData.tools.memoryDumping.filter(tool => tool.platforms.includes(activeOS)) || [];
+      return credentialAccessData.tools.memoryDumping?.filter((tool: Tool) => tool.platforms.includes(activeOS)) || [];
     }
     return [];
   };
@@ -180,21 +229,21 @@ const credentialAccess: React.FC = () => {
                     <i className="fab fa-windows mr-2"></i>
                     Windows
                     <Badge variant="secondary" className="ml-2 bg-slate-100">
-                      {getTechniquesByOS("windows").reduce((acc, cat) => acc + cat.techniques.length, 0)}
+                      {getTechniquesByOS("windows").reduce((acc: number, cat: Category) => acc + cat.techniques.length, 0)}
                     </Badge>
                   </TabsTrigger>
                   <TabsTrigger value="linux" className="data-[state=active]:bg-blue-50">
                     <i className="fab fa-linux mr-2"></i>
                     Linux
                     <Badge variant="secondary" className="ml-2 bg-slate-100">
-                      {getTechniquesByOS("linux").reduce((acc, cat) => acc + cat.techniques.length, 0)}
+                      {getTechniquesByOS("linux").reduce((acc: number, cat: Category) => acc + cat.techniques.length, 0)}
                     </Badge>
                   </TabsTrigger>
                   <TabsTrigger value="macos" className="data-[state=active]:bg-blue-50">
                     <i className="fab fa-apple mr-2"></i>
                     macOS
                     <Badge variant="secondary" className="ml-2 bg-slate-100">
-                      {getTechniquesByOS("macos").reduce((acc, cat) => acc + cat.techniques.length, 0)}
+                      {getTechniquesByOS("macos").reduce((acc: number, cat: Category) => acc + cat.techniques.length, 0)}
                     </Badge>
                   </TabsTrigger>
                 </TabsList>
@@ -203,7 +252,7 @@ const credentialAccess: React.FC = () => {
           </div>
           <div className="container mx-auto px-6 py-8 flex flex-col h-full overflow-hidden">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-              {getTechniquesByOS(activeOS).map((category) => (
+              {getTechniquesByOS(activeOS).map((category: Category) => (
                 <Card key={category.id} className="overflow-hidden hover:shadow-md transition-shadow duration-200">
                   <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">

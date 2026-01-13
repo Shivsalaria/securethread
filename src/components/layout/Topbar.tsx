@@ -32,6 +32,7 @@ interface ProfileRecord {
   description?: string;
 }
 
+
 const getIconForPath = (path: string) => {
 
   const segments = path.split('/').filter(Boolean);

@@ -3,10 +3,12 @@ import '@uiw/react-md-editor/markdown-editor.css';
 import '@uiw/react-markdown-preview/markdown.css';
 import MDEditor from '@uiw/react-md-editor';
 import { useLocation } from 'react-router-dom';
-import { createMd, updateMd, getMd } from '@/redux/asyncthunk/md';
 import { useDispatch, useSelector } from 'react-redux';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faEdit, faSave, faPlus } from '@fortawesome/free-solid-svg-icons';
+import { createMd, updateMd, getMd } from '@/redux/asyncthunk/md';
 import { AppDispatch, RootState } from '@/redux/store/store';
-import { ActionButtons } from '@/components/common/ActionButtons';
+import { Button } from '@/components/ui/button';
 
 interface MarkdownProps {
     value?: string;
@@ -20,14 +22,14 @@ export const getLastPathSegment = (path: string) => {
 };
 
 const getInitialMessage = (hasSubprofile: boolean) => {
-    const base = '##  Welcome to Red Team Framework';
+    const base = '##  Welcome to Red Team Framework Read Me';
     const subtitle = hasSubprofile
-        ? '### 🎯 Start Here for Sub-Profile Tool Tracking'
-        : '### 🎯 Start Here for Profile Tool Tracking';
+        ? '### 🎯 Start Here for Sub-Profile Read Me'
+        : '### 🎯 Start Here for Profile Read Me';
     const intro =
-        'Use this Tool Tracking editor to plan, brief, and document everything for your profile or sub-profile.';
+        'Use this Read Me editor to plan, brief, and document everything for your profile or sub-profile.';
     const steps = [
-        'Click `Add Tool Tracking` (or `Edit`) to unlock the editor.',
+        'Click `Add Read Me` (or `Edit`) to unlock the editor.',
         'Use headings for phases, bullet lists for actions, and code blocks for commands.',
         'Hit `Save` anytime—your draft stays tied to this route and profile.',
     ];
@@ -56,6 +58,7 @@ const Markdown: React.FC<MarkdownProps> = ({ onChange, actionSlot }) => {
     const documentContent = mdDocument?.content ?? '';
     const initialMessage = getInitialMessage(Boolean(subprofileId));
     const hasExistingDoc = Boolean(mdDocument?._id ?? mdDocument?.id);
+    const baseClasses = "group flex items-center gap-2 rounded-sm border border-white/5 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500/20 hover:text-blue-300";
 
     useEffect(() => {
         const handleSubProfileChange = (event: Event) => {
@@ -149,19 +152,28 @@ const Markdown: React.FC<MarkdownProps> = ({ onChange, actionSlot }) => {
 
     return (
         <div className="relative h-full text-slate-100">
-            <div className="flex justify-end gap-2 mb-3">
-                {actionSlot}
-                <ActionButtons
-                    isEditing={isEditing}
-                    mdLoading={mdLoading}
-                    mdDocument={mdDocument}
-                    hasExistingDoc={hasExistingDoc}
-                    mdSaving={mdSaving}
-                    onEdit={handleEdit}
-                    onSave={handleSave}
-                />
+            {actionSlot}
+            <div className="absolute bottom-4 right-4 flex justify-end gap-2 z-10">
+                {isEditing ? (
+                    <Button
+                        onClick={handleSave}
+                        disabled={mdSaving}
+                        className={`${baseClasses} disabled:opacity-50`}
+                    >
+                        <FontAwesomeIcon icon={faSave} className="w-4 h-4 mr-2" />
+                        {mdSaving ? 'Saving...' : hasExistingDoc ? 'Update' : 'Save'}
+                    </Button>
+                ) : (
+                    <Button
+                        onClick={handleEdit}
+                        className={baseClasses}
+                    >
+                        <FontAwesomeIcon icon={hasExistingDoc ? faEdit : faPlus} className="w-4 h-4 mr-0" />
+                        {hasExistingDoc ? 'Edit Tool Tracking' : 'Tool Tracking'}
+                    </Button>
+                )}
             </div>
-            <div className="w-full h-[calc(100%-40px)] flex flex-col">
+            <div className="w-full h-full flex flex-col">
                 <div className="flex-1 min-h-0 border border-white/10 rounded-md p-0 bg-[#030817] shadow-[0_25px_80px_rgba(2,8,23,0.85)]">
                     {isEditing ? (
                         <div className="h-full rounded-md border border-white/5 bg-[#050f22] p-1" data-color-mode="dark">

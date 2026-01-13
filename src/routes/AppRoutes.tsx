@@ -38,6 +38,7 @@ import MitreHome from '../components/mitre/MitreHome';
 import AtlasHome from '../components/atlas/AtlasHome';
 import C2FlowChart from '../components/mitre/C2FlowChart';
 import CredentialAccess from '../components/credentials Access/credentialAccess';
+import { C2Channel } from '../components/C2Channel/C2Channel';
 
 type Profile = {
   id: string;
@@ -121,6 +122,11 @@ const getRouteComponent = (path: string, categoryId?: string, techniqueName?: st
   
   if (SpecialComponent) {
     return <SpecialComponent />;
+  }
+  
+  // Check if route is Command and Control - render C2Channel for all commandAndControl routes
+  if (normalizedPath.includes('/commandAndControl/') || normalizedPath.startsWith('/commandAndControl')) {
+    return <C2Channel />;
   }
   
   // Use generic TechniquePage for all other routes

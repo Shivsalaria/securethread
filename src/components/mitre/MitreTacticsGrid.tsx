@@ -30,6 +30,7 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
   onToggleTechnique,
   onToggleSubTechnique,
 }) => {
+
   if (!data) {
     return (
       <div className="col-span-full text-center text-gray-400 py-12">
@@ -82,7 +83,8 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
                 <Checkbox
                   checked={sub.state}
                   onCheckedChange={() => onToggleSubTechnique(tacticIndex, techIndex, subIndex)}
-                  className="mt-0.5"
+                  className="mt-0.5 "
+                  disabled={true}
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
@@ -142,6 +144,7 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
                   checked={technique.state}
                   onCheckedChange={() => onToggleTechnique(tacticIndex, techIndex)}
                   className="mt-1"
+                  disabled={true}
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-2 mb-1">

@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
-import { PanelGroup, Panel, PanelResizeHandle } from 'react-resizable-panels';
+// import { PanelGroup, Panel, PanelResizeHandle } from 'react-resizable-panels';
 import WebTerminal from '../Kali-terminal/WebTerminal';
-import Markdown, { getLastPathSegment } from '../common/markdown';
+import { getLastPathSegment } from '../common/markdown';
 import { ScrollArea } from '../ui/scroll-area';
 
 interface LayoutProps {
@@ -31,20 +31,16 @@ interface LayoutProps {
 const SIDEBAR_PIN_KEY = 'sidebarPinned';
 
 const Layout: React.FC<LayoutProps> = ({
-  // activeProfile,
-  // setActiveProfile,
-  // profiles,
-  // showProfileDialog,
-  // setShowProfileDialog,
-  // newProfile,
-  // setNewProfile,
-  // onAddProfile,
   onLogout,
   children
 }) => {
   const location = useLocation();
   // Check if route is dashboard
   const isDashboardRoute = location.pathname.startsWith('/dashboard');
+  
+  // Check if route is Command and Control (these use C2Channel layout - full page, no terminal)
+  // Check for both /commandAndControl/ and /mitreAttack/commandAndControl/ paths
+  const isCommandAndControlRoute = location.pathname.includes('/commandAndControl/') || location.pathname.startsWith('/commandAndControl');
   
   // Check if route is MITRE/ATLAS home pages or C2 Flow Chart (these don't show terminal)
   const isMitreHomeRoute = location.pathname === '/mitreAttack/mitreHome/mitre-home' || 
@@ -74,10 +70,14 @@ const Layout: React.FC<LayoutProps> = ({
           setIsSidebarPinned={setIsSidebarPinned}
         />
 
-        <main className="flex-1 min-h-0 p-1 relative flex flex-col overflow-hidden">
+        <main className={`flex-1 min-h-0 relative flex flex-col overflow-hidden ${isCommandAndControlRoute ? '' : 'p-1'}`}>
           <div className="flex flex-col flex-1 min-h-0 w-full">
-            {isDashboardRoute || isMitreHomeRoute ? (
-              isMitreHomeRoute ? (
+            {isDashboardRoute || isMitreHomeRoute || isCommandAndControlRoute ? (
+              isCommandAndControlRoute ? (
+                <div className="w-full flex-1 min-h-0 overflow-hidden">
+                  {children || <Outlet />}
+                </div>
+              ) : isMitreHomeRoute ? (
                 <div className="w-full mt-1 flex-1 min-h-0 overflow-x-auto overflow-y-auto scroll-smooth mitre-horizontal-scroll">
                   <div className="min-h-full w-full ">
                     {children || <Outlet />}
@@ -93,22 +93,22 @@ const Layout: React.FC<LayoutProps> = ({
             ) : (
               <>
                 <div className="flex-1 min-h-0">
-                  <PanelGroup
+                  {/* <PanelGroup
                     direction="horizontal"
                     className="h-full min-h-0 rounded-sm border border-white/10 bg-[#282828] shadow-2xl shadow-black/40"
-                  >
-                    <Panel defaultSize={71} className="h-full">
+                  > */}
+                    {/* <Panel defaultSize={71} className="h-full"> */}
                       <div className="h-full bg-[#282828]">
                         <WebTerminal />
                       </div>
-                    </Panel>
-                    <PanelResizeHandle className="w-1 bg-gradient-to-r from-emerald-500/30 via-cyan-500/30 to-emerald-500/30 hover:from-emerald-400 hover:via-cyan-400 hover:to-emerald-400 transition-all duration-200" />
+                    {/* </Panel> */}
+                    {/* <PanelResizeHandle className="w-1 bg-gradient-to-r from-emerald-500/30 via-cyan-500/30 to-emerald-500/30 hover:from-emerald-400 hover:via-cyan-400 hover:to-emerald-400 transition-all duration-200" />
                     <Panel defaultSize={29} className="h-full">
                       <div className="h-full p-1 bg-[#050911]">
                         <Markdown />
                       </div>
-                    </Panel>
-                  </PanelGroup>
+                    </Panel> */}
+                  {/* </PanelGroup> */}
                 </div>
                 {/* <div className="w-full mt-2 bg-[#282828] rounded-md border border-white/5 p-2">
                   {children || <Outlet />}

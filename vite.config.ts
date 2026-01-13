@@ -11,6 +11,7 @@ export default defineConfig({
       "@": resolve(__dirname, "./src"),
     },
   },
+  // @ts-expect-error - test property is from vitest plugin
   test: {
     globals: true,
     environment: "jsdom",

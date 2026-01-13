@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '../../../helpers/test-utils';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import Markdown from '@/components/common/markdown';
-import * as mdThunk from '@/redux/asyncthunk/md';
+// import * as mdThunk from '@/redux/asyncthunk/md';
 
 // Mock the markdown thunk
 vi.mock('@/redux/asyncthunk/md', () => ({

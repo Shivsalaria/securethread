@@ -5,15 +5,14 @@ import {
     NoteBasePayload,
     NoteCreatePayload,
     NoteUpdatePayload,
-    NotesQueryPayload,
-    FindingsQueryPayload
+    FindingsQueryPayload,
+    NotesQueryPayload
 } from "../types/Notes";
 
 export default class NotesAction {
     private notesCreateUri: string;
     private notesUpdateUri: string;
     private notesDeleteUri: string;
-    private notesGetAllUri: string;
     private findingsGetAllUri: string;
     private findingsByTacticUri: string;
     private findingsByTechniqueUri: string;
@@ -23,7 +22,6 @@ export default class NotesAction {
         this.notesCreateUri = NOTES_API_PATH.NOTES.CREATE;
         this.notesUpdateUri = NOTES_API_PATH.NOTES.UPDATE;
         this.notesDeleteUri = NOTES_API_PATH.NOTES.DELETE;
-        this.notesGetAllUri = NOTES_API_PATH.NOTES.GET_ALL_NOTES;
         this.findingsGetAllUri = NOTES_API_PATH.NOTES.GET_ALL_FINDINGS;
         this.findingsByTacticUri = NOTES_API_PATH.NOTES.GET_FINDINGS_BY_TACTIC;
         this.findingsByTechniqueUri = NOTES_API_PATH.NOTES.GET_FINDINGS_BY_TECHNIQUE;
@@ -94,23 +92,58 @@ export default class NotesAction {
 
     // Get All Notes
     public async getAllNotes(params: NotesQueryPayload) {
-        const endpoint = this.interpolateEndpoint(this.notesGetAllUri, {
+        // Resolve effective subprofileId:
+        let effectiveSubprofileId: string | undefined = params.subprofileId;
+        if (!effectiveSubprofileId && typeof window !== 'undefined') {
+            const stored = localStorage.getItem('selectedSubProfile');
+            if (stored && stored !== 'null') {
+                effectiveSubprofileId = stored;
+            }
+        }
+        if (!effectiveSubprofileId) {
+            effectiveSubprofileId = 'undefined';
+        }
+
+        // Interpolate the base endpoint (remove query params from template first)
+        const baseEndpoint = this.findingsGetAllUri.split('?')[0];
+        const endpoint = this.interpolateEndpoint(baseEndpoint, {
             profileId: params.profileId,
-            subprofileId: params.subprofileId ?? 'undefined',
-            path_name: params.path_name,
-            page: params.page ?? 1,
-            limit: params.limit ?? 10,
+            subprofileId: effectiveSubprofileId,
         });
-        const response = await axios.get(`${API_BASE_URL}${endpoint}`);
+        
+        // Build query parameters - use path_name instead of path
+        const queryParams = new URLSearchParams();
+        queryParams.append('path', params.path_name);
+        queryParams.append('page', String(params.page ?? 1));
+        queryParams.append('limit', String(params.limit ?? 10));
+
+        const url = `${API_BASE_URL}${endpoint}?${queryParams.toString()}`;
+        const response = await axios.get(url);
         return response;
     }
 
     // Get All Findings
     public async getAllFindings(params: FindingsQueryPayload) {
+        // Resolve effective subprofileId:
+        // - If caller passes params.subprofileId, always use that.
+        // - Otherwise, fall back to localStorage-selected subprofile (if any),
+        //   and only then to literal 'undefined' for backward compatibility.
+        let effectiveSubprofileId: string | undefined = params.subprofileId;
+        if (!effectiveSubprofileId && typeof window !== 'undefined') {
+            const stored = localStorage.getItem('selectedSubProfile');
+            if (stored && stored !== 'null') {
+                effectiveSubprofileId = stored;
+            }
+        }
+        if (!effectiveSubprofileId) {
+            effectiveSubprofileId = 'undefined';
+        }
+
         // Interpolate the base endpoint (remove query params from template first)
         const baseEndpoint = this.findingsGetAllUri.split('?')[0];
         const endpoint = this.interpolateEndpoint(baseEndpoint, {
             profileId: params.profileId,
+            subprofileId: effectiveSubprofileId,
         });
         
         // Build query parameters
@@ -128,8 +161,21 @@ export default class NotesAction {
     // Get Findings By Tactic (path: reconnaissance)
     public async getFindingsByTactic(params: FindingsQueryPayload) {
         const baseEndpoint = this.findingsByTacticUri.split('?')[0];
+
+        let effectiveSubprofileId: string | undefined = params.subprofileId;
+        if (!effectiveSubprofileId && typeof window !== 'undefined') {
+            const stored = localStorage.getItem('selectedSubProfile');
+            if (stored && stored !== 'null') {
+                effectiveSubprofileId = stored;
+            }
+        }
+        if (!effectiveSubprofileId) {
+            effectiveSubprofileId = 'undefined';
+        }
+
         const endpoint = this.interpolateEndpoint(baseEndpoint, {
             profileId: params.profileId,
+            subprofileId: effectiveSubprofileId,
         });
         
         const queryParams = new URLSearchParams();
@@ -146,8 +192,21 @@ export default class NotesAction {
     // Get Findings By Technique (path: reconnaissance/active_scanning)
     public async getFindingsByTechnique(params: FindingsQueryPayload) {
         const baseEndpoint = this.findingsByTechniqueUri.split('?')[0];
+
+        let effectiveSubprofileId: string | undefined = params.subprofileId;
+        if (!effectiveSubprofileId && typeof window !== 'undefined') {
+            const stored = localStorage.getItem('selectedSubProfile');
+            if (stored && stored !== 'null') {
+                effectiveSubprofileId = stored;
+            }
+        }
+        if (!effectiveSubprofileId) {
+            effectiveSubprofileId = 'undefined';
+        }
+
         const endpoint = this.interpolateEndpoint(baseEndpoint, {
             profileId: params.profileId,
+            subprofileId: effectiveSubprofileId,
         });
         
         const queryParams = new URLSearchParams();
@@ -164,8 +223,21 @@ export default class NotesAction {
     // Get Findings By Sub Technique (path: reconnaissance/active_scanning/scanning_ip_blocks)
     public async getFindingsBySubTechnique(params: FindingsQueryPayload) {
         const baseEndpoint = this.findingsBySubTechniqueUri.split('?')[0];
+
+        let effectiveSubprofileId: string | undefined = params.subprofileId;
+        if (!effectiveSubprofileId && typeof window !== 'undefined') {
+            const stored = localStorage.getItem('selectedSubProfile');
+            if (stored && stored !== 'null') {
+                effectiveSubprofileId = stored;
+            }
+        }
+        if (!effectiveSubprofileId) {
+            effectiveSubprofileId = 'undefined';
+        }
+
         const endpoint = this.interpolateEndpoint(baseEndpoint, {
             profileId: params.profileId,
+            subprofileId: effectiveSubprofileId,
         });
         
         const queryParams = new URLSearchParams();

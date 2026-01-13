@@ -89,7 +89,7 @@ export const deleteNote = createAsyncThunk(
                     path_name: payload.path_name,
                     subprofileId: payload.subprofileId,
                 });
-                return fulfillWithValue(payload.id);
+                return fulfillWithValue(response.data);
             }
             return rejectWithValue('');
         } catch (error: any) {
@@ -122,6 +122,7 @@ const buildFindingsQueryPayload = (payload: FindingsQueryPayload) => ({
     page: payload.page ?? defaultPagination.page,
     limit: payload.limit ?? defaultPagination.limit,
     attackProfile: payload.attackProfile,
+    subprofileId: payload.subprofileId,
 });
 
 export const getAllFindings = createAsyncThunk(

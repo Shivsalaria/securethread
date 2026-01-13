@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
 
 test.describe('Attack Plan Flow - E2E Test', () => {
   test.beforeEach(async ({ page }) => {
@@ -10,7 +10,7 @@ test.describe('Attack Plan Flow - E2E Test', () => {
     await page.waitForURL(/.*dashboard/);
   });
 
-  test('should generate attack plan', async ({ page }) => {
+  test('should generate attack plan', async () => {
     // Navigate to a profile page or open attack plan drawer
     // This depends on your app structure
     
@@ -27,7 +27,7 @@ test.describe('Attack Plan Flow - E2E Test', () => {
     // await expect(page.getByText(/attack plan/i)).toBeVisible({ timeout: 30000 });
   });
 
-  test('should refine attack plan', async ({ page }) => {
+  test('should refine attack plan', async () => {
     // Open attack plan drawer
     // await page.getByRole('button', { name: /attack plan/i }).click();
     

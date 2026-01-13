@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
 
 test.describe('Tool Suggestion Flow - E2E Test', () => {
   test.beforeEach(async ({ page }) => {
@@ -10,7 +10,7 @@ test.describe('Tool Suggestion Flow - E2E Test', () => {
     await page.waitForURL(/.*dashboard/);
   });
 
-  test('should request tool suggestions', async ({ page }) => {
+  test('should request tool suggestions', async () => {
     // Navigate to a technique page
     // await page.goto('/defenseEvasion/debugger-evasion');
     
@@ -27,7 +27,7 @@ test.describe('Tool Suggestion Flow - E2E Test', () => {
     // await expect(page.getByText(/suggestions/i)).toBeVisible({ timeout: 30000 });
   });
 
-  test('should display suggestion history', async ({ page }) => {
+  test('should display suggestion history', async () => {
     // Navigate to a technique page
     // await page.goto('/defenseEvasion/debugger-evasion');
     

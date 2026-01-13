@@ -30,6 +30,8 @@ import { setActiveProfile } from '@/redux/slices/profileSlice';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
 
+console.log('persistMitreMatrix',persistMitreMatrix);
+
 const statusIcons: Record<StatusType, string> = {
   success: '✓',
   error: '✗',
@@ -52,6 +54,7 @@ const MitreHome: React.FC = () => {
   const { dataset, loading, saving, hasUnsavedChanges, error } = useAppSelector(
     (state) => state.mitre,
   );
+  console.log('dataset in MitreHome',dataset);
   const {
     profiles: profileList,
     activeProfile,
@@ -637,6 +640,7 @@ const MitreHome: React.FC = () => {
           topTacticsCanvasRef={topTacticsCanvasRef}
           stats={statsSummary}
           tacticsProgress={chartStats?.tacticsProgress ?? []}
+          dataset={dataset}
         />
 
         {/* <MitreOverallProgress overallStats={overallStats} /> */}

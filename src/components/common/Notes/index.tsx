@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '@/redux/store/store';
 import { clearNotes, clearFindings } from '@/redux/slices/notesSlice';
 import { useLocation } from 'react-router-dom';
+import { useToast } from '@/components/ui/use-toast';
 import {
   Drawer,
   DrawerContent,
@@ -24,6 +25,7 @@ interface NotesProps {
 export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
   const dispatch = useDispatch<AppDispatch>();
   const location = useLocation();
+  const { toast } = useToast();
   const activeProfile = useSelector((state: RootState) => state.profile.activeProfile);
   const profiles = useSelector((state: RootState) => state.profile.profiles);
   const profilesArray = Array.isArray(profiles) ? profiles : [];
@@ -158,6 +160,7 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
       page: 1,
       limit: 100,
       attackProfile: extractedAttackProfile,
+      subprofileId,
     }));
   }, [dispatch, activeProfileDetails?._id, extractedAttackProfile, formattedPathName]);
 
@@ -190,11 +193,21 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
     resetForm();
 
     try {
-      await dispatch(createNote(payload)).unwrap();
+      const response = await dispatch(createNote(payload)).unwrap();
       // Refresh findings after creating note
       refreshFindingsBySubTechnique();
-    } catch (error) {
+      // Show toast notification
+      toast({
+        title: 'Success',
+        description: response?.message || 'Note added successfully',
+      });
+    } catch (error: any) {
       console.error('Failed to create note:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: error?.message || 'Failed to add note',
+      });
     }
   };
 
@@ -211,7 +224,7 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
     if (!currentNote || !title.trim() || !description.trim() || !activeProfileDetails?._id) return;
 
     try {
-      await dispatch(updateNote({
+      const response = await dispatch(updateNote({
         id: currentNote._id,
         title: title.trim(),
         description: description.trim(),
@@ -225,8 +238,18 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
       resetForm();
       // Refresh findings after updating note
       refreshFindingsBySubTechnique();
-    } catch (error) {
+      // Show toast notification
+      toast({
+        title: 'Success',
+        description: response?.message || 'Note updated successfully',
+      });
+    } catch (error: any) {
       console.error('Failed to update note:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: error?.message || 'Failed to update note',
+      });
     }
   };
 
@@ -234,7 +257,7 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
     if (!activeProfileDetails?._id) return;
 
     try {
-      await dispatch(deleteNote({
+      const response = await dispatch(deleteNote({
         id: _id,
         profileId: activeProfileDetails._id,
         path_name: formattedPathName,
@@ -242,8 +265,21 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
       })).unwrap();
       // Refresh findings after deleting note
       refreshFindingsBySubTechnique();
-    } catch (error) {
+      // Show toast notification
+      const message = typeof response === 'object' && response !== null && 'message' in response 
+        ? (response as any).message 
+        : 'Note deleted successfully';
+      toast({
+        title: 'Success',
+        description: message,
+      });
+    } catch (error: any) {
       console.error('Failed to delete note:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: error?.message || 'Failed to delete note',
+      });
     }
   };
 
@@ -253,7 +289,7 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
 
   return (
     <Drawer modal={false} open={open} onOpenChange={onOpenChange}>
-      <DrawerContent overlay={false} className="sm:max-w-[740px] bg-[#1d1d26] text-slate-100 border border-white/10 flex flex-col  max-h-[100vh]">
+      <DrawerContent overlay={false} className="sm:max-w-[1000px] bg-[#1d1d26] text-slate-100 border border-white/10 flex flex-col  max-h-[100vh]">
         <NotesHeader
           currentView={currentView}
           selectedSubProfileName={selectedSubProfileName}
@@ -266,28 +302,26 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
         {activeTab === 'notes' && (
           <ScrollArea className="flex-1 px-4">
             <div className="space-y-6 py-4">
-              {/* Show form only if no notes/findings exist OR if editing */}
-              {(!hasNotesForCurrentPath || isEditing) && (
-                <div className="space-y-4">
-                  <NoteForm
-                    title={title}
-                    description={description}
-                    status={status}
-                    isEditing={isEditing}
-                    attachmentPreview={attachmentPreview}
-                    existingImageUrl={currentNote?.image}
-                    showAddButton={!hasNotesForCurrentPath && !isEditing}
-                    onTitleChange={setTitle}
-                    onDescriptionChange={setDescription}
-                    onStatusChange={setStatus}
-                    onFileChange={handleFileChange}
-                    onClearAttachment={handleClearAttachment}
-                    onAddNote={handleAddNote}
-                    onUpdateNote={handleUpdateNote}
-                    onCancel={handleCancel}
-                  />
-                </div>
-              )}
+              {/* Always show form */}
+              <div className="space-y-4">
+                <NoteForm
+                  title={title}
+                  description={description}
+                  status={status}
+                  isEditing={isEditing}
+                  attachmentPreview={attachmentPreview}
+                  existingImageUrl={currentNote?.image}
+                  showAddButton={!hasNotesForCurrentPath && !isEditing}
+                  onTitleChange={setTitle}
+                  onDescriptionChange={setDescription}
+                  onStatusChange={setStatus}
+                  onFileChange={handleFileChange}
+                  onClearAttachment={handleClearAttachment}
+                  onAddNote={handleAddNote}
+                  onUpdateNote={handleUpdateNote}
+                  onCancel={handleCancel}
+                />
+              </div>
               <div>
                 <NotesList
                   notes={notes}

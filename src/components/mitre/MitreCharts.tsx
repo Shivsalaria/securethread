@@ -4,11 +4,13 @@ import { Button } from '@/components/ui/button';
 import { MoreHorizontal, Download, ArrowRight } from 'lucide-react';
 import * as echarts from 'echarts';
 import windGif from '@/assets/wind.gif';
+import type { MitreDataset } from '@/redux/types/Mitre';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface MitreChartsProps {
   tacticsCanvasRef: React.RefObject<HTMLCanvasElement | null>;
   coverageCanvasRef: React.RefObject<HTMLCanvasElement | null>;
-  topTacticsCanvasRef?: React.RefObject<HTMLCanvasElement | null>; // Kept for backward compatibility but not used
+  topTacticsCanvasRef?: React.RefObject<HTMLCanvasElement | null>;
   stats?: {
     totalTechniques: number;
     completedTechniques: number;
@@ -16,6 +18,7 @@ interface MitreChartsProps {
     coveragePercent: number;
   };
   tacticsProgress?: { name: string; progress: number }[];
+  dataset?: MitreDataset | null;
 }
 
 const BaseChart = ({ option, height = '300px', className }: { option: echarts.EChartsOption; height?: number | string; className?: string }) => {
@@ -99,7 +102,10 @@ const MitreCharts: React.FC<MitreChartsProps> = ({
     coveragePercent: 0,
   },
   tacticsProgress = [],
+  dataset,
 }) => {
+  // Safely log top time coverage structure (if available) for debugging
+  console.log('MitreCharts topTimeCoverage', (dataset as any)?.topTimeCoverage.data.topTactics);
   const previousTotal = Math.max(Math.round(stats.totalTechniques * 0.83), 0);
   const previousCompleted = Math.max(Math.round(stats.completedTechniques * 0.85), 0);
   const trendPercent = stats.totalTechniques > 0
@@ -117,6 +123,31 @@ const MitreCharts: React.FC<MitreChartsProps> = ({
   const pendingPercent = stats.totalTechniques > 0 
     ? Math.round((pendingTechniques / stats.totalTechniques) * 100) 
     : 0;
+
+  const topTactics = (dataset as any)?.topTimeCoverage?.data?.topTactics;
+  console.log('MitreCharts topTactics', topTactics);
+  
+  // Extract unique tactic names from topTactics
+  const tacticNames = useMemo(() => {
+    if (!Array.isArray(topTactics)) return [];
+    const uniqueTactics = new Set<string>();
+    topTactics.forEach((t: any) => {
+      const tacticName = t?.tacticName || t?.tactic || t?.name;
+      if (tacticName) uniqueTactics.add(tacticName);
+    });
+    return Array.from(uniqueTactics);
+  }, [topTactics]);
+
+  // Maximum completion count across all tactics - defines number of rows in heatmap
+  const maxCompletionCount = useMemo(() => {
+    if (!Array.isArray(topTactics)) return 0;
+
+    return topTactics.reduce((max: number, t: any) => {
+      const rawCount = (t as any)?.completionCount ?? (t as any)?.count ?? 0;
+      const numericCount = Number.isFinite(rawCount) ? Number(rawCount) : 0;
+      return Math.max(max, numericCount);
+    }, 0);
+  }, [topTactics]);
 
   return (
     <div className="space-y-6 mb-6">
@@ -497,40 +528,206 @@ const MitreCharts: React.FC<MitreChartsProps> = ({
           </CardContent>
         </Card>
 
-        {/* Coverage By Time Heatmap */}
+        {/* Coverage By Tactic Heatmap */}
         <Card className="bg-[#1d1d26] border-0 shadow-lg">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-gray-400">Coverage By Time</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-400">Coverage By Tactic</CardTitle>
             <MoreHorizontal className="h-4 w-4 text-gray-500" />
           </CardHeader>
           <CardContent>
             <div className="mt-4">
-              <div className="grid grid-cols-7 gap-1 mb-2">
-                {['8am', '10am', '12pm', '2pm', '4pm'].map((time) => (
-                  <div key={time} className="text-[9px] text-gray-500 text-center">{time}</div>
-                ))}
+              {/* Top row: per-tactic completion count */}
+              <div
+                className="grid gap-1 mb-2"
+                style={{ gridTemplateColumns: `repeat(${Math.max(tacticNames.length, 1)}, minmax(0, 1fr))` }}
+              >
+                {tacticNames.length > 0 ? (
+                  tacticNames.map((tacticName) => {
+                    const tacticData = Array.isArray(topTactics)
+                      ? topTactics.find((t: any) => {
+                          const tTacticName = (t.tacticName || t.tactic || t.name) as string | undefined;
+                          return tTacticName === tacticName;
+                        })
+                      : undefined;
+
+                    const completionCount = tacticData
+                      ? ((tacticData as any)?.completionCount ?? (tacticData as any)?.count ?? 0)
+                      : 0;
+
+                    return (
+                      <div key={tacticName} className="text-center">
+                        <div className="text-[12px] text-gray-400 mt-0.5">
+                          {completionCount}
+                        </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="text-center text-[9px] text-gray-500">No tactics</div>
+                )}
               </div>
-              <div className="grid grid-cols-7 gap-1">
-                {Array.from({ length: 35 }).map((_, idx) => {
-                  const intensity = Math.floor(Math.random() * 5);
-                  const bgIntensity = [
-                    'bg-gray-800',
-                    'bg-purple-900/30',
-                    'bg-purple-700/50',
-                    'bg-purple-600/70',
-                    'bg-purple-500',
-                  ][intensity];
-                  return (
+
+              {/* Grid: CompletionCount (rows) x Tactics (columns) */}
+              <TooltipProvider>
+                <div className="space-y-1">
+                  {maxCompletionCount > 0 ? (
+                    (() => {
+                      const displayMaxRows = Math.min(maxCompletionCount, 5);
+                      return Array.from({ length: displayMaxRows }).map((_, rowIdx) => (
+                      <div
+                        key={rowIdx}
+                        className="grid gap-1"
+                          style={{ gridTemplateColumns: `repeat(${Math.max(tacticNames.length, 1)}, minmax(0, 1fr))` }}
+                      >
+                        {tacticNames.length > 0 ? (
+                          tacticNames.map((tacticName) => {
+                            const tacticData = Array.isArray(topTactics)
+                              ? topTactics.find((t: any) => {
+                                  const tTacticName = (t.tacticName || t.tactic || t.name) as string | undefined;
+                                  return tTacticName === tacticName;
+                                })
+                              : undefined;
+
+                            const completionCount = tacticData
+                              ? ((tacticData as any)?.completionCount ?? (tacticData as any)?.count ?? 0)
+                              : 0;
+
+                            // Fill boxes from bottom to top, capped at a maximum visible row count
+                            const cappedCompletion = Math.min(completionCount, displayMaxRows);
+                            const shouldBeActive = rowIdx >= displayMaxRows - cappedCompletion;
+
+                            const recentItems = (tacticData as any)?.recentItems as
+                              | {
+                                  name?: string;
+                                  technique?: string;
+                                  subTechnique?: string;
+                                  createdAt?: string;
+                                  updatedAt?: string;
+                                }[]
+                              | undefined;
+
+                            const formatDate = (iso?: string) => {
+                              if (!iso) return '';
+                              const d = new Date(iso);
+                              if (Number.isNaN(d.getTime())) return iso;
+                              return d.toLocaleString();
+                            };
+
+                            return (
+                              <Tooltip key={`${rowIdx}-${tacticName}`}>
+                                <TooltipTrigger asChild>
+                                  <div
+                                    className={`aspect-square rounded border border-gray-800/50 cursor-pointer ${
+                                    shouldBeActive ? 'bg-purple-600/70' : 'bg-gray-800'
+                                    }`}
+                                  />
+                                </TooltipTrigger>
+                                <TooltipContent className="max-w-xs bg-slate-900 border-slate-700 text-white">
+                                  <div className="text-[10px] uppercase text-slate-400 mb-1">
+                                    {tacticName}
+                                  </div>
+                                  {shouldBeActive && Array.isArray(recentItems) && recentItems.length > 0 ? (
+                                    (() => {
+                                      // Determine which recent item corresponds to this row (bottom-to-top)
+                                      const positionFromBottom = displayMaxRows - 1 - rowIdx; // 0 = bottom row
+                                      const itemIndex = Math.min(positionFromBottom, recentItems.length - 1);
+                                      const item = recentItems[itemIndex];
+
+                                      if (!item) {
+                                        return (
+                                          <div className="text-[11px] text-slate-400">No activity recorded</div>
+                                        );
+                                      }
+
+                                      return (
+                                        <div className="space-y-2">
+                                          <div className="border border-slate-700/60 rounded px-2 py-1.5 bg-slate-900/60">
+                                            {item.technique && (
+                                              <div className="text-[11px] text-slate-300 mb-1">
+                                                <span className="text-slate-500">technique:</span>{' '}
+                                                <span className="text-white">{item.technique}</span>
+                                              </div>
+                                            )}
+                                            {(item.createdAt || item.updatedAt) && (
+                                              <div className="space-y-0.5 text-[10px] text-slate-400">
+                                                {item.createdAt && (
+                                                  <div>
+                                                    <span className="text-slate-500">created at</span>{' '}
+                                                    {formatDate(item.createdAt)}
+                                                  </div>
+                                                )}
+                                                {item.updatedAt && (
+                                                  <div>
+                                                    <span className="text-slate-500">updated at</span>{' '}
+                                                    {formatDate(item.updatedAt)}
+                                                  </div>
+                                                )}
+                                              </div>
+                                            )}
+                                          </div>
+                                        </div>
+                                      );
+                                    })()
+                                  ) : (
+                                    <div className="text-[11px] text-slate-400">No activity recorded</div>
+                                  )}
+                                </TooltipContent>
+                              </Tooltip>
+                            );
+                          })
+                        ) : (
+                          <div className="aspect-square rounded bg-gray-800 border border-gray-800/50" />
+                        )}
+                        </div>
+                      ));
+                    })()
+                  ) : (
                     <div
-                      key={idx}
-                      className={`aspect-square rounded ${bgIntensity} border border-gray-800/50`}
-                    />
-                  );
-                })}
-              </div>
+                      className="grid gap-1"
+                      style={{ gridTemplateColumns: `repeat(${Math.max(tacticNames.length, 1)}, minmax(0, 1fr))` }}
+                    >
+                      {tacticNames.length > 0 ? (
+                        tacticNames.map((tacticName) => (
+                          <div
+                            key={tacticName}
+                            className="aspect-square rounded bg-gray-800 border border-gray-800/50"
+                          />
+                        ))
+                      ) : (
+                        <div className="text-[11px] text-slate-400 text-center">No data available</div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </TooltipProvider>
             </div>
-            <div className="flex justify-between mt-2 px-1 text-[10px] text-gray-500 text-center w-full uppercase">
-              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            
+            {/* Bottom row: Tactic names */}
+            <div
+              className="grid gap-1 mt-2 text-[10px] text-gray-400 text-center w-full uppercase"
+              style={{ gridTemplateColumns: `repeat(${Math.max(tacticNames.length, 1)}, minmax(0, 1fr))` }}
+            >
+              {tacticNames.length > 0 ? (
+                tacticNames.map((tacticName) => {
+                  const MAX_LABEL_LENGTH = 6;
+                  const shortLabel =
+                    tacticName.length > MAX_LABEL_LENGTH
+                      ? `${tacticName.slice(0, MAX_LABEL_LENGTH)}..`
+                      : tacticName;
+
+                  return (
+                    <span
+                      key={tacticName}
+                      className="capitalize"
+                      title={tacticName}
+                    >
+                      {shortLabel}
+                    </span>
+                  );
+                })
+              ) : (
+                <span>No tactics</span>
+              )}
             </div>
           </CardContent>
         </Card>

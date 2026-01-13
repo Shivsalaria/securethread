@@ -40,6 +40,14 @@ export const FindingsList: React.FC = () => {
   const profilesArray = Array.isArray(profiles) ? profiles : [];
   const activeProfileDetails = profilesArray.find(profile => profile.name === activeProfile);
   const currentPathName = location.pathname || '/';
+
+  // Sub-profile context (kept in sync with Notes drawer & navbar selector)
+  const [selectedSubProfileId, setSelectedSubProfileId] = useState<string>(
+    () => (typeof window !== 'undefined' && localStorage.getItem('selectedSubProfile')) || ''
+  );
+  const effectiveSubProfileId =
+    selectedSubProfileId && selectedSubProfileId !== 'null' ? selectedSubProfileId : '';
+  const subprofileId = effectiveSubProfileId || undefined;
   
   // Extract attackProfile from path
   const extractedAttackProfile = extractAttackProfileFromPath(currentPathName);
@@ -157,6 +165,19 @@ export const FindingsList: React.FC = () => {
     setSubTechniqueFilter('all');
   }, [techniqueFilter]);
 
+  // Keep subprofileId in sync with navbar selector (listens to same custom event)
+  useEffect(() => {
+    const handleSubProfileChange = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail || '';
+      setSelectedSubProfileId(detail);
+    };
+
+    window.addEventListener('subprofilechange', handleSubProfileChange);
+    return () => {
+      window.removeEventListener('subprofilechange', handleSubProfileChange);
+    };
+  }, []);
+
   // Fetch findings when filters change or on mount - SIMPLE API CALLS
   useEffect(() => {
     if (!activeProfileDetails?._id || !extractedAttackProfile) return;
@@ -171,6 +192,7 @@ export const FindingsList: React.FC = () => {
       page: 1,
       limit: 10,
       attackProfile: extractedAttackProfile,
+      subprofileId,
     };
 
     if (filterResult.type === 'subTechnique') {

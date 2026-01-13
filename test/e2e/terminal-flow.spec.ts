@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
 
 test.describe('Terminal Flow - E2E Test', () => {
   test.beforeEach(async ({ page }) => {
@@ -10,7 +10,7 @@ test.describe('Terminal Flow - E2E Test', () => {
     await page.waitForURL(/.*dashboard/);
   });
 
-  test('should navigate to terminal and create new session', async ({ page }) => {
+  test('should navigate to terminal and create new session', async () => {
     // Navigate to terminal (adjust path based on your routes)
     // await page.goto('/terminal');
     
@@ -21,7 +21,7 @@ test.describe('Terminal Flow - E2E Test', () => {
     // await expect(page.getByText(/terminal/i)).toBeVisible();
   });
 
-  test('should display available sessions', async ({ page }) => {
+  test('should display available sessions', async () => {
     // Navigate to terminal
     // await page.goto('/terminal');
     
@@ -32,7 +32,7 @@ test.describe('Terminal Flow - E2E Test', () => {
     // await expect(page.getByText(/available sessions/i)).toBeVisible();
   });
 
-  test('should open file system', async ({ page }) => {
+  test('should open file system', async () => {
     // Navigate to terminal
     // await page.goto('/terminal');
     

@@ -22,7 +22,7 @@ const NewTerminalModal: React.FC<NewTerminalModalProps> = ({ onSubmit, onCancel 
 
   return (
     <Dialog open={true} onOpenChange={(open: boolean) => { if (!open) onCancel(); }}>
-      <DialogContent className="bg-[#2d2d2d] text-gray-200 border-gray-600">
+      <DialogContent className="bg-gray-900 text-gray-200 border-gray-600">
         <DialogHeader>
           <DialogTitle className="text-[#00ff00]">Create New Terminal Session</DialogTitle>
         </DialogHeader>

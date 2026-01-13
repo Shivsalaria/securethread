@@ -6,6 +6,7 @@ import AvailableSession from './AvailableSession';
 import FileSystem from './FileSystem';
 import socketService from '../../redux/services/socketService';
 import { Button } from '../ui/button';
+import { ActionButtons } from '../common/ActionButtons';
 
 // Type definitions
 type ActiveSession = {
@@ -219,6 +220,7 @@ const WebTerminal: React.FC = () => {
             <FolderOpen className="inline-block w-4 h-4 mr-1" />
             File System
           </Button>
+          <ActionButtons />
         </div>
 
         {/* Tabs row */}
@@ -348,7 +350,7 @@ const WebTerminal: React.FC = () => {
           <span>Active: {activeSessionId ? sessions.find(s => s.id === activeSessionId)?.name : 'None'}</span>
         </div>
         <div className="flex items-center gap-4">
-          <span>Kali Linux 2025.1</span>
+          <span>Kali Linux 2026.1</span>
           <span className="text-emerald-400 drop-shadow-[0_0_6px_rgba(16,185,129,0.9)]">●</span>
         </div>
       </div>

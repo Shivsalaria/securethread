@@ -36,4 +36,5 @@ export interface FindingsQueryPayload {
   page?: number;
   limit?: number;
   attackProfile: string;
+  subprofileId?: string;
 }
