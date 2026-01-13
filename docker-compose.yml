@@ -1,0 +1,217 @@
+version: '3.8'
+
+services:
+  # ============================================================================
+  # Red Team Framework Server (Kali Linux Based)
+  # ============================================================================
+  rtf-server:
+    image: securethreadops2025/rtf-server:1.0.0
+    container_name: rtf-server
+    restart: unless-stopped
+    
+    # Ports
+    ports:
+      - "3000:3000"      # Application API
+      
+    # Environment Variables
+    environment:
+      # Database Configuration
+      - DB_URL=mongodb+srv://securethread:p71KE2B13TN8W4A9@cluster0.btevy.mongodb.net/rtf
+      
+      # MinIO Configuration
+      - MINIO_ENDPOINT=minio
+      - MINIO_PORT=9000
+      - MINIO_ACCESS_KEY=admin
+      - MINIO_SECRET_KEY=admin12345
+      - MINIO_USE_SSL=false
+      - MINIO_BUCKET=rtf-images
+      - BUCKET_NAME=images
+      
+      # Application Configuration
+      - NODE_ENV=production
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - APP_ENV=${APP_ENV:-production}
+      - PORT=3000
+      - CONTEXT_MEMORY_ENABLED=true
+      - OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+      - OPENROUTER_API_KEY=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
+    
+    # Volume Mounts for Persistence
+    # These volumes ensure data persists across container restarts
+    volumes:
+      # Package persistence - stores list of installed packages
+      - rtf-package-list:/persistent
+      
+      # User installed packages storage
+      - rtf-packages:/opt/user-packages
+      
+      # Application data
+      - rtf-data:/usr/src/app/data
+      
+      # IMPORTANT: Tool configurations (nuclei, subfinder, etc.)
+      - rtf-configs:/root/.config
+      - rtf-local-share:/root/.local/share
+    
+    # Network
+    networks:
+      - rtf-network
+    
+    # Dependencies
+    depends_on:
+      minio:
+        condition: service_healthy
+    
+    # Use the custom entrypoint
+    entrypoint: ["/entrypoint.sh"]
+    command: ["node", "dist/src/index.js"]
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+  # ============================================================================
+  # MinIO Object Storage
+  # ============================================================================
+  minio:
+    image: minio/minio:latest
+    container_name: rtf-minio
+    restart: unless-stopped
+    
+    ports:
+      - "9000:9000"   # API
+      - "9001:9001"   # Console UI
+    
+    environment:
+      - MINIO_ROOT_USER=${MINIO_ROOT_USER:-admin}
+      - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD:-admin12345}
+    
+    volumes:
+      - minio-data:/data
+    
+    networks:
+      - rtf-network
+    
+    command: server /data --console-address ":9001"
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+      start_period: 10s
+
+  # ============================================================================
+  # MinIO Bucket Initialization (runs once)
+  # ============================================================================
+  minio-init:
+    image: minio/mc:latest
+    container_name: rtf-minio-init
+    restart: "no"
+    
+    depends_on:
+      minio:
+        condition: service_healthy
+    
+    networks:
+      - rtf-network
+    
+    entrypoint: >
+      /bin/sh -c "
+      echo 'Waiting for MinIO to be ready...';
+      sleep 5;
+      /usr/bin/mc alias set myminio http://minio:9000 ${MINIO_ROOT_USER:-admin} ${MINIO_ROOT_PASSWORD:-admin12345};
+      /usr/bin/mc mb myminio/${MINIO_BUCKET:-rtf-images} --ignore-existing;
+      /usr/bin/mc anonymous set download myminio/${MINIO_BUCKET:-rtf-images};
+      echo 'MinIO bucket initialized successfully';
+      exit 0;
+      "
+
+# ============================================================================
+# NETWORKS
+# ============================================================================
+networks:
+  rtf-network:
+    driver: bridge
+    name: rtf-network
+
+# ============================================================================
+# VOLUMES (Named volumes for data persistence)
+# ============================================================================
+volumes:
+  # RTF Server volumes
+  rtf-packages:
+    driver: local
+    name: rtf-packages
+    # Stores user-installed packages
+  
+  rtf-package-list:
+    driver: local
+    name: rtf-package-list
+    # Stores package tracking list and APT cache
+    # This is the MOST IMPORTANT volume for package persistence
+  
+  rtf-data:
+    driver: local
+    name: rtf-data
+    # Application data
+  
+  rtf-configs:
+    driver: local
+    name: rtf-configs
+    # Tool configurations (nuclei templates, subfinder config, etc.)
+  
+  rtf-local-share:
+    driver: local
+    name: rtf-local-share
+    # Local data files for tools
+
+  # AI Server volumes
+  rtf-ai-logs:
+    driver: local
+    name: rtf-ai-logs
+    # AI Server logs
+
+
+  # MinIO volume
+  minio-data:
+    driver: local
+    name: rtf-minio-data
+
+
+
+# ============================================================================
+# USAGE INSTRUCTIONS
+# ============================================================================
+# 1. Build the image:
+#    docker-compose build
+#
+# 2. Start all services:
+#    docker-compose up -d
+#
+# 3. Access the RTF server shell:
+#    docker exec -it rtf-server /bin/bash
+#
+# 4. Install additional tools (persists across restarts):
+#    rtf-package-manager install <package-name>
+#
+# 5. View logs:
+#    docker-compose logs -f rtf-server
+#
+# 6. Stop services:
+#    docker-compose down
+#
+# 7. Stop and remove volumes (WARNING: deletes all data):
+#    docker-compose down -v
+#
+# ============================================================================
+# PERSISTENCE NOTES
+# ============================================================================
+# - All user-installed packages are tracked in /persistent/installed-packages.txt
+# - APT cache is stored in /persistent/apt-cache for faster reinstalls
+# - Tool configurations are saved in rtf-configs volume
+# - Data persists across container restarts automatically
+# - To completely reset: docker-compose down -v
+# ============================================================================

@@ -1,0 +1,314 @@
+{
+    "osintTools": {
+      "domain": [
+        {
+          "id": "whois",
+          "name": "WHOIS Lookup",
+          "description": "Retrieve registration information for a domain",
+          "icon": "fa-globe",
+          "inputType": "domain",
+          "inputPlaceholder": "Enter domain",
+          "category": "domain",
+          "resultType": "whois",
+          "sampleResponse": {
+            "domainName": "example.com",
+            "registrar": "GoDaddy.com, LLC",
+            "registeredOn": "2010-05-15",
+            "expiresOn": "2025-05-15",
+            "status": ["clientDeleteProhibited", "clientRenewProhibited", "clientTransferProhibited", "clientUpdateProhibited"],
+            "nameServers": ["ns1.example.com", "ns2.example.com"],
+            "registrantName": "Domain Administrator",
+            "registrantOrganization": "Example Corporation",
+            "registrantEmail": "admin@example.com"
+          }
+        },
+        {
+          "id": "dns",
+          "name": "DNS Enumeration",
+          "description": "Discover DNS records for a domain",
+          "icon": "fa-server",
+          "inputType": "domain",
+          "inputPlaceholder": "Enter domain",
+          "category": "domain",
+          "resultType": "dns",
+          "sampleResponse": {
+            "domain": "example.com",
+            "records": [
+              { "type": "A", "name": "example.com", "value": "192.168.1.1", "ttl": 3600 },
+              { "type": "MX", "name": "example.com", "value": "mail.example.com", "priority": 10, "ttl": 3600 },
+              { "type": "CNAME", "name": "www.example.com", "value": "example.com", "ttl": 3600 },
+              { "type": "TXT", "name": "example.com", "value": "v=spf1 include:_spf.example.com ~all", "ttl": 3600 },
+              { "type": "NS", "name": "example.com", "value": "ns1.example.com", "ttl": 3600 }
+            ]
+          }
+        },
+        {
+          "id": "subdomain",
+          "name": "Subdomain Finder",
+          "description": "Find subdomains for a target domain",
+          "icon": "fa-sitemap",
+          "inputType": "domain",
+          "inputPlaceholder": "Enter domain",
+          "category": "domain",
+          "resultType": "subdomain",
+          "sampleResponse": {
+            "domain": "example.com",
+            "subdomains": [
+              { "name": "www.example.com", "ip": "192.168.1.1" },
+              { "name": "mail.example.com", "ip": "192.168.1.2" },
+              { "name": "api.example.com", "ip": "192.168.1.3" },
+              { "name": "blog.example.com", "ip": "192.168.1.4" },
+              { "name": "shop.example.com", "ip": "192.168.1.5" },
+              { "name": "admin.example.com", "ip": "192.168.1.6" }
+            ]
+          }
+        },
+        {
+          "id": "ssl",
+          "name": "SSL Certificate Analysis",
+          "description": "Analyze SSL certificates for security issues",
+          "icon": "fa-lock",
+          "inputType": "domain",
+          "inputPlaceholder": "Enter domain with HTTPS",
+          "category": "domain",
+          "resultType": "generic",
+          "sampleResponse": {
+            "target": "example.com",
+            "timestamp": "2025-05-03T12:00:00.000Z",
+            "status": "completed",
+            "summary": "Analysis completed successfully for example.com",
+            "certificate": {
+              "issuer": "Let's Encrypt Authority X3",
+              "validFrom": "2025-01-01",
+              "validTo": "2025-04-01",
+              "keyStrength": "2048 bit",
+              "algorithm": "RSA-SHA256",
+              "status": "Valid"
+            }
+          }
+        }
+      ],
+      "people": [
+        {
+          "id": "people-search",
+          "name": "People Search",
+          "description": "Find information about individuals",
+          "icon": "fa-user",
+          "inputType": "name",
+          "inputPlaceholder": "Enter person's name",
+          "category": "people",
+          "resultType": "generic",
+          "sampleResponse": {
+            "target": "John Smith",
+            "timestamp": "2025-05-03T12:00:00.000Z",
+            "status": "completed",
+            "summary": "Analysis completed successfully for John Smith"
+          }
+        },
+        {
+          "id": "email-finder",
+          "name": "Email Finder",
+          "description": "Discover email addresses associated with a person or domain",
+          "icon": "fa-envelope",
+          "inputType": "name_or_domain",
+          "inputPlaceholder": "Enter name or domain",
+          "category": "people",
+          "resultType": "generic",
+          "sampleResponse": {
+            "target": "john.smith@example.com",
+            "timestamp": "2025-05-03T12:00:00.000Z",
+            "status": "completed",
+            "summary": "Analysis completed successfully for john.smith@example.com",
+            "emails": [
+              { "email": "john.smith@example.com", "source": "Company website", "confidence": "High" },
+              { "email": "j.smith@example.com", "source": "LinkedIn profile", "confidence": "Medium" },
+              { "email": "johnsmith@example.com", "source": "Data leak", "confidence": "Low" }
+            ]
+          }
+        },
+        {
+          "id": "social-media",
+          "name": "Social Media Profiler",
+          "description": "Find social media profiles for a target",
+          "icon": "fa-hashtag",
+          "inputType": "username",
+          "inputPlaceholder": "Enter username",
+          "category": "people",
+          "resultType": "social-media",
+          "sampleResponse": {
+            "username": "johnsmith",
+            "profiles": [
+              { "platform": "Twitter", "url": "https://twitter.com/johnsmith", "verified": true },
+              { "platform": "Instagram", "url": "https://instagram.com/johnsmith", "verified": false },
+              { "platform": "LinkedIn", "url": "https://linkedin.com/in/johnsmith", "verified": true },
+              { "platform": "GitHub", "url": "https://github.com/johnsmith", "verified": false },
+              { "platform": "Facebook", "url": "https://facebook.com/johnsmith", "verified": false }
+            ]
+          }
+        },
+        {
+          "id": "phone-lookup",
+          "name": "Phone Number Lookup",
+          "description": "Gather information about a phone number",
+          "icon": "fa-phone",
+          "inputType": "phone",
+          "inputPlaceholder": "Enter phone number",
+          "category": "people",
+          "resultType": "generic",
+          "sampleResponse": {
+            "target": "+1 (555) 123-4567",
+            "timestamp": "2025-05-03T12:00:00.000Z",
+            "status": "completed",
+            "summary": "Analysis completed successfully for +1 (555) 123-4567",
+            "phoneDetails": {
+              "countryCode": "US",
+              "carrier": "Verizon Wireless",
+              "lineType": "Mobile",
+              "location": "New York, NY"
+            }
+          }
+        },
+        {
+          "id": "username",
+          "name": "Username Search",
+          "description": "Find accounts associated with a username across platforms",
+          "icon": "fa-user-tag",
+          "inputType": "username",
+          "inputPlaceholder": "Enter username",
+          "category": "people",
+          "resultType": "generic",
+          "sampleResponse": {
+            "target": "johnsmith42",
+            "timestamp": "2025-05-03T12:00:00.000Z",
+            "status": "completed",
+            "summary": "Analysis completed successfully for johnsmith42"
+          }
+        }
+      ],
+      "network": [
+        {
+          "id": "network-analysis",
+          "name": "Network Analysis",
+          "description": "Analyze network infrastructure and connections",
+          "icon": "fa-network-wired",
+          "inputType": "domain_or_ip",
+          "inputPlaceholder": "Enter domain or IP",
+          "category": "network",
+          "resultType": "generic",
+          "sampleResponse": {
+            "target": "example.com",
+            "timestamp": "2025-05-03T12:00:00.000Z",
+            "status": "completed",
+            "summary": "Analysis completed successfully for example.com"
+          }
+        },
+        {
+          "id": "ip-geo",
+          "name": "IP Geolocation",
+          "description": "Find the geographic location of an IP address",
+          "icon": "fa-map-marker-alt",
+          "inputType": "ip",
+          "inputPlaceholder": "Enter IP address",
+          "category": "network",
+          "resultType": "ip-geo",
+          "sampleResponse": {
+            "ip": "192.168.1.1",
+            "country": "United States",
+            "region": "California",
+            "city": "San Francisco",
+            "latitude": 37.7749,
+            "longitude": -122.4194,
+            "isp": "Cloudflare, Inc.",
+            "timezone": "America/Los_Angeles"
+          }
+        },
+        {
+          "id": "shodan",
+          "name": "Shodan Search",
+          "description": "Search for internet-connected devices",
+          "icon": "fa-search-location",
+          "inputType": "ip_or_query",
+          "inputPlaceholder": "Enter IP or search query",
+          "category": "network",
+          "resultType": "generic",
+          "sampleResponse": {
+            "target": "webcam country:US",
+            "timestamp": "2025-05-03T12:00:00.000Z",
+            "status": "completed",
+            "summary": "Analysis completed successfully for webcam country:US"
+          }
+        },
+        {
+          "id": "port-scanner",
+          "name": "Port Scanner",
+          "description": "Scan for open ports on a target system",
+          "icon": "fa-plug",
+          "inputType": "ip_or_domain",
+          "inputPlaceholder": "Enter IP or domain",
+          "category": "network",
+          "resultType": "generic",
+          "sampleResponse": {
+            "target": "192.168.1.1",
+            "timestamp": "2025-05-03T12:00:00.000Z",
+            "status": "completed",
+            "summary": "Analysis completed successfully for 192.168.1.1",
+            "ports": [
+              { "port": 22, "service": "SSH", "state": "open" },
+              { "port": 80, "service": "HTTP", "state": "open" },
+              { "port": 443, "service": "HTTPS", "state": "open" },
+              { "port": 3389, "service": "RDP", "state": "filtered" }
+            ]
+          }
+        },
+        {
+          "id": "traffic",
+          "name": "Traffic Analysis",
+          "description": "Analyze network traffic patterns",
+          "icon": "fa-chart-line",
+          "inputType": "domain_or_ip",
+          "inputPlaceholder": "Enter domain or IP",
+          "category": "network",
+          "resultType": "generic",
+          "sampleResponse": {
+            "target": "example.com",
+            "timestamp": "2025-05-03T12:00:00.000Z",
+            "status": "completed",
+            "summary": "Analysis completed successfully for example.com"
+          }
+        }
+      ]
+    },
+    "exportFormats": [
+      {
+        "id": "csv",
+        "name": "CSV",
+        "extension": ".csv",
+        "description": "Comma-separated values format"
+      },
+      {
+        "id": "json",
+        "name": "JSON",
+        "extension": ".json",
+        "description": "JavaScript Object Notation format"
+      },
+      {
+        "id": "txt",
+        "name": "Plain Text",
+        "extension": ".txt",
+        "description": "Simple text file format"
+      },
+      {
+        "id": "pdf",
+        "name": "PDF Report",
+        "extension": ".pdf",
+        "description": "Portable Document Format report"
+      }
+    ],
+    "metadata": {
+      "version": "2.5.0",
+      "created": "2025-05-03",
+      "author": "SecurityLab",
+      "description": "Open Source Intelligence (OSINT) tools for gathering information from publicly available sources",
+      "toolCount": 14
+    }
+  }

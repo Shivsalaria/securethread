@@ -1,0 +1,696 @@
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import Chart from 'chart.js/auto';
+import MitreControls from './MitreControls';
+import MitreCharts from './MitreCharts';
+// import MitreOverallProgress from './MitreOverallProgress';
+import MitreTacticsGrid from './MitreTacticsGrid';
+import MitreTacticsGridScope from './MitreTacticsGridScope';
+import { MitreProfile, StatusState, StatusType } from './types';
+import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
+import {
+  fetchMitreMatrix,
+  persistMitreMatrix,
+} from '@/redux/asyncthunk/mitre';
+import { fetchProfiles as fetchProfilesThunk } from '@/redux/asyncthunk/profile';
+import {
+  resetMitreData,
+  restoreMitreFromOriginal,
+  toggleMitreSubTechnique,
+  toggleMitreTechnique,
+  toggleMitreTechniqueScope,
+  toggleMitreSubTechniqueScope,
+} from '@/redux/slices/MitreSlice';
+import { setActiveProfile } from '@/redux/slices/profileSlice';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useToast } from '@/components/ui/use-toast';
+
+console.log('persistMitreMatrix',persistMitreMatrix);
+
+const statusIcons: Record<StatusType, string> = {
+  success: '✓',
+  error: '✗',
+  loading: '⏳',
+  warning: '⚠',
+  info: 'ℹ',
+};
+
+const statusClasses: Record<StatusType, string> = {
+  success: 'text-green-400',
+  error: 'text-red-400',
+  loading: 'text-blue-400',
+  warning: 'text-yellow-400',
+  info: 'text-gray-400',
+};
+
+const MitreHome: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const { toast } = useToast();
+  const { dataset, loading, saving, hasUnsavedChanges, error } = useAppSelector(
+    (state) => state.mitre,
+  );
+  console.log('dataset in MitreHome',dataset);
+  const {
+    profiles: profileList,
+    activeProfile,
+    loading: profilesLoading,
+    error: profileError,
+  } = useAppSelector((state) => state.profile);
+  const rawProfile = activeProfile ?? '';
+  const [status, setStatus] = useState<StatusState>({
+    message: 'Idle',
+    type: 'info',
+  });
+  const [expandedTactics, setExpandedTactics] = useState<Record<string, boolean>>(
+    {},
+  );
+  const [expandedTechniques, setExpandedTechniques] = useState<
+    Record<string, boolean>
+  >({});
+  const [activeTab, setActiveTab] = useState<string>('kill-chain');
+
+  const tacticsCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const coverageCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const topTacticsCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const tacticsChartRef = useRef<Chart | null>(null);
+  const coverageChartRef = useRef<Chart | null>(null);
+  const autoSelectedProfileRef = useRef(false);
+
+  const availableProfiles = useMemo<MitreProfile[]>(
+    () => profileList.map((profile) => ({ name: profile.name })),
+    [profileList],
+  );
+  const hasCurrentProfile = useMemo(
+    () => !!rawProfile && profileList.some((profile) => profile.name === rawProfile),
+    [profileList, rawProfile],
+  );
+  const currentProfile = hasCurrentProfile ? rawProfile : '';
+  const disableActions = !currentProfile || !dataset;
+
+  const handleProfileChange = useCallback(
+    (value: string) => {
+      if (!value) {
+        localStorage.removeItem('selectedProfile');
+        dispatch(setActiveProfile(null));
+        dispatch(resetMitreData());
+        return;
+      }
+      localStorage.setItem('selectedProfile', value);
+      dispatch(setActiveProfile(value));
+    },
+    [dispatch],
+  );
+
+  const handleSave = useCallback(
+    async (silent = false) => {
+      if (!currentProfile || !dataset) {
+        if (!silent) {
+          window.alert('Please select a profile first');
+        }
+        return;
+      }
+
+      if (silent && !hasUnsavedChanges) {
+        return;
+      }
+
+      try {
+        await dispatch(
+          persistMitreMatrix({ profileName: currentProfile, dataset }),
+        ).unwrap();
+
+        const now = new Date().toLocaleTimeString();
+        setStatus({
+          message: silent ? `Auto-saved at ${now}` : 'Saved successfully!',
+          type: 'success',
+        });
+        // if (!silent) {
+        //   window.alert('✓ Progress saved successfully!');
+        // }
+      } catch (saveError) {
+        setStatus({ message: 'Save failed', type: 'error' });
+        if (!silent) {
+          window.alert(
+            `Failed to save progress:\n${saveError instanceof Error ? saveError.message : saveError}`,
+          );
+        }
+      }
+    },
+    [currentProfile, dataset, dispatch, hasUnsavedChanges],
+  );
+
+  const handleReset = useCallback(async () => {
+    if (!currentProfile) {
+      window.alert('Please select a profile first');
+      return;
+    }
+    const confirmed = window.confirm(
+      'Are you sure you want to reset all progress to default? This cannot be undone.',
+    );
+    if (!confirmed) {
+      return;
+    }
+    dispatch(restoreMitreFromOriginal());
+    await dispatch(fetchMitreMatrix({ profileName: currentProfile }));
+    setStatus({ message: 'Reset complete', type: 'success' });
+  }, [currentProfile, dispatch]);
+
+  const handleRefresh = useCallback(async () => {
+    if (!currentProfile) {
+      window.alert('Please select a profile first');
+      return;
+    }
+    await dispatch(fetchMitreMatrix({ profileName: currentProfile }));
+    setStatus({ message: 'Data refreshed', type: 'success' });
+  }, [currentProfile, dispatch]);
+
+  const handleExport = useCallback(() => {
+    if (!currentProfile || !dataset) {
+      window.alert('No data to export. Please select a profile first.');
+      return;
+    }
+    const dataStr = JSON.stringify(dataset, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `mitre-${currentProfile}-${new Date()
+      .toISOString()
+      .split('T')[0]}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setStatus({ message: 'Exported successfully', type: 'success' });
+  }, [currentProfile, dataset]);
+
+  const toggleTacticExpansion = useCallback((key: string) => {
+    setExpandedTactics((prev) => {
+      const currentState = prev[key] !== false;
+      return {
+        ...prev,
+        [key]: !currentState,
+      };
+    });
+  }, []);
+
+  const toggleSubtechExpansion = useCallback((key: string) => {
+    setExpandedTechniques((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  }, []);
+
+  const handleTechniqueToggle = useCallback(
+    (tacticIndex: number, techniqueIndex: number) => {
+      dispatch(toggleMitreTechnique({ tacticIndex, techniqueIndex }));
+    },
+    [dispatch],
+  );
+
+  const handleSubTechniqueToggle = useCallback(
+    (tacticIndex: number, techniqueIndex: number, subIndex: number) => {
+      dispatch(toggleMitreSubTechnique({ tacticIndex, techniqueIndex, subIndex }));
+    },
+    [dispatch],
+  );
+
+  const handleTechniqueScopeToggle = useCallback(
+    async (tacticIndex: number, techniqueIndex: number) => {
+      if (!dataset || !currentProfile) return;
+      
+      const tactic = dataset.techniques[tacticIndex];
+      if (!tactic) return;
+      
+      const technique = tactic.sub_tactics[techniqueIndex];
+      if (!technique) return;
+      
+      const currentInScope = technique.inScope ?? false;
+      const techniqueName = technique.technique_name;
+      
+      // Dispatch the toggle action
+      dispatch(toggleMitreTechniqueScope({ tacticIndex, techniqueIndex }));
+      
+      // Create updated dataset for API call
+      const updatedDataset = JSON.parse(JSON.stringify(dataset));
+      const updatedTactic = updatedDataset.techniques[tacticIndex];
+      const updatedTechnique = updatedTactic.sub_tactics[techniqueIndex];
+      const newInScope = !currentInScope;
+      
+      updatedTechnique.inScope = newInScope;
+      updatedTechnique.sub_techniques = (updatedTechnique.sub_techniques ?? []).map((sub: any) => ({
+        ...sub,
+        inScope: newInScope ? true : (sub.inScope ?? false),
+      }));
+      
+      // Save to API
+      try {
+        await dispatch(
+          persistMitreMatrix({ profileName: currentProfile, dataset: updatedDataset }),
+        ).unwrap();
+        
+        // Show toast only after successful API response (status 200)
+        toast({
+          title: currentInScope ? 'Removed from Scope' : 'Added to Scope',
+          description: `${techniqueName} ${currentInScope ? 'removed from' : 'added to'} project scope`,
+        });
+      } catch (error) {
+        toast({
+          title: 'Save failed',
+          description: 'Failed to save scope changes',
+          variant: 'destructive',
+        });
+      }
+    },
+    [dispatch, dataset, currentProfile, toast],
+  );
+
+  const handleSubTechniqueScopeToggle = useCallback(
+    async (tacticIndex: number, techniqueIndex: number, subIndex: number) => {
+      if (!dataset || !currentProfile) return;
+      
+      const tactic = dataset.techniques[tacticIndex];
+      if (!tactic) return;
+      
+      const technique = tactic.sub_tactics[techniqueIndex];
+      if (!technique || !technique.sub_techniques?.[subIndex]) return;
+      
+      const subTechnique = technique.sub_techniques[subIndex];
+      const currentInScope = subTechnique.inScope ?? false;
+      const subTechniqueName = subTechnique.subtechnique_name;
+      
+      // Dispatch the toggle action
+      dispatch(toggleMitreSubTechniqueScope({ tacticIndex, techniqueIndex, subIndex }));
+      
+      // Create updated dataset for API call
+      const updatedDataset = JSON.parse(JSON.stringify(dataset));
+      const updatedTactic = updatedDataset.techniques[tacticIndex];
+      const updatedTechnique = updatedTactic.sub_tactics[techniqueIndex];
+      const updatedSubTechnique = updatedTechnique.sub_techniques[subIndex];
+      const newInScope = !currentInScope;
+      
+      updatedSubTechnique.inScope = newInScope;
+      
+      // Update parent technique if all sub-techniques are in scope
+      const allInScope = updatedTechnique.sub_techniques.every((sub: any) => sub.inScope ?? false);
+      updatedTechnique.inScope = allInScope ? true : (updatedTechnique.inScope ?? false);
+      
+      // Save to API
+      try {
+        await dispatch(
+          persistMitreMatrix({ profileName: currentProfile, dataset: updatedDataset }),
+        ).unwrap();
+        
+        // Show toast only after successful API response (status 200)
+        toast({
+          title: currentInScope ? 'Removed from Scope' : 'Added to Scope',
+          description: `${subTechniqueName} ${currentInScope ? 'removed from' : 'added to'} project scope`,
+        });
+      } catch (error) {
+        toast({
+          title: 'Save failed',
+          description: 'Failed to save scope changes',
+          variant: 'destructive',
+        });
+      }
+    },
+    [dispatch, dataset, currentProfile, toast],
+  );
+
+  const chartStats = useMemo(() => {
+    if (!dataset) return null;
+
+    let completedTactics = 0;
+    let inProgressTactics = 0;
+    let notStartedTactics = 0;
+    let totalTechniques = 0;
+    let completedTechniques = 0;
+    let totalSubtechniques = 0;
+    let completedSubtechniques = 0;
+    const tacticProgress: { name: string; progress: number }[] = [];
+
+    dataset.techniques.forEach((tactic) => {
+      const totalTechs = tactic.sub_tactics.length;
+      const completedTechs = tactic.sub_tactics.filter((t) => t.state).length;
+      const progress =
+        totalTechs > 0 ? Math.round((completedTechs / totalTechs) * 100) : 0;
+
+      if (progress === 100) completedTactics += 1;
+      else if (progress > 0) inProgressTactics += 1;
+      else notStartedTactics += 1;
+
+      tacticProgress.push({ name: tactic.tactic, progress });
+
+      tactic.sub_tactics.forEach((technique) => {
+        totalTechniques += 1;
+        if (technique.state) completedTechniques += 1;
+
+        const subs = technique.sub_techniques ?? [];
+        totalSubtechniques += subs.length;
+        completedSubtechniques += subs.filter((sub) => sub.state).length;
+      });
+    });
+
+    tacticProgress.sort((a, b) => b.progress - a.progress);
+
+    return {
+      completedTactics,
+      inProgressTactics,
+      notStartedTactics,
+      totalTechniques,
+      completedTechniques,
+      totalSubtechniques,
+      completedSubtechniques,
+      tacticsProgress: tacticProgress,
+    };
+  }, [dataset]);
+
+  const overallStats = useMemo(() => {
+    if (!dataset) {
+      return {
+        total: 0,
+        completed: 0,
+        progress: 0,
+      };
+    }
+    let total = 0;
+    let completed = 0;
+
+    dataset.techniques.forEach((tactic) => {
+      tactic.sub_tactics.forEach((technique) => {
+        total += 1;
+        if (technique.state) completed += 1;
+        technique.sub_techniques.forEach((sub) => {
+          total += 1;
+          if (sub.state) completed += 1;
+        });
+      });
+    });
+
+    const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+    return { total, completed, progress };
+  }, [dataset]);
+
+  const statsSummary = useMemo(
+    () => ({
+      totalTechniques: overallStats.total,
+      completedTechniques: overallStats.completed,
+      inProgressTechniques: chartStats?.inProgressTactics ?? 0,
+      coveragePercent: overallStats.progress,
+    }),
+    [chartStats?.inProgressTactics, overallStats.completed, overallStats.progress, overallStats.total],
+  );
+
+  useEffect(() => {
+    if (saving) {
+      setStatus({ message: 'Saving...', type: 'loading' });
+      return;
+    }
+    if (loading) {
+      setStatus({ message: 'Loading...', type: 'loading' });
+      return;
+    }
+    if (profilesLoading) {
+      setStatus({ message: 'Loading profiles...', type: 'loading' });
+      return;
+    }
+    if (error || profileError) {
+      setStatus({ message: error ?? profileError ?? 'Unknown error', type: 'error' });
+      return;
+    }
+    if (hasUnsavedChanges) {
+      setStatus({ message: '● Unsaved changes', type: 'warning' });
+      return;
+    }
+    setStatus((prev) => (prev.type === 'success' ? prev : { message: 'Idle', type: 'info' }));
+  }, [loading, saving, profilesLoading, error, profileError, hasUnsavedChanges]);
+
+  useEffect(() => {
+    void dispatch(fetchProfilesThunk({ page: 1, limit: 100 }));
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (autoSelectedProfileRef.current) {
+      return;
+    }
+    if (currentProfile && profileList.some((profile) => profile.name === currentProfile)) {
+      autoSelectedProfileRef.current = true;
+      return;
+    }
+    if (!profileList.length) {
+      return;
+    }
+    const fallback = profileList[0].name;
+    autoSelectedProfileRef.current = true;
+    localStorage.setItem('selectedProfile', fallback);
+    dispatch(setActiveProfile(fallback));
+  }, [currentProfile, profileList, dispatch]);
+
+  useEffect(() => {
+    if (!currentProfile) {
+      dispatch(resetMitreData());
+      return;
+    }
+    if (!hasCurrentProfile) {
+      return;
+    }
+    void dispatch(fetchMitreMatrix({ profileName: currentProfile }));
+  }, [currentProfile, hasCurrentProfile, dispatch]);
+
+  useEffect(() => {
+    setExpandedTactics({});
+    setExpandedTechniques({});
+  }, [currentProfile]);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      void handleSave(true);
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [handleSave]);
+
+  // Chart configuration with new colors/styles
+  useEffect(() => {
+    if (!tacticsCanvasRef.current) return;
+    tacticsChartRef.current?.destroy();
+    tacticsChartRef.current = new Chart(tacticsCanvasRef.current, {
+      type: 'doughnut',
+      data: {
+        labels: ['Completed', 'In Progress', 'Not Started'],
+        datasets: [
+          {
+            data: [0, 0, 0],
+            backgroundColor: [
+              '#4CAF50', // Green for Completed
+              '#FFC107', // Amber for In Progress
+              '#F44336', // Red for Not Started
+            ],
+            borderColor: [
+              'transparent',
+              'transparent',
+              'transparent',
+            ],
+            borderWidth: 0,
+            hoverOffset: 4,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              color: '#9CA3AF',
+              padding: 10,
+              font: { size: 11 },
+            },
+          },
+          tooltip: {
+            backgroundColor: 'rgba(17, 24, 39, 0.95)',
+            titleColor: '#60A5FA',
+            bodyColor: '#E5E7EB',
+            borderColor: '#374151',
+            borderWidth: 1,
+          },
+        },
+        cutout: '75%', // Thinner donut
+      },
+    });
+    return () => {
+      tacticsChartRef.current?.destroy();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!coverageCanvasRef.current) return;
+    coverageChartRef.current?.destroy();
+    coverageChartRef.current = new Chart(coverageCanvasRef.current, {
+      type: 'bar',
+      data: {
+        labels: ['Techniques', 'Sub-techniques'],
+        datasets: [
+          {
+            label: 'Completed',
+            data: [0, 0],
+            backgroundColor: '#4CAF50', // Green for Completed
+            borderColor: 'transparent',
+            borderRadius: 4, // Rounded bars
+            borderWidth: 0,
+            barPercentage: 0.6,
+          },
+          {
+            label: 'Pending',
+            data: [0, 0],
+            backgroundColor: '#F44336', // Red for Pending
+            borderColor: 'transparent',
+            borderRadius: 4,
+            borderWidth: 0,
+            barPercentage: 0.6,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              color: '#9CA3AF',
+              padding: 10,
+              font: { size: 11 },
+            },
+          },
+          tooltip: {
+            backgroundColor: 'rgba(17, 24, 39, 0.95)',
+            titleColor: '#60A5FA',
+            bodyColor: '#E5E7EB',
+            borderColor: '#374151',
+            borderWidth: 1,
+          },
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { color: '#9CA3AF' },
+            grid: { color: 'rgba(75, 85, 99, 0.1)' },
+          },
+          x: {
+            ticks: { color: '#9CA3AF' },
+            grid: { color: 'rgba(75, 85, 99, 0.1)' },
+          },
+        },
+      },
+    });
+    return () => {
+      coverageChartRef.current?.destroy();
+    };
+  }, []);
+
+
+  useEffect(() => {
+    if (!chartStats) return;
+    if (tacticsChartRef.current) {
+      tacticsChartRef.current.data.datasets[0].data = [
+        chartStats.completedTactics,
+        chartStats.inProgressTactics,
+        chartStats.notStartedTactics,
+      ];
+      tacticsChartRef.current.update();
+    }
+    if (coverageChartRef.current) {
+      coverageChartRef.current.data.datasets[0].data = [
+        chartStats.completedTechniques,
+        chartStats.completedSubtechniques,
+      ];
+      coverageChartRef.current.data.datasets[1].data = [
+        chartStats.totalTechniques - chartStats.completedTechniques,
+        chartStats.totalSubtechniques - chartStats.completedSubtechniques,
+      ];
+      coverageChartRef.current.update();
+    }
+  }, [chartStats]);
+
+  return (
+    <div className="min-h-screen p-2 md:p-2 lg:p-2 text-slate-100 font-sans">
+      <div className=" overflow-x-hidden">
+        <MitreControls
+          profiles={availableProfiles}
+          currentProfile={currentProfile}
+          disableActions={disableActions}
+          status={status}
+          statusIcons={statusIcons}
+          statusClasses={statusClasses}
+          onProfileChange={handleProfileChange}
+          onSave={() => void handleSave(false)}
+          onReset={() => void handleReset()}
+          onExport={handleExport}
+          onRefresh={() => void handleRefresh()}
+          showActionButtons={activeTab === 'kill-chain'}
+        />
+
+        <MitreCharts
+          tacticsCanvasRef={tacticsCanvasRef}
+          coverageCanvasRef={coverageCanvasRef}
+          topTacticsCanvasRef={topTacticsCanvasRef}
+          stats={statsSummary}
+          tacticsProgress={chartStats?.tacticsProgress ?? []}
+          dataset={dataset}
+        />
+
+        {/* <MitreOverallProgress overallStats={overallStats} /> */}
+
+        <div className="mt-6">
+          <Tabs defaultValue="kill-chain" value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsList className="bg-slate-800 text-slate-300 rounded-lg p-1">
+              <TabsTrigger
+                value="kill-chain"
+                className="data-[state=active]:bg-slate-900 data-[state=active]:text-slate-100 rounded-md"
+              >
+                Kill chain
+              </TabsTrigger>
+              <TabsTrigger
+                value="project-scope"
+                className="data-[state=active]:bg-slate-900 data-[state=active]:text-slate-100 rounded-md"
+              >
+                Project scope
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="kill-chain" className="mt-4">
+              <MitreTacticsGrid
+                data={dataset}
+                expandedTactics={expandedTactics}
+                expandedTechniques={expandedTechniques}
+                onToggleTactic={toggleTacticExpansion}
+                onToggleTechniqueExpansion={toggleSubtechExpansion}
+                onToggleTechnique={handleTechniqueToggle}
+                onToggleSubTechnique={handleSubTechniqueToggle}
+              />
+            </TabsContent>
+
+            <TabsContent value="project-scope" className="mt-4">
+              <MitreTacticsGridScope
+                data={dataset}
+                expandedTactics={expandedTactics}
+                expandedTechniques={expandedTechniques}
+                onToggleTactic={toggleTacticExpansion}
+                onToggleTechniqueExpansion={toggleSubtechExpansion}
+                onToggleTechnique={handleTechniqueScopeToggle}
+                onToggleSubTechnique={handleSubTechniqueScopeToggle}
+              />
+            </TabsContent>
+          </Tabs>
+        </div>
+
+      </div>
+    </div>
+  );
+};
+
+export default MitreHome;

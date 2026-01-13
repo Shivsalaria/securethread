@@ -1,0 +1,404 @@
+{
+  "socialEngineeringTools": {
+    "phishing": [
+      {
+        "id": "email-template",
+        "name": "Email Phishing Template",
+        "description": "Create convincing email templates for security awareness training",
+        "icon": "fa-envelope",
+        "category": "phishing",
+        "templateOptions": {
+          "targetAudience": ["corporate", "technical", "executive", "general"],
+          "urgencyLevel": ["low", "medium", "high", "critical"],
+          "includeCompanyLogo": true,
+          "includeAttachment": false
+        },
+        "inputType": "organization",
+        "inputPlaceholder": "Enter target name or organization",
+        "sampleResponse": {
+          "subject": "Urgent: Your Account Security Requires Immediate Attention",
+          "body": "Dear [TARGET],\n\nOur security team has detected unusual activity on your account. To ensure your account remains secure, please verify your identity by clicking the link below:\n\n[SECURE VERIFICATION LINK]\n\nIf you do not complete this verification within 24 hours, your account may be temporarily suspended for security purposes.\n\nThank you for your cooperation,\nSecurity Team",
+          "targetAudience": "corporate",
+          "urgencyLevel": "medium",
+          "includesLogo": true,
+          "includesAttachment": false,
+          "successRate": "78%",
+          "detectionRate": "23%"
+        },
+        "previewType": "email"
+      },
+      {
+        "id": "landing-page",
+        "name": "Fake Login Page",
+        "description": "Generate realistic login pages for security testing",
+        "icon": "fa-sign-in-alt",
+        "category": "phishing",
+        "inputType": "domain",
+        "inputPlaceholder": "Enter target company or service",
+        "sampleResponse": {
+          "target": "Generic Target",
+          "timestamp": "2025-05-03T12:00:00.000Z",
+          "status": "completed",
+          "summary": "Social engineering template generated successfully",
+          "riskLevel": "Medium",
+          "detectionDifficulty": "Moderate",
+          "effectivenessRating": "75%",
+          "legalDisclaimer": "This tool is for authorized security testing and education only. Use responsibly and ethically."
+        }
+      },
+      {
+        "id": "sms-phishing",
+        "name": "SMS Phishing Generator",
+        "description": "Create SMS phishing messages for security awareness",
+        "icon": "fa-sms",
+        "category": "phishing",
+        "inputType": "organization",
+        "inputPlaceholder": "Enter target company or service",
+        "sampleResponse": {
+          "target": "Generic Target",
+          "timestamp": "2025-05-03T12:00:00.000Z",
+          "status": "completed",
+          "summary": "Social engineering template generated successfully",
+          "riskLevel": "Medium",
+          "detectionDifficulty": "Moderate",
+          "effectivenessRating": "75%",
+          "legalDisclaimer": "This tool is for authorized security testing and education only. Use responsibly and ethically."
+        }
+      },
+      {
+        "id": "qrcode-phishing",
+        "name": "QR Code Phishing",
+        "description": "Generate QR codes that lead to simulated phishing sites",
+        "icon": "fa-qrcode",
+        "category": "phishing",
+        "inputType": "url",
+        "inputPlaceholder": "Enter target URL or company",
+        "sampleResponse": {
+          "target": "Generic Target",
+          "timestamp": "2025-05-03T12:00:00.000Z",
+          "status": "completed",
+          "summary": "Social engineering template generated successfully",
+          "riskLevel": "Medium",
+          "detectionDifficulty": "Moderate",
+          "effectivenessRating": "75%",
+          "legalDisclaimer": "This tool is for authorized security testing and education only. Use responsibly and ethically."
+        }
+      }
+    ],
+    "pretexting": [
+      {
+        "id": "call-script",
+        "name": "Call Script Generator",
+        "description": "Create convincing pretexting scripts for phone calls",
+        "icon": "fa-phone-alt",
+        "category": "pretexting",
+        "inputType": "organization",
+        "inputPlaceholder": "Enter target company or individual",
+        "sampleResponse": {
+          "target": "Generic Target",
+          "timestamp": "2025-05-03T12:00:00.000Z",
+          "status": "completed",
+          "summary": "Social engineering template generated successfully",
+          "riskLevel": "Medium",
+          "detectionDifficulty": "Moderate",
+          "effectivenessRating": "75%",
+          "legalDisclaimer": "This tool is for authorized security testing and education only. Use responsibly and ethically."
+        }
+      },
+      {
+        "id": "persona-generator",
+        "name": "Persona Generator",
+        "description": "Create detailed fictional personas for social engineering",
+        "icon": "fa-user-tie",
+        "category": "pretexting",
+        "templateOptions": {
+          "industry": ["technology", "finance", "healthcare", "education", "government"],
+          "role": ["it-support", "executive", "hr", "sales", "admin"],
+          "ageRange": ["20-30", "30-40", "40-50", "50-60"],
+          "experienceLevel": ["entry", "intermediate", "experienced", "senior"],
+          "includeSocial": true,
+          "includeBackground": true
+        },
+        "sampleResponse": {
+          "name": "Alex Morgan",
+          "age": 34,
+          "occupation": "IT Support Specialist",
+          "employer": "TechSolutions Inc.",
+          "background": "8 years in IT support, previously worked at DataCorp. Bachelor's degree in Computer Science from State University.",
+          "socialProfiles": ["LinkedIn", "Twitter", "Facebook"],
+          "phoneNumber": "(555) 123-4567",
+          "email": "alex.morgan@techsolutions-inc.com",
+          "knowledgeAreas": ["Windows Server", "Active Directory", "Networking", "VPN Configuration"],
+          "personalDetails": "Married, two children. Lives in Chicago. Interested in cybersecurity and cloud computing."
+        },
+        "previewType": "persona"
+      },
+      {
+        "id": "scenario-builder",
+        "name": "Scenario Builder",
+        "description": "Build complex pretexting scenarios for security testing",
+        "icon": "fa-theater-masks",
+        "category": "pretexting",
+        "inputType": "scenario",
+        "inputPlaceholder": "Enter scenario description",
+        "sampleResponse": {
+          "target": "Generic Target",
+          "timestamp": "2025-05-03T12:00:00.000Z",
+          "status": "completed",
+          "summary": "Social engineering template generated successfully",
+          "riskLevel": "Medium",
+          "detectionDifficulty": "Moderate",
+          "effectivenessRating": "75%",
+          "legalDisclaimer": "This tool is for authorized security testing and education only. Use responsibly and ethically."
+        }
+      },
+      {
+        "id": "authority-impersonation",
+        "name": "Authority Impersonation",
+        "description": "Templates for impersonating authority figures",
+        "icon": "fa-user-shield",
+        "category": "pretexting",
+        "inputType": "authority",
+        "inputPlaceholder": "Enter authority type",
+        "sampleResponse": {
+          "target": "Generic Target",
+          "timestamp": "2025-05-03T12:00:00.000Z",
+          "status": "completed",
+          "summary": "Social engineering template generated successfully",
+          "riskLevel": "Medium",
+          "detectionDifficulty": "Moderate",
+          "effectivenessRating": "75%",
+          "legalDisclaimer": "This tool is for authorized security testing and education only. Use responsibly and ethically."
+        }
+      }
+    ],
+    "baiting": [
+      {
+        "id": "usb-drop",
+        "name": "USB Drop Campaign",
+        "description": "Plan and track USB baiting campaigns",
+        "icon": "fa-usb",
+        "category": "baiting",
+        "inputType": "campaign",
+        "inputPlaceholder": "Enter campaign name",
+        "sampleResponse": {
+          "campaignName": "Security Awareness Test - Q2 2025",
+          "deviceType": "USB Flash Drive",
+          "quantity": 5,
+          "locations": [
+            "Reception desk",
+            "Break room",
+            "Parking lot",
+            "Conference room",
+            "Near elevator"
+          ],
+          "contents": [
+            "Harmless tracking beacon",
+            "Simulated 'password.txt' file",
+            "Fake executable 'bonus_program.exe'"
+          ],
+          "trackingMethod": "Web beacon and access logging",
+          "expectedResults": "40-60% of devices will be connected to company computers",
+          "securityAwareness": "This campaign will help identify departments needing additional security training"
+        },
+        "previewType": "campaign"
+      },
+      {
+        "id": "free-wifi",
+        "name": "Free WiFi Setup",
+        "description": "Create rogue WiFi access points for security testing",
+        "icon": "fa-wifi",
+        "category": "baiting",
+        "inputType": "location",
+        "inputPlaceholder": "Enter deployment location",
+        "sampleResponse": {
+          "target": "Generic Target",
+          "timestamp": "2025-05-03T12:00:00.000Z",
+          "status": "completed",
+          "summary": "Social engineering template generated successfully",
+          "riskLevel": "Medium",
+          "detectionDifficulty": "Moderate",
+          "effectivenessRating": "75%",
+          "legalDisclaimer": "This tool is for authorized security testing and education only. Use responsibly and ethically."
+        }
+      },
+      {
+        "id": "prize-generator",
+        "name": "Prize Offer Generator",
+        "description": "Create fake prize offers to test security awareness",
+        "icon": "fa-gift",
+        "category": "baiting",
+        "inputType": "prize",
+        "inputPlaceholder": "Enter prize type or campaign name",
+        "sampleResponse": {
+          "target": "Generic Target",
+          "timestamp": "2025-05-03T12:00:00.000Z",
+          "status": "completed",
+          "summary": "Social engineering template generated successfully",
+          "riskLevel": "Medium",
+          "detectionDifficulty": "Moderate",
+          "effectivenessRating": "75%",
+          "legalDisclaimer": "This tool is for authorized security testing and education only. Use responsibly and ethically."
+        }
+      },
+      {
+        "id": "malicious-attachment",
+        "name": "Simulated Malicious Files",
+        "description": "Generate harmless files that simulate malware for testing",
+        "icon": "fa-file-code",
+        "category": "baiting",
+        "inputType": "filetype",
+        "inputPlaceholder": "Enter file type or campaign name",
+        "sampleResponse": {
+          "target": "Generic Target",
+          "timestamp": "2025-05-03T12:00:00.000Z",
+          "status": "completed",
+          "summary": "Social engineering template generated successfully",
+          "riskLevel": "Medium",
+          "detectionDifficulty": "Moderate",
+          "effectivenessRating": "75%",
+          "legalDisclaimer": "This tool is for authorized security testing and education only. Use responsibly and ethically."
+        }
+      }
+    ],
+    "social": [
+      {
+        "id": "profile-cloner",
+        "name": "Social Media Profile Cloner",
+        "description": "Create convincing clones of social media profiles",
+        "icon": "fa-clone",
+        "category": "social",
+        "inputType": "profile",
+        "inputPlaceholder": "Enter profile URL or username",
+        "sampleResponse": {
+          "originalProfile": "johnsmith",
+          "clonedElements": [
+            "Profile picture (slightly modified)",
+            "About section",
+            "Recent activity patterns",
+            "Connection network structure",
+            "Content sharing patterns"
+          ],
+          "riskAssessment": "Medium risk of detection",
+          "detectionAvoidance": [
+            "Use slightly modified profile picture",
+            "Gradually build connections",
+            "Establish posting history before making contact",
+            "Use similar but not identical privacy settings"
+          ],
+          "legalWarning": "This tool is for educational and authorized security testing only. Unauthorized impersonation may violate terms of service and laws."
+        },
+        "previewType": "profile"
+      },
+      {
+        "id": "social-analyzer",
+        "name": "Social Media Analyzer",
+        "description": "Analyze social media presence for vulnerabilities",
+        "icon": "fa-search",
+        "category": "social",
+        "inputType": "profile",
+        "inputPlaceholder": "Enter profile URL or username",
+        "sampleResponse": {
+          "target": "Generic Target",
+          "timestamp": "2025-05-03T12:00:00.000Z",
+          "status": "completed",
+          "summary": "Social engineering template generated successfully",
+          "riskLevel": "Medium",
+          "detectionDifficulty": "Moderate",
+          "effectivenessRating": "75%",
+          "legalDisclaimer": "This tool is for authorized security testing and education only. Use responsibly and ethically."
+        }
+      },
+      {
+        "id": "impersonation-toolkit",
+        "name": "Impersonation Toolkit",
+        "description": "Tools for creating convincing digital impersonations",
+        "icon": "fa-user-secret",
+        "category": "social",
+        "inputType": "target",
+        "inputPlaceholder": "Enter target individual or organization",
+        "sampleResponse": {
+          "target": "Generic Target",
+          "timestamp": "2025-05-03T12:00:00.000Z",
+          "status": "completed",
+          "summary": "Social engineering template generated successfully",
+          "riskLevel": "Medium",
+          "detectionDifficulty": "Moderate",
+          "effectivenessRating": "75%",
+          "legalDisclaimer": "This tool is for authorized security testing and education only. Use responsibly and ethically."
+        }
+      },
+      {
+        "id": "relationship-mapper",
+        "name": "Relationship Mapper",
+        "description": "Map relationships between individuals for targeted attacks",
+        "icon": "fa-project-diagram",
+        "category": "social",
+        "inputType": "target",
+        "inputPlaceholder": "Enter target individual or organization",
+        "sampleResponse": {
+          "target": "Generic Target",
+          "timestamp": "2025-05-03T12:00:00.000Z",
+          "status": "completed",
+          "summary": "Social engineering template generated successfully",
+          "riskLevel": "Medium",
+          "detectionDifficulty": "Moderate",
+          "effectivenessRating": "75%",
+          "legalDisclaimer": "This tool is for authorized security testing and education only. Use responsibly and ethically."
+        }
+      }
+    ]
+  },
+  "exportFormats": [
+    {
+      "id": "docx",
+      "name": "Word Document",
+      "extension": ".docx",
+      "description": "Microsoft Word document format"
+    },
+    {
+      "id": "pdf",
+      "name": "PDF",
+      "extension": ".pdf",
+      "description": "Portable Document Format"
+    },
+    {
+      "id": "html",
+      "name": "HTML",
+      "extension": ".html",
+      "description": "Web page format"
+    },
+    {
+      "id": "txt",
+      "name": "Plain Text",
+      "extension": ".txt",
+      "description": "Simple text file format"
+    }
+  ],
+  "previewTypes": {
+    "email": {
+      "elements": ["subject", "body", "company logo", "attachment"],
+      "metrics": ["effectiveness", "detection rate"]
+    },
+    "persona": {
+      "elements": ["name", "occupation", "background", "contact info", "social profiles", "knowledge areas"],
+      "metrics": ["credibility", "authenticity"]
+    },
+    "profile": {
+      "elements": ["profile picture", "about section", "experience", "connections"],
+      "metrics": ["similarity", "detection risk"]
+    },
+    "campaign": {
+      "elements": ["name", "devices", "locations", "tracking method"],
+      "metrics": ["expected results", "awareness value"]
+    }
+  },
+  "metadata": {
+    "version": "3.1.0",
+    "created": "2025-05-03",
+    "author": "SecurityLab",
+    "description": "Social engineering tools for security testing and awareness training",
+    "legalNotice": "These tools are intended for ethical security testing with proper authorization only",
+    "toolCount": 16
+  }
+}
