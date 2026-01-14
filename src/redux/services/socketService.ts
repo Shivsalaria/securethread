@@ -193,7 +193,7 @@ class SocketService {
     if (this.socket) {
       return this.socket;
     }
-    const serverUrl = 'http://localhost:3000';
+    const serverUrl = 'https://localhost:3000';
     // const serverUrl = 'http://192.168.23.167:3000';
 
     this.socket = io(serverUrl) as unknown as any;
