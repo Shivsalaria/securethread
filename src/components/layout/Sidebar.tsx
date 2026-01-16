@@ -150,11 +150,9 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
         // Prefix with parent category ID to avoid conflicts
         if (firstSubCat.techniques && firstSubCat.techniques.length > 0) {
           const firstTech = firstSubCat.techniques[0];
-          // Special handling for home pages and C2 Flow Chart
+          // Special handling for home pages
           if (firstSubCat.id === 'mitreHome' && firstTech.name === 'MITRE Home') {
             navigate(`/${categoryId}/${firstSubCat.id}/mitre-home`);
-          } else if (firstSubCat.id === 'mitreHome' && firstTech.name === 'C2 Flow Chart') {
-            navigate(`/${categoryId}/${firstSubCat.id}/c2-flow-chart`);
           } else if (firstSubCat.id === 'atlasHome' && firstTech.name === 'ATLAS Home') {
             navigate(`/${categoryId}/${firstSubCat.id}/atlas-home`);
           } else {
@@ -311,11 +309,9 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
 
                                 // Helper path builder - prefix with parent category ID to avoid conflicts
                                 const buildTechPath = () => {
-                                  // Special handling for home pages and C2 Flow Chart
+                                  // Special handling for home pages
                                   if (subCat.id === 'mitreHome' && tech.name === 'MITRE Home') {
                                     return `/${activeCategory}/${subCat.id}/mitre-home`;
-                                  } else if (subCat.id === 'mitreHome' && tech.name === 'C2 Flow Chart') {
-                                    return `/${activeCategory}/${subCat.id}/c2-flow-chart`;
                                   } else if (subCat.id === 'atlasHome' && tech.name === 'ATLAS Home') {
                                     return `/${activeCategory}/${subCat.id}/atlas-home`;
                                   } else {

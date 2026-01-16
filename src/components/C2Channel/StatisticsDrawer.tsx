@@ -45,17 +45,23 @@ export const StatisticsDrawer: React.FC<StatisticsDrawerProps> = ({
   };
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="w-[400px] bg-[#0f172a] border-l border-cyan-500/30 text-slate-100">
-        <DrawerHeader className="border-cyan-500/20">
-          <div className="flex justify-between items-center">
-            <DrawerTitle className="text-cyan-400 flex items-center gap-2">
-              <BarChart3 className="h-5 w-5" />
-              Infrastructure Statistics
+    <Drawer open={open} onOpenChange={onOpenChange} modal={false}>
+      <DrawerContent 
+        overlay={false}
+        defaultSize={25}
+        minSize={25}
+        maxSize={50}
+        className="p-0"
+        closeOnInteractOutside={false}
+      >
+        <div className="h-full w-full flex flex-col bg-[#0f172a] border-l border-cyan-500/30 text-slate-100">
+          <DrawerHeader className="border-b border-cyan-500/20 pb-4 px-6 pt-4 flex-shrink-0">
+            <DrawerTitle className="text-cyan-400 flex items-center gap-2 text-lg font-semibold">
+              <BarChart3 className="h-5 w-5 flex-shrink-0" />
+              <span className="truncate">Infrastructure Statistics</span>
             </DrawerTitle>
-          </div>
-        </DrawerHeader>
-        <div className="p-6 space-y-4 overflow-y-auto">
+          </DrawerHeader>
+          <div className="flex-1 overflow-y-auto p-6 space-y-4">
           <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-xl p-4">
             <h3 className="text-sm text-cyan-400 uppercase tracking-wider mb-3 flex items-center gap-2">
               <Network className="h-4 w-4" />
@@ -152,6 +158,7 @@ export const StatisticsDrawer: React.FC<StatisticsDrawerProps> = ({
                 })}
               </div>
             )}
+          </div>
           </div>
         </div>
       </DrawerContent>

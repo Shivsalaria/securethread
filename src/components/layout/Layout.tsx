@@ -42,9 +42,8 @@ const Layout: React.FC<LayoutProps> = ({
   // Check for both /commandAndControl/ and /mitreAttack/commandAndControl/ paths
   const isCommandAndControlRoute = location.pathname.includes('/commandAndControl/') || location.pathname.startsWith('/commandAndControl');
   
-  // Check if route is MITRE/ATLAS home pages or C2 Flow Chart (these don't show terminal)
+  // Check if route is MITRE/ATLAS home pages (these don't show terminal)
   const isMitreHomeRoute = location.pathname === '/mitreAttack/mitreHome/mitre-home' || 
-                           location.pathname === '/mitreAttack/mitreHome/c2-flow-chart' ||
                            location.pathname === '/mitreAtlas/atlasHome/atlas-home' ||
                            location.pathname === '/mitreHome/mitre-home' || // Legacy route
                            location.pathname === '/atlasHome/atlas-home'; // Legacy route

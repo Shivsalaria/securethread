@@ -1071,31 +1071,6 @@ export const atlasData = {
             ]
         },
         {
-            "tactic": "Lateral Movement",
-            "sub_tactics": [
-                {
-                    "techniqueId": "AML.T0102",
-                    "technique_name": "Use Alternate Authentication Material",
-                    "state": false,
-                    "progress": 0,
-                    "totalSubtechniques": 1,
-                    "sub_techniques": [
-                        {
-                            "subtechniqueId": "AML.T0102.000",
-                            "subtechnique_name": "Application Access Token",
-                            "state": false,
-                            "inScope": false,
-                            "priority": "medium",
-                            "status": "not_started"
-                        }
-                    ],
-                    "inScope": false,
-                    "priority": "medium",
-                    "status": "not_started"
-                }
-            ]
-        },
-        {
             "tactic": "Collection",
             "sub_tactics": [
                 {
@@ -1203,22 +1178,6 @@ export const atlasData = {
                 {
                     "techniqueId": "AML.T0028",
                     "technique_name": "Verify Attack",
-                    "state": false,
-                    "progress": 0,
-                    "totalSubtechniques": 0,
-                    "sub_techniques": [],
-                    "inScope": false,
-                    "priority": "medium",
-                    "status": "not_started"
-                }
-            ]
-        },
-        {
-            "tactic": "Command and Control",
-            "sub_tactics": [
-                {
-                    "techniqueId": "AML.T0108",
-                    "technique_name": "Reverse Shell",
                     "state": false,
                     "progress": 0,
                     "totalSubtechniques": 0,

@@ -73,6 +73,11 @@ const MitreHome: React.FC = () => {
     Record<string, boolean>
   >({});
   const [activeTab, setActiveTab] = useState<string>('kill-chain');
+  const [recentUpdate, setRecentUpdate] = useState<{
+    tacticIndex: number;
+    techniqueIndex: number;
+    subIndex?: number;
+  } | null>(null);
 
   const tacticsCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const coverageCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -207,6 +212,7 @@ const MitreHome: React.FC = () => {
   const handleTechniqueToggle = useCallback(
     (tacticIndex: number, techniqueIndex: number) => {
       dispatch(toggleMitreTechnique({ tacticIndex, techniqueIndex }));
+      setRecentUpdate({ tacticIndex, techniqueIndex });
     },
     [dispatch],
   );
@@ -214,6 +220,7 @@ const MitreHome: React.FC = () => {
   const handleSubTechniqueToggle = useCallback(
     (tacticIndex: number, techniqueIndex: number, subIndex: number) => {
       dispatch(toggleMitreSubTechnique({ tacticIndex, techniqueIndex, subIndex }));
+      setRecentUpdate({ tacticIndex, techniqueIndex, subIndex });
     },
     [dispatch],
   );
@@ -463,7 +470,18 @@ const MitreHome: React.FC = () => {
   useEffect(() => {
     setExpandedTactics({});
     setExpandedTechniques({});
+    setRecentUpdate(null);
   }, [currentProfile]);
+
+  // Clear recent update highlight after 3 seconds
+  useEffect(() => {
+    if (recentUpdate) {
+      const timer = setTimeout(() => {
+        setRecentUpdate(null);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [recentUpdate]);
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -671,6 +689,7 @@ const MitreHome: React.FC = () => {
                 onToggleTechniqueExpansion={toggleSubtechExpansion}
                 onToggleTechnique={handleTechniqueToggle}
                 onToggleSubTechnique={handleSubTechniqueToggle}
+                recentUpdate={recentUpdate}
               />
             </TabsContent>
 
