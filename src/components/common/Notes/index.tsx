@@ -289,8 +289,15 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
 
   return (
     <Drawer modal={false} open={open} onOpenChange={onOpenChange}>
-      <DrawerContent overlay={false} className="sm:max-w-[1000px] bg-[#1d1d26] text-slate-100 border border-white/10 flex flex-col  max-h-[100vh]">
-        <NotesHeader
+      <DrawerContent 
+        overlay={false} 
+        className="text-slate-100 border border-white/10 flex flex-col max-h-[100vh]"
+        defaultSize={40}
+        minSize={25}
+        maxSize={70}
+      >
+        <div className="h-full w-full flex flex-col">
+          <NotesHeader
           currentView={currentView}
           selectedSubProfileName={selectedSubProfileName}
           activeProfile={activeProfile}
@@ -336,6 +343,7 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
             </div>
           </ScrollArea>
         )}
+        </div>
       </DrawerContent>
     </Drawer>
   );

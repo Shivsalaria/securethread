@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '@/redux/store/store';
-import { getAllFindings, getFindingsByTactic, getFindingsByTechnique, getFindingsBySubTechnique } from '@/redux/asyncthunk/notes';
+import { getAllFindings, getFindingsByTactic, getFindingsByTechnique, getFindingsBySubTechnique, updateNote } from '@/redux/asyncthunk/notes';
 import { clearFindings } from '@/redux/slices/notesSlice';
 import { useLocation } from 'react-router-dom';
 import { extractAttackProfileFromPath, titleCaseToSnakeCase } from '@/utils/findingsUtils';
@@ -21,16 +21,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
-import { CheckCircle2, Clock, Circle, Eye, X } from 'lucide-react';
+import { CheckCircle2, Clock, Circle, X, Download, Loader2 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 
 export const FindingsList: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -60,9 +54,8 @@ export const FindingsList: React.FC = () => {
   const [techniqueFilter, setTechniqueFilter] = useState<string>('all');
   const [subTechniqueFilter, setSubTechniqueFilter] = useState<string>('all');
   
-  // Image preview dialog state
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [imageDialogOpen, setImageDialogOpen] = useState(false);
+  // Status update loading state
+  const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
 
   // Extract tactics, techniques, and sub-techniques from attackMatrixData
   const tactics = useMemo(() => {
@@ -260,9 +253,110 @@ export const FindingsList: React.FC = () => {
     });
   };
 
-  const handleImageClick = (imageUrl: string) => {
-    setSelectedImage(imageUrl);
-    setImageDialogOpen(true);
+  const handleImageDownload = async (imageUrl: string, title: string) => {
+    try {
+      // Fetch image as blob to force download
+      const response = await fetch(imageUrl);
+      const blob = await response.blob();
+      
+      // Get file extension from blob MIME type
+      const mimeType = blob.type;
+      let extension = 'jpg'; // default
+      
+      if (mimeType.includes('png')) {
+        extension = 'png';
+      } else if (mimeType.includes('jpeg') || mimeType.includes('jpg')) {
+        extension = 'jpg';
+      } else if (mimeType.includes('gif')) {
+        extension = 'gif';
+      } else if (mimeType.includes('webp')) {
+        extension = 'webp';
+      } else if (mimeType.includes('svg')) {
+        extension = 'svg';
+      } else {
+        // Try to get extension from URL as fallback
+        const urlMatch = imageUrl.match(/\.(jpg|jpeg|png|gif|webp|svg)(\?|$)/i);
+        if (urlMatch) {
+          extension = urlMatch[1].toLowerCase();
+        }
+      }
+      
+      const fileName = `${title || 'finding'}-${Date.now()}.${extension}`;
+      const blobUrl = window.URL.createObjectURL(blob);
+      
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = fileName;
+      link.target = '_blank'; // Fallback: open in new tab if download doesn't work
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      // Clean up blob URL after a delay
+      setTimeout(() => {
+        window.URL.revokeObjectURL(blobUrl);
+      }, 100);
+    } catch (error) {
+      console.error('Error downloading image:', error);
+      // Fallback: open in new tab if fetch fails
+      const link = document.createElement('a');
+      link.href = imageUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  };
+
+  const handleStatusToggle = async (finding: any, checked: boolean) => {
+    if (!activeProfileDetails?._id || !finding._id || !finding.id) return;
+    
+    const currentStatus = finding.status?.toLowerCase();
+    if (currentStatus !== 'completed' && currentStatus !== 'in_progress') return;
+
+    // checked = true means completed, false means in_progress
+    const newStatus = checked ? 'completed' : 'in_progress';
+    setUpdatingStatusId(finding._id || finding.id);
+
+    try {
+      const filterResult = buildFilterPath();
+      await dispatch(updateNote({
+        id: finding._id || finding.id,
+        title: finding.title || '',
+        description: finding.description || '',
+        profileId: activeProfileDetails._id,
+        path_name: finding.path_name || filterResult.path,
+        attackProfile: extractedAttackProfile,
+        status: newStatus,
+        subprofileId,
+      })).unwrap();
+
+      // Refresh findings after update
+      const baseParams = {
+        profileId: activeProfileDetails._id,
+        path: filterResult.path,
+        page: 1,
+        limit: 10,
+        attackProfile: extractedAttackProfile,
+        subprofileId,
+      };
+
+      if (filterResult.type === 'subTechnique') {
+        dispatch(getFindingsBySubTechnique(baseParams));
+      } else if (filterResult.type === 'technique') {
+        dispatch(getFindingsByTechnique(baseParams));
+      } else if (filterResult.type === 'tactic') {
+        dispatch(getFindingsByTactic(baseParams));
+      } else {
+        dispatch(getAllFindings(baseParams));
+      }
+    } catch (error) {
+      console.error('Error updating status:', error);
+    } finally {
+      setUpdatingStatusId(null);
+    }
   };
 
   if (loading) {
@@ -276,7 +370,7 @@ export const FindingsList: React.FC = () => {
   }
 
   return (
-    <div className="px-0 py-6 space-y-4">
+    <div className="px-4 py-6 space-y-4">
       {/* Header with Filters */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
@@ -411,7 +505,7 @@ export const FindingsList: React.FC = () => {
         </div>
       ) : (
         <div className="border border-white/10 rounded-xl bg-gradient-to-br from-[#050f22] to-[#0a1829] overflow-hidden shadow-lg shadow-black/20">
-          <ScrollArea className="h-[calc(100vh-450px)]">
+          <ScrollArea className="h-[calc(100vh)]">
             <Table>
               <TableHeader className="sticky top-0 z-10">
                 <TableRow className="border-white/10 bg-gradient-to-r from-[#061528] to-[#0a1f35] hover:from-[#061528] hover:to-[#0a1f35]">
@@ -442,14 +536,46 @@ export const FindingsList: React.FC = () => {
                       </div>
                     </TableCell>
                     <TableCell className="py-5">
-                      {getStatusBadge(finding.status)}
+                      {finding.status?.toLowerCase() === 'completed' || finding.status?.toLowerCase() === 'in_progress' ? (
+                        <div className="flex items-center gap-3">
+                          {updatingStatusId === (finding._id || finding.id) ? (
+                            <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
+                          ) : (
+                            <Switch
+                              checked={finding.status?.toLowerCase() === 'completed'}
+                              onCheckedChange={(checked) => handleStatusToggle(finding, checked)}
+                              disabled={updatingStatusId === (finding._id || finding.id)}
+                              className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-blue-500 hover:data-[state=checked]:bg-emerald-600 hover:data-[state=unchecked]:bg-blue-600"
+                            />
+                          )}
+                          <span className={`text-xs font-semibold flex items-center gap-1.5 ${
+                            finding.status?.toLowerCase() === 'completed'
+                              ? 'text-emerald-400'
+                              : 'text-blue-400'
+                          }`}>
+                            {finding.status?.toLowerCase() === 'completed' ? (
+                              <>
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                <span>Completed</span>
+                              </>
+                            ) : (
+                              <>
+                                <Clock className="h-3.5 w-3.5" />
+                                <span>In Progress</span>
+                              </>
+                            )}
+                          </span>
+                        </div>
+                      ) : (
+                        getStatusBadge(finding.status)
+                      )}
                     </TableCell>
                     <TableCell className="py-5 text-center">
                       {finding.image ? (
                         <button
-                          onClick={() => handleImageClick(finding.image!)}
+                          onClick={() => handleImageDownload(finding.image!, finding.title || 'finding')}
                           className="relative h-12 w-12 rounded-xl overflow-hidden border-2 border-emerald-400/40 hover:border-emerald-400 transition-all hover:ring-2 hover:ring-emerald-500/30 cursor-pointer group mx-auto shadow-lg shadow-emerald-500/10"
-                          title="Click to view image"
+                          title="Click to download image"
                         >
                           <img
                             src={finding.image}
@@ -460,8 +586,8 @@ export const FindingsList: React.FC = () => {
                               target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"%3E%3Crect x="3" y="3" width="18" height="18" rx="2"/%3E%3Cpath d="M9 9h6v6H9z"/%3E%3C/svg%3E';
                             }}
                           />
-                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
-                            <Eye className="h-5 w-5 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-lg" />
+                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-colors flex items-center justify-center">
+                            <Download className="h-5 w-5 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-lg" />
                           </div>
                         </button>
                       ) : (
@@ -481,26 +607,6 @@ export const FindingsList: React.FC = () => {
         </div>
       )}
 
-      {/* Image Preview Dialog */}
-      <Dialog open={imageDialogOpen} onOpenChange={setImageDialogOpen}>
-        <DialogContent className="max-w-4xl bg-[#0b1a30] border-white/10">
-          <DialogHeader>
-            <DialogTitle className="text-white">Image Preview</DialogTitle>
-            <DialogDescription className="text-slate-400">
-              Click outside or press ESC to close
-            </DialogDescription>
-          </DialogHeader>
-          {selectedImage && (
-            <div className="flex justify-center items-center p-4">
-              <img
-                src={selectedImage}
-                alt="Finding preview"
-                className="max-w-full max-h-[70vh] object-contain rounded-lg border border-white/10 bg-[#050f22]"
-              />
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

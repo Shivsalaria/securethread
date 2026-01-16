@@ -25,7 +25,7 @@ export const NotesHeader: React.FC<NotesHeaderProps> = ({
   onTabChange,
 }) => (
   <DrawerHeader className=" rounded-t-lg border-b border-white/10">
-    <DrawerTitle className="text-2xl font-bold text-white">
+    <DrawerTitle className="text-2xl font-bold text-white px-2">
       {currentView === 'subprofile'
         ? `Findings for Sub-Profile: ${selectedSubProfileName || ''}`
         : `Findings for Profile: ${activeProfile ?? ''}`}

@@ -116,7 +116,6 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
             <Notes open={notesDrawerOpen} onOpenChange={setNotesDrawerOpen} />
             <MarkdownDrawer open={markdownDrawerOpen} onOpenChange={setMarkdownDrawerOpen} />
             {renderToolTrackingButton()}
-            {/* {renderC2ChannelButton()} */}
             <ToolSuggestionDrawer disabled={!activeProfileId} />
         </>
     );

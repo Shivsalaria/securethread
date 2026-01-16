@@ -7,6 +7,12 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+interface RecentUpdate {
+  tacticIndex: number;
+  techniqueIndex: number;
+  subIndex?: number;
+}
+
 interface MitreTacticsGridProps {
   data: MitreDataset | null;
   expandedTactics: Record<string, boolean>;
@@ -19,6 +25,7 @@ interface MitreTacticsGridProps {
     techniqueIndex: number,
     subIndex: number,
   ) => void;
+  recentUpdate?: RecentUpdate | null;
 }
 
 const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
@@ -29,6 +36,7 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
   onToggleTechniqueExpansion,
   onToggleTechnique,
   onToggleSubTechnique,
+  recentUpdate,
 }) => {
 
   if (!data) {
@@ -50,6 +58,9 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
 
     const completedSubs = technique.sub_techniques.filter((sub) => sub.state).length;
     const totalSubs = technique.sub_techniques.length;
+    const isRecentSubUpdate = recentUpdate?.tacticIndex === tacticIndex && 
+                              recentUpdate?.techniqueIndex === techIndex && 
+                              recentUpdate?.subIndex !== undefined;
 
     return (
       <div className="mt-2 space-y-1">
@@ -72,12 +83,15 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
         </button>
         {isExpanded && (
           <div className="ml-4 mt-1 space-y-1 border-l-2 border-[#6366f1]/30 pl-12">
-            {technique.sub_techniques.map((sub, subIndex) => (
+            {technique.sub_techniques.map((sub, subIndex) => {
+              const isRecentSub = isRecentSubUpdate && recentUpdate?.subIndex === subIndex;
+              return (
                 <div
                   key={`${key}-${subIndex}`}
                   className={cn(
-                    "flex items-start gap-2 py-1.5 px-2 rounded hover:bg-[#2d2d39]/50 transition-colors group",
-                    sub.state && "bg-green-500/10"
+                    "flex items-start gap-2 py-1.5 px-2 rounded hover:bg-[#2d2d39]/50 transition-all duration-300 group",
+                    sub.state && "bg-green-500/10",
+                    isRecentSub && "bg-blue-500/20 border-2 border-blue-500/50 shadow-lg shadow-blue-500/20"
                   )}
                 >
                 <Checkbox
@@ -93,21 +107,26 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
                         "text-xs font-medium",
                         sub.state
                           ? "text-green-400"
-                          : "text-gray-300"
+                          : "text-gray-300",
+                        isRecentSub && "text-blue-300 font-semibold"
                       )}
                     >
                       {sub.subtechnique_name}
                     </span>
                     <Badge
                         variant="outline"
-                        className="text-[10px] px-1.5 py-0 h-4 text-gray-400 border-gray-800"
+                        className={cn(
+                          "text-[10px] px-1.5 py-0 h-4 text-gray-400 border-gray-800",
+                          isRecentSub && "border-blue-500/50 text-blue-300"
+                        )}
                     >
                       {sub.subtechniqueId}
                     </Badge>
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
@@ -128,15 +147,19 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
           const totalSubs = technique.sub_techniques?.length ?? 0;
           const completedSubs =
             technique.sub_techniques?.filter((sub) => sub.state).length ?? 0;
+          const isRecentTechniqueUpdate = recentUpdate?.tacticIndex === tacticIndex && 
+                                         recentUpdate?.techniqueIndex === techIndex &&
+                                         recentUpdate?.subIndex === undefined;
 
           return (
             <div
               key={key}
               className={cn(
-                "p-2.5 rounded-md border transition-all",
+                "p-2.5 rounded-md border transition-all duration-300",
                 technique.state
                   ? "bg-green-500/10 border-green-500/30"
-                  : "bg-[#2d2d39]/50 border-gray-800/50 hover:border-gray-700"
+                  : "bg-[#2d2d39]/50 border-gray-800/50 hover:border-gray-700",
+                isRecentTechniqueUpdate && "bg-blue-500/20 border-2 border-blue-500/50 shadow-lg shadow-blue-500/20"
               )}
             >
               <div className="flex items-start gap-2.5">
@@ -152,20 +175,27 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
                         <h4
                         className={cn(
                           "text-sm font-semibold leading-tight mb-0.5",
-                          technique.state ? "text-green-400" : "text-white"
+                          technique.state ? "text-green-400" : "text-white",
+                          isRecentTechniqueUpdate && "text-blue-300"
                         )}
                       >
                         {technique.technique_name}
                       </h4>
                       <Badge
                         variant="outline"
-                        className="text-[10px] px-1.5 py-0 h-4 text-gray-400 border-gray-800 mt-0.5"
+                        className={cn(
+                          "text-[10px] px-1.5 py-0 h-4 text-gray-400 border-gray-800 mt-0.5",
+                          isRecentTechniqueUpdate && "border-blue-500/50 text-blue-300"
+                        )}
                       >
                         {technique.techniqueId}
                       </Badge>
                     </div>
                     {hasSubs && (
-                      <div className="text-xs text-gray-400 whitespace-nowrap">
+                      <div className={cn(
+                        "text-xs whitespace-nowrap",
+                        isRecentTechniqueUpdate ? "text-blue-300" : "text-gray-400"
+                      )}>
                         {completedSubs}/{totalSubs}
                       </div>
                     )}
@@ -201,37 +231,53 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
             // Default to expanded if not explicitly set to false
             const isExpanded = expandedTactics[key] !== false;
             const totalTechniques = tactic.sub_tactics.length;
+            const isRecentTacticUpdate = recentUpdate?.tacticIndex === index;
 
             return (
               <Card
                 key={key}
                 className={cn(
                   "w-80 flex-shrink-0 bg-[#1d1d26] border-0 shadow-lg",
-                  "flex flex-col h-[calc(100vh-300px)] min-h-[600px]"
+                  "flex flex-col h-[calc(100vh-300px)] min-h-[600px]",
+                  "transition-all duration-300",
+                  isRecentTacticUpdate && "border-2 border-blue-500/50 shadow-xl shadow-blue-500/20 bg-[#1d1d30]"
                 )}
               >
                 <CardHeader
                   className={cn(
-                    "pb-3 border-b border-gray-800 cursor-pointer transition-colors",
+                    "pb-3 border-b cursor-pointer transition-all duration-300",
                     "hover:bg-[#2d2d39]/50",
-                    isExpanded && "bg-[#2d2d39]/30"
+                    isExpanded && "bg-[#2d2d39]/30",
+                    isRecentTacticUpdate ? "border-blue-500/50" : "border-gray-800"
                   )}
                   onClick={() => onToggleTactic(key)}
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-lg font-bold text-white mb-1 leading-tight">
+                      <h3 className={cn(
+                        "text-lg font-bold mb-1 leading-tight",
+                        isRecentTacticUpdate ? "text-blue-300" : "text-white"
+                      )}>
                         {tactic.tactic}
                       </h3>
-                      <p className="text-xs text-gray-400">
+                      <p className={cn(
+                        "text-xs",
+                        isRecentTacticUpdate ? "text-blue-400" : "text-gray-400"
+                      )}>
                         {totalTechniques} technique{totalTechniques !== 1 ? 's' : ''}
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5">
                       {isExpanded ? (
-                        <ChevronDown className="h-4 w-4 text-gray-400" />
+                        <ChevronDown className={cn(
+                          "h-4 w-4",
+                          isRecentTacticUpdate ? "text-blue-400" : "text-gray-400"
+                        )} />
                       ) : (
-                        <ChevronRight className="h-4 w-4 text-gray-400" />
+                        <ChevronRight className={cn(
+                          "h-4 w-4",
+                          isRecentTacticUpdate ? "text-blue-400" : "text-gray-400"
+                        )} />
                       )}
                     </div>
                   </div>

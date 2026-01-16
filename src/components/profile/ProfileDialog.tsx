@@ -87,16 +87,16 @@ export const ProfileDialog: React.FC<ProfileDialogProps> = ({
           New Profile
         </Button>
       </DialogTrigger>
-      <DialogContent className="bg-white">
+      <DialogContent className="bg-[#050f22] border-white/10 shadow-[0_25px_80px_rgba(2,8,23,0.85)]">
         <DialogHeader>
-          <DialogTitle className="text-gray-800">Create New Target Profile</DialogTitle>
-          <DialogDescription className="text-gray-600">
+          <DialogTitle className="text-slate-100">Create New Target Profile</DialogTitle>
+          <DialogDescription className="text-slate-400">
             Create a new profile or sub-profile to track security assessment for a specific target.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
           <div className="flex items-center space-x-2 mb-4">
-            <Label>Profile Type</Label>
+            <Label className="text-slate-200">Profile Type</Label>
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-2">
                 <input
@@ -104,9 +104,9 @@ export const ProfileDialog: React.FC<ProfileDialogProps> = ({
                   id="mainProfile"
                   checked={!isSubProfile}
                   onChange={() => setIsSubProfile(false)}
-                  className="text-blue-600"
+                  className="text-emerald-400 accent-emerald-400"
                 />
-                <Label htmlFor="mainProfile">Main Profile</Label>
+                <Label htmlFor="mainProfile" className="text-slate-200">Main Profile</Label>
               </div>
               <div className="flex items-center space-x-2">
                 <input
@@ -114,16 +114,16 @@ export const ProfileDialog: React.FC<ProfileDialogProps> = ({
                   id="subProfile"
                   checked={isSubProfile}
                   onChange={() => setIsSubProfile(true)}
-                  className="text-blue-600"
+                  className="text-emerald-400 accent-emerald-400"
                 />
-                <Label htmlFor="subProfile">Sub Profile</Label>
+                <Label htmlFor="subProfile" className="text-slate-200">Sub Profile</Label>
               </div>
             </div>
           </div>
 
           {isSubProfile && (
             <div className="space-y-2">
-              <Label>Parent Profile</Label>
+              <Label className="text-slate-200">Parent Profile</Label>
               <Select 
                 value={newProfile.parentId} 
                 onValueChange={(value) => setNewProfile({ ...newProfile, parentId: value })}
@@ -143,32 +143,32 @@ export const ProfileDialog: React.FC<ProfileDialogProps> = ({
           )}
 
           <div className="space-y-2">
-            <Label className="text-gray-700">Profile Name</Label>
+            <Label className="text-slate-200">Profile Name</Label>
             <Input
               placeholder="e.g. Production Environment"
               value={newProfile.name}
               onChange={(e) => setNewProfile({...newProfile, name: e.target.value})}
-              className="bg-white border-gray-300"
+              className="bg-[#0b1a30]/95 border-white/10 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/40 focus:ring-emerald-400/40"
             />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-gray-700">Target</Label>
+            <Label className="text-slate-200">Target</Label>
             <Input
               placeholder="e.g. example.com"
               value={newProfile.target}
               onChange={(e) => setNewProfile({...newProfile, target: e.target.value})}
-              className="bg-white border-gray-300"
+              className="bg-[#0b1a30]/95 border-white/10 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/40 focus:ring-emerald-400/40"
             />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-gray-700">Description</Label>
+            <Label className="text-slate-200">Description</Label>
             <Input
               placeholder="Brief description of the target"
               value={newProfile.description}
               onChange={(e) => setNewProfile({...newProfile, description: e.target.value})}
-              className="bg-white border-gray-300"
+              className="bg-[#0b1a30]/95 border-white/10 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/40 focus:ring-emerald-400/40"
             />
           </div>
         </div>
@@ -180,13 +180,13 @@ export const ProfileDialog: React.FC<ProfileDialogProps> = ({
               setIsSubProfile(false);
               setNewProfile({ name: "", target: "", description: "", parentId: "" });
             }} 
-            className="!rounded-button whitespace-nowrap border-gray-300 text-gray-700"
+            className="!rounded-button whitespace-nowrap border-white/20 bg-transparent text-slate-200 hover:bg-white/10 hover:text-white"
           >
             Cancel
           </Button>
           <Button 
             onClick={isSubProfile ? handleCreateSubProfile : handleCreateProfile} 
-            className="!rounded-button whitespace-nowrap bg-[#171717] hover:bg-[#172020] text-white"
+            className="!rounded-button whitespace-nowrap bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40"
           >
             Create Profile
           </Button>

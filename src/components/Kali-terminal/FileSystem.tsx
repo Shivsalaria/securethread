@@ -3,6 +3,7 @@ import socketService from '../../redux/services/socketService';
 import { Button } from '../ui/button';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '../ui/drawer';
 import { ScrollArea } from '../ui/scroll-area';
+import { ChevronLeft, ChevronRight, Home, ArrowUp, RefreshCw } from 'lucide-react';
 
 type DirectoryItem = {
   name: string;
@@ -205,12 +206,19 @@ const FileSystem: React.FC<FileSystemProps> = ({ onClose }) => {
   };
 
   return (
-    <Drawer open onOpenChange={(open: boolean) => { if (!open) onClose?.(); }}>
-      <DrawerContent className="p-0 w-full sm:max-w-md md:max-w-lg bg-gray-900 border-gray-700">
-        <DrawerHeader className="flex flex-row items-center justify-between px-4 py-3 border-b border-gray-700 bg-gray-800">
-          <DrawerTitle className="font-semibold text-gray-100 text-lg">File System</DrawerTitle>
-          <div className="flex-1 font-mono text-gray-300 truncate px-2 text-sm">{currentPath}</div>
-        </DrawerHeader>
+    <Drawer open onOpenChange={(open: boolean) => { if (!open) onClose?.(); }} modal={false}>
+      <DrawerContent 
+        className="p-0" 
+        overlay={false}
+        defaultSize={25}
+        minSize={20}
+        maxSize={50}  
+      >
+        <div className="h-full w-full flex flex-col bg-gray-900 border-gray-700">
+          <DrawerHeader className="flex flex-row items-center justify-between px-4 py-3 border-b border-gray-700 bg-gray-800">
+            <DrawerTitle className="font-semibold text-gray-100 text-lg">File System</DrawerTitle>
+            <div className="flex-1 font-mono text-gray-300 truncate px-2 text-sm">{currentPath}</div>
+          </DrawerHeader>
 
         <div className="flex gap-2 p-2 bg-gray-800 border-b border-gray-700">
           <Button 
@@ -218,86 +226,95 @@ const FileSystem: React.FC<FileSystemProps> = ({ onClose }) => {
             size="sm" 
             onClick={handleBack} 
             disabled={historyIndex <= 0}
-            className="border-gray-600 text-gray-300 hover:bg-gray-700 hover:text-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center justify-center gap-1.5 border-gray-600 bg-gray-700/50 text-gray-100 hover:bg-gray-600 hover:text-white hover:border-gray-500 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-gray-700/50 disabled:hover:text-gray-200 transition-all duration-200"
+            title="Go back"
           >
-            ←
+            <ChevronLeft color="white" className="h-4 w-4" />
           </Button>
           <Button 
             variant="outline" 
             size="sm" 
             onClick={handleForward} 
             disabled={historyIndex >= history.length - 1}
-            className="border-gray-600 text-gray-300 hover:bg-gray-700 hover:text-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center justify-center gap-1.5 border-gray-600 bg-gray-700/50 text-gray-200 hover:bg-gray-600 hover:text-white hover:border-gray-500 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-gray-700/50 disabled:hover:text-gray-200 transition-all duration-200"
+            title="Go forward"
           >
-            →
+            <ChevronRight color="white" className="h-4 w-4" />
           </Button>
           <Button 
             variant="secondary" 
             size="sm" 
             onClick={navigateToHome}
-            className="bg-gray-700 text-gray-200 hover:bg-gray-600"
+            className="flex items-center justify-center gap-1.5 bg-gray-600 text-gray-100 hover:bg-gray-500 border-0 transition-all duration-200"
+            title="Go to home directory"
           >
-            Home
+            <Home className="h-4 w-4" />
+            <span>Home</span>
           </Button>
           <Button 
             variant="outline" 
             size="sm" 
             onClick={navigateToParent} 
             disabled={!directoryContents || !directoryContents.parentPath}
-            className="border-gray-600 text-gray-300 hover:bg-gray-700 hover:text-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center justify-center gap-1.5 border-gray-600 bg-gray-700/50 text-gray-200 hover:bg-gray-600 hover:text-white hover:border-gray-500 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-gray-700/50 disabled:hover:text-gray-200 transition-all duration-200"
+            title="Go to parent directory"
           >
-            Up
+            <ArrowUp className="h-4 w-4" />
+            <span>Up</span>
           </Button>
           <Button 
             variant="default" 
             size="sm" 
             onClick={() => loadDirectory(currentPath)}
-            className="bg-blue-600 hover:bg-blue-700 text-white border-0"
+            className="flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white border-0 shadow-md hover:shadow-lg transition-all duration-200"
+            title="Refresh directory"
           >
-            Refresh
+            <RefreshCw className="h-4 w-4" />
+            <span>Refresh</span>
           </Button>
         </div>
 
-        <ScrollArea className="p-2 h-[100vh] bg-gray-900 scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-800">
-          {loading ? (
-            <div className="p-5 text-center text-gray-400">Loading...</div>
-          ) : error ? (
-            <div className="p-5 text-center text-red-400 font-medium">{error}</div>
-          ) : directoryContents && directoryContents.items.length > 0 ? (
-            <div className="flex flex-col">
-              {directoryContents.items.map((item, index) => (
-                <div
-                  key={index}
-                  className={`group flex items-center px-3 py-2.5 rounded-md cursor-pointer hover:bg-gray-800 transition-colors ${item.isDirectory ? 'font-medium text-blue-400' : 'text-gray-200'} ${item.error ? 'text-gray-500 cursor-default' : ''}`}
-                  onClick={() => item.isDirectory && !item.error && navigateToDirectory(item.path)}
-                >
-                  <span className="mr-3 text-lg">{renderIcon(item)}</span>
-                  <div className="flex-1 truncate text-gray-200">{item.name}</div>
-                  {!item.isDirectory && !item.error && (
-                    <>
-                      <div className="ml-2 text-xs text-gray-400 font-mono">{item.size !== undefined ? formatFileSize(item.size) : 'N/A'}</div>
-                      <Button
-                        variant={downloadingFile === item.name ? 'secondary' : 'default'}
-                        size="icon"
-                        className={`ml-2 w-7 h-7 opacity-0 group-hover:opacity-100 transition ${downloadingFile === item.name ? 'animate-pulse bg-blue-600' : 'bg-gray-700 hover:bg-gray-600 text-gray-200'}`}
-                        onClick={(e) => handleDownload(e, item)}
-                        title="Download file"
-                        disabled={downloadingFile === item.name}
-                      >
-                        {downloadingFile === item.name ? '⏳' : '⤓'}
-                      </Button>
-                    </>
-                  )}
-                  {item.error && (
-                    <div className="ml-2 text-xs text-red-400 font-medium">Access denied</div>
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="p-5 text-center text-gray-400">This directory is empty.</div>
-          )}
-        </ScrollArea>
+          <ScrollArea className="flex-1 p-2 bg-gray-900 scrollbar-thin scrollbar-thumb-gray-700 scrollbar-track-gray-800">
+            {loading ? (
+              <div className="p-5 text-center text-gray-400">Loading...</div>
+            ) : error ? (
+              <div className="p-5 text-center text-red-400 font-medium">{error}</div>
+            ) : directoryContents && directoryContents.items.length > 0 ? (
+              <div className="flex flex-col">
+                {directoryContents.items.map((item, index) => (
+                  <div
+                    key={index}
+                    className={`group flex items-center px-3 py-2.5 rounded-md cursor-pointer hover:bg-gray-800 transition-colors ${item.isDirectory ? 'font-medium text-blue-400' : 'text-gray-200'} ${item.error ? 'text-gray-500 cursor-default' : ''}`}
+                    onClick={() => item.isDirectory && !item.error && navigateToDirectory(item.path)}
+                  >
+                    <span className="mr-3 text-lg">{renderIcon(item)}</span>
+                    <div className="flex-1 truncate text-gray-200">{item.name}</div>
+                    {!item.isDirectory && !item.error && (
+                      <>
+                        <div className="ml-2 text-xs text-gray-400 font-mono">{item.size !== undefined ? formatFileSize(item.size) : 'N/A'}</div>
+                        <Button
+                          variant={downloadingFile === item.name ? 'secondary' : 'default'}
+                          size="icon"
+                          className={`ml-2 w-7 h-7 opacity-0 group-hover:opacity-100 transition ${downloadingFile === item.name ? 'animate-pulse bg-blue-600' : 'bg-gray-700 hover:bg-gray-600 text-gray-200'}`}
+                          onClick={(e) => handleDownload(e, item)}
+                          title="Download file"
+                          disabled={downloadingFile === item.name}
+                        >
+                          {downloadingFile === item.name ? '⏳' : '⤓'}
+                        </Button>
+                      </>
+                    )}
+                    {item.error && (
+                      <div className="ml-2 text-xs text-red-400 font-medium">Access denied</div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="p-5 text-center text-gray-400">This directory is empty.</div>
+            )}
+          </ScrollArea>
+        </div>
       </DrawerContent>
     </Drawer>
   );

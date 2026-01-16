@@ -36,7 +36,6 @@ import CloudAccountsAccess from '../components/InitialAccess/Cloud Accounts';
 import TrustedRelationship from '../components/InitialAccess/Trusted Relationship';
 import MitreHome from '../components/mitre/MitreHome';
 import AtlasHome from '../components/atlas/AtlasHome';
-import C2FlowChart from '../components/mitre/C2FlowChart';
 import CredentialAccess from '../components/credentials Access/credentialAccess';
 import { C2Channel } from '../components/C2Channel/C2Channel';
 
@@ -73,7 +72,6 @@ const specialRoutes: Record<string, React.ComponentType<any>> = {
   '/dashboard/dashboard': Dashboard,
   '/dashboard/teams': Teams,
   '/mitreAttack/mitreHome/mitre-home': MitreHome,
-  '/mitreAttack/mitreHome/c2-flow-chart': C2FlowChart,
   '/mitreAtlas/atlasHome/atlas-home': AtlasHome,
   '/execution/payload-generation': PayloadGeneration,
   '/initialAccess/cve-exploits': CVEExploitsDatabase,
@@ -175,7 +173,6 @@ const AppRoutes = ({
         
         {/* Special routes with custom components */}
         <Route path="/mitreAttack/mitreHome/mitre-home" element={getRouteComponent('/mitreAttack/mitreHome/mitre-home')} />
-        <Route path="/mitreAttack/mitreHome/c2-flow-chart" element={getRouteComponent('/mitreAttack/mitreHome/c2-flow-chart')} />
         <Route path="/mitreAtlas/atlasHome/atlas-home" element={getRouteComponent('/mitreAtlas/atlasHome/atlas-home')} />
         {/* Legacy route redirect for backward compatibility */}
         <Route path="/mitreHome/mitre-home" element={<Navigate to="/mitreAttack/mitreHome/mitre-home" replace />} />

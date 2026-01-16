@@ -261,11 +261,6 @@ const mitreHomeCategory: Category = {
       name: "MITRE Home",
       icon: faHome,
       subtechniques: []
-    },
-    {
-      name: "C2 Flow Chart",
-      icon: faSatelliteDish,
-      subtechniques: []
     }
   ]
 };
@@ -320,11 +315,11 @@ export const frameworkData: Category[] = [
         icon: faChartLine,
         subtechniques: []
       },
-      {
-        name: "Teams",
-        icon: faUsers,
-        subtechniques: []
-      }
+      // {
+      //   name: "Teams",
+      //   icon: faUsers,
+      //   subtechniques: []
+      // }
     ]
   },
   {

@@ -143,7 +143,7 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
   );
 
   return (
-    <Drawer open={isOpen} onOpenChange={handleDrawerOpenChange}>
+    <Drawer open={isOpen} onOpenChange={handleDrawerOpenChange} modal={false}>
       <DrawerTrigger asChild>
         <Button
           variant="ghost"
@@ -152,26 +152,34 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
           Attack Plan
         </Button>
       </DrawerTrigger>
-      <DrawerContent className="flex h-[100vh] w-full max-w-3xl flex-col border border-white/10 bg-[#1d1d26] text-slate-100 shadow-[0_40px_140px_rgba(1,6,22,0.9)]">
-        <Tabs defaultValue="attack-plan" className="flex min-h-[calc(100vh-1rem)] w-full flex-1 flex-col">
-          <div className="px-3 pt-2">
-            <TabsList className="mb-3 w-full rounded-sm bg-slate-900/80 p-1 text-slate-200">
-              <TabsTrigger
-                value="attack-plan"
-                className="flex-1 rounded-md data-[state=active]:bg-slate-700 data-[state=active]:text-slate-100"
-              >
-                Attack plan
-              </TabsTrigger>
-              <TabsTrigger
-                value="scope-suggestion"
-                className="flex-1 rounded-md data-[state=active]:bg-slate-700 data-[state=active]:text-slate-100"
-              >
-                Scope suggestion
-              </TabsTrigger>
-            </TabsList>
-          </div>
+      <DrawerContent 
+        overlay={false}
+        defaultSize={30}
+        minSize={25}
+        maxSize={50}
+        className="p-0"
+        closeOnInteractOutside={false}
+      >
+        <div className="h-full w-full flex flex-col bg-[#1d1d26] text-slate-100">
+          <Tabs defaultValue="attack-plan" className="flex h-full w-full flex-col">
+            <div className="px-3 pt-2 flex-shrink-0">
+              <TabsList className="mb-3 w-full rounded-sm bg-slate-900/80 p-1 text-slate-200">
+                <TabsTrigger
+                  value="attack-plan"
+                  className="flex-1 rounded-md data-[state=active]:bg-slate-700 data-[state=active]:text-slate-100"
+                >
+                  Attack plan
+                </TabsTrigger>
+                <TabsTrigger
+                  value="scope-suggestion"
+                  className="flex-1 rounded-md data-[state=active]:bg-slate-700 data-[state=active]:text-slate-100"
+                >
+                  Scope suggestion
+                </TabsTrigger>
+              </TabsList>
+            </div>
 
-          <TabsContent value="attack-plan" className="mt-0 flex-1 overflow-hidden px-3 pb-4">
+          <TabsContent value="attack-plan" className="mt-0 flex-1 min-h-0 overflow-hidden px-3 pb-4">
             <ScrollArea className="h-full w-full">
               <div className="pr-4">
               {!activeProfileId ? (
@@ -184,7 +192,7 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
                     {renderSkeletonLines()}
                   </div>
               ) : (
-                <div className="flex h-full flex-col gap-3">
+                <div className="flex flex-col gap-3">
                   {attackPlanState.error && (
                     <div className="rounded border border-red-400/40 bg-red-950/40 px-3 py-2 text-xs text-red-200">
                       {attackPlanState.error}
@@ -310,11 +318,11 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
             </ScrollArea>
           </TabsContent>
 
-          <TabsContent value="scope-suggestion" className="flex-1 overflow-hidden px-3 pb-4 mt-0">
+          <TabsContent value="scope-suggestion" className="flex-1 min-h-0 overflow-hidden px-3 pb-4 mt-0">
             <ScrollArea className="h-full w-full">
               <div className="pr-4">
                 {!activeProfileId ? (
-                  <div className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">
+                  <div className="rounded-md border border-dashed border-slate-700 bg-[#050f22] p-4 text-center text-sm text-slate-400">
                     Select or create a profile to use scope suggestions.
                   </div>
                 ) : (
@@ -324,6 +332,7 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
             </ScrollArea>
           </TabsContent>
         </Tabs>
+        </div>
       </DrawerContent>
     </Drawer>
   );
