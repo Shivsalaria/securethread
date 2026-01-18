@@ -190,7 +190,7 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
       >
         {/* Logo */}
         <div className="w-16 h-16 mb-8 rounded-md flex items-center justify-center p-2 shadow-lg shadow-indigo-900/20 cursor-pointer transition-transform hover:scale-105"
-          onClick={() => navigate('/')}>
+          onClick={() => navigate('/dashboard/dashboard')}>
           <img src={logo} alt="RTF" className="w-full h-full object-contain filter brightness-200" />
         </div>
 

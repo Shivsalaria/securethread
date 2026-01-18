@@ -48,6 +48,14 @@ const Layout: React.FC<LayoutProps> = ({
                            location.pathname === '/mitreHome/mitre-home' || // Legacy route
                            location.pathname === '/atlasHome/atlas-home'; // Legacy route
 
+  // Check if route is MITRE ATT&CK (for visual differentiation)
+  const isMitreAttackRoute = location.pathname.startsWith('/mitreAttack/') || 
+                             location.pathname.startsWith('/mitreHome/');
+  
+  // Check if route is MITRE ATLAS (for visual differentiation)
+  const isMitreAtlasRoute = location.pathname.startsWith('/mitreAtlas/') || 
+                            location.pathname.startsWith('/atlasHome/');
+
   // Lifted state for sidebar pinning
   const [isSidebarPinned, setIsSidebarPinned] = useState<boolean>(() => {
     return localStorage.getItem(SIDEBAR_PIN_KEY) === 'true';
@@ -57,11 +65,43 @@ const Layout: React.FC<LayoutProps> = ({
     localStorage.setItem(SIDEBAR_PIN_KEY, isSidebarPinned.toString());
   }, [isSidebarPinned]);
 
+  // Determine background accent color
+  const getBackgroundAccent = () => {
+    if (isMitreAttackRoute) {
+      return 'bg-gradient-to-r from-[#6366f1]/5 to-transparent'; // Purple accent
+    } else if (isMitreAtlasRoute) {
+      return 'bg-gradient-to-r from-[#14b8a6]/5 to-transparent'; // Teal accent
+    }
+    return '';
+  };
+
   return (
     <div className="flex h-screen bg-[#282828] text-slate-100 overflow-hidden">
       <Sidebar isPinned={isSidebarPinned} />
 
-      <div className="flex-1 flex flex-col overflow-hidden min-h-0 bg-[#282828]">
+      <div className={`flex-1 flex flex-col overflow-hidden min-h-0 bg-[#282828] relative`}>
+        {/* Left border accent for MITRE routes */}
+        {(isMitreAttackRoute || isMitreAtlasRoute) && (
+          <div 
+            className={`absolute left-0 top-0 bottom-0 w-1 ${
+              isMitreAttackRoute 
+                ? 'bg-gradient-to-b from-[#6366f1] via-[#8b5cf6] to-[#6366f1]' 
+                : 'bg-gradient-to-b from-[#14b8a6] via-[#2dd4bf] to-[#14b8a6]'
+            } z-40`}
+          />
+        )}
+        
+        {/* Top accent bar for MITRE routes */}
+        {(isMitreAttackRoute || isMitreAtlasRoute) && (
+          <div 
+            className={`absolute top-0 left-0 right-0 h-1 ${
+              isMitreAttackRoute 
+                ? 'bg-gradient-to-r from-[#6366f1] via-[#8b5cf6] to-[#6366f1]' 
+                : 'bg-gradient-to-r from-[#14b8a6] via-[#2dd4bf] to-[#14b8a6]'
+            } z-50`}
+          />
+        )}
+        
         <Topbar
           getLastPathSegment={getLastPathSegment}
           onLogout={onLogout}
@@ -69,7 +109,7 @@ const Layout: React.FC<LayoutProps> = ({
           setIsSidebarPinned={setIsSidebarPinned}
         />
 
-        <main className={`flex-1 min-h-0 relative flex flex-col overflow-hidden ${isCommandAndControlRoute ? '' : 'p-1'}`}>
+        <main className={`flex-1 min-h-0 relative flex flex-col overflow-hidden ${isCommandAndControlRoute ? '' : 'p-0'} ${getBackgroundAccent()}`}>
           <div className="flex flex-col flex-1 min-h-0 w-full">
             {isDashboardRoute || isMitreHomeRoute || isCommandAndControlRoute ? (
               isCommandAndControlRoute ? (
@@ -77,13 +117,19 @@ const Layout: React.FC<LayoutProps> = ({
                   {children || <Outlet />}
                 </div>
               ) : isMitreHomeRoute ? (
-                <div className="w-full mt-1 flex-1 min-h-0 overflow-x-auto overflow-y-auto scroll-smooth mitre-horizontal-scroll">
+                <div className={`w-full  flex-1 min-h-0 overflow-x-auto overflow-y-auto scroll-smooth mitre-horizontal-scroll ${
+                  isMitreAttackRoute 
+                    ? 'border-t-2 border-[#6366f1]/30' 
+                    : isMitreAtlasRoute 
+                    ? 'border-t-2 border-[#14b8a6]/30' 
+                    : ''
+                }`}>
                   <div className="min-h-full w-full ">
                     {children || <Outlet />}
                   </div>
                 </div>
               ) : (
-                <ScrollArea className="w-full mt-1 flex-1 min-h-0 pr-2">
+                <ScrollArea className="w-full  flex-1 min-h-0 pr-2">
                   <div className="min-h-full ">
                     {children || <Outlet />}
                   </div>

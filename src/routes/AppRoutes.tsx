@@ -166,7 +166,7 @@ const AppRoutes = ({
     >
       <Routes>
         {/* Base routes */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/" element={<Navigate to="/dashboard/dashboard" replace />} />
         <Route path="/dashboard" element={<Navigate to="/dashboard/dashboard" replace />} />
         <Route path="/dashboard/dashboard" element={getRouteComponent('/dashboard/dashboard')} />
         <Route path="/dashboard/teams" element={getRouteComponent('/dashboard/teams')} />
