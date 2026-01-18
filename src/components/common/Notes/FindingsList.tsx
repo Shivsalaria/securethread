@@ -25,10 +25,12 @@ import { CheckCircle2, Clock, Circle, X, Download, Loader2 } from 'lucide-react'
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { useToast } from '@/components/ui/use-toast';
 
 export const FindingsList: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const location = useLocation();
+  const { toast } = useToast();
   const activeProfile = useSelector((state: RootState) => state.profile.activeProfile);
   const profiles = useSelector((state: RootState) => state.profile.profiles);
   const profilesArray = Array.isArray(profiles) ? profiles : [];
@@ -311,19 +313,34 @@ export const FindingsList: React.FC = () => {
   };
 
   const handleStatusToggle = async (finding: any, checked: boolean) => {
-    if (!activeProfileDetails?._id || !finding._id || !finding.id) return;
+    if (!activeProfileDetails?._id || !finding._id || !finding.id) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Missing required information to update status',
+      });
+      return;
+    }
     
     const currentStatus = finding.status?.toLowerCase();
-    if (currentStatus !== 'completed' && currentStatus !== 'in_progress') return;
+    if (currentStatus !== 'completed' && currentStatus !== 'in_progress') {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Cannot update this status type',
+      });
+      return;
+    }
 
     // checked = true means completed, false means in_progress
     const newStatus = checked ? 'completed' : 'in_progress';
-    setUpdatingStatusId(finding._id || finding.id);
+    const findingId = finding._id || finding.id;
+    setUpdatingStatusId(findingId);
 
     try {
       const filterResult = buildFilterPath();
       await dispatch(updateNote({
-        id: finding._id || finding.id,
+        id: findingId,
         title: finding.title || '',
         description: finding.description || '',
         profileId: activeProfileDetails._id,
@@ -332,6 +349,12 @@ export const FindingsList: React.FC = () => {
         status: newStatus,
         subprofileId,
       })).unwrap();
+
+      // Show success toast notification
+      toast({
+        title: 'Status Updated Successfully',
+        description: `Finding status changed to ${newStatus === 'completed' ? 'Completed' : 'In Progress'}`,
+      });
 
       // Refresh findings after update
       const baseParams = {
@@ -344,16 +367,22 @@ export const FindingsList: React.FC = () => {
       };
 
       if (filterResult.type === 'subTechnique') {
-        dispatch(getFindingsBySubTechnique(baseParams));
+        await dispatch(getFindingsBySubTechnique(baseParams));
       } else if (filterResult.type === 'technique') {
-        dispatch(getFindingsByTechnique(baseParams));
+        await dispatch(getFindingsByTechnique(baseParams));
       } else if (filterResult.type === 'tactic') {
-        dispatch(getFindingsByTactic(baseParams));
+        await dispatch(getFindingsByTactic(baseParams));
       } else {
-        dispatch(getAllFindings(baseParams));
+        await dispatch(getAllFindings(baseParams));
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating status:', error);
+      // Show error toast notification
+      toast({
+        variant: 'destructive',
+        title: 'Update Failed',
+        description: error?.message || error?.data?.message || 'Failed to update finding status. Please try again.',
+      });
     } finally {
       setUpdatingStatusId(null);
     }
@@ -538,17 +567,35 @@ export const FindingsList: React.FC = () => {
                     <TableCell className="py-5">
                       {finding.status?.toLowerCase() === 'completed' || finding.status?.toLowerCase() === 'in_progress' ? (
                         <div className="flex items-center gap-3">
-                          {updatingStatusId === (finding._id || finding.id) ? (
-                            <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
-                          ) : (
-                            <Switch
-                              checked={finding.status?.toLowerCase() === 'completed'}
-                              onCheckedChange={(checked) => handleStatusToggle(finding, checked)}
-                              disabled={updatingStatusId === (finding._id || finding.id)}
-                              className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-blue-500 hover:data-[state=checked]:bg-emerald-600 hover:data-[state=unchecked]:bg-blue-600"
-                            />
-                          )}
-                          <span className={`text-xs font-semibold flex items-center gap-1.5 ${
+                          <div 
+                            className="relative flex items-center"
+                            onClick={(e) => {
+                              // Prevent row click from interfering
+                              e.stopPropagation();
+                            }}
+                          >
+                            {updatingStatusId === (finding._id || finding.id) ? (
+                              <div className="flex items-center justify-center w-11 h-6 rounded-full bg-slate-800/50 border border-slate-700/50">
+                                <Loader2 className="h-4 w-4 animate-spin text-emerald-400" />
+                              </div>
+                            ) : (
+                              <div
+                                onClick={(e) => e.stopPropagation()}
+                                onMouseDown={(e) => e.stopPropagation()}
+                              >
+                                <Switch
+                                  checked={finding.status?.toLowerCase() === 'completed'}
+                                  onCheckedChange={(checked) => {
+                                    handleStatusToggle(finding, checked);
+                                  }}
+                                  disabled={updatingStatusId === (finding._id || finding.id)}
+                                  className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-blue-500 hover:data-[state=checked]:bg-emerald-600 hover:data-[state=unchecked]:bg-blue-600 transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+                                  aria-label={`Toggle status to ${finding.status?.toLowerCase() === 'completed' ? 'In Progress' : 'Completed'}`}
+                                />
+                              </div>
+                            )}
+                          </div>
+                          <span className={`text-xs font-semibold flex items-center gap-1.5 transition-colors duration-200 ${
                             finding.status?.toLowerCase() === 'completed'
                               ? 'text-emerald-400'
                               : 'text-blue-400'
