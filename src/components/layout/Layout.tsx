@@ -45,6 +45,7 @@ const Layout: React.FC<LayoutProps> = ({
   // Check if route is MITRE/ATLAS home pages (these don't show terminal)
   const isMitreHomeRoute = location.pathname === '/mitreAttack/mitreHome/mitre-home' || 
                            location.pathname === '/mitreAtlas/atlasHome/atlas-home' ||
+                           location.pathname === '/mitreAtlas/atlasHome/automated-ai-red-teaming' ||
                            location.pathname === '/mitreHome/mitre-home' || // Legacy route
                            location.pathname === '/atlasHome/atlas-home'; // Legacy route
 

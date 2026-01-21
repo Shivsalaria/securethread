@@ -51,6 +51,21 @@ export const FindingsList: React.FC = () => {
   const { findings, loading } = useSelector((state: RootState) => state.notes);
   const findingsList = Array.isArray(findings) ? findings : [];
 
+  // Filtered findings list based on current attackProfile (mitre-attck, mitre-atlas, etc.)
+  const [filteredFindingsList, setFilteredFindingsList] = useState<any[]>(findingsList);
+
+  useEffect(() => {
+    if (extractedAttackProfile) {
+      setFilteredFindingsList(
+        findingsList.filter(
+          (finding: any) => finding.attackProfile === extractedAttackProfile
+        )
+      );
+    } else {
+      setFilteredFindingsList(findingsList);
+    }
+  }, [findingsList, extractedAttackProfile]);
+
   // Filter states
   const [tacticFilter, setTacticFilter] = useState<string>('all');
   const [techniqueFilter, setTechniqueFilter] = useState<string>('all');
@@ -313,7 +328,14 @@ export const FindingsList: React.FC = () => {
   };
 
   const handleStatusToggle = async (finding: any, checked: boolean) => {
-    if (!activeProfileDetails?._id || !finding._id || !finding.id) {
+    const findingId = finding._id || finding.id;
+    // console.log('Switch toggled', {
+    //   id: findingId,
+    //   prevStatus: finding.status,
+    //   newStatus: checked ? 'completed' : 'in_progress',
+    // });
+
+    if (!activeProfileDetails?._id || !findingId) {
       toast({
         variant: 'destructive',
         title: 'Error',
@@ -334,7 +356,6 @@ export const FindingsList: React.FC = () => {
 
     // checked = true means completed, false means in_progress
     const newStatus = checked ? 'completed' : 'in_progress';
-    const findingId = finding._id || finding.id;
     setUpdatingStatusId(findingId);
 
     try {
@@ -399,14 +420,15 @@ export const FindingsList: React.FC = () => {
   }
 
   return (
-    <div className="px-4 py-6 space-y-4">
+    <div className="px-4 py-2 space-y-4">
       {/* Header with Filters */}
-      <div className="space-y-4">
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h2 className="text-white text-xl font-bold tracking-tight">
             Findings 
             <span className="ml-2 text-sm font-normal text-slate-400">
-              ({findingsList.length} {findingsList.length === 1 ? 'result' : 'results'})
+              ({filteredFindingsList.length}{' '}
+              {filteredFindingsList.length === 1 ? 'result' : 'results'})
             </span>
           </h2>
           {(tacticFilter !== 'all' || techniqueFilter !== 'all' || subTechniqueFilter !== 'all') && (
@@ -520,7 +542,7 @@ export const FindingsList: React.FC = () => {
       </div>
 
       {/* Table */}
-      {findingsList.length === 0 && !loading ? (
+      {filteredFindingsList.length === 0 && !loading ? (
         <div className="text-center py-16 border border-white/10 rounded-xl bg-gradient-to-br from-[#050f22] to-[#0a1829] shadow-lg shadow-black/20">
           <div className="flex flex-col items-center justify-center space-y-3">
             <Circle className="h-12 w-12 text-slate-600/50" />
@@ -534,19 +556,19 @@ export const FindingsList: React.FC = () => {
         </div>
       ) : (
         <div className="border border-white/10 rounded-xl bg-gradient-to-br from-[#050f22] to-[#0a1829] overflow-hidden shadow-lg shadow-black/20">
-          <ScrollArea className="h-[calc(100vh)]">
+          <ScrollArea className="h-[calc(100vh-100px)]">
             <Table>
               <TableHeader className="sticky top-0 z-10">
                 <TableRow className="border-white/10 bg-gradient-to-r from-[#061528] to-[#0a1f35] hover:from-[#061528] hover:to-[#0a1f35]">
                   <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Title</TableHead>
                   <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Description</TableHead>
                   <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Status</TableHead>
-                  <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider text-center">Image</TableHead>
+                  <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider text-center">Attachment</TableHead>
                   <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Created At</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {findingsList.map((finding, index) => (
+              {filteredFindingsList.map((finding, index) => (
                   <TableRow
                     key={finding._id || finding.id}
                     className={`border-white/10 hover:bg-gradient-to-r hover:from-slate-800/30 hover:to-slate-900/30 transition-all duration-200 ${
@@ -621,21 +643,10 @@ export const FindingsList: React.FC = () => {
                       {finding.image ? (
                         <button
                           onClick={() => handleImageDownload(finding.image!, finding.title || 'finding')}
-                          className="relative h-12 w-12 rounded-xl overflow-hidden border-2 border-emerald-400/40 hover:border-emerald-400 transition-all hover:ring-2 hover:ring-emerald-500/30 cursor-pointer group mx-auto shadow-lg shadow-emerald-500/10"
-                          title="Click to download image"
+                          className="relative h-12 w-12 rounded-xl border-2 border-emerald-400/40 hover:border-emerald-400 transition-all hover:ring-2 hover:ring-emerald-500/30 cursor-pointer flex items-center justify-center mx-auto bg-slate-900/60 shadow-lg shadow-emerald-500/10"
+                          title="Click to download attachment"
                         >
-                          <img
-                            src={finding.image}
-                            alt={finding.title || 'Finding image'}
-                            className="h-full w-full object-cover"
-                            onError={(e) => {
-                              const target = e.target as HTMLImageElement;
-                              target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"%3E%3Crect x="3" y="3" width="18" height="18" rx="2"/%3E%3Cpath d="M9 9h6v6H9z"/%3E%3C/svg%3E';
-                            }}
-                          />
-                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-colors flex items-center justify-center">
-                            <Download className="h-5 w-5 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-lg" />
-                          </div>
+                          <Download className="h-5 w-5 text-emerald-400" />
                         </button>
                       ) : (
                         <div className="h-12 w-12 rounded-xl bg-slate-800/50 border-2 border-slate-700/50 flex items-center justify-center mx-auto">

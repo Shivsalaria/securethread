@@ -4,6 +4,7 @@ import subprofileReducer from '../slices/Subprofile';
 import notesReducer from '../slices/notesSlice';
 import mdReducer from '../slices/mdSlice';
 import mitreReducer from '../slices/MitreSlice';
+import atlasReducer from '../slices/AtlasSlice';
 import attackPlanReducer from '../slices/attackPlanSlice';
 import toolSuggestionReducer from '../slices/toolSuggestionSlice';
 import analyticsReducer from '../slices/analyticsSlice';
@@ -16,6 +17,7 @@ export const store = configureStore({
     notes: notesReducer,
     md: mdReducer,
     mitre: mitreReducer,
+    atlas: atlasReducer,
     attackPlan: attackPlanReducer,
     toolSuggestion: toolSuggestionReducer,
     analytics: analyticsReducer,

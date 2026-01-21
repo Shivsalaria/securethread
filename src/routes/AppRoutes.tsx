@@ -36,6 +36,7 @@ import CloudAccountsAccess from '../components/InitialAccess/Cloud Accounts';
 import TrustedRelationship from '../components/InitialAccess/Trusted Relationship';
 import MitreHome from '../components/mitre/MitreHome';
 import AtlasHome from '../components/atlas/AtlasHome';
+import AutomatedAIRedTeaming from '../components/Airedteaming/AutomatedAIRedTeaming';
 import CredentialAccess from '../components/credentials Access/credentialAccess';
 import { C2Channel } from '../components/C2Channel/C2Channel';
 
@@ -73,6 +74,7 @@ const specialRoutes: Record<string, React.ComponentType<any>> = {
   '/dashboard/teams': Teams,
   '/mitreAttack/mitreHome/mitre-home': MitreHome,
   '/mitreAtlas/atlasHome/atlas-home': AtlasHome,
+  '/mitreAtlas/atlasHome/automated-ai-red-teaming': AutomatedAIRedTeaming,
   '/execution/payload-generation': PayloadGeneration,
   '/initialAccess/cve-exploits': CVEExploitsDatabase,
   '/defenseEvasion/evasion-techniques': EvasionTechniques,
@@ -174,6 +176,7 @@ const AppRoutes = ({
         {/* Special routes with custom components */}
         <Route path="/mitreAttack/mitreHome/mitre-home" element={getRouteComponent('/mitreAttack/mitreHome/mitre-home')} />
         <Route path="/mitreAtlas/atlasHome/atlas-home" element={getRouteComponent('/mitreAtlas/atlasHome/atlas-home')} />
+        <Route path="/mitreAtlas/atlasHome/automated-ai-red-teaming" element={getRouteComponent('/mitreAtlas/atlasHome/automated-ai-red-teaming')} />
         {/* Legacy route redirect for backward compatibility */}
         <Route path="/mitreHome/mitre-home" element={<Navigate to="/mitreAttack/mitreHome/mitre-home" replace />} />
         <Route path="/reconnaissance/recon" element={<Dashboard />} />
