@@ -1,5 +1,6 @@
 import React from 'react';
-import { AtlasProfile, StatusState, StatusType } from './types';
+import { AtlasProfile } from './types';
+import { StatusState, StatusType } from '../atlas/types';
 
 interface AtlasControlsProps {
   profiles: AtlasProfile[];
