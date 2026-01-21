@@ -11,7 +11,7 @@ import MitreCharts from './AtlasCharts';
 // import MitreOverallProgress from './MitreOverallProgress';
 import MitreTacticsGrid from './AtlasTacticsGrid';
 import MitreTacticsGridScope from './AtlasTacticsGridScope';
-import { MitreProfile, StatusState, StatusType } from './types';
+import { AtlasProfile, StatusState, StatusType } from '../atlas/types';
 import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
 import {
   fetchAtlasMatrix,
@@ -86,7 +86,7 @@ const AtlasHome: React.FC = () => {
   const coverageChartRef = useRef<Chart | null>(null);
   const autoSelectedProfileRef = useRef(false);
 
-  const availableProfiles = useMemo<MitreProfile[]>(
+  const availableProfiles = useMemo<AtlasProfile[]>(
     () => profileList.map((profile) => ({ name: profile.name })),
     [profileList],
   );
@@ -432,7 +432,9 @@ const AtlasHome: React.FC = () => {
       setStatus({ message: '● Unsaved changes', type: 'warning' });
       return;
     }
-    setStatus((prev) => (prev.type === 'success' ? prev : { message: 'Idle', type: 'info' }));
+    setStatus((prev: StatusState) =>
+      prev.type === 'success' ? prev : { message: 'Idle', type: 'info' },
+    );
   }, [loading, saving, profilesLoading, error, profileError, hasUnsavedChanges]);
 
   useEffect(() => {
