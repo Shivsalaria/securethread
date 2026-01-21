@@ -296,6 +296,11 @@ const atlasHomeCategory: Category = {
       name: "ATLAS Home",
       icon: faHome,
       subtechniques: []
+    },
+    {
+      name: "Automated AI Red Teaming",
+      icon: faUserNinja,
+      subtechniques: []
     }
   ]
 };

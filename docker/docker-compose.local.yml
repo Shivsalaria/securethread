@@ -1,0 +1,7 @@
+
+services:
+  rtf-server:
+    volumes:
+      # Override: Use local mkcert certificates (browser-trusted)
+      - ./certs:/usr/src/app/certs:ro
+ 
