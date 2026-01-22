@@ -10,6 +10,9 @@ import toolSuggestionReducer from '../slices/toolSuggestionSlice';
 import analyticsReducer from '../slices/analyticsSlice';
 import scopeSuggestionReducer from '../slices/scopeSuggestionSlice';
 import c2FrameworkReducer from '../slices/c2FrameworkSlice';
+import authReducer from '@/modules/auth/redux/authSlice';
+import adminReducer from '@/modules/auth/redux/adminSlice';
+
 export const store = configureStore({
   reducer: {
     profile: profileReducer,
@@ -23,6 +26,8 @@ export const store = configureStore({
     analytics: analyticsReducer,
     scopeSuggestion: scopeSuggestionReducer,
     c2Framework: c2FrameworkReducer,
+    auth: authReducer,
+    admin: adminReducer,
   },
 });
 

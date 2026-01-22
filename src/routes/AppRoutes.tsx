@@ -1,13 +1,15 @@
 import React from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
-import Dashboard from '../components/dashboard/Dashboard';
-import Teams from '../components/dashboard/Teams';
+import Dashboard from '../components/dashboard/home/Dashboard';
+import Teams from '../components/dashboard/teams/Teams';
+import Profile from '../components/profile/Profile';
 import { frameworkData } from '../components/layout/Routes';
 import TechniquePage from '../components/common/TechniquePage';
 import SignIn from '../components/auth/SignIn';
+import { useAppDispatch } from '@/redux/store/hooks';
+import { logoutUser } from '@/modules/auth/redux/asyncthunk/auth';
 
-// Special components that have unique functionality (not just Dashboard wrappers)
 import PayloadGeneration from '../components/paylaod/PayloadGeneration';
 import CVEExploitsDatabase from '../components/CveExploits/cveExploits';
 import EvasionTechniques from '../components/DefenceEvasion/evasionTechniques';
@@ -54,7 +56,6 @@ type NewProfileType = {
 
 interface AppRoutesProps {
   isAuthenticated: boolean;
-  setIsAuthenticated: (val: boolean) => void;
   activeProfile: string | null;
   setActiveProfile: React.Dispatch<React.SetStateAction<string | null>>;
   profiles: Profile[];
@@ -135,7 +136,6 @@ const getRouteComponent = (path: string, categoryId?: string, techniqueName?: st
 
 const AppRoutes = ({
   isAuthenticated,
-  setIsAuthenticated,
   activeProfile,
   setActiveProfile,
   profiles,
@@ -146,12 +146,33 @@ const AppRoutes = ({
   onAddProfile
 }: AppRoutesProps) => {
   const location = useLocation();
+  const dispatch = useAppDispatch();
+
+  const handleLogout = () => {
+    dispatch(logoutUser());
+  };
+  
+  // Public routes (unauthenticated access allowed)
+  const isPublicRoute = location.pathname === '/' || location.pathname === '/signin';
   
   if (!isAuthenticated) {
-    if (location.pathname !== '/') {
-      return <Navigate to="/" replace />;
+    // If not authenticated and trying to access protected route, redirect to signin
+    if (!isPublicRoute) {
+      return <Navigate to="/signin" replace />;
     }
-    return <SignIn onSuccess={() => setIsAuthenticated(true)} />;
+    // Show login page for / and /signin
+    return (
+      <Routes>
+        <Route path="/" element={<SignIn />} />
+        <Route path="/signin" element={<SignIn />} />
+        <Route path="*" element={<Navigate to="/signin" replace />} />
+      </Routes>
+    );
+  }
+
+  // If authenticated and on public route, redirect to dashboard
+  if (isPublicRoute) {
+    return <Navigate to="/dashboard/dashboard" replace />;
   }
   
   return (
@@ -164,7 +185,7 @@ const AppRoutes = ({
       newProfile={newProfile}
       setNewProfile={setNewProfile}
       onAddProfile={onAddProfile}
-      onLogout={() => setIsAuthenticated(false)}
+      onLogout={handleLogout}
     >
       <Routes>
         {/* Base routes */}
@@ -172,6 +193,7 @@ const AppRoutes = ({
         <Route path="/dashboard" element={<Navigate to="/dashboard/dashboard" replace />} />
         <Route path="/dashboard/dashboard" element={getRouteComponent('/dashboard/dashboard')} />
         <Route path="/dashboard/teams" element={getRouteComponent('/dashboard/teams')} />
+        <Route path="/profile" element={<Profile />} />
         
         {/* Special routes with custom components */}
         <Route path="/mitreAttack/mitreHome/mitre-home" element={getRouteComponent('/mitreAttack/mitreHome/mitre-home')} />

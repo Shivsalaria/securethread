@@ -71,10 +71,10 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
         }
         return false;
       }
-      
+
       // Direct match for non-nested categories (e.g. id="dashboard")
       if (cat.id === currentRoot) return true;
-      
+
       // Legacy support: if path is just the sub-category ID (old format)
       // Only match if no parent category ID is in the path
       if (cat.categories && pathParts.length === 1) {
@@ -92,10 +92,10 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
           // Check if we are in this sub-category
           // New format: /mitreAttack/reconnaissance/... (pathParts[0] = mitreAttack, pathParts[1] = reconnaissance)
           // Legacy format: /reconnaissance/... (pathParts[0] = reconnaissance)
-          const subCategoryMatch = 
+          const subCategoryMatch =
             (pathParts.length > 1 && pathParts[1] === sub.id) || // New format with parent prefix
             (pathParts.length > 0 && pathParts[0] === sub.id);   // Legacy format
-          
+
           if (subCategoryMatch) {
             setExpandedItems(prev => ({ ...prev, [sub.id]: true }));
 
@@ -231,15 +231,18 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
         </ScrollArea>
 
         {/* Bottom Actions */}
-        <div className="mt-auto flex flex-col gap-4 items-center w-full pt-6 border-slate-800 pb-6">
+        <div className="mt-auto flex flex-col gap-4 items-center w-full pt-6 border-t border-slate-800 pb-6">
           <button
-            className="w-10 h-10 rounded-lg text-slate-500 hover:text-white hover:bg-slate-800 flex items-center justify-center transition-colors"
-            title="Settings"
+            onClick={() => navigate('/profile')}
+            className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${
+              location.pathname === '/profile'
+                ? 'text-indigo-400 bg-indigo-600/10 shadow-[0_0_15px_rgba(99,102,241,0.15)] ring-1 ring-indigo-500/20'
+                : 'text-slate-500 hover:text-white hover:bg-slate-800'
+            }`}
+            title="Profile"
           >
             <FontAwesomeIcon icon={faCog} />
           </button>
-        </div>
-        <div className="mt-auto flex flex-col gap-4 items-center w-full pt-2 border-slate-800 pb-6">
           <button
             className="w-10 h-10 rounded-lg text-slate-500 hover:text-white hover:bg-slate-800 flex items-center justify-center transition-colors"
             title="Logout"

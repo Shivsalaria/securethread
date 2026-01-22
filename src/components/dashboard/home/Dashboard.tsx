@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
 import { fetchAnalyticsDashboard } from '@/redux/asyncthunk/analytics';
-import Teams from '@/components/dashboard/Teams';
+import Home from './home';
 
 const Dashboard = () => {
   const location = useLocation();
@@ -32,7 +32,7 @@ const Dashboard = () => {
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#0f172a] text-slate-100">
 
-    <Teams />
+    <Home />
     </div>
   );
 };

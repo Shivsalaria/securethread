@@ -1,4 +1,4 @@
-import Dashboard from "../dashboard/Dashboard";
+import Dashboard from "../dashboard/home/Dashboard";
  
 const C2Framework = () => {
   return (

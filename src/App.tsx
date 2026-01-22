@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { Toaster } from "@/components/ui/toaster";
 import ExternalAppRoutes from './routes/AppRoutes';
+import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
+import { restoreSession } from '@/modules/auth/redux/authSlice';
 
 
 type Profile = {
@@ -17,11 +19,30 @@ type NewProfileType = {
 };
 
 const App = () => {
+  const dispatch = useAppDispatch();
+  const { isAuthenticated } = useAppSelector((state) => state.auth);
+  
   const [activeProfile, setActiveProfile] = useState<string | null>(null);
   const [profiles] = useState<Profile[]>([]);
   const [showProfileDialog, setShowProfileDialog] = useState(false);
   const [newProfile, setNewProfile] = useState<NewProfileType>({ name: '', target: '', description: '' });
-  const [isAuthenticated, setIsAuthenticated] = useState(true);
+
+  // Restore session from localStorage on app init
+  useEffect(() => {
+    const token = localStorage.getItem('rtf_token');
+    const userStr = localStorage.getItem('rtf_user');
+    
+    if (token && userStr) {
+      try {
+        const user = JSON.parse(userStr);
+        dispatch(restoreSession({ user, token }));
+      } catch (error) {
+        console.error('Failed to restore session:', error);
+        localStorage.removeItem('rtf_token');
+        localStorage.removeItem('rtf_user');
+      }
+    }
+  }, [dispatch]);
 
   const onAddProfile = () => {
     const newId = String(profiles.length + 1);
@@ -34,7 +55,6 @@ const App = () => {
     <Router>
       <ExternalAppRoutes
         isAuthenticated={isAuthenticated}
-        setIsAuthenticated={setIsAuthenticated}
         activeProfile={activeProfile}
         setActiveProfile={setActiveProfile}
         profiles={profiles}
