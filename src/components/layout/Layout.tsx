@@ -38,6 +38,9 @@ const Layout: React.FC<LayoutProps> = ({
   // Check if route is dashboard
   const isDashboardRoute = location.pathname.startsWith('/dashboard');
   
+  // Check if route is profile
+  const isProfileRoute = location.pathname === '/profile';
+  
   // Check if route is Command and Control (these use C2Channel layout - full page, no terminal)
   // Check for both /commandAndControl/ and /mitreAttack/commandAndControl/ paths
   const isCommandAndControlRoute = location.pathname.includes('/commandAndControl/') || location.pathname.startsWith('/commandAndControl');
@@ -112,7 +115,7 @@ const Layout: React.FC<LayoutProps> = ({
 
         <main className={`flex-1 min-h-0 relative flex flex-col overflow-hidden ${isCommandAndControlRoute ? '' : 'p-0'} ${getBackgroundAccent()}`}>
           <div className="flex flex-col flex-1 min-h-0 w-full">
-            {isDashboardRoute || isMitreHomeRoute || isCommandAndControlRoute ? (
+            {isDashboardRoute || isProfileRoute || isMitreHomeRoute || isCommandAndControlRoute ? (
               isCommandAndControlRoute ? (
                 <div className="w-full flex-1 min-h-0 overflow-hidden">
                   {children || <Outlet />}

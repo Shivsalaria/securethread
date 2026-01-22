@@ -320,11 +320,11 @@ export const frameworkData: Category[] = [
         icon: faChartLine,
         subtechniques: []
       },
-      // {
-      //   name: "Teams",
-      //   icon: faUsers,
-      //   subtechniques: []
-      // }
+      {
+        name: "Teams",
+        icon: faUsers,
+        subtechniques: []
+      }
     ]
   },
   {

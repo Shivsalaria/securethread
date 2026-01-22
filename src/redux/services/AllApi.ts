@@ -79,3 +79,4 @@ export const C2_FRAMEWORK_API_PATH = {
     GET: '/c2/statistics?profileId={profileId}&frameworkId={frameworkId}',
   },
 }
+
