@@ -31,6 +31,5 @@ export const AUTH_API_PATH = {
     },
     LICENSE: {
       GET_MY_LICENSE: '/licenses/me',
-      GET_DOCKER_COMPOSE: '/licenses/docker-compose',
     },
   }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { RootState, AppDispatch } from '@/redux/store/store';
-import { fetchLicense, fetchDockerCompose } from '@/modules/auth/redux/asyncthunk/admin';
+import { fetchLicense } from '@/modules/auth/redux/asyncthunk/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -23,9 +23,6 @@ export const LicenseInfo: React.FC<LicenseInfoProps> = () => {
     // Only fetch if data is not already in Redux (caching)
     if (!license) {
       dispatch(fetchLicense());
-    }
-    if (!dockerCompose) {
-      dispatch(fetchDockerCompose());
     }
   }, [dispatch, license, dockerCompose]);
 

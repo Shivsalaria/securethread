@@ -6,10 +6,7 @@ export interface AdminStats {
   activeUsers: number;
   totalLicenses: number;
   activeLicenses: number;
-  twoFactorStats?: {
-    enabled: number;
-    disabled: number;
-  };
+twoFactorEnabledUsers: number;
 }
 
 // Audit Log
