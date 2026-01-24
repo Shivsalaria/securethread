@@ -220,89 +220,90 @@ export default function Profile2FA() {
   };
 
   return (
-    <div className="bg-gradient-to-br from-slate-900 via-slate-800/50 to-slate-900 min-h-screen">
-      <div className="p-6 md:p-8 lg:p-12 space-y-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+      <div className="mx-auto  p-6 md:p-8 space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Profile Details Card */}
-        <Card className="group border-0 shadow-2xl hover:shadow-blue-500/20 transition-all duration-500 bg-gradient-to-br from-slate-800/80 via-slate-800/60 to-slate-900/80 backdrop-blur-xl border-slate-700/50 overflow-hidden relative">
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-          <CardHeader className="border-b border-slate-700/50 bg-gradient-to-r from-blue-900/40 via-blue-800/30 to-slate-800/50 pb-6 relative">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-gradient-to-br from-blue-500/20 to-blue-600/30 rounded-xl shadow-lg shadow-blue-500/20 border border-blue-500/30">
-                  <User className="w-6 h-6 text-blue-400" />
-                </div>
-                <div>
-                  <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
-                    Profile Details
-                  </CardTitle>
-                  <CardDescription className="text-sm mt-1.5 text-gray-400">Update your personal information</CardDescription>
-                </div>
+        <Card className="group border-2 border-blue-500/20 bg-gradient-to-br from-slate-900/95 to-slate-800/95 shadow-2xl shadow-blue-500/10 backdrop-blur-sm transition-all duration-300 hover:shadow-blue-500/20 hover:border-blue-400/40">
+          <CardHeader className="pb-6 border-b border-white/10">
+            <div className="flex items-center gap-3">
+              <div className="p-3 rounded-xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border-2 border-blue-400/30 shadow-lg shadow-blue-500/20">
+                <User className="w-6 h-6 text-blue-300" />
+              </div>
+              <div>
+                <CardTitle className="text-lg font-bold text-white">
+                  Profile Details
+                </CardTitle>
+                <CardDescription className="text-sm text-slate-400 font-medium">Update your personal information</CardDescription>
               </div>
             </div>
           </CardHeader>
-          <CardContent className="pt-6 relative">
+          <CardContent className="relative pt-6">
             {isUpdatingProfile && (
-              <div className="absolute top-0 left-0 right-0 z-10">
+              <div className="absolute top-0 left-0 right-0 z-10 rounded-t-lg overflow-hidden">
                 <Progress 
                   value={profileProgress} 
-                  className="h-1.5 bg-slate-700/50"
+                  className="h-1.5 bg-slate-800/50 [&>div]:bg-gradient-to-r [&>div]:from-blue-500 [&>div]:to-cyan-500"
                 />
               </div>
             )}
             <form onSubmit={handleUpdateProfile} className="space-y-5">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="firstName" className="text-gray-300 font-medium">First Name</Label>
+                  <Label htmlFor="firstName" className="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                    First Name
+                  </Label>
                   <Input
                     id="firstName"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="First name"
-                    className="bg-slate-700/50 border-slate-600/50 text-white placeholder:text-gray-500 focus:border-blue-500/50 focus:ring-blue-500/20 transition-all"
+                    placeholder="Enter first name"
+                    className="h-11 bg-slate-800/60 border-2 border-white/10 text-white placeholder:text-slate-500 focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all text-base font-medium"
                     disabled={isUpdatingProfile}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lastName" className="text-gray-300 font-medium">Last Name</Label>
+                  <Label htmlFor="lastName" className="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                    Last Name
+                  </Label>
                   <Input
                     id="lastName"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    placeholder="Last name"
-                    className="bg-slate-700/50 border-slate-600/50 text-white placeholder:text-gray-500 focus:border-blue-500/50 focus:ring-blue-500/20 transition-all"
+                    placeholder="Enter last name"
+                    className="h-11 bg-slate-800/60 border-2 border-white/10 text-white placeholder:text-slate-500 focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all text-base font-medium"
                     disabled={isUpdatingProfile}
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-gray-300 font-medium">Email</Label>
+                <Label htmlFor="email" className="text-sm font-semibold text-slate-300">Email Address</Label>
                 <Input
                   id="email"
                   type="email"
                   value={user?.email || ''}
                   disabled
-                  className="bg-slate-700/30 border-slate-600/50 text-gray-400 cursor-not-allowed"
+                  className="h-11 bg-slate-900/40 border-2 border-white/5 text-slate-400 cursor-not-allowed text-base font-medium"
                 />
               </div>
 
-              <Separator className="bg-slate-700/50" />
+              <Separator className="bg-white/10" />
 
-              <div className="flex gap-3">
+              <div className="flex flex-col sm:flex-row gap-3">
                 <Button 
                   type="submit" 
                   disabled={isUpdatingProfile}
-                  className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white shadow-lg shadow-blue-500/30 transition-all duration-300 flex-1"
+                  className="flex-1 h-12 bg-gradient-to-r from-emerald-500/30 to-green-500/30 hover:from-emerald-500/40 hover:to-green-500/40 text-white border-2 border-emerald-500/40 hover:border-emerald-400/60 font-bold text-base shadow-lg shadow-emerald-500/20 transition-all"
                 >
                   {isUpdatingProfile ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                       Updating...
                     </>
                   ) : (
                     <>
-                      <CheckCircle2 className="mr-2 h-4 w-4" />
+                      <CheckCircle2 className="mr-2 h-5 w-5" />
                       Update Profile
                     </>
                   )}
@@ -311,9 +312,9 @@ export default function Profile2FA() {
                   type="button"
                   variant="outline"
                   onClick={() => setShowChangePasswordModal(true)}
-                  className="border-slate-600/50 text-gray-300 hover:bg-slate-700/50 hover:border-slate-500 transition-all"
+                  className="h-12 border-2 border-white/20 text-slate-200 hover:bg-slate-800/70 hover:border-white/30 font-semibold text-base transition-all"
                 >
-                  <Lock className="mr-2 h-4 w-4" />
+                  <Lock className="mr-2 h-5 w-5" />
                   Change Password
                 </Button>
               </div>
@@ -322,79 +323,77 @@ export default function Profile2FA() {
         </Card>
 
         {/* 2FA Settings Card */}
-        <Card className="group border-0 shadow-2xl hover:shadow-purple-500/20 transition-all duration-500 bg-gradient-to-br from-slate-800/80 via-slate-800/60 to-slate-900/80 backdrop-blur-xl border-slate-700/50 overflow-hidden relative">
-          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-          <CardHeader className="border-b border-slate-700/50 bg-gradient-to-r from-purple-900/40 via-purple-800/30 to-slate-800/50 pb-6 relative">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-gradient-to-br from-purple-500/20 to-purple-600/30 rounded-xl shadow-lg shadow-purple-500/20 border border-purple-500/30">
-                  <Shield className="w-6 h-6 text-purple-400" />
-                </div>
-                <div>
-                  <CardTitle className="text-2xl font-bold text-white flex items-center gap-2">
-                    Two-Factor Authentication
-                  </CardTitle>
-                  <CardDescription className="text-sm mt-1.5 text-gray-400">Add an extra layer of security to your account</CardDescription>
-                </div>
+        <Card className="group border-2 border-purple-500/20 bg-gradient-to-br from-slate-900/95 to-slate-800/95 shadow-2xl shadow-purple-500/10 backdrop-blur-sm transition-all duration-300 hover:shadow-purple-500/20 hover:border-purple-400/40">
+          <CardHeader className="pb-6 border-b border-white/10">
+            <div className="flex items-center gap-3">
+              <div className="p-3 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 border-2 border-purple-400/30 shadow-lg shadow-purple-500/20">
+                <Shield className="w-6 h-6 text-purple-300" />
+              </div>
+              <div>
+                <CardTitle className="text-lg font-bold text-white">
+                  Two-Factor Authentication
+                </CardTitle>
+                <CardDescription className="text-sm text-slate-400 font-medium">Add an extra layer of security</CardDescription>
               </div>
             </div>
           </CardHeader>
-          <CardContent className="pt-6 relative">
+          <CardContent className="relative pt-6">
             {(setup2FAProgress > 0 || verify2FAProgress > 0 || disable2FAProgress > 0 || regenerateProgress > 0) && (
-              <div className="absolute top-0 left-0 right-0 z-10">
+              <div className="absolute top-0 left-0 right-0 z-10 rounded-t-lg overflow-hidden">
                 <Progress 
                   value={setup2FAProgress || verify2FAProgress || disable2FAProgress || regenerateProgress} 
-                  className="h-1.5 bg-slate-700/50"
+                  className="h-1.5 bg-slate-800/50 [&>div]:bg-gradient-to-r [&>div]:from-purple-500 [&>div]:to-pink-500"
                 />
               </div>
             )}
             {user?.twoFactorEnabled ? (
-              <div className="space-y-6">
-                <div className="flex items-center gap-4 p-5 bg-gradient-to-br from-green-900/40 to-emerald-900/30 rounded-xl border border-green-700/50 shadow-lg shadow-green-500/10 backdrop-blur-sm">
-                  <div className="p-3 bg-green-500/20 rounded-lg border border-green-500/30">
-                    <ShieldCheck className="w-8 h-8 text-green-400" />
+              <div className="space-y-5">
+                <div className="relative overflow-hidden flex items-center gap-4 p-6 bg-gradient-to-br from-emerald-500/15 to-green-500/10 rounded-xl border-2 border-emerald-500/40 shadow-lg">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl" />
+                  <div className="relative p-3 bg-gradient-to-br from-emerald-500/30 to-green-500/30 rounded-xl border-2 border-emerald-400/50 shadow-lg shadow-emerald-500/20">
+                    <ShieldCheck className="w-7 h-7 text-emerald-200" />
                   </div>
-                  <div className="flex-1">
+                  <div className="relative flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <h4 className="font-bold text-green-300 text-lg">2FA is Enabled</h4>
-                      <Badge className="bg-green-500/20 text-green-300 border-green-500/30 text-xs">
+                      <h4 className="font-bold text-white text-lg">2FA Enabled</h4>
+                      <Badge className="bg-gradient-to-r from-emerald-500/40 to-green-500/40 text-emerald-100 border-2 border-emerald-400/60 text-xs font-bold px-2.5 py-0.5">
                         Active
                       </Badge>
                     </div>
-                    <p className="text-sm text-green-400/80">Your account is protected with two-factor authentication</p>
+                    <p className="text-sm text-emerald-200/90 font-medium">Your account is protected with 2FA</p>
                   </div>
                 </div>
 
-                <Separator className="bg-slate-700/50" />
+                <Separator className="bg-white/10" />
 
                 <div className="space-y-3">
                   <Button
                     variant="outline"
-                    className="w-full justify-between border-slate-600/50 text-gray-300 hover:bg-slate-700/50 hover:border-slate-500 transition-all group/btn"
+                    className="w-full h-12 justify-between border-2 border-white/20 text-white hover:bg-slate-800/70 hover:border-cyan-400/40 font-semibold text-base transition-all"
                     onClick={() => setShowRegenerateModal(true)}
                     disabled={isRegenerating || regenerateProgress > 0}
                   >
                     <span className="flex items-center gap-2">
-                      <RefreshCw className={`w-4 h-4 ${isRegenerating ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-5 h-5 ${isRegenerating ? 'animate-spin' : ''}`} />
                       Regenerate Backup Codes
                     </span>
-                    <Key className="w-4 h-4 opacity-50 group-hover/btn:opacity-100 transition-opacity" />
+                    <Key className="w-5 h-5 opacity-70" />
                   </Button>
 
                   <Button
                     variant="destructive"
-                    className="w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 shadow-lg shadow-red-500/20 transition-all duration-300"
+                    className="w-full h-12 bg-gradient-to-r from-red-500/30 to-rose-500/30 hover:from-red-500/40 hover:to-rose-500/40 text-white border-2 border-red-500/40 hover:border-red-400/60 font-bold text-base shadow-lg shadow-red-500/20 transition-all"
                     onClick={() => setShowDisable2FAModal(true)}
                     disabled={isDisabling || disable2FAProgress > 0}
                   >
                     {isDisabling ? (
                       <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                         Disabling...
                       </>
                     ) : (
                       <>
-                        <AlertCircle className="mr-2 h-4 w-4" />
+                        <AlertCircle className="mr-2 h-5 w-5" />
                         Disable 2FA
                       </>
                     )}
@@ -402,37 +401,37 @@ export default function Profile2FA() {
                 </div>
               </div>
             ) : (
-              <div className="space-y-6">
-                <div className="flex items-center gap-4 p-5 bg-gradient-to-br from-slate-700/40 to-slate-800/30 rounded-xl border border-slate-600/50 shadow-lg backdrop-blur-sm">
-                  <div className="p-3 bg-slate-600/30 rounded-lg border border-slate-500/30">
-                    <Shield className="w-8 h-8 text-gray-500" />
+              <div className="space-y-5">
+                <div className="flex items-center gap-4 p-6 bg-slate-800/50 rounded-xl border-2 border-white/10">
+                  <div className="p-3 bg-slate-700/50 rounded-xl border-2 border-white/10">
+                    <Shield className="w-7 h-7 text-slate-400" />
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <h4 className="font-bold text-gray-300 text-lg">2FA is Disabled</h4>
-                      <Badge variant="outline" className="text-xs border-slate-600 text-gray-400">
+                      <h4 className="font-bold text-white text-lg">2FA Disabled</h4>
+                      <Badge variant="outline" className="text-xs border-2 border-white/20 text-slate-400 font-bold px-2.5 py-0.5">
                         Inactive
                       </Badge>
                     </div>
-                    <p className="text-sm text-gray-400/80">Add extra security to protect your account</p>
+                    <p className="text-sm text-slate-400 font-medium">Add extra security to your account</p>
                   </div>
                 </div>
 
-                <Separator className="bg-slate-700/50" />
+                <Separator className="bg-white/10" />
 
                 <Button
-                  className="w-full bg-gradient-to-r from-purple-600 via-purple-700 to-purple-600 hover:from-purple-700 hover:via-purple-800 hover:to-purple-700 text-white shadow-lg shadow-purple-500/30 transition-all duration-300 hover:scale-[1.02]"
+                  className="w-full h-12 bg-gradient-to-r from-emerald-500/30 to-cyan-500/30 hover:from-emerald-500/40 hover:to-cyan-500/40 text-white border-2 border-emerald-500/40 hover:border-emerald-400/60 font-bold text-base shadow-lg shadow-emerald-500/20 transition-all"
                   onClick={handleSetup2FA}
                   disabled={setup2FAProgress > 0}
                 >
                   {setup2FAProgress > 0 ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                       Setting up 2FA...
                     </>
                   ) : (
                     <>
-                      <Key className="mr-2 h-4 w-4" />
+                      <Key className="mr-2 h-5 w-5" />
                       Setup Two-Factor Authentication
                     </>
                   )}
@@ -445,15 +444,15 @@ export default function Profile2FA() {
 
       {/* Change Password Modal */}
       <AlertDialog open={showChangePasswordModal} onOpenChange={setShowChangePasswordModal}>
-        <AlertDialogContent className="bg-gradient-to-br from-slate-800 via-slate-800/95 to-slate-900 border-slate-700/50">
+        <AlertDialogContent className="bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-white/20 shadow-2xl max-w-md">
           <AlertDialogHeader>
             <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-blue-500/20 rounded-lg border border-blue-500/30">
-                <Lock className="w-5 h-5 text-blue-400" />
+              <div className="p-3 rounded-xl bg-gradient-to-br from-orange-500/20 to-red-500/20 border-2 border-orange-400/30 shadow-lg shadow-orange-500/20">
+                <Lock className="w-6 h-6 text-orange-300" />
               </div>
-              <AlertDialogTitle className="text-2xl font-bold text-white">Change Password</AlertDialogTitle>
+              <AlertDialogTitle className="text-xl font-bold text-white">Change Password</AlertDialogTitle>
             </div>
-            <AlertDialogDescription className="text-gray-400">
+            <AlertDialogDescription className="text-sm text-slate-300 font-medium">
               Enter your current password and choose a new one
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -461,15 +460,15 @@ export default function Profile2FA() {
             <div className="mb-4">
               <Progress 
                 value={passwordProgress} 
-                className="h-2 bg-slate-700/50"
+                className="h-1.5 bg-slate-800/50 [&>div]:bg-gradient-to-r [&>div]:from-orange-500 [&>div]:to-red-500"
               />
-              <p className="text-xs text-gray-400 mt-2 text-center">Updating password...</p>
+              <p className="text-sm text-slate-300 mt-2 text-center font-medium">Updating password...</p>
             </div>
           )}
           <form onSubmit={handleChangePassword}>
             <div className="space-y-5 py-4">
               <div className="space-y-2">
-                <Label htmlFor="oldPassword" className="text-gray-300 font-medium">Current Password</Label>
+                <Label htmlFor="oldPassword" className="text-sm font-semibold text-slate-300">Current Password</Label>
                 <Input
                   id="oldPassword"
                   type="password"
@@ -478,11 +477,11 @@ export default function Profile2FA() {
                   placeholder="••••••••"
                   required
                   disabled={isChangingPassword}
-                  className="bg-slate-700/50 border-slate-600/50 text-white placeholder:text-gray-500 focus:border-blue-500/50 focus:ring-blue-500/20 transition-all"
+                  className="h-11 bg-slate-800/60 border-2 border-white/10 text-white placeholder:text-slate-500 focus:border-orange-500/50 focus:ring-2 focus:ring-orange-500/20 text-base font-medium"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="newPassword" className="text-gray-300 font-medium">New Password</Label>
+                <Label htmlFor="newPassword" className="text-sm font-semibold text-slate-300">New Password</Label>
                 <Input
                   id="newPassword"
                   type="password"
@@ -491,25 +490,25 @@ export default function Profile2FA() {
                   placeholder="••••••••"
                   required
                   disabled={isChangingPassword}
-                  className="bg-slate-700/50 border-slate-600/50 text-white placeholder:text-gray-500 focus:border-blue-500/50 focus:ring-blue-500/20 transition-all"
+                  className="h-11 bg-slate-800/60 border-2 border-white/10 text-white placeholder:text-slate-500 focus:border-orange-500/50 focus:ring-2 focus:ring-orange-500/20 text-base font-medium"
                 />
               </div>
             </div>
-            <AlertDialogFooter>
-              <AlertDialogCancel type="button" className="border-slate-600/50 text-gray-300 hover:bg-slate-700/50">Cancel</AlertDialogCancel>
+            <AlertDialogFooter className="gap-2">
+              <AlertDialogCancel type="button" className="h-11 border-2 border-white/20 text-slate-200 hover:bg-slate-800/70 font-semibold">Cancel</AlertDialogCancel>
               <Button 
                 type="submit" 
                 disabled={isChangingPassword}
-                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg shadow-blue-500/30"
+                className="h-11 bg-gradient-to-r from-emerald-500/30 to-green-500/30 hover:from-emerald-500/40 hover:to-green-500/40 text-white border-2 border-emerald-500/40 hover:border-emerald-400/60 font-bold shadow-lg shadow-emerald-500/20"
               >
                 {isChangingPassword ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                     Updating...
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="mr-2 h-4 w-4" />
+                    <CheckCircle2 className="mr-2 h-5 w-5" />
                     Update Password
                   </>
                 )}
@@ -521,12 +520,15 @@ export default function Profile2FA() {
 
       {/* 2FA Setup Modal */}
       <AlertDialog open={show2FASetupModal} onOpenChange={setShow2FASetupModal}>
-        <AlertDialogContent className="max-w-xl bg-gradient-to-br from-slate-800 via-slate-800/95 to-slate-900 border-slate-700/50">
+        <AlertDialogContent className="max-w-2xl bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-white/20 shadow-2xl">
           <AlertDialogHeader>
             <div className="flex items-center gap-3 mb-2">
-              <AlertDialogTitle className="text-2xl font-bold text-white">Setup 2FA</AlertDialogTitle>
+              <div className="p-3 rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border-2 border-emerald-400/30 shadow-lg shadow-emerald-500/20">
+                <Shield className="w-6 h-6 text-emerald-300" />
+              </div>
+              <AlertDialogTitle className="text-xl font-bold text-white">Setup 2FA</AlertDialogTitle>
             </div>
-            <AlertDialogDescription className="text-gray-400">
+            <AlertDialogDescription className="text-sm text-slate-300 font-medium">
               Scan the QR code with your authenticator app
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -534,27 +536,27 @@ export default function Profile2FA() {
             <div className="mb-4">
               <Progress 
                 value={verify2FAProgress} 
-                className="h-2 bg-slate-700/50"
+                className="h-1.5 bg-slate-800/50 [&>div]:bg-gradient-to-r [&>div]:from-emerald-500 [&>div]:to-cyan-500"
               />
-              <p className="text-xs text-gray-400 mt-2 text-center">Verifying code...</p>
+              <p className="text-sm text-slate-300 mt-2 text-center font-medium">Verifying code...</p>
             </div>
           )}
           <div className="space-y-6 py-4">
             {qrCodeUrl && (
-              <div className="text-center space-y-3">
-                <div className="inline-block p-4 bg-white rounded-xl shadow-2xl border-2 border-purple-500/30">
-                  <img src={qrCodeUrl} alt="2FA QR Code" className="w-48 h-48" />
+              <div className="text-center space-y-4">
+                <div className="inline-block p-5 bg-white rounded-2xl border-2 border-emerald-500/30 shadow-2xl shadow-emerald-500/20">
+                  <img src={qrCodeUrl} alt="2FA QR Code" className="w-56 h-56" />
                 </div>
-                <div className="bg-slate-700/50 p-3 rounded-lg border border-slate-600/50">
-                  <p className="text-xs text-gray-400 mb-1">Manual Entry Key:</p>
-                  <p className="text-xs text-gray-300 font-mono select-all break-all">{secret}</p>
+                <div className="bg-gradient-to-br from-slate-800/80 to-slate-900/80 p-4 rounded-xl border-2 border-white/10">
+                  <p className="text-sm font-semibold text-slate-300 mb-2">Manual Entry Key:</p>
+                  <p className="text-sm text-white font-mono font-bold select-all break-all bg-slate-900/50 p-3 rounded-lg">{secret}</p>
                 </div>
               </div>
             )}
 
-            <form onSubmit={handleVerify2FA} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="verifyCode" className="text-gray-300 font-medium">Verify Code</Label>
+            <form onSubmit={handleVerify2FA} className="space-y-5">
+              <div className="space-y-3">
+                <Label htmlFor="verifyCode" className="text-sm font-semibold text-slate-300 text-center block">Verify Code</Label>
                 <Input
                   id="verifyCode"
                   type="text"
@@ -563,43 +565,43 @@ export default function Profile2FA() {
                   placeholder="000000"
                   maxLength={6}
                   disabled={isVerifying}
-                  className="text-center text-2xl tracking-[0.5em] font-mono bg-slate-700/50 border-slate-600/50 text-white placeholder:text-gray-500 focus:border-purple-500/50 focus:ring-purple-500/20 transition-all"
+                  className="h-16 text-center text-3xl tracking-[0.5em] font-mono font-bold bg-slate-800/60 border-2 border-white/20 text-white placeholder:text-slate-600 focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/20"
                   required
                 />
-                <p className="text-xs text-gray-500 text-center">Enter the 6-digit code from your authenticator app</p>
+                <p className="text-sm text-slate-400 text-center font-medium">Enter the 6-digit code from your authenticator app</p>
               </div>
 
               {backupCodes.length > 0 && (
-                <div className="bg-gradient-to-br from-yellow-900/40 to-amber-900/30 p-5 rounded-xl border border-yellow-700/50 shadow-lg shadow-yellow-500/10">
-                  <div className="flex items-center gap-2 mb-3">
-                    <AlertCircle className="w-5 h-5 text-yellow-400" />
-                    <p className="font-bold text-yellow-300 text-sm">Save these backup codes!</p>
+                <div className="bg-gradient-to-br from-amber-500/10 to-orange-500/10 p-5 rounded-xl border-2 border-amber-500/30">
+                  <div className="flex items-center gap-2 mb-4">
+                    <AlertCircle className="w-5 h-5 text-amber-400" />
+                    <p className="font-bold text-white text-base">Save these backup codes!</p>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 bg-slate-800/50 p-3 rounded-lg border border-slate-700/50">
+                  <div className="grid grid-cols-2 gap-3 bg-slate-800/50 p-4 rounded-lg border-2 border-white/10">
                     {backupCodes.map((code, index) => (
-                      <div key={index} className="text-gray-300 font-mono text-xs p-2 bg-slate-900/50 rounded text-center">{code}</div>
+                      <div key={index} className="text-white font-mono text-sm font-bold p-3 bg-slate-900/70 rounded-lg text-center border border-white/10">{code}</div>
                     ))}
                   </div>
-                  <p className="text-xs text-yellow-400/80 mt-3">Store these codes in a safe place. You'll need them if you lose access to your authenticator.</p>
+                  <p className="text-sm text-amber-200/90 mt-4 font-medium">Store these codes in a safe place. You'll need them if you lose access to your authenticator.</p>
                 </div>
               )}
 
-              <AlertDialogFooter>
-                <AlertDialogCancel type="button" className="border-slate-600/50 text-gray-300 hover:bg-slate-700/50">Cancel</AlertDialogCancel>
+              <AlertDialogFooter className="gap-2">
+                <AlertDialogCancel type="button" className="h-11 border-2 border-white/20 text-slate-200 hover:bg-slate-800/70 font-semibold">Cancel</AlertDialogCancel>
                 <Button 
                   type="submit" 
                   disabled={isVerifying}
-                  className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 shadow-lg shadow-purple-500/30"
+                  className="h-11 bg-gradient-to-r from-emerald-500/30 to-cyan-500/30 hover:from-emerald-500/40 hover:to-cyan-500/40 text-white border-2 border-emerald-500/40 hover:border-emerald-400/60 font-bold shadow-lg shadow-emerald-500/20"
                 >
                   {isVerifying ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                       Verifying...
                     </>
                   ) : (
                     <>
-                      <ShieldCheck className="mr-2 h-4 w-4" />
-                      Verify
+                      <ShieldCheck className="mr-2 h-5 w-5" />
+                      Verify & Enable
                     </>
                   )}
                 </Button>
@@ -611,15 +613,15 @@ export default function Profile2FA() {
 
       {/* Disable 2FA Modal */}
       <AlertDialog open={showDisable2FAModal} onOpenChange={setShowDisable2FAModal}>
-        <AlertDialogContent className="bg-gradient-to-br from-slate-800 via-slate-800/95 to-slate-900 border-slate-700/50">
+        <AlertDialogContent className="bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-white/20 shadow-2xl max-w-md">
           <AlertDialogHeader>
             <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-red-500/20 rounded-lg border border-red-500/30">
-                <AlertCircle className="w-5 h-5 text-red-400" />
+              <div className="p-3 rounded-xl bg-gradient-to-br from-red-500/20 to-rose-500/20 border-2 border-red-400/30 shadow-lg shadow-red-500/20">
+                <AlertCircle className="w-6 h-6 text-red-400" />
               </div>
-              <AlertDialogTitle className="text-2xl font-bold text-white">Disable 2FA</AlertDialogTitle>
+              <AlertDialogTitle className="text-xl font-bold text-white">Disable 2FA</AlertDialogTitle>
             </div>
-            <AlertDialogDescription className="text-gray-400">
+            <AlertDialogDescription className="text-sm text-slate-300 font-medium">
               Enter your verification code or backup code to disable 2FA
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -627,14 +629,14 @@ export default function Profile2FA() {
             <div className="mb-4">
               <Progress 
                 value={disable2FAProgress} 
-                className="h-2 bg-slate-700/50"
+                className="h-1.5 bg-slate-800/50 [&>div]:bg-gradient-to-r [&>div]:from-red-500 [&>div]:to-rose-500"
               />
-              <p className="text-xs text-gray-400 mt-2 text-center">Disabling 2FA...</p>
+              <p className="text-sm text-slate-300 mt-2 text-center font-medium">Disabling 2FA...</p>
             </div>
           )}
           <form onSubmit={handleDisable2FA}>
-            <div className="py-4 space-y-2">
-              <Label htmlFor="disableCode" className="text-gray-300 font-medium">Verification Code</Label>
+            <div className="py-4 space-y-3">
+              <Label htmlFor="disableCode" className="text-sm font-semibold text-slate-300">Verification Code</Label>
               <Input
                 id="disableCode"
                 type="text"
@@ -643,26 +645,26 @@ export default function Profile2FA() {
                 placeholder="Enter code from authenticator or backup code"
                 required
                 disabled={isDisabling}
-                className="bg-slate-700/50 border-slate-600/50 text-white placeholder:text-gray-500 focus:border-red-500/50 focus:ring-red-500/20 transition-all"
+                className="h-11 bg-slate-800/60 border-2 border-white/10 text-white placeholder:text-slate-500 focus:border-red-500/50 focus:ring-2 focus:ring-red-500/20 text-base font-medium"
               />
-              <p className="text-xs text-gray-500">You can use either your TOTP code or a backup code</p>
+              <p className="text-sm text-slate-400 font-medium">You can use either your TOTP code or a backup code</p>
             </div>
-            <AlertDialogFooter>
-              <AlertDialogCancel type="button" className="border-slate-600/50 text-gray-300 hover:bg-slate-700/50">Cancel</AlertDialogCancel>
+            <AlertDialogFooter className="gap-2">
+              <AlertDialogCancel type="button" className="h-11 border-2 border-white/20 text-slate-200 hover:bg-slate-800/70 font-semibold">Cancel</AlertDialogCancel>
               <Button 
                 type="submit" 
                 variant="destructive" 
                 disabled={isDisabling}
-                className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 shadow-lg shadow-red-500/30"
+                className="h-11 bg-gradient-to-r from-red-500/30 to-rose-500/30 hover:from-red-500/40 hover:to-rose-500/40 text-white border-2 border-red-500/40 hover:border-red-400/60 font-bold shadow-lg shadow-red-500/20"
               >
                 {isDisabling ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                     Disabling...
                   </>
                 ) : (
                   <>
-                    <AlertCircle className="mr-2 h-4 w-4" />
+                    <AlertCircle className="mr-2 h-5 w-5" />
                     Disable 2FA
                   </>
                 )}
@@ -680,15 +682,15 @@ export default function Profile2FA() {
           setRegenerateProgress(0);
         }
       }}>
-        <AlertDialogContent className="bg-gradient-to-br from-slate-800 via-slate-800/95 to-slate-900 border-slate-700/50">
+        <AlertDialogContent className="bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-white/20 shadow-2xl max-w-2xl">
           <AlertDialogHeader>
             <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-purple-500/20 rounded-lg border border-purple-500/30">
-                <RefreshCw className="w-5 h-5 text-purple-400" />
+              <div className="p-3 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 border-2 border-cyan-400/30 shadow-lg shadow-cyan-500/20">
+                <RefreshCw className="w-6 h-6 text-cyan-300" />
               </div>
-              <AlertDialogTitle className="text-2xl font-bold text-white">Regenerate Backup Codes</AlertDialogTitle>
+              <AlertDialogTitle className="text-xl font-bold text-white">Regenerate Backup Codes</AlertDialogTitle>
             </div>
-            <AlertDialogDescription className="text-gray-400">
+            <AlertDialogDescription className="text-sm text-slate-300 font-medium">
               {newBackupCodes.length === 0 
                 ? 'Enter your current TOTP code to generate new backup codes'
                 : 'Your new backup codes (old codes are now invalid)'}
@@ -698,15 +700,15 @@ export default function Profile2FA() {
             <div className="mb-4">
               <Progress 
                 value={regenerateProgress} 
-                className="h-2 bg-slate-700/50"
+                className="h-1.5 bg-slate-800/50 [&>div]:bg-gradient-to-r [&>div]:from-cyan-500 [&>div]:to-blue-500"
               />
-              <p className="text-xs text-gray-400 mt-2 text-center">Generating new backup codes...</p>
+              <p className="text-sm text-slate-300 mt-2 text-center font-medium">Generating new backup codes...</p>
             </div>
           )}
           {newBackupCodes.length === 0 ? (
             <form onSubmit={handleRegenerateBackupCodes}>
-              <div className="py-4 space-y-2">
-                <Label htmlFor="regenerateCode" className="text-gray-300 font-medium">TOTP Code</Label>
+              <div className="py-4 space-y-3">
+                <Label htmlFor="regenerateCode" className="text-sm font-semibold text-slate-300 text-center block">TOTP Code</Label>
                 <Input
                   id="regenerateCode"
                   type="text"
@@ -716,46 +718,46 @@ export default function Profile2FA() {
                   maxLength={6}
                   required
                   disabled={isRegenerating}
-                  className="text-center text-lg tracking-widest font-mono bg-slate-700/50 border-slate-600/50 text-white placeholder:text-gray-500 focus:border-purple-500/50 focus:ring-purple-500/20 transition-all"
+                  className="h-14 text-center text-2xl tracking-[0.5em] font-mono font-bold bg-slate-800/60 border-2 border-white/20 text-white placeholder:text-slate-600 focus:border-cyan-500/50 focus:ring-2 focus:ring-cyan-500/20"
                 />
-                <p className="text-xs text-gray-500 text-center">Enter the 6-digit code from your authenticator app</p>
+                <p className="text-sm text-slate-400 text-center font-medium">Enter the 6-digit code from your authenticator app</p>
               </div>
-              <AlertDialogFooter>
-                <AlertDialogCancel type="button" className="border-slate-600/50 text-gray-300 hover:bg-slate-700/50">Cancel</AlertDialogCancel>
+              <AlertDialogFooter className="gap-2">
+                <AlertDialogCancel type="button" className="h-11 border-2 border-white/20 text-slate-200 hover:bg-slate-800/70 font-semibold">Cancel</AlertDialogCancel>
                 <Button 
                   type="submit" 
                   disabled={isRegenerating}
-                  className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 shadow-lg shadow-purple-500/30"
+                  className="h-11 bg-gradient-to-r from-cyan-500/30 to-blue-500/30 hover:from-cyan-500/40 hover:to-blue-500/40 text-white border-2 border-cyan-500/40 hover:border-cyan-400/60 font-bold shadow-lg shadow-cyan-500/20"
                 >
                   {isRegenerating ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                       Generating...
                     </>
                   ) : (
                     <>
-                      <RefreshCw className="mr-2 h-4 w-4" />
-                      Generate
+                      <RefreshCw className="mr-2 h-5 w-5" />
+                      Generate Codes
                     </>
                   )}
                 </Button>
               </AlertDialogFooter>
             </form>
           ) : (
-            <div className="space-y-4">
-              <div className="bg-gradient-to-br from-yellow-900/40 to-amber-900/30 p-5 rounded-xl border border-yellow-700/50 shadow-lg shadow-yellow-500/10">
-                <div className="flex items-center gap-2 mb-3">
-                  <AlertCircle className="w-5 h-5 text-yellow-400" />
-                  <p className="font-bold text-yellow-300 text-sm">New Backup Codes Generated</p>
+            <div className="space-y-5 py-4">
+              <div className="bg-gradient-to-br from-emerald-500/10 to-green-500/10 p-5 rounded-xl border-2 border-emerald-500/30">
+                <div className="flex items-center gap-2 mb-4">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                  <p className="font-bold text-white text-base">New Backup Codes Generated</p>
                 </div>
-                <div className="grid grid-cols-2 gap-2 bg-slate-800/50 p-3 rounded-lg border border-slate-700/50">
+                <div className="grid grid-cols-2 gap-3 bg-slate-800/50 p-4 rounded-lg border-2 border-white/10">
                   {newBackupCodes.map((code, index) => (
-                    <div key={index} className="text-gray-300 font-mono text-xs p-2 bg-slate-900/50 rounded text-center">{code}</div>
+                    <div key={index} className="text-white font-mono text-sm font-bold p-3 bg-slate-900/70 rounded-lg text-center border border-white/10">{code}</div>
                   ))}
                 </div>
-                <div className="mt-4 p-3 bg-red-900/30 rounded-lg border border-red-700/50">
-                  <p className="text-xs text-red-400 font-medium flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4" />
+                <div className="mt-4 p-4 bg-gradient-to-br from-red-500/15 to-rose-500/10 rounded-lg border-2 border-red-500/40">
+                  <p className="text-sm text-red-200 font-bold flex items-center gap-2">
+                    <AlertCircle className="w-5 h-5" />
                     Old codes are now invalid. Save these new codes in a safe place.
                   </p>
                 </div>
@@ -767,9 +769,9 @@ export default function Profile2FA() {
                     setNewBackupCodes([]);
                     setRegenerateProgress(0);
                   }}
-                  className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 shadow-lg shadow-purple-500/30"
+                  className="h-11 bg-gradient-to-r from-emerald-500/30 to-green-500/30 hover:from-emerald-500/40 hover:to-green-500/40 text-white border-2 border-emerald-500/40 hover:border-emerald-400/60 font-bold shadow-lg shadow-emerald-500/20"
                 >
-                  <CheckCircle2 className="mr-2 h-4 w-4" />
+                  <CheckCircle2 className="mr-2 h-5 w-5" />
                   Done
                 </AlertDialogAction>
               </AlertDialogFooter>

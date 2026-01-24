@@ -134,20 +134,6 @@ const adminSlice = createSlice({
       state.error = action.payload;
     },
 
-    // Docker Compose
-    getDockerComposeStart(state) {
-      state.loading = true;
-      state.error = null;
-    },
-    getDockerComposeSuccess(state, action: PayloadAction<string>) {
-      state.dockerCompose = action.payload;
-      state.loading = false;
-      state.error = null;
-    },
-    getDockerComposeFailure(state, action: PayloadAction<string>) {
-      state.loading = false;
-      state.error = action.payload;
-    },
 
     // Reset state
     resetAdminState(state) {
@@ -186,9 +172,6 @@ export const {
   getLicenseStart,
   getLicenseSuccess,
   getLicenseFailure,
-  getDockerComposeStart,
-  getDockerComposeSuccess,
-  getDockerComposeFailure,
   resetAdminState,
 } = adminSlice.actions;
 

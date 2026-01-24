@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { API_BASE_URL } from '@/redux/services/ApiPath';
 import { AUTH_API_PATH } from '../../services/AuthApi';
+import apiClient from '../../services/apiClient';
 import {
   LoginPayload,
   RegisterPayload,
@@ -46,10 +47,14 @@ export default class AuthAction {
 
   /**
    * Login with email and password (+ optional 2FA code)
+   * Note: Login doesn't use apiClient as it doesn't require authentication
+   * withCredentials: true is needed to receive httpOnly refresh token cookie
    */
   public async login(loginData: LoginPayload) {
     try {
-      const response = await axios.post(`${API_BASE_URL}${this.loginApiUri}`, loginData);
+      const response = await axios.post(`${API_BASE_URL}${this.loginApiUri}`, loginData, {
+        withCredentials: true, // Required to receive httpOnly refresh token cookie
+      });
       return response;
     } catch (error) {
       const err = error as Error;
@@ -62,16 +67,7 @@ export default class AuthAction {
    */
   public async logout() {
     try {
-      const token = localStorage.getItem('rtf_token');
-      const response = await axios.post(
-        `${API_BASE_URL}${this.logoutApiUri}`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await apiClient.post(this.logoutApiUri, {});
       return response;
     } catch (error) {
       const err = error as Error;
@@ -82,18 +78,10 @@ export default class AuthAction {
   /**
    * Register new user
    */
-  public async register(registerData: RegisterPayload, accessToken?: string) {
+  public async register(registerData: RegisterPayload) {
     try {
-      const token = accessToken || localStorage.getItem('rtf_token');
-      const headers: Record<string, string> = {};
-      
-      if (token) {
-        headers.Authorization = `Bearer ${token}`;
-      }
-      
-      const response = await axios.post(`${API_BASE_URL}${this.registerApiUri}`, registerData, {
-        headers,
-      });
+      // Use apiClient which automatically handles token refresh
+      const response = await apiClient.post(this.registerApiUri, registerData);
       return response;
     } catch (error) {
       const err = error as Error;
@@ -103,6 +91,7 @@ export default class AuthAction {
 
   /**
    * Request password reset email
+   * Note: Doesn't require authentication, so using axios directly
    */
   public async forgotPassword(forgotPasswordData: ForgotPasswordPayload) {
     try {
@@ -119,6 +108,7 @@ export default class AuthAction {
 
   /**
    * Reset password with token
+   * Note: Doesn't require authentication, so using axios directly
    */
   public async resetPassword(resetPasswordData: ResetPasswordPayload) {
     try {
@@ -138,16 +128,7 @@ export default class AuthAction {
    */
   public async changePassword(changePasswordData: ChangePasswordPayload) {
     try {
-      const token = localStorage.getItem('rtf_token');
-      const response = await axios.post(
-        `${API_BASE_URL}${this.changePasswordApiUri}`,
-        changePasswordData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await apiClient.post(this.changePasswordApiUri, changePasswordData);
       return response;
     } catch (error) {
       const err = error as Error;
@@ -160,12 +141,7 @@ export default class AuthAction {
    */
   public async getUserProfile() {
     try {
-      const token = localStorage.getItem('rtf_token');
-      const response = await axios.get(`${API_BASE_URL}${this.getUserProfileApiUri}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await apiClient.get(this.getUserProfileApiUri);
       return response;
     } catch (error) {
       const err = error as Error;
@@ -178,16 +154,7 @@ export default class AuthAction {
    */
   public async updateUserProfile(updateData: { firstName?: string; lastName?: string }) {
     try {
-      const token = localStorage.getItem('rtf_token');
-      const response = await axios.patch(
-        `${API_BASE_URL}${this.updateUserProfileApiUri}`,
-        updateData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await apiClient.patch(this.updateUserProfileApiUri, updateData);
       return response;
     } catch (error) {
       const err = error as Error;
@@ -200,16 +167,7 @@ export default class AuthAction {
    */
   public async setup2FA() {
     try {
-      const token = localStorage.getItem('rtf_token');
-      const response = await axios.post(
-        `${API_BASE_URL}${this.twoFactorSetupApiUri}`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await apiClient.post(this.twoFactorSetupApiUri, {});
       return response;
     } catch (error) {
       const err = error as Error;
@@ -222,16 +180,7 @@ export default class AuthAction {
    */
   public async verify2FA(totpCode: string) {
     try {
-      const token = localStorage.getItem('rtf_token');
-      const response = await axios.post(
-        `${API_BASE_URL}${this.twoFactorVerifyApiUri}`,
-        { totpCode },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await apiClient.post(this.twoFactorVerifyApiUri, { totpCode });
       return response;
     } catch (error) {
       const err = error as Error;
@@ -244,16 +193,7 @@ export default class AuthAction {
    */
   public async disable2FA(code: string) {
     try {
-      const token = localStorage.getItem('rtf_token');
-      const response = await axios.post(
-        `${API_BASE_URL}${this.twoFactorDisableApiUri}`,
-        { code },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await apiClient.post(this.twoFactorDisableApiUri, { code });
       return response;
     } catch (error) {
       const err = error as Error;
@@ -266,16 +206,7 @@ export default class AuthAction {
    */
   public async regenerateBackupCodes(totpCode: string) {
     try {
-      const token = localStorage.getItem('rtf_token');
-      const response = await axios.post(
-        `${API_BASE_URL}${this.twoFactorRegenerateBackupApiUri}`,
-        { totpCode },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await apiClient.post(this.twoFactorRegenerateBackupApiUri, { totpCode });
       return response;
     } catch (error) {
       const err = error as Error;

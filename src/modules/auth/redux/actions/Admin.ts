@@ -1,6 +1,5 @@
-import axios from 'axios';
-import { API_BASE_URL } from '@/redux/services/ApiPath';
 import { AUTH_API_PATH } from '../../services/AuthApi';
+import apiClient from '../../services/apiClient';
 import type { UpdateUserPayload } from '../types/Admin';
 
 /**
@@ -17,7 +16,6 @@ export default class AdminAction {
   private deleteUserApiUri: string;
   private getOrganizationApiUri: string;
   private getLicenseApiUri: string;
-  private getDockerComposeApiUri: string;
 
   constructor() {
     // Initialize API URIs from constants
@@ -29,7 +27,6 @@ export default class AdminAction {
     this.deleteUserApiUri = AUTH_API_PATH.USER.DELETE_USER;
     this.getOrganizationApiUri = AUTH_API_PATH.ORGANIZATION.GET_MY_ORG;
     this.getLicenseApiUri = AUTH_API_PATH.LICENSE.GET_MY_LICENSE;
-    this.getDockerComposeApiUri = AUTH_API_PATH.LICENSE.GET_DOCKER_COMPOSE;
   }
 
   /**
@@ -37,12 +34,7 @@ export default class AdminAction {
    */
   public async getAdminStats() {
     try {
-      const token = localStorage.getItem('rtf_token');
-      const response = await axios.get(`${API_BASE_URL}${this.getAdminStatsApiUri}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await apiClient.get(this.getAdminStatsApiUri);
       return response;
     } catch (error) {
       const err = error as Error;
@@ -55,14 +47,8 @@ export default class AdminAction {
    */
   public async getAuditLogs(page: number = 1, limit: number = 10) {
     try {
-      const token = localStorage.getItem('rtf_token');
-      const response = await axios.get(
-        `${API_BASE_URL}${this.getAuditLogsApiUri}?page=${page}&limit=${limit}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+      const response = await apiClient.get(
+        `${this.getAuditLogsApiUri}?page=${page}&limit=${limit}`
       );
       return response;
     } catch (error) {
@@ -76,15 +62,7 @@ export default class AdminAction {
    */
   public async getUsers(limit: number = 100) {
     try {
-      const token = localStorage.getItem('rtf_token');
-      const response = await axios.get(
-        `${API_BASE_URL}${this.getUsersApiUri}?limit=${limit}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await apiClient.get(`${this.getUsersApiUri}?limit=${limit}`);
       return response;
     } catch (error) {
       const err = error as Error;
@@ -97,13 +75,8 @@ export default class AdminAction {
    */
   public async getUserById(userId: string) {
     try {
-      const token = localStorage.getItem('rtf_token');
       const url = this.getUserByIdApiUri.replace('{id}', userId);
-      const response = await axios.get(`${API_BASE_URL}${url}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await apiClient.get(url);
       return response;
     } catch (error) {
       const err = error as Error;
@@ -116,17 +89,8 @@ export default class AdminAction {
    */
   public async updateUser(userId: string, updateData: UpdateUserPayload) {
     try {
-      const token = localStorage.getItem('rtf_token');
       const url = this.updateUserApiUri.replace('{id}', userId);
-      const response = await axios.patch(
-        `${API_BASE_URL}${url}`,
-        updateData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const response = await apiClient.patch(url, updateData);
       return response;
     } catch (error) {
       const err = error as Error;
@@ -139,13 +103,8 @@ export default class AdminAction {
    */
   public async deleteUser(userId: string) {
     try {
-      const token = localStorage.getItem('rtf_token');
       const url = this.deleteUserApiUri.replace('{id}', userId);
-      const response = await axios.delete(`${API_BASE_URL}${url}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await apiClient.delete(url);
       return response;
     } catch (error) {
       const err = error as Error;
@@ -158,12 +117,7 @@ export default class AdminAction {
    */
   public async getOrganization() {
     try {
-      const token = localStorage.getItem('rtf_token');
-      const response = await axios.get(`${API_BASE_URL}${this.getOrganizationApiUri}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await apiClient.get(this.getOrganizationApiUri);
       return response;
     } catch (error) {
       const err = error as Error;
@@ -176,12 +130,7 @@ export default class AdminAction {
    */
   public async getLicense() {
     try {
-      const token = localStorage.getItem('rtf_token');
-      const response = await axios.get(`${API_BASE_URL}${this.getLicenseApiUri}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await apiClient.get(this.getLicenseApiUri);
       return response;
     } catch (error) {
       const err = error as Error;
@@ -189,22 +138,5 @@ export default class AdminAction {
     }
   }
 
-  /**
-   * Get Docker Compose configuration
-   */
-  public async getDockerCompose() {
-    try {
-      const token = localStorage.getItem('rtf_token');
-      const response = await axios.get(`${API_BASE_URL}${this.getDockerComposeApiUri}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      return response;
-    } catch (error) {
-      const err = error as Error;
-      throw err;
-    }
-  }
 }
 

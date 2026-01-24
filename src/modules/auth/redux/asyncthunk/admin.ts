@@ -23,10 +23,7 @@ import {
   getOrganizationFailure,
   getLicenseStart,
   getLicenseSuccess,
-  getLicenseFailure,
-  getDockerComposeStart,
-  getDockerComposeSuccess,
-  getDockerComposeFailure,
+  getLicenseFailure
 } from '../adminSlice';
 
 const adminAction = new AdminAction();
@@ -251,26 +248,4 @@ export const fetchLicense = createAsyncThunk(
   }
 );
 
-// Fetch docker compose
-export const fetchDockerCompose = createAsyncThunk(
-  'admin/getDockerCompose',
-  async (_, { rejectWithValue, fulfillWithValue, dispatch }) => {
-    try {
-      dispatch(getDockerComposeStart());
-      const response = await adminAction.getDockerCompose();
-      const dockerCompose = response.data?.data?.dockerCompose || '';
-
-      dispatch(getDockerComposeSuccess(dockerCompose));
-      return fulfillWithValue(dockerCompose);
-    } catch (error: any) {
-      const errorMessage =
-        error?.response?.data?.error?.message ||
-        error?.message ||
-        'Failed to fetch docker compose';
-
-      dispatch(getDockerComposeFailure(errorMessage));
-      return rejectWithValue(errorMessage);
-    }
-  }
-);
 
