@@ -10,10 +10,11 @@ import {
   faEye, faTools, faShieldVirus, faLock, faLockOpen, faSatelliteDish,
   faNetworkWired, faDatabase, faSitemap, faUserSecret, faExchangeAlt,
   faCloudDownloadAlt, faArrowsAltH, faWrench, faRunning, faChevronRight,
-  faChevronLeft, faBars, faSignOutAlt, faCog, faHome
+  faChevronLeft, faBars, faSignOutAlt, faUser, faHome
 } from '@fortawesome/free-solid-svg-icons';
 import { frameworkData } from '../layout/Routes';
 import logo from '../../assets/Sandbox-logo-2.png';
+import Swal from 'sweetalert2';
 
 // Initialize FontAwesome library
 library.add(
@@ -22,7 +23,7 @@ library.add(
   faServer, faFileExport, faSearch, faUserNinja, faChevronDown, faChevronRight, faChevronLeft,
   faEye, faTools, faShieldVirus, faLock, faLockOpen, faSatelliteDish,
   faNetworkWired, faDatabase, faSitemap, faUserSecret, faExchangeAlt,
-  faCloudDownloadAlt, faArrowsAltH, faWrench, faRunning, faBars, faSignOutAlt, faCog, faHome
+  faCloudDownloadAlt, faArrowsAltH, faWrench, faRunning, faBars, faSignOutAlt, faUser, faHome
 );
 
 interface ExpandedStates {
@@ -32,9 +33,10 @@ interface ExpandedStates {
 // Props interface
 interface SidebarProps {
   isPinned: boolean;
+  onLogout: () => void;
 }
 
-const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
+const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogout }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -175,6 +177,21 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
     }));
   };
 
+  const handleLogoutClick = async () => {
+    const result = await Swal.fire({
+      title: 'Are you sure?',
+      text: 'Are you sure you want to logout?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, logout!'
+    });
+    if (result.isConfirmed) {
+      onLogout();
+    }
+  };
+
   const isPanelVisible = isPinned || isPanelHovered;
 
   // Helper to get active category data
@@ -241,10 +258,11 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
             }`}
             title="Profile"
           >
-            <FontAwesomeIcon icon={faCog} />
+            <FontAwesomeIcon icon={faUser} />
           </button>
           <button
-            className="w-10 h-10 rounded-lg text-slate-500 hover:text-white hover:bg-slate-800 flex items-center justify-center transition-colors"
+            onClick={handleLogoutClick}
+            className="w-10 h-10 rounded-lg text-slate-500 hover:text-red-400 hover:bg-slate-800 flex items-center justify-center transition-colors"
             title="Logout"
           >
             <FontAwesomeIcon icon={faSignOutAlt} />

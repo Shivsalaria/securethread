@@ -15,8 +15,9 @@ import { faChartLine, faAnglesLeft, faAnglesRight } from '@fortawesome/free-soli
 import { frameworkData } from './Routes';
 import Swal from 'sweetalert2';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
-import { faHome, faGear, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
+import { faHome, faUser, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import AttackPlanDrawer from './AttackPlanDrawer';
+import { useNavigate } from 'react-router-dom';
 
 interface TopbarProps {
   getLastPathSegment: (path: string) => string;
@@ -63,10 +64,14 @@ const getIconForPath = (path: string) => {
 };
 
 const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout, isSidebarPinned, setIsSidebarPinned }) => {
+  const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const activeProfile = useSelector((state: RootState) => state.profile.activeProfile);
   const profiles = useSelector((state: RootState) => state.profile.profiles);
   const subProfiles = useSelector((state: RootState) => state.subprofile.subProfiles);
+  const { user } = useSelector((state: RootState) => state.auth);
+  const userName = user?.firstName + ' ' + user?.lastName;
+  const userEmail = user?.email;
   const location = useLocation();
   const [showProfileDialog, setShowProfileDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
@@ -295,7 +300,7 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout, isSidebar
               className="h-9 w-9 rounded-full border border-white/10 bg-[#1e293b] p-0 text-slate-100 hover:bg-[#1e293b]/70"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1e293b]/70 text-sm font-medium text-white">
-                {activeProfile ? activeProfile[0]?.toUpperCase() : 'U'}
+                {userName ? userName.trim()[0]?.toUpperCase() : 'U'}
               </div>
             </Button>
           </PopoverTrigger>
@@ -303,11 +308,11 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout, isSidebar
             <div className="border-b border-white/5 px-4 py-3">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1e293b] font-semibold text-white">
-                  {activeProfile ? activeProfile[0]?.toUpperCase() : 'U'}
+                  {userName ? userName[0]?.toUpperCase() : 'U'}
                 </div>
                 <div className="min-w-0">
-                  <div className="truncate text-sm font-medium">{activeProfile || 'User'}</div>
-                  <div className="truncate text-xs text-slate-400">Profile</div>
+                  <div className="truncate text-sm font-medium">{userName || 'User'}</div>
+                  <div className="truncate text-xs text-slate-400">{userEmail}</div>
                 </div>
               </div>
             </div>
@@ -323,10 +328,10 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout, isSidebar
             <div className="border-t border-white/5 py-1">
               <button
                 className="flex w-full items-center gap-3 px-4 py-2 text-left text-sm text-slate-200 transition hover:bg-white/5"
-                onClick={() => { }}
+                onClick={() => navigate('/profile')}
               >
-                <FontAwesomeIcon icon={faGear} className="text-slate-300" />
-                <span>Settings</span>
+                <FontAwesomeIcon icon={faUser} className="text-slate-300" />
+                <span>Profile</span>
               </button>
             </div>
             <div className="border-t border-white/5 p-3">

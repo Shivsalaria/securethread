@@ -81,7 +81,7 @@ const Layout: React.FC<LayoutProps> = ({
 
   return (
     <div className="flex h-screen bg-[#282828] text-slate-100 overflow-hidden">
-      <Sidebar isPinned={isSidebarPinned} />
+      <Sidebar isPinned={isSidebarPinned} onLogout={onLogout} />
 
       <div className={`flex-1 flex flex-col overflow-hidden min-h-0 bg-[#282828] relative`}>
         {/* Left border accent for MITRE routes */}

@@ -1,5 +1,5 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
-import { API_BASE_URL } from '@/redux/services/ApiPath';
+import { API_BASE_URL_AUTH } from '@/redux/services/ApiPath';
 import { toast } from '@/components/ui/use-toast';
 
 /**
@@ -47,7 +47,7 @@ const callLogoutAPI = async (): Promise<void> => {
     // Call logout endpoint to invalidate refresh token on server
     // Use axios directly (not apiClient) to avoid interceptor
     await axios.post(
-      `${API_BASE_URL}/auth/logout`,
+      `${API_BASE_URL_AUTH}/auth/logout`,
       Object.keys(requestBody).length > 0 ? requestBody : {},
       {
         headers: {
@@ -86,7 +86,7 @@ const refreshAccessToken = async (): Promise<string> => {
     // Call refresh endpoint
     // withCredentials: true ensures httpOnly cookies (rtf_refresh_token) are sent automatically
     const response = await axios.post(
-      `${API_BASE_URL}/auth/refresh`,
+      `${API_BASE_URL_AUTH}/auth/refresh`,
       Object.keys(requestBody).length > 0 ? requestBody : {}, // Send empty object if no refreshToken in localStorage
       {
         // Don't use the interceptor for refresh call to avoid infinite loop
@@ -127,7 +127,7 @@ const refreshAccessToken = async (): Promise<string> => {
  * Create axios instance with interceptors
  */
 const apiClient = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: API_BASE_URL_AUTH,
   headers: {
     'Content-Type': 'application/json',
   },
