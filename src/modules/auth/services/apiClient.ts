@@ -58,7 +58,7 @@ const callLogoutAPI = async (): Promise<void> => {
     );
   } catch (error) {
     // Ignore logout API errors - we'll still clear localStorage
-    console.warn('Logout API call failed:', error);
+    // console.warn('Logout API call failed:', error);
     throw error; // Re-throw so caller knows it failed
   }
 };

@@ -55,7 +55,7 @@ const WebTerminal: React.FC = () => {
 
     // Listen for created terminal events
     const handleTerminalCreated = ({ sessionId, name }: TerminalCreatedEvent) => {
-      console.log(`Terminal created: ${sessionId} (${name})`);
+      // console.log(`Terminal created: ${sessionId} (${name})`);
 
       // Add a new session tab immediately in "connecting" state
       setSessions((prev) => {
@@ -76,7 +76,7 @@ const WebTerminal: React.FC = () => {
 
     // Listen for session deleted events
     const handleSessionDeleted = ({ sessionId }: SessionDeletedEvent) => {
-      console.log(`Session deleted: ${sessionId}`);
+      // console.log(`Session deleted: ${sessionId}`);
 
       // Remove from tabs and update active session if needed
       setSessions((prev) => {
@@ -100,7 +100,7 @@ const WebTerminal: React.FC = () => {
 
     // Listen for session connection events
     const handleSessionConnected = ({ sessionId, name, lastCommand, lastOutput }: SessionConnectedEvent) => {
-      console.log(`Connected to session: ${sessionId} (${name})`);
+      // console.log(`Connected to session: ${sessionId} (${name})`);
 
       // Mark session as connected and update its meta/output
       setConnectedSessionIds((prev) => new Set(prev).add(sessionId));
@@ -123,7 +123,7 @@ const WebTerminal: React.FC = () => {
 
     // Error handling
     const handleError = ({ message }: SocketErrorEvent) => {
-      console.error('Socket error:', message);
+      // console.error('Socket error:', message);
       alert(`Error: ${message}`);
     };
 

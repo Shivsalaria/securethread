@@ -1,7 +1,6 @@
 import React, { useMemo, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Download, ArrowRight } from 'lucide-react';
+import { MoreHorizontal, ArrowRight } from 'lucide-react';
 import * as echarts from 'echarts';
 import windGif from '@/assets/wind.gif';
 import type { MitreDataset } from '@/redux/types/Mitre';
@@ -105,6 +104,7 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
   dataset,
 }) => {
   // Safely log top time coverage structure (if available) for debugging
+  console.log('dataset in AtlasCharts',dataset);
   const previousTotal = Math.max(Math.round(stats.totalTechniques * 0.83), 0);
   const previousCompleted = Math.max(Math.round(stats.completedTechniques * 0.85), 0);
   const trendPercent = stats.totalTechniques > 0
@@ -124,7 +124,7 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
     : 0;
 
   const topTactics = (dataset as any)?.topTimeCoverage?.data?.topTactics;
-  console.log('MitreCharts topTactics', topTactics);
+  // console.log('MitreCharts topTactics', topTactics);
   
   // Extract unique tactic names from topTactics
   const tacticNames = useMemo(() => {
@@ -346,13 +346,6 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
                 </div>
                 <span className="font-semibold text-gray-300">3.20%</span>
               </div>
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-gray-800 flex justify-between items-center">
-              <span className="text-xs text-gray-400">Annual report</span>
-              <Button variant="outline" size="sm" className="h-8 bg-[#2d2d39] border-0 hover:bg-[#363642] text-xs text-blue-400">
-                <Download className="h-3 w-3 mr-2" /> Download
-              </Button>
             </div>
           </CardContent>
         </Card>

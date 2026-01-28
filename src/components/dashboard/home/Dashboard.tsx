@@ -31,7 +31,6 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-[#0f172a] text-slate-100">
-
     <Home />
     </div>
   );

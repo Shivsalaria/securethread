@@ -22,18 +22,18 @@ class SocketService {
     if (this.socket) {
       return this.socket;
     }
-    const serverUrl = 'http://localhost:3000';
+    const serverUrl = 'https://localhost:4000';
     // const serverUrl = 'http://192.168.23.167:3000';
 
     this.socket = io(serverUrl) as unknown as any;
 
     this.socket.on('connect', () => {
-      console.log('Connected to server');
+      // console.log('Connected to server');
       this.connected = true;
     });
 
     this.socket.on('disconnect', () => {
-      console.log('Disconnected from server');
+      // console.log('Disconnected from server');
       this.connected = false;
       this.lastConnectSessionId = null;
       this.lastConnectAt = 0;

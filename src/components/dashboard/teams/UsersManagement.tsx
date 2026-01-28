@@ -84,11 +84,11 @@ export const UsersManagement: React.FC<UsersManagementProps> = () => {
       return;
     }
 
-    console.log('🔌 Connecting to auth socket for user presence...');
+    // console.log('🔌 Connecting to auth socket for user presence...');
     const socket = authSocketService.connect(token);
 
     if (!socket) {
-      console.error('❌ Failed to connect auth socket');
+      // console.error('❌ Failed to connect auth socket');
       return;
     }
 
@@ -110,7 +110,7 @@ export const UsersManagement: React.FC<UsersManagementProps> = () => {
 
     // Listen to user offline event
     const handleUserOffline = (data: { userId: string }) => {
-      console.log('🔴 User went offline:', data);
+      // console.log('🔴 User went offline:', data);
       setOnlineUsers(prev => {
         const newSet = new Set(prev);
         newSet.delete(data.userId);
@@ -125,7 +125,7 @@ export const UsersManagement: React.FC<UsersManagementProps> = () => {
 
     // Cleanup on unmount
     return () => {
-      console.log('🧹 Cleaning up auth socket listeners...');
+      // console.log('🧹 Cleaning up auth socket listeners...');
       authSocketService.off('online-users-list', handleOnlineUsersList);
       authSocketService.off('user-online', handleUserOnline);
       authSocketService.off('user-offline', handleUserOffline);

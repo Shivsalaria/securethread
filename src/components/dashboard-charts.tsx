@@ -191,75 +191,293 @@ export const TasksDonutChart = () => {
     return <BaseChart option={option} height={100} />;
 }
 
-export const RevenueChart = () => {
+interface RevenueChartProps {
+    data?: Array<{ date: string; completed: number; inProgress: number }>;
+    labels?: string[];
+}
+
+export const RevenueChart = ({ data = [], labels = [] }: RevenueChartProps) => {
+    // Extract completed and inProgress values from data
+    const completedData = data.map(item => item?.completed || 0);
+    const inProgressData = data.map(item => item?.inProgress || 0);
+    
+    // Use provided labels or extract from data
+    const xAxisLabels = labels.length > 0 
+        ? labels 
+        : data.map(item => {
+            if (item?.date) {
+                // Format date nicely
+                const date = new Date(item.date);
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            }
+            return '';
+        });
+
     const option: echarts.EChartsOption = {
-        grid: { top: 10, bottom: 20, left: 40, right: 10 },
+        grid: { top: 20, bottom: 50, left: 50, right: 20 },
         xAxis: {
             type: 'category',
-            data: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            data: xAxisLabels.length > 0 ? xAxisLabels : ['No Data'],
             axisLine: { show: false },
             axisTick: { show: false },
-            axisLabel: { color: '#64748b' }
+            axisLabel: { 
+                color: '#64748b', 
+                fontSize: 11,
+                fontFamily: 'Inter, sans-serif'
+            }
         },
         yAxis: {
             type: 'value',
-            splitLine: { lineStyle: { color: '#1e293b' } },
-            axisLabel: { color: '#64748b' }
-        },
-        series: [{
-            data: [120, 350, 450, 120, 200, 180, 300, 120, 250, 350, 250, 180],
-            type: 'bar',
-            barWidth: '60%',
-            itemStyle: {
-                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                    { offset: 0, color: '#6366f1' },
-                    { offset: 1, color: '#818cf8' },
-                ]),
-                borderRadius: [4, 4, 0, 0]
+            splitLine: { 
+                show: true,
+                lineStyle: { 
+                    color: '#1e293b',
+                    type: 'solid'
+                } 
+            },
+            axisLine: { show: false },
+            axisTick: { show: false },
+            axisLabel: { 
+                color: '#64748b',
+                fontSize: 11,
+                fontFamily: 'Inter, sans-serif'
             }
-        }],
-        tooltip: { trigger: 'axis', backgroundColor: '#1e293b', borderColor: '#334155', textStyle: { color: '#f1f5f9' } }
+        },
+        series: [
+            {
+                name: 'Completed',
+                data: completedData.length > 0 ? completedData : [0],
+                type: 'bar',
+                stack: 'total',
+                barWidth: '45%',
+                itemStyle: {
+                    color: new echarts.graphic.LinearGradient(0, 1, 0, 0, [
+                        { offset: 0, color: '#4338ca' },
+                        { offset: 0.5, color: '#6366f1' },
+                        { offset: 1, color: '#818cf8' },
+                    ]),
+                    borderRadius: [0, 0, 0, 0]
+                },
+                emphasis: {
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 1, 0, 0, [
+                            { offset: 0, color: '#3730a3' },
+                            { offset: 0.5, color: '#4f46e5' },
+                            { offset: 1, color: '#6366f1' },
+                        ])
+                    }
+                }
+            },
+            {
+                name: 'In Progress',
+                data: inProgressData.length > 0 ? inProgressData : [0],
+                type: 'bar',
+                stack: 'total',
+                barWidth: '45%',
+                itemStyle: {
+                    color: new echarts.graphic.LinearGradient(0, 1, 0, 0, [
+                        { offset: 0, color: '#818cf8' },
+                        { offset: 0.5, color: '#a5b4fc' },
+                        { offset: 1, color: '#c7d2fe' },
+                    ]),
+                    borderRadius: [8, 8, 0, 0]
+                },
+                emphasis: {
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 1, 0, 0, [
+                            { offset: 0, color: '#6366f1' },
+                            { offset: 0.5, color: '#818cf8' },
+                            { offset: 1, color: '#a5b4fc' },
+                        ]),
+                        borderRadius: [8, 8, 0, 0]
+                    }
+                }
+            }
+        ],
+        tooltip: { 
+            trigger: 'axis',
+            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+            borderColor: '#334155',
+            borderWidth: 1,
+            textStyle: { 
+                color: '#f1f5f9',
+                fontSize: 12,
+                fontFamily: 'Inter, sans-serif'
+            },
+            axisPointer: {
+                type: 'shadow',
+                shadowStyle: {
+                    color: 'rgba(99, 102, 241, 0.1)'
+                }
+            },
+            padding: [10, 15],
+            formatter: function(params: any) {
+                let tooltip = `<div style="font-weight: 600; margin-bottom: 8px; color: #f1f5f9;">${params[0].axisValue}</div>`;
+                params.forEach((item: any) => {
+                    const dot = `<span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: ${item.color}; margin-right: 8px;"></span>`;
+                    tooltip += `<div style="margin: 4px 0; display: flex; justify-content: space-between; align-items: center;">
+                        <span style="color: #cbd5e1;">${dot}${item.seriesName}</span>
+                        <span style="font-weight: 600; margin-left: 20px; color: #f1f5f9;">${item.value}</span>
+                    </div>`;
+                });
+                return tooltip;
+            }
+        },
+        legend: {
+            data: ['Completed', 'In Progress'],
+            textStyle: { 
+                color: '#94a3b8',
+                fontSize: 11,
+                fontFamily: 'Inter, sans-serif'
+            },
+            bottom: 10,
+            itemWidth: 10,
+            itemHeight: 10,
+            itemGap: 20,
+            icon: 'circle'
+        }
     };
     return <BaseChart option={option} height={300} />;
 }
 
-export const RetentionRateChart = () => {
-    // Stacked bar chart like the image
+interface RetentionRateChartProps {
+    data?: Array<{ 
+        tacticName: string; 
+        completionCount: number; 
+        inProgressCount: number;
+        totalFindings: number;
+        completionRate: number;
+    }>;
+}
+
+export const RetentionRateChart = ({ data = [] }: RetentionRateChartProps) => {
+    // Extract data
+    const tacticNames = data.map(item => {
+        // Format tacticName: "reconnaissance" -> "Reconnaissance"
+        const name = item?.tacticName || '';
+        return name.charAt(0).toUpperCase() + name.slice(1).replace(/([A-Z])/g, ' $1').trim();
+    });
+    const completedData = data.map(item => item?.completionCount || 0);
+    const inProgressData = data.map(item => item?.inProgressCount || 0);
+
     const option: echarts.EChartsOption = {
         grid: { top: 10, bottom: 20, left: 10, right: 10, containLabel: false },
         xAxis: {
             type: 'category',
-            data: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            data: tacticNames.length > 0 ? tacticNames : ['No Data'],
             axisLine: { show: false },
             axisTick: { show: false },
-            axisLabel: { color: '#64748b' }
+            axisLabel: { 
+                color: '#64748b',
+                fontSize: 10,
+                fontFamily: 'Inter, sans-serif',
+                interval: 0,
+                rotate: tacticNames.length > 6 ? 15 : 0
+            }
         },
         yAxis: { show: false, type: 'value' },
         series: [
             {
-                name: 'SMEs',
+                name: 'Completed',
                 type: 'bar',
                 stack: 'total',
                 barWidth: '60%',
-                data: [30, 45, 40, 30, 35, 30],
-                itemStyle: { color: '#6366f1' }
+                data: completedData.length > 0 ? completedData : [0],
+                itemStyle: { 
+                    color: '#6366f1',
+                    borderRadius: [0, 0, 0, 0]
+                },
+                emphasis: {
+                    itemStyle: {
+                        color: '#4f46e5'
+                    }
+                }
             },
             {
-                name: 'Startups',
+                name: 'In Progress',
                 type: 'bar',
                 stack: 'total',
-                data: [10, 15, 10, 20, 10, 10],
-                itemStyle: { color: '#4338ca' }
+                data: inProgressData.length > 0 ? inProgressData : [0],
+                itemStyle: { 
+                    color: '#4338ca',
+                    borderRadius: [0, 0, 0, 0]
+                },
+                emphasis: {
+                    itemStyle: {
+                        color: '#3730a3'
+                    }
+                }
             },
             {
-                name: 'Enterprises',
+                name: 'Total',
                 type: 'bar',
                 stack: 'total',
-                data: [5, 10, 5, 5, 5, 5],
-                itemStyle: { color: '#312e81', borderRadius: [4, 4, 0, 0] }
+                data: data.map(item => {
+                    const remaining = (item?.totalFindings || 0) - (item?.completionCount || 0) - (item?.inProgressCount || 0);
+                    return Math.max(0, remaining);
+                }),
+                itemStyle: { 
+                    color: '#312e81', 
+                    borderRadius: [8, 8, 0, 0]
+                },
+                emphasis: {
+                    itemStyle: {
+                        color: '#1e1b4b',
+                        borderRadius: [8, 8, 0, 0]
+                    }
+                }
             }
         ],
-        tooltip: { trigger: 'axis', backgroundColor: '#1e293b', borderColor: '#334155', textStyle: { color: '#f1f5f9' } }
+        tooltip: { 
+            trigger: 'axis',
+            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+            borderColor: '#334155',
+            borderWidth: 1,
+            textStyle: { 
+                color: '#f1f5f9',
+                fontSize: 12,
+                fontFamily: 'Inter, sans-serif'
+            },
+            axisPointer: {
+                type: 'shadow',
+                shadowStyle: {
+                    color: 'rgba(99, 102, 241, 0.1)'
+                }
+            },
+            padding: [10, 15],
+            formatter: function(params: any) {
+                const tacticData = data[params[0].dataIndex];
+                const tacticName = tacticData?.tacticName || params[0].axisValue;
+                
+                let tooltip = `<div style="font-weight: 600; margin-bottom: 8px; color: #f1f5f9;">${tacticName}</div>`;
+                
+                tooltip += `<div style="margin: 4px 0; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: #cbd5e1;">
+                        <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #6366f1; margin-right: 8px;"></span>
+                        Completed
+                    </span>
+                    <span style="font-weight: 600; margin-left: 20px; color: #f1f5f9;">${tacticData?.completionCount || 0}</span>
+                </div>`;
+                
+                tooltip += `<div style="margin: 4px 0; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: #cbd5e1;">
+                        <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4338ca; margin-right: 8px;"></span>
+                        In Progress
+                    </span>
+                    <span style="font-weight: 600; margin-left: 20px; color: #f1f5f9;">${tacticData?.inProgressCount || 0}</span>
+                </div>`;
+                
+                tooltip += `<div style="margin: 4px 0; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="color: #cbd5e1;">
+                        <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #312e81; margin-right: 8px;"></span>
+                        Pending
+                    </span>
+                    <span style="font-weight: 600; margin-left: 20px; color: #f1f5f9;">${Math.max(0, (tacticData?.totalFindings || 0) - (tacticData?.completionCount || 0) - (tacticData?.inProgressCount || 0))}</span>
+                </div>`;
+                
+                return tooltip;
+            }
+        }
     };
     return <BaseChart option={option} height={200} />;
 };

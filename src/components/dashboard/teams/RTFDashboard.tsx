@@ -40,8 +40,8 @@ export const RTFDashboard: React.FC<RTFDashboardProps> = () => {
 
   const [activeQuickAction, setActiveQuickAction] = useState<string>(getDefaultTab());
 
-  console.log(stats, 'ghjkl')
-  console.log(user?.role, 'user role')
+  // console.log(stats, 'ghjkl')
+  // console.log(user?.role, 'user role')
 
   useEffect(() => {
     // Only fetch if data is not already in Redux (caching)

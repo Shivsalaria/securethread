@@ -179,7 +179,7 @@ const ProfileSelector: React.FC<ProfileSelectorProps> = ({ subProfiles: external
                 console.warn('Skipping invalid sub profile entry at index', index, subProfile);
                 return null;
               }
-              console.log('Rendering sub profile option:', subProfile);
+              // console.log('Rendering sub profile option:', subProfile);
               return (
                 <SelectItem
                   key={subProfile._id}

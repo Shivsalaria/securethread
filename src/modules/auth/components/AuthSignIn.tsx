@@ -89,7 +89,7 @@ const AuthSignIn: React.FC<AuthSignInProps> = ({ onSuccess }) => {
       }
       
       // Other errors are already handled by async thunk (shows toast)
-      console.error('Login failed:', error);
+      // console.error('Login failed:', error);
     }
   };
 
