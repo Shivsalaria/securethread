@@ -1,6 +1,7 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import AuthAction from '../actions/Auth';
 import { toast } from '@/components/ui/use-toast';
+import { setApiBaseUrl } from '@/redux/services/ApiPath';
 import {
   LoginPayload,
   RegisterPayload,
@@ -27,6 +28,29 @@ import {
 // Create instance of AuthAction
 const authAction = new AuthAction();
 
+
+export const healthCheck = createAsyncThunk(
+  'auth/healthCheck',
+  async (healthUrl: string, { rejectWithValue, fulfillWithValue }) => {
+    try {
+      const response = await authAction.healthCheck(healthUrl);
+      if (response.status === 200) {
+        return fulfillWithValue(response);
+      }
+      throw new Error('Health check failed');
+    } catch (error: any) {
+      const errorMessage = 'Cannot reach server. Check URL and ensure server is running';
+      toast({
+        variant: 'destructive',
+        title: 'Health Check Failed',
+        description: errorMessage,
+        duration: Infinity,
+      });
+      return rejectWithValue(errorMessage);
+    }
+  }
+);
+
 export const loginUser = createAsyncThunk(
   'auth/login',
   async (loginData: LoginPayload, { rejectWithValue, fulfillWithValue, dispatch }) => {
@@ -44,6 +68,9 @@ export const loginUser = createAsyncThunk(
       localStorage.setItem('rtf_token', accessToken);
       localStorage.setItem('rtf_user', JSON.stringify(user));
 
+      // Update API base URL from user data (no localStorage needed)
+      setApiBaseUrl(user.hostEndpoint);
+
       // Store refresh token if provided in response (if not in httpOnly cookie)
       if (refreshToken) {
         localStorage.setItem('rtf_refresh_token', refreshToken);
@@ -51,6 +78,9 @@ export const loginUser = createAsyncThunk(
 
       // Dispatch success action
       dispatch(loginSuccess({ user, token: accessToken }));
+
+      // Fetch user profile after successful login
+      dispatch(fetchUserProfile());
 
       toast({
         title: 'Success',
@@ -154,6 +184,9 @@ export const fetchUserProfile = createAsyncThunk(
       // Update localStorage
       localStorage.setItem('rtf_user', JSON.stringify(user));
 
+      // Update API base URL from user data (no localStorage needed)
+      setApiBaseUrl(user.hostEndpoint);
+
       dispatch(getUserProfileSuccess(user));
 
       return fulfillWithValue(user);
@@ -186,7 +219,11 @@ export const updateUserProfile = createAsyncThunk(
       // Update localStorage
       localStorage.setItem('rtf_user', JSON.stringify(user));
 
+      // Update API base URL from user data (no localStorage needed)
+      setApiBaseUrl(user.hostEndpoint);
+
       dispatch(updateUserProfileSuccess(user));
+      dispatch(fetchUserProfile())
 
       toast({
         title: 'Success',

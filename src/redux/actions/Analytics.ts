@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { ANALYTICS_API_PATH } from '../services/AllApi';
-import { API_BASE_URL } from '../services/ApiPath';
+import { getApiBaseUrl } from '../services/ApiPath';
 
 interface FetchDashboardParams {
   profileId: string;
@@ -21,7 +21,7 @@ export default class AnalyticsAction {
 
     const basePath = this.dashboardPath.replace('{profileId}', encodeURIComponent(profileId));
     const query = typeof days === 'number' ? `?days=${days}` : '';
-    const url = `${API_BASE_URL}${basePath}${query}`;
+    const url = `${getApiBaseUrl()}${basePath}${query}`;
 
     return axios.get(url);
   }

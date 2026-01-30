@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { ATTACK_PLAN_AI_API_PATH, ATTACK_PLAN_API_PATH } from '../services/AiApiPath';
-import { API_BASE_URL } from '../services/ApiPath';
+import { getApiBaseUrl } from '../services/ApiPath';
 import {
   ToolSuggestionHistoryRequestPayload,
   ToolSuggestionRequestPayload,
@@ -16,7 +16,7 @@ export default class ToolSuggestionAction {
   }
 
   public async fetchSuggestions(payload: ToolSuggestionRequestPayload) {
-    const endpoint = `${API_BASE_URL}${this.toolSuggestionUri}`;
+    const endpoint = `${getApiBaseUrl()}${this.toolSuggestionUri}`;
     const { displayPath, ...body } = payload;
     const response = await axios.post(endpoint, body);
     return response;
@@ -28,7 +28,7 @@ export default class ToolSuggestionAction {
       .replace('{profileId}', profileId)
       .replace('page=1', `page=${page}`)
       .replace('limit=5', `limit=${limit}`);
-    const url = `${API_BASE_URL}${basePath}`.replace(
+    const url = `${getApiBaseUrl()}${basePath}`.replace(
       '{path_name}',
       encodeURIComponent(path ?? '')
     );

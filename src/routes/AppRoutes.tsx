@@ -7,7 +7,8 @@ import Profile from '../components/profile/Profile';
 import { frameworkData } from '../components/layout/Routes';
 import TechniquePage from '../components/common/TechniquePage';
 import SignIn from '../components/auth/SignIn';
-import { useAppDispatch } from '@/redux/store/hooks';
+import HostEndpointDialog from '../components/auth/HostEndpointDialog';
+import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
 import { logoutUser } from '@/modules/auth/redux/asyncthunk/auth';
 
 import PayloadGeneration from '../components/paylaod/PayloadGeneration';
@@ -147,6 +148,8 @@ const AppRoutes = ({
 }: AppRoutesProps) => {
   const location = useLocation();
   const dispatch = useAppDispatch();
+  const { user } = useAppSelector((state) => state.auth);
+  const isHostEndpointEmpty = !user?.hostEndpoint?.trim();
 
   const handleLogout = () => {
     dispatch(logoutUser());
@@ -173,6 +176,16 @@ const AppRoutes = ({
   // If authenticated and on public route, redirect to dashboard
   if (isPublicRoute) {
     return <Navigate to="/dashboard/dashboard" replace />;
+  }
+
+  // Show HostEndpointDialog only when hostEndpoint is empty
+  if (isHostEndpointEmpty) {
+    return (
+      <HostEndpointDialog
+        open={true}
+        onVerified={() => {}}
+      />
+    );
   }
   
   return (

@@ -29,6 +29,7 @@ import {
 import { setActiveProfile } from '@/redux/slices/profileSlice';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
+import { MitreDataset } from '@/redux/types/Mitre';
 
 // console.log('persistAtlasMatrix ',persistAtlasMatrix);
 
@@ -54,7 +55,7 @@ const AtlasHome: React.FC = () => {
   const { dataset, loading, saving, hasUnsavedChanges, error } = useAppSelector(
     (state) => state.atlas,
   );
-  console.log('dataset in AtlasHome',dataset);
+
   const {
     profiles: profileList,
     activeProfile,
@@ -113,7 +114,7 @@ const AtlasHome: React.FC = () => {
 
   const handleSave = useCallback(
     async (silent = false) => {
-      if (!currentProfile || !dataset) {
+      if (!currentProfile || !dataset?.mitreData) {
         if (!silent) {
           window.alert('Please select a profile first');
         }
@@ -175,11 +176,11 @@ const AtlasHome: React.FC = () => {
   }, [currentProfile, dispatch]);
 
   const handleExport = useCallback(() => {
-    if (!currentProfile || !dataset) {
+    if (!currentProfile || !dataset?.mitreData) {
       window.alert('No data to export. Please select a profile first.');
       return;
     }
-    const dataStr = JSON.stringify(dataset, null, 2);
+    const dataStr = JSON.stringify(dataset?.mitreData, null, 2);
     const blob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -190,7 +191,7 @@ const AtlasHome: React.FC = () => {
     link.click();
     URL.revokeObjectURL(url);
     setStatus({ message: 'Exported successfully', type: 'success' });
-  }, [currentProfile, dataset]);
+  }, [currentProfile, dataset?.mitreData]);
 
   const toggleTacticExpansion = useCallback((key: string) => {
     setExpandedTactics((prev) => {
@@ -227,38 +228,38 @@ const AtlasHome: React.FC = () => {
 
   const handleTechniqueScopeToggle = useCallback(
     async (tacticIndex: number, techniqueIndex: number) => {
-      if (!dataset || !currentProfile) return;
-      
-      const tactic = dataset.techniques[tacticIndex];
+      if (!dataset?.mitreData || !currentProfile) return;
+
+      const tactic = (dataset?.mitreData as MitreDataset)?.techniques[tacticIndex];
       if (!tactic) return;
-      
+
       const technique = tactic.sub_tactics[techniqueIndex];
       if (!technique) return;
-      
+
       const currentInScope = technique.inScope ?? false;
       const techniqueName = technique.technique_name;
-      
+
       // Dispatch the toggle action
       dispatch(toggleAtlasTechniqueScope({ tacticIndex, techniqueIndex }));
-      
+
       // Create updated dataset for API call
-      const updatedDataset = JSON.parse(JSON.stringify(dataset));
+      const updatedDataset = JSON.parse(JSON.stringify(dataset?.mitreData));
       const updatedTactic = updatedDataset.techniques[tacticIndex];
       const updatedTechnique = updatedTactic.sub_tactics[techniqueIndex];
       const newInScope = !currentInScope;
-      
+
       updatedTechnique.inScope = newInScope;
       updatedTechnique.sub_techniques = (updatedTechnique.sub_techniques ?? []).map((sub: any) => ({
         ...sub,
         inScope: newInScope ? true : (sub.inScope ?? false),
       }));
-      
+
       // Save to API
       try {
         await dispatch(
           persistAtlasMatrix({ profileName: currentProfile, dataset: updatedDataset }),
         ).unwrap();
-        
+
         // Show toast only after successful API response (status 200)
         toast({
           title: currentInScope ? 'Removed from Scope' : 'Added to Scope',
@@ -277,40 +278,40 @@ const AtlasHome: React.FC = () => {
 
   const handleSubTechniqueScopeToggle = useCallback(
     async (tacticIndex: number, techniqueIndex: number, subIndex: number) => {
-      if (!dataset || !currentProfile) return;
-      
-      const tactic = dataset.techniques[tacticIndex];
+      if (!dataset?.mitreData || !currentProfile) return;
+
+      const tactic = (dataset?.mitreData as MitreDataset)?.techniques[tacticIndex];
       if (!tactic) return;
-      
+
       const technique = tactic.sub_tactics[techniqueIndex];
       if (!technique || !technique.sub_techniques?.[subIndex]) return;
-      
+
       const subTechnique = technique.sub_techniques[subIndex];
       const currentInScope = subTechnique.inScope ?? false;
       const subTechniqueName = subTechnique.subtechnique_name;
-      
+
       // Dispatch the toggle action
       dispatch(toggleAtlasSubTechniqueScope({ tacticIndex, techniqueIndex, subIndex }));
-      
+
       // Create updated dataset for API call
-      const updatedDataset = JSON.parse(JSON.stringify(dataset));
+      const updatedDataset = JSON.parse(JSON.stringify(dataset?.mitreData));
       const updatedTactic = updatedDataset.techniques[tacticIndex];
       const updatedTechnique = updatedTactic.sub_tactics[techniqueIndex];
       const updatedSubTechnique = updatedTechnique.sub_techniques[subIndex];
       const newInScope = !currentInScope;
-      
+
       updatedSubTechnique.inScope = newInScope;
-      
+
       // Update parent technique if all sub-techniques are in scope
       const allInScope = updatedTechnique.sub_techniques.every((sub: any) => sub.inScope ?? false);
       updatedTechnique.inScope = allInScope ? true : (updatedTechnique.inScope ?? false);
-      
+
       // Save to API
       try {
         await dispatch(
           persistAtlasMatrix({ profileName: currentProfile, dataset: updatedDataset }),
         ).unwrap();
-        
+
         // Show toast only after successful API response (status 200)
         toast({
           title: currentInScope ? 'Removed from Scope' : 'Added to Scope',
@@ -328,7 +329,7 @@ const AtlasHome: React.FC = () => {
   );
 
   const chartStats = useMemo(() => {
-    if (!dataset) return null;
+    if (!dataset?.mitreData) return null;
 
     let completedTactics = 0;
     let inProgressTactics = 0;
@@ -339,7 +340,7 @@ const AtlasHome: React.FC = () => {
     let completedSubtechniques = 0;
     const tacticProgress: { name: string; progress: number }[] = [];
 
-    dataset.techniques.forEach((tactic) => {
+    (dataset?.mitreData as MitreDataset)?.techniques?.forEach((tactic) => {
       const totalTechs = tactic.sub_tactics.length;
       const completedTechs = tactic.sub_tactics.filter((t) => t.state).length;
       const progress =
@@ -376,7 +377,7 @@ const AtlasHome: React.FC = () => {
   }, [dataset]);
 
   const overallStats = useMemo(() => {
-    if (!dataset) {
+    if (!dataset?.mitreData) {
       return {
         total: 0,
         completed: 0,
@@ -386,7 +387,7 @@ const AtlasHome: React.FC = () => {
     let total = 0;
     let completed = 0;
 
-    dataset.techniques.forEach((tactic) => {
+    (dataset?.mitreData as MitreDataset)?.techniques?.forEach((tactic) => {
       tactic.sub_tactics.forEach((technique) => {
         total += 1;
         if (technique.state) completed += 1;
@@ -399,7 +400,7 @@ const AtlasHome: React.FC = () => {
 
     const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
     return { total, completed, progress };
-  }, [dataset]);
+  }, [dataset?.mitreData]);
 
   const statsSummary = useMemo(
     () => ({
@@ -701,7 +702,7 @@ const AtlasHome: React.FC = () => {
 
             <TabsContent value="kill-chain" className="mt-6 focus-visible:outline-none focus-visible:ring-0">
               <MitreTacticsGrid
-                data={dataset}
+                data={dataset?.mitreData as MitreDataset | null}
                 expandedTactics={expandedTactics}
                 expandedTechniques={expandedTechniques}
                 onToggleTactic={toggleTacticExpansion}
@@ -714,7 +715,7 @@ const AtlasHome: React.FC = () => {
 
             <TabsContent value="project-scope" className="mt-6 focus-visible:outline-none focus-visible:ring-0">
               <MitreTacticsGridScope
-                data={dataset}
+                data={dataset?.mitreData as MitreDataset | null}
                 expandedTactics={expandedTactics}
                 expandedTechniques={expandedTechniques}
                 onToggleTactic={toggleTacticExpansion}

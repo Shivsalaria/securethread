@@ -137,6 +137,22 @@ export default class AuthAction {
   }
 
   /**
+   * Health check - hit {baseUrl}/health via axios (no auth needed)
+   */
+  public async healthCheck(healthUrl: string) {
+    try {
+      const response = await axios.get(healthUrl, {
+        timeout: 5000,
+        validateStatus: (status) => status === 200,
+      });
+      return response;
+    } catch (error) {
+      const err = error as Error;
+      throw err;
+    }
+  }
+
+  /**
    * Get current user profile
    */
   public async getUserProfile() {
@@ -152,7 +168,7 @@ export default class AuthAction {
   /**
    * Update user profile
    */
-  public async updateUserProfile(updateData: { firstName?: string; lastName?: string }) {
+  public async updateUserProfile(updateData: { firstName?: string; lastName?: string; hostEndpoint?: string }) {
     try {
       const response = await apiClient.patch(this.updateUserProfileApiUri, updateData);
       return response;

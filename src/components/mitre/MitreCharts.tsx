@@ -310,7 +310,7 @@ const MitreCharts: React.FC<MitreChartsProps> = ({
                 <canvas ref={coverageCanvasRef} />
               </div>
             </div>
-            <div className="space-y-3 mt-4">
+            {/* <div className="space-y-3 mt-4">
               <div className="flex justify-between items-center text-xs">
                 <div className="flex items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-[2px] bg-[#3b3e4a]"></div>
@@ -346,7 +346,7 @@ const MitreCharts: React.FC<MitreChartsProps> = ({
                 </div>
                 <span className="font-semibold text-gray-300">3.20%</span>
               </div>
-            </div>
+            </div> */}
 
           </CardContent>
         </Card>

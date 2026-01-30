@@ -104,7 +104,6 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
   dataset,
 }) => {
   // Safely log top time coverage structure (if available) for debugging
-  console.log('dataset in AtlasCharts',dataset);
   const previousTotal = Math.max(Math.round(stats.totalTechniques * 0.83), 0);
   const previousCompleted = Math.max(Math.round(stats.completedTechniques * 0.85), 0);
   const trendPercent = stats.totalTechniques > 0
@@ -124,7 +123,6 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
     : 0;
 
   const topTactics = (dataset as any)?.topTimeCoverage?.data?.topTactics;
-  // console.log('MitreCharts topTactics', topTactics);
   
   // Extract unique tactic names from topTactics
   const tacticNames = useMemo(() => {
@@ -310,7 +308,7 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
                 <canvas ref={coverageCanvasRef} />
               </div>
             </div>
-            <div className="space-y-3 mt-4">
+            {/* <div className="space-y-3 mt-4">
               <div className="flex justify-between items-center text-xs">
                 <div className="flex items-center gap-2">
                   <div className="w-2.5 h-2.5 rounded-[2px] bg-[#3b3e4a]"></div>
@@ -346,7 +344,7 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
                 </div>
                 <span className="font-semibold text-gray-300">3.20%</span>
               </div>
-            </div>
+            </div> */}
           </CardContent>
         </Card>
 

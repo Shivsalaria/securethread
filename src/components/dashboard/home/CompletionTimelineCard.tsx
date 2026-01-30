@@ -276,9 +276,7 @@ export default function CompletionTimelineCard({ data }: CompletionTimelineCardP
   // Handle window resize
   useEffect(() => {
     const handleResize = () => {
-      if (chartInstance.current) {
-        chartInstance.current.resize();
-      }
+      chartInstance.current?.resize();
     };
     
     window.addEventListener('resize', handleResize);
@@ -287,6 +285,26 @@ export default function CompletionTimelineCard({ data }: CompletionTimelineCardP
       window.removeEventListener('resize', handleResize);
     };
   }, []);
+  
+  // Handle container resize (more reliable than window resize alone)
+  useEffect(() => {
+    if (!isChartReady || !chartRef.current || !chartInstance.current) return;
+
+    // Guard for environments where ResizeObserver might not be available
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new ResizeObserver(() => {
+      chartInstance.current?.resize();
+    });
+
+    observer.observe(chartRef.current);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [isChartReady]);
   
   // Cleanup on unmount
   useEffect(() => {

@@ -183,14 +183,31 @@ export default function FrameworkComparisonCard({ data }: FrameworkComparisonCar
   // Handle window resize
   useEffect(() => {
     const handleResize = () => {
-      if (chartInstance.current) {
-        chartInstance.current.resize();
-      }
+      chartInstance.current?.resize();
     };
     
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
+  
+  // Handle container resize for better responsiveness
+  useEffect(() => {
+    if (!isChartReady || !chartRef.current || !chartInstance.current) return;
+
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new ResizeObserver(() => {
+      chartInstance.current?.resize();
+    });
+
+    observer.observe(chartRef.current);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [isChartReady]);
   
   // Cleanup on unmount
   useEffect(() => {

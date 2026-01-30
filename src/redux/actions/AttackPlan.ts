@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { ATTACK_PLAN_AI_API_PATH } from '../services/AiApiPath';
-import { API_BASE_URL } from '../services/ApiPath';
+import { getApiBaseUrl } from '../services/ApiPath';
 import { ATTACK_PLAN_API_PATH } from '../services/AiApiPath';
 import { AttackPlanRequestPayload, RefineAttackPlanPayload } from '../types/AttackPlan';
 
@@ -16,19 +16,19 @@ export default class AttackPlanAction {
   }
 
   public async fetchAttackPlan(payload: AttackPlanRequestPayload) {
-    const endpoint = `${API_BASE_URL}${this.generateAttackPlanUri}`;
+    const endpoint = `${getApiBaseUrl()}${this.generateAttackPlanUri}`;
     const response = await axios.post(endpoint, payload);
     return response;
   }
 
   public async fetchExistingAttackPlan(profileId: string, attackProfile: 'mitre-attack' | 'mitre-atlas' = 'mitre-attack') {
-    const endpoint = `${API_BASE_URL}${this.existingAttackPlanUri}/${profileId}?attackProfile=${attackProfile}`;
+    const endpoint = `${getApiBaseUrl()}${this.existingAttackPlanUri}/${profileId}?attackProfile=${attackProfile}`;
     const response = await axios.get(endpoint);
     return response;
   }
 
   public async refineAttackPlan(payload: RefineAttackPlanPayload) {
-    const endpoint = `${API_BASE_URL}${this.refineAttackPlanUri}`;
+    const endpoint = `${getApiBaseUrl()}${this.refineAttackPlanUri}`;
     const response = await axios.post(endpoint, payload);
     return response;
   }

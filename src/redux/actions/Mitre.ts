@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { API_BASE_URL } from '../services/ApiPath';
+import { getApiBaseUrl } from '../services/ApiPath';
 import { MITRE_API_PATH } from '../services/AllApi';
 import { MitreDataset } from '../types/Mitre';
 
@@ -18,12 +18,12 @@ export default class MitreAction {
 
   public async fetch(profileName: string) {
     const endpoint = this.interpolateProfile(this.mitreGetUri, profileName);
-    return axios.get(`${API_BASE_URL}${endpoint}`);
+    return axios.get(`${getApiBaseUrl()}${endpoint}`);
   }
 
   public async save(profileName: string, dataset: MitreDataset) {
     const endpoint = this.interpolateProfile(this.mitrePutUri, profileName);
-    return axios.put(`${API_BASE_URL}${endpoint}`, dataset);
+    return axios.put(`${getApiBaseUrl()}${endpoint}`, dataset);
   }
 }
 

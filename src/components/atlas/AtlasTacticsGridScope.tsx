@@ -30,7 +30,7 @@ const AtlasTacticsGridScope: React.FC<AtlasTacticsGridScopeProps> = ({
   onToggleTechnique,
   onToggleSubTechnique,
 }) => {
-  if (!data?.mitreData) {
+  if (!data) {
     return (
       <div className="col-span-full text-center text-gray-400 py-12">
         Please select a profile to view MITRE Navigator
@@ -193,7 +193,7 @@ const AtlasTacticsGridScope: React.FC<AtlasTacticsGridScopeProps> = ({
         }}
       >
         <div className="inline-flex gap-4 pb-4 min-w-max px-1">
-        {data?.mitreData?.techniques?.map((tactic: any, index: number) => {
+        {data?.techniques?.map((tactic: any, index: number) => {
             const key = `${index}-${tactic.tactic}`;
             // Default to expanded if not explicitly set to false
             const isExpanded = expandedTactics[key] !== false;

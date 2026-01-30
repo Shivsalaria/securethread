@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { API_BASE_URL } from '../services/ApiPath';
+import { getApiBaseUrl } from '../services/ApiPath';
 import { C2_FRAMEWORK_API_PATH } from '../services/AllApi';
 import {
   CreateNodePayload,
@@ -32,15 +32,15 @@ export default class C2FrameworkAction {
     const queryParams = new URLSearchParams();
     queryParams.append('profileId', profileId);
     const basePath = this.frameworksGetUri.split('?')[0];
-    return axios.get(`${API_BASE_URL}${basePath}?${queryParams.toString()}`);
+    return axios.get(`${getApiBaseUrl()}${basePath}?${queryParams.toString()}`);
   }
 
   public async initializeFrameworks(payload: InitializeFrameworksPayload) {
-    return axios.post(`${API_BASE_URL}${this.frameworksInitializeUri}`, payload);
+    return axios.post(`${getApiBaseUrl()}${this.frameworksInitializeUri}`, payload);
   }
 
   public async createFramework(payload: CreateFrameworkPayload) {
-    return axios.post(`${API_BASE_URL}${this.frameworksCreateUri}`, payload);
+    return axios.post(`${getApiBaseUrl()}${this.frameworksCreateUri}`, payload);
   }
 
   public async fetchNodes(params: {
@@ -55,11 +55,11 @@ export default class C2FrameworkAction {
     if (params.originIp) queryParams.append('originIp', params.originIp);
     
     const basePath = this.nodesGetUri.split('?')[0];
-    return axios.get(`${API_BASE_URL}${basePath}?${queryParams.toString()}`);
+    return axios.get(`${getApiBaseUrl()}${basePath}?${queryParams.toString()}`);
   }
 
   public async createNode(payload: CreateNodePayload) {
-    return axios.post(`${API_BASE_URL}${this.nodesPostUri}`, payload);
+    return axios.post(`${getApiBaseUrl()}${this.nodesPostUri}`, payload);
   }
 
   public async fetchOrigins(params: {
@@ -71,7 +71,7 @@ export default class C2FrameworkAction {
     queryParams.append('frameworkId', params.frameworkId);
     
     const basePath = this.originsGetUri.split('?')[0];
-    return axios.get(`${API_BASE_URL}${basePath}?${queryParams.toString()}`);
+    return axios.get(`${getApiBaseUrl()}${basePath}?${queryParams.toString()}`);
   }
 
   public async fetchStatistics(params: {
@@ -83,7 +83,7 @@ export default class C2FrameworkAction {
     queryParams.append('frameworkId', params.frameworkId);
     
     const basePath = this.statisticsGetUri.split('?')[0];
-    return axios.get(`${API_BASE_URL}${basePath}?${queryParams.toString()}`);
+    return axios.get(`${getApiBaseUrl()}${basePath}?${queryParams.toString()}`);
   }
 
   public async deleteFramework(params: {
@@ -101,7 +101,7 @@ export default class C2FrameworkAction {
       uri = uri.replace('&subprofileId={subprofileId}', '');
     }
     
-    return axios.delete(`${API_BASE_URL}${uri}`, {
+    return axios.delete(`${getApiBaseUrl()}${uri}`, {
       data: { frameworkId: params.frameworkId }
     });
   }
