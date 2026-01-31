@@ -78,9 +78,11 @@ export const loginUser = createAsyncThunk(
 
       // Dispatch success action
       dispatch(loginSuccess({ user, token: accessToken }));
+  
 
       // Fetch user profile after successful login
       dispatch(fetchUserProfile());
+
 
       toast({
         title: 'Success',
@@ -135,15 +137,13 @@ export const logoutUser = createAsyncThunk(
     try {
       dispatch(logoutStart());
 
-      // Call logout API (optional - clears server-side session)
-      try {
-        await authAction.logout();
-      } catch (err) {
-        // Ignore logout API error (token might already be expired)
-        console.warn('Logout API call failed:', err);
+      // Call logout API - must return 2xx (200/204 OK) before clearing session
+      const response = await authAction.logout();
+      if (!response || response.status < 200 || response.status >= 300) {
+        throw new Error('Logout failed. Server did not respond with success.');
       }
 
-      // Clear localStorage
+      // Clear localStorage only after API returns 200
       localStorage.clear();
 
       // Dispatch success action
@@ -188,6 +188,12 @@ export const fetchUserProfile = createAsyncThunk(
       setApiBaseUrl(user.hostEndpoint);
 
       dispatch(getUserProfileSuccess(user));
+
+      // Run health check after successful profile fetch (200)
+      if (user?.hostEndpoint) {
+        const healthUrl = user.hostEndpoint.trim().replace(/\/+$/, '') + '/health';
+        dispatch(healthCheck(healthUrl));
+      }
 
       return fulfillWithValue(user);
     } catch (error: any) {

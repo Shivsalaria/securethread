@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState, AppDispatch } from '@/redux/store/store';
 import { updateUserProfile, changePassword, setup2FA, verify2FA, disable2FA, regenerateBackupCodes } from '@/modules/auth/redux/asyncthunk/auth';
-import { setApiBaseUrl } from '@/redux/services/ApiPath';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -26,7 +25,7 @@ import {
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Loader2, Shield, ShieldCheck, RefreshCw, Key, User, Lock, CheckCircle2, AlertCircle, Globe } from 'lucide-react';
+import { Loader2, Shield, ShieldCheck, RefreshCw, Key, User, Lock, CheckCircle2, AlertCircle } from 'lucide-react';
 
 export default function Profile2FA() {
   const dispatch = useDispatch<AppDispatch>();
@@ -35,10 +34,6 @@ export default function Profile2FA() {
   // Profile form state
   const [firstName, setFirstName] = useState(user?.firstName || '');
   const [lastName, setLastName] = useState(user?.lastName || '');
-  const [hostEndpoint, setHostEndpoint] = useState(() => {
-    if (user?.hostEndpoint?.trim()) return user.hostEndpoint;
-    return 'none';
-  });
   const [isUpdatingProfile, setIsUpdatingProfile] = useState(false);
 
   // Change password modal state
@@ -78,10 +73,6 @@ export default function Profile2FA() {
     if (user) {
       setFirstName(user.firstName);
       setLastName(user.lastName);
-      setHostEndpoint(user.hostEndpoint?.trim() || 'none');
-      if (user.hostEndpoint?.trim()) {
-        setApiBaseUrl(user.hostEndpoint);
-      }
     }
   }, [user]);
 
@@ -93,15 +84,7 @@ export default function Profile2FA() {
       setProfileProgress((prev) => Math.min(prev + 10, 90));
     }, 100);
     try {
-      // Save base URL only (e.g. https://localhost:4000) - /api/v1 is in ApiPath
-      const hostEndpointToSave =
-        !hostEndpoint || hostEndpoint === 'none'
-          ? undefined
-          : hostEndpoint.replace(/\/api\/v1\/?$/, '').replace(/\/+$/, '').trim();
-
-      if (hostEndpointToSave) setApiBaseUrl(hostEndpointToSave);
-
-      await dispatch(updateUserProfile({ firstName, lastName, hostEndpoint: hostEndpointToSave })).unwrap();
+      await dispatch(updateUserProfile({ firstName, lastName })).unwrap();
       setProfileProgress(100);
       setTimeout(() => setProfileProgress(0), 500);
     } catch (error) {
@@ -305,21 +288,6 @@ export default function Profile2FA() {
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="hostEndpoint" className="text-sm font-semibold text-slate-300 flex items-center gap-2">
-                  <Globe className="w-4 h-4" />
-                  Host URL
-                </Label>
-                <Input
-                  value={hostEndpoint === 'none' ? '' : hostEndpoint}
-                  onChange={(e) => setHostEndpoint(e.target.value.trim() || 'none')}
-                  placeholder="https://localhost:4000"
-                  disabled={isUpdatingProfile}
-                  className="h-11 bg-slate-800/60 border-2 border-white/10 text-white placeholder:text-slate-500 focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 transition-all text-base font-medium"
-                />
-                <p className="text-xs text-slate-400 font-medium">Enter your API server base URL (e.g. https://localhost:4000)</p>
-              </div>
-
               <Separator className="bg-white/10" />
 
               <div className="flex flex-col sm:flex-row gap-3">
@@ -344,7 +312,7 @@ export default function Profile2FA() {
                   type="button"
                   variant="outline"
                   onClick={() => setShowChangePasswordModal(true)}
-                  className="h-12 border-2 border-white/20 text-slate-200 hover:bg-slate-800/70 hover:border-white/30 font-semibold text-base transition-all"
+                  className=" h-12 bg-gradient-to-r from-cyan-500/30 to-blue-500/30 hover:from-cyan-500/40 hover:to-blue-500/40 text-white border-2 border-cyan-500/40 hover:border-cyan-400/60 font-bold text-base shadow-lg shadow-cyan-500/20 transition-all"
                 >
                   <Lock className="mr-2 h-5 w-5" />
                   Change Password

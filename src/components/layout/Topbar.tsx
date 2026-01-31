@@ -13,7 +13,6 @@ import { useLocation, Link } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChartLine, faAnglesLeft, faAnglesRight } from '@fortawesome/free-solid-svg-icons';
 import { frameworkData } from './Routes';
-import Swal from 'sweetalert2';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
 import { faHome, faUser, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import AttackPlanDrawer from './AttackPlanDrawer';
@@ -21,7 +20,7 @@ import { useNavigate } from 'react-router-dom';
 
 interface TopbarProps {
   getLastPathSegment: (path: string) => string;
-  onLogout: () => void;
+  onLogoutClick: () => void;
   isSidebarPinned: boolean;
   setIsSidebarPinned: (pinned: boolean) => void;
 }
@@ -63,7 +62,7 @@ const getIconForPath = (path: string) => {
   return category.icon;
 };
 
-const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout, isSidebarPinned, setIsSidebarPinned }) => {
+const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogoutClick, isSidebarPinned, setIsSidebarPinned }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const activeProfile = useSelector((state: RootState) => state.profile.activeProfile);
@@ -217,21 +216,6 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout, isSidebar
     }
   };
 
-  const handleLogoutClick = async () => {
-    const result = await Swal.fire({
-      title: 'Are you sure?',
-      text: 'Are you sure you want to logout?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes, logout!'
-    });
-    if (result.isConfirmed) {
-      onLogout();
-    }
-  };
-
   return (
     <header className="h-16 bg-[#1d1d26] border-b border-white/10 flex items-center justify-between px-6 text-slate-100 shadow-lg shadow-black/50">
       <div className="flex items-center gap-4">
@@ -337,7 +321,7 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogout, isSidebar
             <div className="border-t border-white/5 p-3">
               <Button
                 size="sm"
-                onClick={handleLogoutClick}
+                onClick={onLogoutClick}
                 className="flex w-full items-center gap-2 bg-red-600 text-white hover:bg-red-700"
               >
                 <FontAwesomeIcon icon={faRightFromBracket} />

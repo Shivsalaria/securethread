@@ -14,7 +14,6 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { frameworkData } from '../layout/Routes';
 import logo from '../../assets/Sandbox-logo-2.png';
-import Swal from 'sweetalert2';
 
 // Initialize FontAwesome library
 library.add(
@@ -33,10 +32,10 @@ interface ExpandedStates {
 // Props interface
 interface SidebarProps {
   isPinned: boolean;
-  onLogout: () => void;
+  onLogoutClick: () => void;
 }
 
-const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogout }) => {
+const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -177,20 +176,6 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogout }) => {
     }));
   };
 
-  const handleLogoutClick = async () => {
-    const result = await Swal.fire({
-      title: 'Are you sure?',
-      text: 'Are you sure you want to logout?',
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonColor: '#3085d6',
-      cancelButtonColor: '#d33',
-      confirmButtonText: 'Yes, logout!'
-    });
-    if (result.isConfirmed) {
-      onLogout();
-    }
-  };
 
   const isPanelVisible = isPinned || isPanelHovered;
 
@@ -261,7 +246,7 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogout }) => {
             <FontAwesomeIcon icon={faUser} />
           </button>
           <button
-            onClick={handleLogoutClick}
+            onClick={onLogoutClick}
             className="w-10 h-10 rounded-lg text-slate-500 hover:text-red-400 hover:bg-slate-800 flex items-center justify-center transition-colors"
             title="Logout"
           >

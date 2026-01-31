@@ -151,8 +151,8 @@ const AppRoutes = ({
   const { user } = useAppSelector((state) => state.auth);
   const isHostEndpointEmpty = !user?.hostEndpoint?.trim();
 
-  const handleLogout = () => {
-    dispatch(logoutUser());
+  const handleLogout = async () => {
+    await dispatch(logoutUser()).unwrap();
   };
   
   // Public routes (unauthenticated access allowed)

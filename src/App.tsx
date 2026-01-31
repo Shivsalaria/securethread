@@ -28,7 +28,7 @@ const App = () => {
   const [showProfileDialog, setShowProfileDialog] = useState(false);
   const [newProfile, setNewProfile] = useState<NewProfileType>({ name: '', target: '', description: '' });
 
-  // Restore session from localStorage on app init, run health check, and fetch fresh user profile
+  // Restore session from app init, fetch user profile, run health check on refresh
   useEffect(() => {
     const token = localStorage.getItem('rtf_token');
     const userStr = localStorage.getItem('rtf_user');
@@ -39,10 +39,10 @@ const App = () => {
         dispatch(restoreSession({ user, token }));
         if (user?.hostEndpoint) {
           setApiBaseUrl(user.hostEndpoint);
+          // Health check on app reload/refresh (using cached hostEndpoint)
           const healthUrl = user.hostEndpoint.trim().replace(/\/+$/, '') + '/health';
           dispatch(healthCheck(healthUrl));
         }
-        // Fetch fresh user profile (includes hostEndpoint, organizationId, licenseId)
         dispatch(fetchUserProfile());
       } catch (error) {
         console.error('Failed to restore session:', error);
