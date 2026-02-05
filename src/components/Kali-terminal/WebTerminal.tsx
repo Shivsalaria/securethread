@@ -317,9 +317,8 @@ const WebTerminal: React.FC = () => {
         ) : (
           <div className="flex justify-center items-center h-full text-emerald-300 text-center p-5 bg-[#030915]">
             <div className="max-w-md border border-emerald-400/40 rounded-md p-8 bg-[#030915]/70 shadow-2xl shadow-emerald-500/10">
-              <div className="text-6xl mb-4 drop-shadow-[0_0_25px_rgba(16,185,129,0.35)]">🐉</div>
               <p className="text-xl mb-4 font-mono">
-                Welcome to Kali Linux Terminal
+                Welcome to Satlas Terminal
               </p>
               <p className="text-sm text-slate-400 mb-6">
                 Click "NEW TERMINAL" to create a session or "AVAILABLE SESSION" to connect to an existing one.

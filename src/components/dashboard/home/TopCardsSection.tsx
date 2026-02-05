@@ -48,6 +48,16 @@ export default function TopCardsSection({ data }: TopCardsSectionProps) {
   const coverageData = data?.findingCoverage || {};
   const overallCoverage = coverageData.overall || {};
   const attackCoverage = coverageData['mitre-attack'] || {};
+
+  const overallCompleted = overallCoverage?.completed || 0;
+  const overallTotal = overallCoverage?.totalFindings || 0;
+  const overallInProgress = overallCoverage?.inProgress || 0;
+  const overallPending = Math.max(0, overallTotal - overallCompleted - overallInProgress);
+
+  const attackCompleted = attackCoverage?.completed || 0;
+  const attackTotal = attackCoverage?.totalFindings || 0;
+  const attackInProgress = attackCoverage?.inProgress || 0;
+  const attackPending = Math.max(0, attackTotal - attackCompleted - attackInProgress);
   
   return (
     <>
@@ -115,7 +125,11 @@ export default function TopCardsSection({ data }: TopCardsSectionProps) {
                 </div>
               </div>
               <div className="relative">
-                <TasksDonutChart />
+                <TasksDonutChart
+                  completed={overallCompleted}
+                  inProgress={overallInProgress}
+                  pending={overallPending}
+                />
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                   <span className="text-lg font-bold text-white">{overallCoverage?.completed || 0}</span>
                 </div>
@@ -190,7 +204,11 @@ export default function TopCardsSection({ data }: TopCardsSectionProps) {
                 </div>
               </div>
               <div className="relative">
-                <TasksDonutChart />
+                <TasksDonutChart
+                  completed={attackCompleted}
+                  inProgress={attackInProgress}
+                  pending={attackPending}
+                />
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                   <span className="text-lg font-bold text-white">{attackCoverage?.completed || 0}</span>
                 </div>

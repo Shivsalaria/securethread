@@ -10,10 +10,8 @@ import {
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { C2Framework, C2Node } from '@/redux/types/C2Framework';
-import { Settings, Network, Monitor, Layers, Target, List, Globe, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Settings, Network, Monitor, Layers, Target, List, Globe } from 'lucide-react';
 import { FontAwesomeIcon } from './FontAwesomeIcon';
-
-const NODE_PANEL_COLLAPSED_KEY = 'nodeConfigurationPanelCollapsed';
 
 interface NodeConfigurationPanelProps {
   currentFramework: C2Framework | null;
@@ -49,26 +47,12 @@ export const NodeConfigurationPanel: React.FC<NodeConfigurationPanelProps> = ({
   c2Techniques,
   loading,
 }) => {
-  const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
-    return localStorage.getItem(NODE_PANEL_COLLAPSED_KEY) === 'true';
-  });
-  const [isHovered, setIsHovered] = useState(false);
   const [ip, setIp] = useState('');
   const [selectedOS, setSelectedOS] = useState<'Windows' | 'Linux' | 'macOS' | null>(null);
   const [selectedChannel, setSelectedChannel] = useState<string | null>(null);
   const [ttp, setTtp] = useState('');
   const [subttp, setSubttp] = useState('');
   const [parent, setParent] = useState<string | undefined>(undefined);
-
-  const isExpanded = !isCollapsed || isHovered;
-
-  useEffect(() => {
-    localStorage.setItem(NODE_PANEL_COLLAPSED_KEY, isCollapsed.toString());
-  }, [isCollapsed]);
-
-  const toggleCollapse = () => {
-    setIsCollapsed(!isCollapsed);
-  };
 
   const selectedTechnique = c2Techniques.find(
     (t) => (t.techniqueId && t.techniqueId === ttp) || t.technique_name === ttp
@@ -112,54 +96,15 @@ export const NodeConfigurationPanel: React.FC<NodeConfigurationPanelProps> = ({
   }, [ttp]);
 
   return (
-    <div
-      className={`relative bg-[#0a0f1e] border-r border-cyan-500/20 transition-all duration-300 ease-in-out overflow-hidden ${
-        isExpanded ? 'w-[350px]' : 'w-[150px]'
-      }`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      {/* Toggle Button */}
-      <button
-        onClick={toggleCollapse}
-        className="absolute top-4 right-2 z-10 p-2 rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/20 transition-all"
-        title={isCollapsed ? 'Expand Panel' : 'Collapse Panel'}
-      >
-        {isExpanded ? (
-          <ChevronRight className="h-4 w-4" />
-        ) : (
-          <ChevronLeft className="h-4 w-4" />
-        )}
-      </button>
-
-      {/* Header - Always visible */}
-      <div className={`p-6 ${isExpanded ? 'pb-0' : 'pb-6'}`}>
-        <h2
-          className={`text-base text-cyan-400 font-bold uppercase tracking-wider flex items-center gap-2 transition-opacity duration-300 ${
-            isExpanded ? 'opacity-100 mb-5' : 'opacity-0 mb-0 h-0 overflow-hidden'
-          }`}
-        >
+    <div className="w-[350px] relative bg-[#0a0f1e] border-r border-cyan-500/20 overflow-hidden flex flex-col">
+      <div className="p-6 pb-0">
+        <h2 className="text-base text-cyan-400 font-bold uppercase tracking-wider flex items-center gap-2 mb-5">
           <Settings className="h-4 w-4" />
-          <span className={isExpanded ? 'block' : 'hidden'}>Node Configuration</span>
+          Node Configuration
         </h2>
-        
-        {/* Collapsed view - show icon only */}
-        {!isExpanded && (
-          <div className="flex flex-col items-center justify-center gap-2 pt-8">
-            <Settings className="h-6 w-6 text-cyan-400" />
-            <span className="text-[10px] text-cyan-400/70 uppercase tracking-wider text-center">
-              Node<br />Config
-            </span>
-          </div>
-        )}
       </div>
 
-      {/* Content */}
-      <div
-        className={`px-6 pb-6 overflow-y-auto transition-all duration-300 ${
-          isExpanded ? 'opacity-100 max-h-[calc(100vh-120px)]' : 'opacity-0 h-0 overflow-hidden'
-        }`}
-      >
+      <div className="px-6 pb-6 overflow-y-auto flex-1 max-h-[calc(100vh-120px)]">
         <div className="space-y-4">
         <div className="space-y-2">
           <Label className="text-xs text-slate-400 uppercase tracking-wider flex items-center gap-2">

@@ -167,7 +167,28 @@ export const OrderStatusBars = () => {
     return <BaseChart option={option} height={30} />;
 }
 
-export const TasksDonutChart = () => {
+interface TasksDonutChartProps {
+    completed?: number;
+    inProgress?: number;
+    pending?: number;
+}
+
+export const    TasksDonutChart = ({
+    completed,
+    inProgress,
+    pending,
+}: TasksDonutChartProps) => {
+    const safeCompleted = completed ?? 0;
+    const safeInProgress = inProgress ?? 0;
+    const safePending = pending ?? 0;
+
+    const total = safeCompleted + safeInProgress + safePending;
+
+    // If no dynamic data is provided, fall back to the original static values
+    const doneValue = total > 0 ? safeCompleted : 15;
+    const inProgressValue = total > 0 ? safeInProgress : 10;
+    const todoValue = total > 0 ? safePending : 5;
+
     const option: echarts.EChartsOption = {
         tooltip: { trigger: 'item', backgroundColor: '#1e293b', borderColor: '#334155', textStyle: { color: '#f1f5f9' } },
         series: [
@@ -181,9 +202,9 @@ export const TasksDonutChart = () => {
                 emphasis: { label: { show: true, fontSize: '16', fontWeight: 'bold', color: '#fff' } },
                 labelLine: { show: false },
                 data: [
-                    { value: 15, name: 'Done', itemStyle: { color: '#ffffff' } }, // White highlight
-                    { value: 10, name: 'In Progress', itemStyle: { color: '#4f46e5' } },
-                    { value: 5, name: 'To Do', itemStyle: { color: '#1e293b' } },
+                    { value: doneValue, name: 'Done', itemStyle: { color: '#ffffff' } }, // White highlight
+                    { value: inProgressValue, name: 'In Progress', itemStyle: { color: '#2053dd' } },
+                    { value: todoValue, name: 'To Do', itemStyle: { color: '#1e293b' } },
                 ],
             },
         ],
