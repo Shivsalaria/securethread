@@ -112,10 +112,11 @@ export const C2Channel: React.FC = () => {
     }
   }, [dispatch, currentFramework, profileId, nodes.length]);
 
-  const handleSelectFramework = (framework: C2Framework) => {
+  const handleSelectFramework = (framework: C2Framework | null) => {
     dispatch(setCurrentFramework(framework));
     setSelectedOrigin(null);
-    setActiveInnerTab('session');
+    // Default to C2 Threat Map when selecting a framework so config is visible
+    setActiveInnerTab('ip-display');
   };
 
   const handleInitializeFrameworks = async () => {
@@ -293,16 +294,19 @@ export const C2Channel: React.FC = () => {
           onDeleteFramework={handleDeleteFramework}
         />
 
-        {/* Node Configuration Panel */}
-        <NodeConfigurationPanel
-          currentFramework={currentFramework}
-          nodes={nodes}
-          mode={mode}
-          onModeChange={setMode}
-          onAddNode={handleAddNode}
-          c2Techniques={c2Techniques}
-          loading={creatingNode}
-        />
+        {/* Node Configuration Panel - show only when a framework is selected
+            and user is on the C2 Threat Map tab, so Session tab gets full width terminal */}
+        {currentFramework && activeInnerTab === 'ip-display' && (
+          <NodeConfigurationPanel
+            currentFramework={currentFramework}
+            nodes={nodes}
+            mode={mode}
+            onModeChange={setMode}
+            onAddNode={handleAddNode}
+            c2Techniques={c2Techniques}
+            loading={creatingNode}
+          />
+        )}
 
         {/* Main Tabs - Always Visible */}
         <div className="flex-1 flex flex-col bg-[#0a0f1e] min-h-0 overflow-hidden">
@@ -324,7 +328,7 @@ export const C2Channel: React.FC = () => {
                   value="ip-display"
                   className="px-6 py-3 data-[state=active]:bg-cyan-500/10 data-[state=active]:text-cyan-400 data-[state=active]:border-b-2 data-[state=active]:border-cyan-500 text-slate-400"
                 >
-                  IP Display
+                  C2 Threat Map
                 </TabsTrigger>
               )}
             </TabsList>

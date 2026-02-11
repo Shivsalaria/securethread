@@ -45,6 +45,7 @@ export interface AuthUser {
   licenseId: string;
   isActive: boolean;
   twoFactorEnabled: boolean;
+  hostEndpoint?: string;
   createdAt?: string;
   updatedAt?: string;
   // Allow additional properties
@@ -78,6 +79,7 @@ export interface LoginResponse {
 export interface UpdateProfilePayload {
   firstName?: string;
   lastName?: string;
+  hostEndpoint?: string;
 }
 
 // 2FA Setup Response

@@ -29,8 +29,9 @@ import {
 import { setActiveProfile } from '@/redux/slices/profileSlice';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
+import { Home, GitBranch, ClipboardList } from 'lucide-react';
 
-console.log('persistMitreMatrix',persistMitreMatrix);
+// console.log('persistMitreMatrix',persistMitreMatrix);
 
 const statusIcons: Record<StatusType, string> = {
   success: '✓',
@@ -72,7 +73,7 @@ const MitreHome: React.FC = () => {
   const [expandedTechniques, setExpandedTechniques] = useState<
     Record<string, boolean>
   >({});
-  const [activeTab, setActiveTab] = useState<string>('kill-chain');
+  const [activeTab, setActiveTab] = useState<string>('home');
   const [recentUpdate, setRecentUpdate] = useState<{
     tacticIndex: number;
     techniqueIndex: number;
@@ -491,128 +492,204 @@ const MitreHome: React.FC = () => {
   }, [handleSave]);
 
   // Chart configuration with new colors/styles
+  // Use the same "retry until sized" pattern as Coverage By Tactic (MitreCharts.tsx 88-113)
+  // so that charts render correctly even after tab switches.
   useEffect(() => {
-    if (!tacticsCanvasRef.current) return;
-    tacticsChartRef.current?.destroy();
-    tacticsChartRef.current = new Chart(tacticsCanvasRef.current, {
-      type: 'doughnut',
-      data: {
-        labels: ['Completed', 'In Progress', 'Not Started'],
-        datasets: [
-          {
-            data: [0, 0, 0],
-            backgroundColor: [
-              '#4CAF50', // Green for Completed
-              '#FFC107', // Amber for In Progress
-              '#F44336', // Red for Not Started
-            ],
-            borderColor: [
-              'transparent',
-              'transparent',
-              'transparent',
-            ],
-            borderWidth: 0,
-            hoverOffset: 4,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            position: 'bottom',
-            labels: {
-              color: '#9CA3AF',
-              padding: 10,
-              font: { size: 11 },
-            },
-          },
-          tooltip: {
-            backgroundColor: 'rgba(17, 24, 39, 0.95)',
-            titleColor: '#60A5FA',
-            bodyColor: '#E5E7EB',
-            borderColor: '#374151',
-            borderWidth: 1,
-          },
-        },
-        cutout: '75%', // Thinner donut
-      },
-    });
-    return () => {
+    let cancelled = false;
+
+    const destroyChart = () => {
       tacticsChartRef.current?.destroy();
+      tacticsChartRef.current = null;
     };
-  }, []);
 
-  useEffect(() => {
-    if (!coverageCanvasRef.current) return;
-    coverageChartRef.current?.destroy();
-    coverageChartRef.current = new Chart(coverageCanvasRef.current, {
-      type: 'bar',
-      data: {
-        labels: ['Techniques', 'Sub-techniques'],
-        datasets: [
-          {
-            label: 'Completed',
-            data: [0, 0],
-            backgroundColor: '#4CAF50', // Green for Completed
-            borderColor: 'transparent',
-            borderRadius: 4, // Rounded bars
-            borderWidth: 0,
-            barPercentage: 0.6,
-          },
-          {
-            label: 'Pending',
-            data: [0, 0],
-            backgroundColor: '#F44336', // Red for Pending
-            borderColor: 'transparent',
-            borderRadius: 4,
-            borderWidth: 0,
-            barPercentage: 0.6,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            position: 'bottom',
-            labels: {
-              color: '#9CA3AF',
-              padding: 10,
-              font: { size: 11 },
+    const applyStatsToTacticsChart = () => {
+      if (!chartStats || !tacticsChartRef.current) return;
+      tacticsChartRef.current.data.datasets[0].data = [
+        chartStats.completedTactics,
+        chartStats.inProgressTactics,
+        chartStats.notStartedTactics,
+      ];
+      tacticsChartRef.current.update();
+    };
+
+    const tryInit = () => {
+      if (cancelled) return;
+      if (activeTab !== 'home') return;
+      if (!tacticsCanvasRef.current) {
+        window.setTimeout(tryInit, 100);
+        return;
+      }
+
+      const rect = tacticsCanvasRef.current.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) {
+        window.setTimeout(tryInit, 100);
+        return;
+      }
+
+      destroyChart();
+      tacticsChartRef.current = new Chart(tacticsCanvasRef.current, {
+        type: 'doughnut',
+        data: {
+          labels: ['Completed', 'In Progress', 'Not Started'],
+          datasets: [
+            {
+              data: [0, 0, 0],
+              backgroundColor: [
+                '#4CAF50', // Green for Completed
+                '#FFC107', // Amber for In Progress
+                '#F44336', // Red for Not Started
+              ],
+              borderColor: ['transparent', 'transparent', 'transparent'],
+              borderWidth: 0,
+              hoverOffset: 4,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#9CA3AF',
+                padding: 10,
+                font: { size: 11 },
+              },
+            },
+            tooltip: {
+              backgroundColor: 'rgba(17, 24, 39, 0.95)',
+              titleColor: '#60A5FA',
+              bodyColor: '#E5E7EB',
+              borderColor: '#374151',
+              borderWidth: 1,
             },
           },
-          tooltip: {
-            backgroundColor: 'rgba(17, 24, 39, 0.95)',
-            titleColor: '#60A5FA',
-            bodyColor: '#E5E7EB',
-            borderColor: '#374151',
-            borderWidth: 1,
-          },
+          cutout: '75%', // Thinner donut
         },
-        scales: {
-          y: {
-            beginAtZero: true,
-            ticks: { color: '#9CA3AF' },
-            grid: { color: 'rgba(75, 85, 99, 0.1)' },
-          },
-          x: {
-            ticks: { color: '#9CA3AF' },
-            grid: { color: 'rgba(75, 85, 99, 0.1)' },
-          },
-        },
-      },
-    });
-    return () => {
-      coverageChartRef.current?.destroy();
-    };
-  }, []);
+      });
 
+      // Apply current stats immediately so donut is visible on first render.
+      applyStatsToTacticsChart();
+    };
+
+    tryInit();
+
+    return () => {
+      cancelled = true;
+      destroyChart();
+    };
+  }, [activeTab]);
 
   useEffect(() => {
-    if (!chartStats) return;
+    let cancelled = false;
+
+    const destroyChart = () => {
+      coverageChartRef.current?.destroy();
+      coverageChartRef.current = null;
+    };
+
+    const applyStatsToCoverageChart = () => {
+      if (!chartStats || !coverageChartRef.current) return;
+      coverageChartRef.current.data.datasets[0].data = [
+        chartStats.completedTechniques,
+        chartStats.completedSubtechniques,
+      ];
+      coverageChartRef.current.data.datasets[1].data = [
+        chartStats.totalTechniques - chartStats.completedTechniques,
+        chartStats.totalSubtechniques - chartStats.completedSubtechniques,
+      ];
+      coverageChartRef.current.update();
+    };
+
+    const tryInit = () => {
+      if (cancelled) return;
+      if (activeTab !== 'home') return;
+      if (!coverageCanvasRef.current) {
+        window.setTimeout(tryInit, 100);
+        return;
+      }
+
+      const rect = coverageCanvasRef.current.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) {
+        window.setTimeout(tryInit, 100);
+        return;
+      }
+
+      destroyChart();
+      coverageChartRef.current = new Chart(coverageCanvasRef.current, {
+        type: 'bar',
+        data: {
+          labels: ['Techniques', 'Sub-techniques'],
+          datasets: [
+            {
+              label: 'Completed',
+              data: [0, 0],
+              backgroundColor: '#4CAF50', // Green for Completed
+              borderColor: 'transparent',
+              borderRadius: 4, // Rounded bars
+              borderWidth: 0,
+              barPercentage: 0.6,
+            },
+            {
+              label: 'Pending',
+              data: [0, 0],
+              backgroundColor: '#F44336', // Red for Pending
+              borderColor: 'transparent',
+              borderRadius: 4,
+              borderWidth: 0,
+              barPercentage: 0.6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#9CA3AF',
+                padding: 10,
+                font: { size: 11 },
+              },
+            },
+            tooltip: {
+              backgroundColor: 'rgba(17, 24, 39, 0.95)',
+              titleColor: '#60A5FA',
+              bodyColor: '#E5E7EB',
+              borderColor: '#374151',
+              borderWidth: 1,
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { color: '#9CA3AF' },
+              grid: { color: 'rgba(75, 85, 99, 0.1)' },
+            },
+            x: {
+              ticks: { color: '#9CA3AF' },
+              grid: { color: 'rgba(75, 85, 99, 0.1)' },
+            },
+          },
+        },
+      });
+
+      // Apply current stats immediately so bars are visible on first render.
+      applyStatsToCoverageChart();
+    };
+
+    tryInit();
+
+    return () => {
+      cancelled = true;
+      destroyChart();
+    };
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!chartStats || activeTab !== 'home') return;
     if (tacticsChartRef.current) {
       tacticsChartRef.current.data.datasets[0].data = [
         chartStats.completedTactics,
@@ -632,55 +709,66 @@ const MitreHome: React.FC = () => {
       ];
       coverageChartRef.current.update();
     }
-  }, [chartStats]);
+  }, [chartStats, activeTab]);
 
   return (
-    <div className="min-h-screen p-2 md:p-2 lg:p-2 text-slate-100 font-sans">
-      <div className=" overflow-x-hidden">
-        <MitreControls
-          profiles={availableProfiles}
-          currentProfile={currentProfile}
-          disableActions={disableActions}
-          status={status}
-          statusIcons={statusIcons}
-          statusClasses={statusClasses}
-          onProfileChange={handleProfileChange}
-          onSave={() => void handleSave(false)}
-          onReset={() => void handleReset()}
-          onExport={handleExport}
-          onRefresh={() => void handleRefresh()}
-          showActionButtons={activeTab === 'kill-chain'}
-        />
-
-        <MitreCharts
-          tacticsCanvasRef={tacticsCanvasRef}
-          coverageCanvasRef={coverageCanvasRef}
-          topTacticsCanvasRef={topTacticsCanvasRef}
-          stats={statsSummary}
-          tacticsProgress={chartStats?.tacticsProgress ?? []}
-          dataset={dataset}
-        />
-
-        {/* <MitreOverallProgress overallStats={overallStats} /> */}
-
-        <div className="mt-6">
-          <Tabs defaultValue="kill-chain" value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="bg-slate-800 text-slate-300 rounded-lg p-1">
+    <div className="min-h-screen p-2 text-slate-100 font-sans bg-[#0f172a]">
+      <div className="overflow-x-hidden">
+        <div className="mb-2">
+          <Tabs defaultValue="home" value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsList className="grid grid-cols-10 h-11 w-full items-center rounded-sm bg-slate-800/50 backdrop-blur-sm p-0 text-slate-400 border border-slate-700/50 shadow-lg">
+              <TabsTrigger
+                value="home"
+                className="inline-flex w-full items-center justify-center whitespace-nowrap rounded-sm px-6 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-blue-700 data-[state=active]:text-white data-[state=active]:shadow-md hover:text-slate-200 hover:bg-slate-700/50"
+              >
+                <Home className="h-4 w-4 mr-2" />
+                Home
+              </TabsTrigger>
               <TabsTrigger
                 value="kill-chain"
-                className="data-[state=active]:bg-slate-900 data-[state=active]:text-slate-100 rounded-md"
+                className="inline-flex w-full items-center justify-center whitespace-nowrap rounded-sm px-6 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-blue-700 data-[state=active]:text-white data-[state=active]:shadow-md hover:text-slate-200 hover:bg-slate-700/50"
               >
-                Kill chain
+                <GitBranch className="h-4 w-4 mr-2" />
+                Kill Chain
               </TabsTrigger>
               <TabsTrigger
                 value="project-scope"
-                className="data-[state=active]:bg-slate-900 data-[state=active]:text-slate-100 rounded-md"
+                className="inline-flex w-full items-center justify-center whitespace-nowrap rounded-sm px-6 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-blue-700 data-[state=active]:text-white data-[state=active]:shadow-md hover:text-slate-200 hover:bg-slate-700/50"
               >
-                Project scope
+                <ClipboardList className="h-4 w-4 mr-2" />
+                Project Scope
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="kill-chain" className="mt-4">
+            <TabsContent value="home" className="mt-2 focus-visible:outline-none focus-visible:ring-0">
+              <div className="space-y-2">
+                <MitreControls
+                  profiles={availableProfiles}
+                  currentProfile={currentProfile}
+                  disableActions={disableActions}
+                  status={status}
+                  statusIcons={statusIcons}
+                  statusClasses={statusClasses}
+                  onProfileChange={handleProfileChange}
+                  onSave={() => void handleSave(false)}
+                  onReset={() => void handleReset()}
+                  onExport={handleExport}
+                  onRefresh={() => void handleRefresh()}
+                  showActionButtons={activeTab === 'home'}
+                />
+
+                <MitreCharts
+                  tacticsCanvasRef={tacticsCanvasRef}
+                  coverageCanvasRef={coverageCanvasRef}
+                  topTacticsCanvasRef={topTacticsCanvasRef}
+                  stats={statsSummary}
+                  tacticsProgress={chartStats?.tacticsProgress ?? []}
+                  dataset={dataset}
+                />
+              </div>
+            </TabsContent>
+
+            <TabsContent value="kill-chain" className="mt-6 focus-visible:outline-none focus-visible:ring-0">
               <MitreTacticsGrid
                 data={dataset}
                 expandedTactics={expandedTactics}
@@ -693,7 +781,7 @@ const MitreHome: React.FC = () => {
               />
             </TabsContent>
 
-            <TabsContent value="project-scope" className="mt-4">
+            <TabsContent value="project-scope" className="mt-6 focus-visible:outline-none focus-visible:ring-0">
               <MitreTacticsGridScope
                 data={dataset}
                 expandedTactics={expandedTactics}
@@ -706,7 +794,6 @@ const MitreHome: React.FC = () => {
             </TabsContent>
           </Tabs>
         </div>
-
       </div>
     </div>
   );

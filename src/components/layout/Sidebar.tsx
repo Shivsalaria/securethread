@@ -10,7 +10,7 @@ import {
   faEye, faTools, faShieldVirus, faLock, faLockOpen, faSatelliteDish,
   faNetworkWired, faDatabase, faSitemap, faUserSecret, faExchangeAlt,
   faCloudDownloadAlt, faArrowsAltH, faWrench, faRunning, faChevronRight,
-  faChevronLeft, faBars, faSignOutAlt, faCog, faHome
+  faChevronLeft, faBars, faSignOutAlt, faUser, faHome
 } from '@fortawesome/free-solid-svg-icons';
 import { frameworkData } from '../layout/Routes';
 import logo from '../../assets/Sandbox-logo-2.png';
@@ -22,7 +22,7 @@ library.add(
   faServer, faFileExport, faSearch, faUserNinja, faChevronDown, faChevronRight, faChevronLeft,
   faEye, faTools, faShieldVirus, faLock, faLockOpen, faSatelliteDish,
   faNetworkWired, faDatabase, faSitemap, faUserSecret, faExchangeAlt,
-  faCloudDownloadAlt, faArrowsAltH, faWrench, faRunning, faBars, faSignOutAlt, faCog, faHome
+  faCloudDownloadAlt, faArrowsAltH, faWrench, faRunning, faBars, faSignOutAlt, faUser, faHome
 );
 
 interface ExpandedStates {
@@ -32,9 +32,10 @@ interface ExpandedStates {
 // Props interface
 interface SidebarProps {
   isPinned: boolean;
+  onLogoutClick: () => void;
 }
 
-const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
+const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -175,6 +176,7 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
     }));
   };
 
+
   const isPanelVisible = isPinned || isPanelHovered;
 
   // Helper to get active category data
@@ -241,10 +243,11 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned }) => {
             }`}
             title="Profile"
           >
-            <FontAwesomeIcon icon={faCog} />
+            <FontAwesomeIcon icon={faUser} />
           </button>
           <button
-            className="w-10 h-10 rounded-lg text-slate-500 hover:text-white hover:bg-slate-800 flex items-center justify-center transition-colors"
+            onClick={onLogoutClick}
+            className="w-10 h-10 rounded-lg text-slate-500 hover:text-red-400 hover:bg-slate-800 flex items-center justify-center transition-colors"
             title="Logout"
           >
             <FontAwesomeIcon icon={faSignOutAlt} />

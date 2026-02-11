@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { API_BASE_URL } from '@/redux/services/ApiPath';
+import { API_BASE_URL_AUTH } from '@/redux/services/ApiPath';
 import { AUTH_API_PATH } from '../../services/AuthApi';
 import apiClient from '../../services/apiClient';
 import {
@@ -52,7 +52,7 @@ export default class AuthAction {
    */
   public async login(loginData: LoginPayload) {
     try {
-      const response = await axios.post(`${API_BASE_URL}${this.loginApiUri}`, loginData, {
+      const response = await axios.post(`${API_BASE_URL_AUTH}${this.loginApiUri}`, loginData, {
         withCredentials: true, // Required to receive httpOnly refresh token cookie
       });
       return response;
@@ -96,7 +96,7 @@ export default class AuthAction {
   public async forgotPassword(forgotPasswordData: ForgotPasswordPayload) {
     try {
       const response = await axios.post(
-        `${API_BASE_URL}${this.forgotPasswordApiUri}`,
+        `${API_BASE_URL_AUTH}${this.forgotPasswordApiUri}`,
         forgotPasswordData
       );
       return response;
@@ -113,7 +113,7 @@ export default class AuthAction {
   public async resetPassword(resetPasswordData: ResetPasswordPayload) {
     try {
       const response = await axios.post(
-        `${API_BASE_URL}${this.resetPasswordApiUri}`,
+        `${API_BASE_URL_AUTH}${this.resetPasswordApiUri}`,
         resetPasswordData
       );
       return response;
@@ -137,6 +137,22 @@ export default class AuthAction {
   }
 
   /**
+   * Health check - hit {baseUrl}/health via axios (no auth needed)
+   */
+  public async healthCheck(healthUrl: string) {
+    try {
+      const response = await axios.get(healthUrl, {
+        timeout: 5000,
+        validateStatus: (status) => status === 200,
+      });
+      return response;
+    } catch (error) {
+      const err = error as Error;
+      throw err;
+    }
+  }
+
+  /**
    * Get current user profile
    */
   public async getUserProfile() {
@@ -152,7 +168,7 @@ export default class AuthAction {
   /**
    * Update user profile
    */
-  public async updateUserProfile(updateData: { firstName?: string; lastName?: string }) {
+  public async updateUserProfile(updateData: { firstName?: string; lastName?: string; hostEndpoint?: string }) {
     try {
       const response = await apiClient.patch(this.updateUserProfileApiUri, updateData);
       return response;

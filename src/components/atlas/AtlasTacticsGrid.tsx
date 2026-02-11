@@ -38,6 +38,7 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
   onToggleSubTechnique,
   recentUpdate,
 }) => {
+  console.log('data in AtlasTacticsGrid',data);
 
   if (!data) {
     return (
@@ -226,7 +227,7 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
         }}
       >
         <div className="inline-flex gap-4 pb-4 min-w-max px-1">
-        {data.techniques.map((tactic, index) => {
+        {data?.techniques?.map((tactic: any, index: number) => {
             const key = `${index}-${tactic.tactic}`;
             // Default to expanded if not explicitly set to false
             const isExpanded = expandedTactics[key] !== false;

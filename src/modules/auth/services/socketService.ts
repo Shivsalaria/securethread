@@ -1,4 +1,5 @@
 import io from 'socket.io-client';
+import { getApiBaseUrl } from '../../../redux/services/ApiPath';
 
 /**
  * Auth Socket Service - Dedicated socket service for user authentication and presence management
@@ -24,7 +25,7 @@ class AuthSocketService {
   connect(token: string): any {
     // Reuse existing socket if already connected
     if (this.socket && this.socket.connected) {
-      console.log('🔄 Auth socket already connected');
+      // console.log('🔄 Auth socket already connected');
       return this.socket;
     }
 
@@ -33,10 +34,10 @@ class AuthSocketService {
       this.socket.disconnect();
     }
 
-    const serverUrl = 'http://localhost:3000';
+    const serverUrl = getApiBaseUrl();
     // const serverUrl = 'http://192.168.23.167:3000';
     
-    console.log('🔌 Connecting auth socket with token...');
+    // console.log('🔌 Connecting auth socket with token...');
     
     this.socket = io(serverUrl, {
       auth: {
@@ -48,12 +49,12 @@ class AuthSocketService {
     }) as unknown as any;
 
     this.socket.on('connect', () => {
-      console.log('✅ Auth Socket connected successfully');
+      // console.log('✅ Auth Socket connected successfully');
       this.isConnected = true;
     });
 
     this.socket.on('disconnect', () => {
-      console.log('❌ Auth Socket disconnected');
+      // console.log('❌ Auth Socket disconnected');
       this.isConnected = false;
     });
 
@@ -75,7 +76,7 @@ class AuthSocketService {
    */
   disconnect(): void {
     if (this.socket) {
-      console.log('🔌 Disconnecting auth socket...');
+      // console.log('🔌 Disconnecting auth socket...');
       this.socket.disconnect();
       this.socket = null;
       this.isConnected = false;

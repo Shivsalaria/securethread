@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { API_BASE_URL } from '../services/ApiPath';
+import { getApiBaseUrl } from '../services/ApiPath';
 import { PROFILE_API_PATH, SUB_PROFILE_API_PATH } from '../services/AllApi';
 import { ProfileCreatePayload, SubProfileCreatePayload } from '../types/Profile';
 
@@ -22,7 +22,7 @@ export default class ProfileAction {
 
   public async createProfile(profileData: ProfileCreatePayload) {
     try {
-      const response = await axios.post(`${API_BASE_URL}${this.profileCreateApiUri}`, profileData);
+      const response = await axios.post(`${getApiBaseUrl()}${this.profileCreateApiUri}`, profileData);
       return response;
     } catch (error) {
       const err = error as Error;
@@ -33,7 +33,7 @@ export default class ProfileAction {
   public async createSubProfile(profileData: SubProfileCreatePayload) {
     try {
       const response = await axios.post(
-        `${API_BASE_URL}${this.subProfileCreateApiUri}`,
+        `${getApiBaseUrl()}${this.subProfileCreateApiUri}`,
         profileData,
       );
       return response;
@@ -45,7 +45,7 @@ export default class ProfileAction {
 
   public async fetchProfiles(page = 1, limit = 10) {
     try {
-      const response = await axios.get(`${API_BASE_URL}${this.profileGetApiUri}`, {
+      const response = await axios.get(`${getApiBaseUrl()}${this.profileGetApiUri}`, {
         params: { page, limit },
       });
       return response;
@@ -61,7 +61,7 @@ export default class ProfileAction {
     }
     try {
       const response = await axios.get(
-        `${API_BASE_URL}${this.subProfileGetApiUri}/${encodeURIComponent(profileId)}`,
+        `${getApiBaseUrl()}${this.subProfileGetApiUri}/${encodeURIComponent(profileId)}`,
         {
         params: { page, limit },
         },
@@ -76,7 +76,7 @@ export default class ProfileAction {
   public async deleteProfile(profileName: string) {
     try {
       const response = await axios.delete(
-        `${API_BASE_URL}${this.profileDeleteApiUri}/${encodeURIComponent(profileName)}`,
+        `${getApiBaseUrl()}${this.profileDeleteApiUri}/${encodeURIComponent(profileName)}`,
       );
       return response;
     } catch (error) {
@@ -88,7 +88,7 @@ export default class ProfileAction {
   public async deleteSubProfile(subProfileName: string) {
     try {
       const response = await axios.delete(
-        `${API_BASE_URL}${this.subProfileDeleteApiUri}/${encodeURIComponent(subProfileName)}`,
+        `${getApiBaseUrl()}${this.subProfileDeleteApiUri}/${encodeURIComponent(subProfileName)}`,
       );
       return response;
     } catch (error) {

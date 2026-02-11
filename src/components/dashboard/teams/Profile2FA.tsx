@@ -22,6 +22,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -312,7 +313,7 @@ export default function Profile2FA() {
                   type="button"
                   variant="outline"
                   onClick={() => setShowChangePasswordModal(true)}
-                  className="h-12 border-2 border-white/20 text-slate-200 hover:bg-slate-800/70 hover:border-white/30 font-semibold text-base transition-all"
+                  className=" h-12 bg-gradient-to-r from-cyan-500/30 to-blue-500/30 hover:from-cyan-500/40 hover:to-blue-500/40 text-white border-2 border-cyan-500/40 hover:border-cyan-400/60 font-bold text-base shadow-lg shadow-cyan-500/20 transition-all"
                 >
                   <Lock className="mr-2 h-5 w-5" />
                   Change Password
@@ -519,19 +520,19 @@ export default function Profile2FA() {
       </AlertDialog>
 
       {/* 2FA Setup Modal */}
-      <AlertDialog open={show2FASetupModal} onOpenChange={setShow2FASetupModal}>
-        <AlertDialogContent className="max-w-2xl bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-white/20 shadow-2xl">
-          <AlertDialogHeader>
+      <Dialog open={show2FASetupModal} onOpenChange={setShow2FASetupModal}>
+        <DialogContent className="max-w-3xl bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-white/20 shadow-2xl">
+          <DialogHeader>
             <div className="flex items-center gap-3 mb-2">
               <div className="p-3 rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border-2 border-emerald-400/30 shadow-lg shadow-emerald-500/20">
                 <Shield className="w-6 h-6 text-emerald-300" />
               </div>
-              <AlertDialogTitle className="text-xl font-bold text-white">Setup 2FA</AlertDialogTitle>
+              <DialogTitle className="text-xl font-bold text-white">Setup 2FA</DialogTitle>
             </div>
-            <AlertDialogDescription className="text-sm text-slate-300 font-medium">
+            <DialogDescription className="text-sm text-slate-300 font-medium">
               Scan the QR code with your authenticator app
-            </AlertDialogDescription>
-          </AlertDialogHeader>
+            </DialogDescription>
+          </DialogHeader>
           {isVerifying && verify2FAProgress > 0 && (
             <div className="mb-4">
               <Progress 
@@ -545,7 +546,7 @@ export default function Profile2FA() {
             {qrCodeUrl && (
               <div className="text-center space-y-4">
                 <div className="inline-block p-5 bg-white rounded-2xl border-2 border-emerald-500/30 shadow-2xl shadow-emerald-500/20">
-                  <img src={qrCodeUrl} alt="2FA QR Code" className="w-56 h-56" />
+                  <img src={qrCodeUrl} alt="2FA QR Code" className="w-32 h-32" />
                 </div>
                 <div className="bg-gradient-to-br from-slate-800/80 to-slate-900/80 p-4 rounded-xl border-2 border-white/10">
                   <p className="text-sm font-semibold text-slate-300 mb-2">Manual Entry Key:</p>
@@ -577,7 +578,7 @@ export default function Profile2FA() {
                     <AlertCircle className="w-5 h-5 text-amber-400" />
                     <p className="font-bold text-white text-base">Save these backup codes!</p>
                   </div>
-                  <div className="grid grid-cols-2 gap-3 bg-slate-800/50 p-4 rounded-lg border-2 border-white/10">
+                  <div className="grid grid-cols-5 gap-3 bg-slate-800/50 p-4 rounded-lg border-2 border-white/10">
                     {backupCodes.map((code, index) => (
                       <div key={index} className="text-white font-mono text-sm font-bold p-3 bg-slate-900/70 rounded-lg text-center border border-white/10">{code}</div>
                     ))}
@@ -586,8 +587,10 @@ export default function Profile2FA() {
                 </div>
               )}
 
-              <AlertDialogFooter className="gap-2">
-                <AlertDialogCancel type="button" className="h-11 border-2 border-white/20 text-slate-200 hover:bg-slate-800/70 font-semibold">Cancel</AlertDialogCancel>
+              <DialogFooter className="gap-2">
+                <DialogClose asChild>
+                  <Button type="button" className="h-11 border-2 border-white/20 text-slate-200 hover:bg-slate-800/70 font-semibold">Cancel</Button>
+                </DialogClose>
                 <Button 
                   type="submit" 
                   disabled={isVerifying}
@@ -605,11 +608,11 @@ export default function Profile2FA() {
                     </>
                   )}
                 </Button>
-              </AlertDialogFooter>
+              </DialogFooter>
             </form>
           </div>
-        </AlertDialogContent>
-      </AlertDialog>
+        </DialogContent>
+      </Dialog>
 
       {/* Disable 2FA Modal */}
       <AlertDialog open={showDisable2FAModal} onOpenChange={setShowDisable2FAModal}>

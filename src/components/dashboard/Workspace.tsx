@@ -49,7 +49,7 @@ function Workspace() {
   const [, setCurrentView] = useState<"dashboard" | "details">("dashboard");
 
   const createWorkspace = () => {
-    console.log("Creating workspace:", newWorkspace);
+    // console.log("Creating workspace:", newWorkspace);
     setShowWorkspaceDialog(false);
   };
 

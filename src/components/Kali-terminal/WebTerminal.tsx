@@ -55,7 +55,7 @@ const WebTerminal: React.FC = () => {
 
     // Listen for created terminal events
     const handleTerminalCreated = ({ sessionId, name }: TerminalCreatedEvent) => {
-      console.log(`Terminal created: ${sessionId} (${name})`);
+      // console.log(`Terminal created: ${sessionId} (${name})`);
 
       // Add a new session tab immediately in "connecting" state
       setSessions((prev) => {
@@ -76,7 +76,7 @@ const WebTerminal: React.FC = () => {
 
     // Listen for session deleted events
     const handleSessionDeleted = ({ sessionId }: SessionDeletedEvent) => {
-      console.log(`Session deleted: ${sessionId}`);
+      // console.log(`Session deleted: ${sessionId}`);
 
       // Remove from tabs and update active session if needed
       setSessions((prev) => {
@@ -100,7 +100,7 @@ const WebTerminal: React.FC = () => {
 
     // Listen for session connection events
     const handleSessionConnected = ({ sessionId, name, lastCommand, lastOutput }: SessionConnectedEvent) => {
-      console.log(`Connected to session: ${sessionId} (${name})`);
+      // console.log(`Connected to session: ${sessionId} (${name})`);
 
       // Mark session as connected and update its meta/output
       setConnectedSessionIds((prev) => new Set(prev).add(sessionId));
@@ -123,7 +123,7 @@ const WebTerminal: React.FC = () => {
 
     // Error handling
     const handleError = ({ message }: SocketErrorEvent) => {
-      console.error('Socket error:', message);
+      // console.error('Socket error:', message);
       alert(`Error: ${message}`);
     };
 
@@ -317,9 +317,8 @@ const WebTerminal: React.FC = () => {
         ) : (
           <div className="flex justify-center items-center h-full text-emerald-300 text-center p-5 bg-[#030915]">
             <div className="max-w-md border border-emerald-400/40 rounded-md p-8 bg-[#030915]/70 shadow-2xl shadow-emerald-500/10">
-              <div className="text-6xl mb-4 drop-shadow-[0_0_25px_rgba(16,185,129,0.35)]">🐉</div>
               <p className="text-xl mb-4 font-mono">
-                Welcome to Kali Linux Terminal
+                Welcome to Satlas Terminal
               </p>
               <p className="text-sm text-slate-400 mb-6">
                 Click "NEW TERMINAL" to create a session or "AVAILABLE SESSION" to connect to an existing one.

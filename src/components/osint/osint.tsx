@@ -102,7 +102,7 @@ const App: React.FC = () => {
 
   const handleExport = () => {
     // In a real app, this would generate and download a file
-    console.log("Exporting results:", results);
+    // console.log("Exporting results:", results);
     setShowExportDialog(false);
   };
 

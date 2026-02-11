@@ -8,6 +8,7 @@ import atlasReducer from '../slices/AtlasSlice';
 import attackPlanReducer from '../slices/attackPlanSlice';
 import toolSuggestionReducer from '../slices/toolSuggestionSlice';
 import analyticsReducer from '../slices/analyticsSlice';
+import redteamingReducer from '../slices/redteamingSlice';
 import scopeSuggestionReducer from '../slices/scopeSuggestionSlice';
 import c2FrameworkReducer from '../slices/c2FrameworkSlice';
 import authReducer from '@/modules/auth/redux/authSlice';
@@ -24,6 +25,7 @@ export const store = configureStore({
     attackPlan: attackPlanReducer,
     toolSuggestion: toolSuggestionReducer,
     analytics: analyticsReducer,
+    redteaming: redteamingReducer,
     scopeSuggestion: scopeSuggestionReducer,
     c2Framework: c2FrameworkReducer,
     auth: authReducer,

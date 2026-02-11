@@ -1,6 +1,6 @@
 import axios from "axios";
 import { NOTES_API_PATH } from "../services/AllApi";
-import { API_BASE_URL } from "../services/ApiPath";
+import { getApiBaseUrl } from "../services/ApiPath";
 import {
     NoteBasePayload,
     NoteCreatePayload,
@@ -61,7 +61,7 @@ export default class NotesAction {
     // Create Note
     public async createNote(noteData: NoteCreatePayload) {
         const response = await axios.post(
-            `${API_BASE_URL}${this.notesCreateUri}`,
+            `${getApiBaseUrl()}${this.notesCreateUri}`,
             this.buildFormData(noteData),
             {
                 headers: { 'Content-Type': 'multipart/form-data' }
@@ -74,7 +74,7 @@ export default class NotesAction {
     public async updateNote(noteData: NoteUpdatePayload) {
         const endpoint = this.interpolateEndpoint(this.notesUpdateUri, { id: noteData.id });
         const response = await axios.put(
-            `${API_BASE_URL}${endpoint}`,
+            `${getApiBaseUrl()}${endpoint}`,
             this.buildFormData(noteData),
             {
                 headers: { 'Content-Type': 'multipart/form-data' }
@@ -86,7 +86,7 @@ export default class NotesAction {
     // Delete Note
     public async deleteNote(id: string) {
         const endpoint = this.interpolateEndpoint(this.notesDeleteUri, { id });
-        const response = await axios.delete(`${API_BASE_URL}${endpoint}`);
+        const response = await axios.delete(`${getApiBaseUrl()}${endpoint}`);
         return response;
     }
 
@@ -117,7 +117,7 @@ export default class NotesAction {
         queryParams.append('page', String(params.page ?? 1));
         queryParams.append('limit', String(params.limit ?? 10));
 
-        const url = `${API_BASE_URL}${endpoint}?${queryParams.toString()}`;
+        const url = `${getApiBaseUrl()}${endpoint}?${queryParams.toString()}`;
         const response = await axios.get(url);
         return response;
     }
@@ -153,7 +153,7 @@ export default class NotesAction {
         queryParams.append('limit', String(params.limit ?? 10));
         queryParams.append('attackProfile', params.attackProfile);
 
-        const url = `${API_BASE_URL}${endpoint}?${queryParams.toString()}`;
+        const url = `${getApiBaseUrl()}${endpoint}?${queryParams.toString()}`;
         const response = await axios.get(url);
         return response;
     }
@@ -184,7 +184,7 @@ export default class NotesAction {
         queryParams.append('limit', String(params.limit ?? 10));
         queryParams.append('attackProfile', params.attackProfile);
 
-        const url = `${API_BASE_URL}${endpoint}?${queryParams.toString()}`;
+        const url = `${getApiBaseUrl()}${endpoint}?${queryParams.toString()}`;
         const response = await axios.get(url);
         return response;
     }
@@ -215,7 +215,7 @@ export default class NotesAction {
         queryParams.append('limit', String(params.limit ?? 10));
         queryParams.append('attackProfile', params.attackProfile);
 
-        const url = `${API_BASE_URL}${endpoint}?${queryParams.toString()}`;
+        const url = `${getApiBaseUrl()}${endpoint}?${queryParams.toString()}`;
         const response = await axios.get(url);
         return response;
     }
@@ -246,7 +246,7 @@ export default class NotesAction {
         queryParams.append('limit', String(params.limit ?? 10));
         queryParams.append('attackProfile', params.attackProfile);
 
-        const url = `${API_BASE_URL}${endpoint}?${queryParams.toString()}`;
+        const url = `${getApiBaseUrl()}${endpoint}?${queryParams.toString()}`;
         const response = await axios.get(url);
         return response;
     }

@@ -18,7 +18,7 @@ interface FrameworkSidebarProps {
   frameworks: C2Framework[];
   currentFramework: C2Framework | null;
   loading: boolean;
-  onSelectFramework: (framework: C2Framework) => void;
+  onSelectFramework: (framework: C2Framework | null) => void;
   onInitializeFrameworks: () => void;
   onAddFramework: () => void;
   onDeleteFramework: (frameworkId: string) => void;
@@ -93,7 +93,11 @@ export const FrameworkSidebar: React.FC<FrameworkSidebarProps> = ({
             frameworks.map((fw) => (
               <div
                 key={fw._id}
-                onClick={() => onSelectFramework(fw)}
+                onClick={() =>
+                  onSelectFramework(
+                    currentFramework?._id === fw._id ? null : fw
+                  )
+                }
                 className={cn(
                   "p-4 mb-2 rounded-lg cursor-pointer transition-all relative",
                   "bg-slate-900/60 border-2 border-transparent hover:border-cyan-500/30 hover:bg-slate-900/90",

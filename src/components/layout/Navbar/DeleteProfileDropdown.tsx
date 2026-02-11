@@ -40,31 +40,41 @@ const DeleteProfileDropdown: React.FC<DeleteProfileDropdownProps> = ({ onDeleteP
       </Button>
 
       <Dialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Delete Profiles</DialogTitle>
-            <DialogDescription>
+        <DialogContent className="sm:max-w-md border-2 border-red-500/20 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 backdrop-blur-xl shadow-2xl shadow-red-500/10 dark:border-red-500/30">
+          <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-red-500/5 via-transparent to-orange-500/5 pointer-events-none" />
+          <DialogHeader className="relative">
+            <div className="flex items-center gap-3 mb-1">
+              <div className="p-1 rounded-xl bg-gradient-to-br from-red-500/20 to-orange-500/20 border border-red-500/30 shadow-lg shadow-red-500/20">
+                <i className="fas fa-trash text-red-400 text-lg p-2"></i>
+              </div>
+              <DialogTitle className="text-xl font-bold text-white dark:text-slate-100">
+                Delete Profiles
+              </DialogTitle>
+            </div>
+            <DialogDescription className="text-slate-400 dark:text-slate-400 text-sm">
               Select a profile to delete. This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           
-          <div className="py-2 max-h-[60vh] overflow-y-auto">
+          <div className="py-2 max-h-[60vh] overflow-y-auto relative">
             {profilesList.length === 0 && (
-              <div className="px-4 py-2 text-gray-500 text-sm">No profiles</div>
+              <div className="px-4 py-3 text-slate-500 dark:text-slate-500 text-sm rounded-lg bg-slate-800/30 dark:bg-slate-800/30 border border-slate-700/50">
+                No profiles to delete
+              </div>
             )}
             {profilesList.map((profile, index) => (
               index !== 0 && (
                 <div key={profile._id} className="mb-2">
                   {/* Main Profile */}
-                  <div className="flex items-center justify-between px-4 py-2 hover:bg-gray-50 rounded-md bg-gray-100 transition-colors duration-200">
-                    <div className="flex items-center cursor-pointer" onClick={() => toggleFolder(profile._id)}>
-                      <i className={`fas ${expandedFolders[profile._id] ? 'fa-chevron-down' : 'fa-chevron-right'} mr-2 text-gray-500 transition-transform duration-200`}></i>
-                      <i className="fas fa-folder mr-2 text-yellow-500"></i>
-                      <span className="font-medium text-gray-800">{profile.name}</span>
+                  <div className="flex items-center justify-between px-4 py-2.5 rounded-lg bg-slate-800/50 dark:bg-slate-800/50 hover:bg-slate-700/60 dark:hover:bg-slate-700/60 border border-slate-700/40 dark:border-slate-600/40 transition-all duration-200 group">
+                    <div className="flex items-center cursor-pointer flex-1 min-w-0" onClick={() => toggleFolder(profile._id)}>
+                      <i className={`fas ${expandedFolders[profile._id] ? 'fa-chevron-down' : 'fa-chevron-right'} mr-2.5 text-slate-400 dark:text-slate-400 transition-transform duration-200 flex-shrink-0`}></i>
+                      <i className="fas fa-folder mr-2.5 text-amber-400 dark:text-amber-400 flex-shrink-0"></i>
+                      <span className="font-medium text-slate-200 dark:text-slate-200 truncate">{profile.name}</span>
                     </div>
                     <Button 
-                      className="rounded-full bg-white hover:bg-gray-200 transition-colors duration-200"
-                      variant="destructive"
+                      className="rounded-full bg-slate-700/60 dark:bg-slate-700/60 hover:bg-red-500/30 dark:hover:bg-red-500/30 border border-slate-600/50 hover:border-red-500/50 transition-all duration-200 flex-shrink-0 ml-2 group-hover:scale-105"
+                      variant="ghost"
                       size="sm"
                       onClick={(e) => {
                         e.preventDefault();
@@ -73,13 +83,13 @@ const DeleteProfileDropdown: React.FC<DeleteProfileDropdownProps> = ({ onDeleteP
                         setShowDeleteModal(false);
                       }}
                     >
-                      <i className="fas fa-trash text-red-500"></i>
+                      <i className="fas fa-trash text-red-400 dark:text-red-400"></i>
                     </Button>
                   </div>
                   
                   {/* Sub Profiles */}
                   {profile.sub_profiles && profile.sub_profiles.length > 0 && expandedFolders[profile._id] && (
-                    <div className="ml-6 mt-1 space-y-1">
+                    <div className="ml-6 mt-1.5 space-y-1 border-l-2 border-slate-600/50 dark:border-slate-600/50 pl-3">
                       {profile.sub_profiles.map((subProfile, idx) => {
                         if (!subProfile?._id || !subProfile?.name) {
                           console.warn('Skipping invalid sub profile entry in delete dropdown', idx, subProfile);
@@ -88,15 +98,15 @@ const DeleteProfileDropdown: React.FC<DeleteProfileDropdownProps> = ({ onDeleteP
                         return (
                           <div
                             key={subProfile._id}
-                            className="flex items-center justify-between px-4 py-2 hover:bg-gray-50 rounded-md transition-colors duration-200"
+                            className="flex items-center justify-between px-3 py-2 rounded-md bg-slate-800/30 dark:bg-slate-800/30 hover:bg-slate-700/50 dark:hover:bg-slate-700/50 border border-slate-700/30 dark:border-slate-600/30 transition-all duration-200 group"
                           >
-                            <div className="flex items-center">
-                              <i className="fas fa-file mr-2 text-blue-500"></i>
-                              <span className="font-medium text-gray-800">{subProfile.name}</span>
+                            <div className="flex items-center min-w-0 flex-1">
+                              <i className="fas fa-file mr-2.5 text-sky-400 dark:text-sky-400 flex-shrink-0"></i>
+                              <span className="font-medium text-slate-300 dark:text-slate-300 truncate">{subProfile.name}</span>
                             </div>
                             <Button 
-                              className="rounded-full bg-white hover:bg-gray-200 transition-colors duration-200"
-                              variant="destructive"
+                              className="rounded-full bg-slate-700/50 dark:bg-slate-700/50 hover:bg-red-500/30 dark:hover:bg-red-500/30 border border-slate-600/40 hover:border-red-500/50 transition-all duration-200 flex-shrink-0 ml-2 group-hover:scale-105"
+                              variant="ghost"
                               size="sm"
                               onClick={(e) => {
                                 e.preventDefault();
@@ -105,7 +115,7 @@ const DeleteProfileDropdown: React.FC<DeleteProfileDropdownProps> = ({ onDeleteP
                                 setShowDeleteModal(false);
                               }}
                             >
-                              <i className="fas fa-trash text-red-500"></i>
+                              <i className="fas fa-trash text-red-400 dark:text-red-400"></i>
                             </Button>
                           </div>
                         );
@@ -117,11 +127,11 @@ const DeleteProfileDropdown: React.FC<DeleteProfileDropdownProps> = ({ onDeleteP
             ))}
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="relative">
             <Button 
               variant="outline" 
               onClick={() => setShowDeleteModal(false)}
-              className="transition-colors duration-200"
+              className="h-10 border-2 border-slate-600/60 dark:border-slate-500/50 text-slate-200 dark:text-slate-200 hover:bg-slate-700/70 dark:hover:bg-slate-700/70 hover:border-slate-500/70 font-medium bg-slate-800/50 dark:bg-slate-800/50 transition-all duration-200"
             >
               Close
             </Button>

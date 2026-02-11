@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
+import LogoutDialog from './LogoutDialog';
 // import { PanelGroup, Panel, PanelResizeHandle } from 'react-resizable-panels';
 import WebTerminal from '../Kali-terminal/WebTerminal';
 import { getLastPathSegment } from '../common/markdown';
@@ -24,7 +25,7 @@ interface LayoutProps {
   };
   setNewProfile: (profile: { name: string; target: string; description: string }) => void;
   onAddProfile: () => void;
-  onLogout: () => void;
+  onLogout: () => Promise<void>;
   children?: React.ReactNode;
 }
 
@@ -45,12 +46,13 @@ const Layout: React.FC<LayoutProps> = ({
   // Check for both /commandAndControl/ and /mitreAttack/commandAndControl/ paths
   const isCommandAndControlRoute = location.pathname.includes('/commandAndControl/') || location.pathname.startsWith('/commandAndControl');
   
-  // Check if route is MITRE/ATLAS home pages (these don't show terminal)
-  const isMitreHomeRoute = location.pathname === '/mitreAttack/mitreHome/mitre-home' || 
-                           location.pathname === '/mitreAtlas/atlasHome/atlas-home' ||
-                           location.pathname === '/mitreAtlas/atlasHome/automated-ai-red-teaming' ||
-                           location.pathname === '/mitreHome/mitre-home' || // Legacy route
-                           location.pathname === '/atlasHome/atlas-home'; // Legacy route
+  // Check if route is MITRE/ATLAS home/workspace pages (these don't show terminal)
+  const isMitreHomeRoute =
+    location.pathname === '/mitreAttack/mitreHome/mitre-home' ||
+    location.pathname === '/mitreAtlas/atlasHome/atlas-home' ||
+    location.pathname.startsWith('/mitreAtlas/atlasHome/automated-ai-red-teaming') ||
+    location.pathname === '/mitreHome/mitre-home' || // Legacy route
+    location.pathname === '/atlasHome/atlas-home'; // Legacy route
 
   // Check if route is MITRE ATT&CK (for visual differentiation)
   const isMitreAttackRoute = location.pathname.startsWith('/mitreAttack/') || 
@@ -64,6 +66,8 @@ const Layout: React.FC<LayoutProps> = ({
   const [isSidebarPinned, setIsSidebarPinned] = useState<boolean>(() => {
     return localStorage.getItem(SIDEBAR_PIN_KEY) === 'true';
   });
+
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   useEffect(() => {
     localStorage.setItem(SIDEBAR_PIN_KEY, isSidebarPinned.toString());
@@ -81,7 +85,7 @@ const Layout: React.FC<LayoutProps> = ({
 
   return (
     <div className="flex h-screen bg-[#282828] text-slate-100 overflow-hidden">
-      <Sidebar isPinned={isSidebarPinned} />
+      <Sidebar isPinned={isSidebarPinned} onLogoutClick={() => setShowLogoutDialog(true)} />
 
       <div className={`flex-1 flex flex-col overflow-hidden min-h-0 bg-[#282828] relative`}>
         {/* Left border accent for MITRE routes */}
@@ -108,7 +112,7 @@ const Layout: React.FC<LayoutProps> = ({
         
         <Topbar
           getLastPathSegment={getLastPathSegment}
-          onLogout={onLogout}
+          onLogoutClick={() => setShowLogoutDialog(true)}
           isSidebarPinned={isSidebarPinned}
           setIsSidebarPinned={setIsSidebarPinned}
         />
@@ -167,6 +171,12 @@ const Layout: React.FC<LayoutProps> = ({
           </div>
         </main>
       </div>
+
+      <LogoutDialog
+        open={showLogoutDialog}
+        onOpenChange={setShowLogoutDialog}
+        onConfirm={onLogout}
+      />
     </div>
   );
 };

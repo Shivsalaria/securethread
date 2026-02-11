@@ -7,7 +7,8 @@ import Profile from '../components/profile/Profile';
 import { frameworkData } from '../components/layout/Routes';
 import TechniquePage from '../components/common/TechniquePage';
 import SignIn from '../components/auth/SignIn';
-import { useAppDispatch } from '@/redux/store/hooks';
+import HostEndpointDialog from '../components/auth/HostEndpointDialog';
+import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
 import { logoutUser } from '@/modules/auth/redux/asyncthunk/auth';
 
 import PayloadGeneration from '../components/paylaod/PayloadGeneration';
@@ -39,6 +40,7 @@ import TrustedRelationship from '../components/InitialAccess/Trusted Relationshi
 import MitreHome from '../components/mitre/MitreHome';
 import AtlasHome from '../components/atlas/AtlasHome';
 import AutomatedAIRedTeaming from '../components/Airedteaming/AutomatedAIRedTeaming';
+import ScanDetailsPage from '../components/Airedteaming/ScanDetailsPage';
 import CredentialAccess from '../components/credentials Access/credentialAccess';
 import { C2Channel } from '../components/C2Channel/C2Channel';
 
@@ -76,6 +78,7 @@ const specialRoutes: Record<string, React.ComponentType<any>> = {
   '/mitreAttack/mitreHome/mitre-home': MitreHome,
   '/mitreAtlas/atlasHome/atlas-home': AtlasHome,
   '/mitreAtlas/atlasHome/automated-ai-red-teaming': AutomatedAIRedTeaming,
+  '/mitreAtlas/atlasHome/automated-ai-red-teaming/scan-details': ScanDetailsPage,
   '/execution/payload-generation': PayloadGeneration,
   '/initialAccess/cve-exploits': CVEExploitsDatabase,
   '/defenseEvasion/evasion-techniques': EvasionTechniques,
@@ -147,9 +150,11 @@ const AppRoutes = ({
 }: AppRoutesProps) => {
   const location = useLocation();
   const dispatch = useAppDispatch();
+  const { user } = useAppSelector((state) => state.auth);
+  const isHostEndpointEmpty = !user?.hostEndpoint?.trim();
 
-  const handleLogout = () => {
-    dispatch(logoutUser());
+  const handleLogout = async () => {
+    await dispatch(logoutUser()).unwrap();
   };
   
   // Public routes (unauthenticated access allowed)
@@ -173,6 +178,16 @@ const AppRoutes = ({
   // If authenticated and on public route, redirect to dashboard
   if (isPublicRoute) {
     return <Navigate to="/dashboard/dashboard" replace />;
+  }
+
+  // Show HostEndpointDialog only when hostEndpoint is empty
+  if (isHostEndpointEmpty) {
+    return (
+      <HostEndpointDialog
+        open={true}
+        onVerified={() => {}}
+      />
+    );
   }
   
   return (
@@ -199,6 +214,7 @@ const AppRoutes = ({
         <Route path="/mitreAttack/mitreHome/mitre-home" element={getRouteComponent('/mitreAttack/mitreHome/mitre-home')} />
         <Route path="/mitreAtlas/atlasHome/atlas-home" element={getRouteComponent('/mitreAtlas/atlasHome/atlas-home')} />
         <Route path="/mitreAtlas/atlasHome/automated-ai-red-teaming" element={getRouteComponent('/mitreAtlas/atlasHome/automated-ai-red-teaming')} />
+        <Route path="/mitreAtlas/atlasHome/automated-ai-red-teaming/scan-details" element={getRouteComponent('/mitreAtlas/atlasHome/automated-ai-red-teaming/scan-details')} />
         {/* Legacy route redirect for backward compatibility */}
         <Route path="/mitreHome/mitre-home" element={<Navigate to="/mitreAttack/mitreHome/mitre-home" replace />} />
         <Route path="/reconnaissance/recon" element={<Dashboard />} />

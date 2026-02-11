@@ -47,7 +47,7 @@ export const NotesList: React.FC<NotesListProps> = ({
     // Get findings from Redux state
     const { findings, loading: findingsLoading } = useSelector((state: RootState) => state.notes);
     const findingsList = Array.isArray(findings) ? findings : [];
-    console.log('findingsList', findingsList);
+    // console.log('findingsList', findingsList);
 
     // Build sub-technique path from current route
     // Use the utility function to remove first segment and convert to snake_case
