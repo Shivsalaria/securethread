@@ -46,12 +46,13 @@ const Layout: React.FC<LayoutProps> = ({
   // Check for both /commandAndControl/ and /mitreAttack/commandAndControl/ paths
   const isCommandAndControlRoute = location.pathname.includes('/commandAndControl/') || location.pathname.startsWith('/commandAndControl');
   
-  // Check if route is MITRE/ATLAS home pages (these don't show terminal)
-  const isMitreHomeRoute = location.pathname === '/mitreAttack/mitreHome/mitre-home' || 
-                           location.pathname === '/mitreAtlas/atlasHome/atlas-home' ||
-                           location.pathname === '/mitreAtlas/atlasHome/automated-ai-red-teaming' ||
-                           location.pathname === '/mitreHome/mitre-home' || // Legacy route
-                           location.pathname === '/atlasHome/atlas-home'; // Legacy route
+  // Check if route is MITRE/ATLAS home/workspace pages (these don't show terminal)
+  const isMitreHomeRoute =
+    location.pathname === '/mitreAttack/mitreHome/mitre-home' ||
+    location.pathname === '/mitreAtlas/atlasHome/atlas-home' ||
+    location.pathname.startsWith('/mitreAtlas/atlasHome/automated-ai-red-teaming') ||
+    location.pathname === '/mitreHome/mitre-home' || // Legacy route
+    location.pathname === '/atlasHome/atlas-home'; // Legacy route
 
   // Check if route is MITRE ATT&CK (for visual differentiation)
   const isMitreAttackRoute = location.pathname.startsWith('/mitreAttack/') || 

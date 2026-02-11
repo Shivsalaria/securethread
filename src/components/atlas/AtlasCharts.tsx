@@ -83,16 +83,32 @@ const CoverageByTacticLineChart: React.FC<{
     [topTactics]
   );
 
+  // Robust init that matches MitreCharts: retries until the card has a real size,
+  // so the chart works even after tab switches/layout changes.
   useEffect(() => {
-    const t = setTimeout(() => {
-      if (!chartRef.current) return;
+    let cancelled = false;
+
+    const tryInit = () => {
+      if (cancelled || !chartRef.current) return;
+
       const rect = chartRef.current.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
+      if (rect.width === 0 || rect.height === 0) {
+        window.setTimeout(tryInit, 100);
+        return;
+      }
+
       if (!chartInstance.current) {
         chartInstance.current = echarts.init(chartRef.current);
+      } else {
+        chartInstance.current.resize();
       }
-    }, 100);
-    return () => clearTimeout(t);
+    };
+
+    tryInit();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -239,7 +255,7 @@ const CoverageByTacticLineChart: React.FC<{
     setTimeout(() => chartInstance.current?.resize(), 50);
   }, [labels, completedStackedSeries, inProgressData, topTactics]);
 
-  // Window resize handler – same pattern as in MitreCharts
+  // Window resize handler – same pattern as updated MitreCharts
   useEffect(() => {
     const handleResize = () => {
       chartInstance.current?.resize();
@@ -249,14 +265,9 @@ const CoverageByTacticLineChart: React.FC<{
 
     return () => {
       window.removeEventListener('resize', handleResize);
-    };
-  }, []);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
       if (chartInstance.current) {
         chartInstance.current.dispose();
+        chartInstance.current = null;
       }
     };
   }, []);

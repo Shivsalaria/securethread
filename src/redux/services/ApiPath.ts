@@ -1,4 +1,3 @@
-// Stores the user-provided base URL (e.g. https://localhost:4000)
 let baseUrl: string | null = null;
 
 // Default fallback API URL (used when no base URL is set)
@@ -10,6 +9,7 @@ const DEFAULT = 'https://localhost:0000';
  * this function appends `/api/v1` automatically.
  */
 export const getApiBaseUrl = (): string => {
+  console.log('baseUrl', baseUrl);
   if (!baseUrl) return DEFAULT;
   
   const clean = baseUrl.trim().replace(/\/api\/v1\/?$/, '').replace(/\/$/, '');
@@ -23,4 +23,3 @@ export const setApiBaseUrl = (url: string | null | undefined): void => {
 
 export const API_BASE_URL = DEFAULT;
 export const API_BASE_URL_AUTH = 'http://localhost:3000/api/v1';
-

@@ -1,4 +1,5 @@
 import io from 'socket.io-client';
+import { getApiBaseUrl } from '../services/ApiPath';
 
 class SocketService {
   socket: any;
@@ -22,7 +23,7 @@ class SocketService {
     if (this.socket) {
       return this.socket;
     }
-    const serverUrl = 'https://localhost:4000';
+    const serverUrl = getApiBaseUrl();
     // const serverUrl = 'http://192.168.23.167:3000';
 
     this.socket = io(serverUrl) as unknown as any;

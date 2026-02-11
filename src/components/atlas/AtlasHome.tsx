@@ -495,137 +495,105 @@ const AtlasHome: React.FC = () => {
   }, [handleSave]);
 
   // Chart configuration with new colors/styles
+  // Use the same robust tab-aware pattern as MitreHome so charts
+  // render correctly after switching tabs.
   useEffect(() => {
-    if (!tacticsCanvasRef.current) return;
-    tacticsChartRef.current?.destroy();
-    tacticsChartRef.current = new Chart(tacticsCanvasRef.current, {
-      type: 'doughnut',
-      data: {
-        labels: ['Completed', 'In Progress', 'Not Started'],
-        datasets: [
-          {
-            data: [0, 0, 0],
-            backgroundColor: [
-              '#4CAF50', // Green for Completed
-              '#FFC107', // Amber for In Progress
-              '#F44336', // Red for Not Started
-            ],
-            borderColor: [
-              'transparent',
-              'transparent',
-              'transparent',
-            ],
-            borderWidth: 0,
-            hoverOffset: 4,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            position: 'bottom',
-            labels: {
-              color: '#9CA3AF',
-              padding: 10,
-              font: { size: 11 },
-            },
-          },
-          tooltip: {
-            backgroundColor: 'rgba(17, 24, 39, 0.95)',
-            titleColor: '#60A5FA',
-            bodyColor: '#E5E7EB',
-            borderColor: '#374151',
-            borderWidth: 1,
-          },
-        },
-        cutout: '75%', // Thinner donut
-      },
-    });
-    return () => {
+    let cancelled = false;
+
+    const destroyChart = () => {
       tacticsChartRef.current?.destroy();
+      tacticsChartRef.current = null;
     };
-  }, []);
 
-  useEffect(() => {
-    if (!coverageCanvasRef.current) return;
-    coverageChartRef.current?.destroy();
-    coverageChartRef.current = new Chart(coverageCanvasRef.current, {
-      type: 'bar',
-      data: {
-        labels: ['Techniques', 'Sub-techniques'],
-        datasets: [
-          {
-            label: 'Completed',
-            data: [0, 0],
-            backgroundColor: '#4CAF50', // Green for Completed
-            borderColor: 'transparent',
-            borderRadius: 4, // Rounded bars
-            borderWidth: 0,
-            barPercentage: 0.6,
-          },
-          {
-            label: 'Pending',
-            data: [0, 0],
-            backgroundColor: '#F44336', // Red for Pending
-            borderColor: 'transparent',
-            borderRadius: 4,
-            borderWidth: 0,
-            barPercentage: 0.6,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            position: 'bottom',
-            labels: {
-              color: '#9CA3AF',
-              padding: 10,
-              font: { size: 11 },
-            },
-          },
-          tooltip: {
-            backgroundColor: 'rgba(17, 24, 39, 0.95)',
-            titleColor: '#60A5FA',
-            bodyColor: '#E5E7EB',
-            borderColor: '#374151',
-            borderWidth: 1,
-          },
-        },
-        scales: {
-          y: {
-            beginAtZero: true,
-            ticks: { color: '#9CA3AF' },
-            grid: { color: 'rgba(75, 85, 99, 0.1)' },
-          },
-          x: {
-            ticks: { color: '#9CA3AF' },
-            grid: { color: 'rgba(75, 85, 99, 0.1)' },
-          },
-        },
-      },
-    });
-    return () => {
-      coverageChartRef.current?.destroy();
-    };
-  }, []);
-
-
-  useEffect(() => {
-    if (!chartStats) return;
-    if (tacticsChartRef.current) {
+    const applyStatsToTacticsChart = () => {
+      if (!chartStats || !tacticsChartRef.current) return;
       tacticsChartRef.current.data.datasets[0].data = [
         chartStats.completedTactics,
         chartStats.inProgressTactics,
         chartStats.notStartedTactics,
       ];
       tacticsChartRef.current.update();
-    }
-    if (coverageChartRef.current) {
+    };
+
+    const tryInit = () => {
+      if (cancelled) return;
+      if (activeTab !== 'home') return;
+      if (!tacticsCanvasRef.current) {
+        window.setTimeout(tryInit, 100);
+        return;
+      }
+
+      const rect = tacticsCanvasRef.current.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) {
+        window.setTimeout(tryInit, 100);
+        return;
+      }
+
+      destroyChart();
+      tacticsChartRef.current = new Chart(tacticsCanvasRef.current, {
+        type: 'doughnut',
+        data: {
+          labels: ['Completed', 'In Progress', 'Not Started'],
+          datasets: [
+            {
+              data: [0, 0, 0],
+              backgroundColor: [
+                '#4CAF50', // Green for Completed
+                '#FFC107', // Amber for In Progress
+                '#F44336', // Red for Not Started
+              ],
+              borderColor: ['transparent', 'transparent', 'transparent'],
+              borderWidth: 0,
+              hoverOffset: 4,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#9CA3AF',
+                padding: 10,
+                font: { size: 11 },
+              },
+            },
+            tooltip: {
+              backgroundColor: 'rgba(17, 24, 39, 0.95)',
+              titleColor: '#60A5FA',
+              bodyColor: '#E5E7EB',
+              borderColor: '#374151',
+              borderWidth: 1,
+            },
+          },
+          cutout: '75%', // Thinner donut
+        },
+      });
+
+      // Apply current stats immediately so donut is visible on first render.
+      applyStatsToTacticsChart();
+    };
+
+    tryInit();
+
+    return () => {
+      cancelled = true;
+      destroyChart();
+    };
+  }, [activeTab, chartStats]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const destroyChart = () => {
+      coverageChartRef.current?.destroy();
+      coverageChartRef.current = null;
+    };
+
+    const applyStatsToCoverageChart = () => {
+      if (!chartStats || !coverageChartRef.current) return;
       coverageChartRef.current.data.datasets[0].data = [
         chartStats.completedTechniques,
         chartStats.completedSubtechniques,
@@ -635,8 +603,93 @@ const AtlasHome: React.FC = () => {
         chartStats.totalSubtechniques - chartStats.completedSubtechniques,
       ];
       coverageChartRef.current.update();
-    }
-  }, [chartStats]);
+    };
+
+    const tryInit = () => {
+      if (cancelled) return;
+      if (activeTab !== 'home') return;
+      if (!coverageCanvasRef.current) {
+        window.setTimeout(tryInit, 100);
+        return;
+      }
+
+      const rect = coverageCanvasRef.current.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) {
+        window.setTimeout(tryInit, 100);
+        return;
+      }
+
+      destroyChart();
+      coverageChartRef.current = new Chart(coverageCanvasRef.current, {
+        type: 'bar',
+        data: {
+          labels: ['Techniques', 'Sub-techniques'],
+          datasets: [
+            {
+              label: 'Completed',
+              data: [0, 0],
+              backgroundColor: '#4CAF50', // Green for Completed
+              borderColor: 'transparent',
+              borderRadius: 4, // Rounded bars
+              borderWidth: 0,
+              barPercentage: 0.6,
+            },
+            {
+              label: 'Pending',
+              data: [0, 0],
+              backgroundColor: '#F44336', // Red for Pending
+              borderColor: 'transparent',
+              borderRadius: 4,
+              borderWidth: 0,
+              barPercentage: 0.6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#9CA3AF',
+                padding: 10,
+                font: { size: 11 },
+              },
+            },
+            tooltip: {
+              backgroundColor: 'rgba(17, 24, 39, 0.95)',
+              titleColor: '#60A5FA',
+              bodyColor: '#E5E7EB',
+              borderColor: '#374151',
+              borderWidth: 1,
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { color: '#9CA3AF' },
+              grid: { color: 'rgba(75, 85, 99, 0.1)' },
+            },
+            x: {
+              ticks: { color: '#9CA3AF' },
+              grid: { color: 'rgba(75, 85, 99, 0.1)' },
+            },
+          },
+        },
+      });
+
+      // Apply current stats immediately so bars are visible on first render.
+      applyStatsToCoverageChart();
+    };
+
+    tryInit();
+
+    return () => {
+      cancelled = true;
+      destroyChart();
+    };
+  }, [activeTab, chartStats]);
 
   return (
     <div className="min-h-screen p-2 text-slate-100 font-sans bg-[#0f172a]">

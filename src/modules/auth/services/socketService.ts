@@ -1,4 +1,5 @@
 import io from 'socket.io-client';
+import { getApiBaseUrl } from '../../../redux/services/ApiPath';
 
 /**
  * Auth Socket Service - Dedicated socket service for user authentication and presence management
@@ -33,7 +34,7 @@ class AuthSocketService {
       this.socket.disconnect();
     }
 
-    const serverUrl = 'http://localhost:3000';
+    const serverUrl = getApiBaseUrl();
     // const serverUrl = 'http://192.168.23.167:3000';
     
     // console.log('🔌 Connecting auth socket with token...');

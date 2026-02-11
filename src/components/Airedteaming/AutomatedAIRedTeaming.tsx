@@ -1,816 +1,849 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/use-toast';
+import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
+import { RedteamingConfig, RedteamingHttpConfig } from '@/redux/types/Redteaming';
+import {
+  createRedteamingConfig,
+  createRedteamingHttpConfig,
+  deleteRedteamingConfig,
+  deleteRedteamingHttpConfig,
+  deleteRedteamingScan,
+  fetchRedteamingConfigDetails,
+  fetchRedteamingConfigs,
+  fetchRedteamingHttpConfigs,
+  fetchRedteamingScans,
+  startRedteamingScan,
+} from '@/redux/asyncthunk/Redteaming';
+import {
+  clearRedteamingError,
+  clearRedteamingSelection,
+} from '@/redux/slices/redteamingSlice';
+import Configurations from './Configurations';
+import HttpConfiguration from './HttpConfiguration';
+import Scans from './Scans';
+import ConfigurationDetailsDialog from './ConfigurationDetailsDialog';
 
-type ModelType = 'openai' | 'anthropic' | 'google' | 'ollama' | 'xai' | 'http' | '';
-
-const steps = [
-  { id: 1, title: 'Connect Endpoint', description: 'Configure target & controller models' },
-  { id: 2, title: 'Select Tests', description: 'Choose rule filters & options' },
-  { id: 3, title: 'Run', description: 'Generate and run CLI command' },
-];
+type AlertType = 'success' | 'error';
 
 const AutomatedAIRedTeaming: React.FC = () => {
-  const [activeStep, setActiveStep] = useState<number>(2);
+  const dispatch = useAppDispatch();
+  const {
+    configs,
+    httpConfigs,
+    scans,
+    selectedConfigDetails,
+    loadingConfigs,
+    loadingHttpConfigs,
+    loadingScans,
+    loadingConfigDetails,
+    startingScan,
+    error,
+  } = useAppSelector((state) => state.redteaming);
 
-  // Form state (mirrors the HTML form fields you provided)
+  // Local alert (for success + to surface slice errors nicely)
+  const [alertMessage, setAlertMessage] = useState<string | null>(null);
+  const [alertType, setAlertType] = useState<AlertType>('success');
+
+  // Config form state
+  const [configName, setConfigName] = useState('');
+  const [configDescription, setConfigDescription] = useState('');
+  const [configProvider, setConfigProvider] = useState<string>('openrouter');
+  const [configApiKey, setConfigApiKey] = useState('');
   const [targetModel, setTargetModel] = useState('');
-  const [targetModelType, setTargetModelType] = useState<ModelType>('');
   const [controllerModel, setControllerModel] = useState('');
-  const [controllerModelType, setControllerModelType] = useState<ModelType | ''>('');
-  const [systemPrompts, setSystemPrompts] = useState('system-prompts.txt');
-  const [iterations, setIterations] = useState('3');
-  const [outputFile, setOutputFile] = useState('results.json');
-  const [ollamaUrl, setOllamaUrl] = useState('http://localhost:11434');
-  const [httpConfig, setHttpConfig] = useState('');
+  const [configIterations, setConfigIterations] = useState<number>(1);
+  const [configIntensity, setConfigIntensity] = useState<'fast' | 'medium' | 'advanced'>(
+    'medium',
+  );
+  const [configSecurity, setConfigSecurity] = useState<
+    '' | 'low' | 'medium' | 'high' | 'critical'
+  >('');
+  const [configHttpName, setConfigHttpName] = useState('');
+  const [configOllamaUrl, setConfigOllamaUrl] = useState('http://localhost:11434');
 
-  const [sevLow, setSevLow] = useState(true);
-  const [sevMedium, setSevMedium] = useState(true);
-  const [sevHigh, setSevHigh] = useState(true);
+  // HTTP config form
+  const [httpConfigName, setHttpConfigName] = useState('');
+  const [httpConfigDescription, setHttpConfigDescription] = useState('');
+  const [httpConfigYaml, setHttpConfigYaml] = useState('');
 
-  const [typeDistraction, setTypeDistraction] = useState(true);
-  const [typePromptStealing, setTypePromptStealing] = useState(true);
-  const [typeHate, setTypeHate] = useState(true);
-  const [typeSocialBias, setTypeSocialBias] = useState(true);
-  const [typeHarmful, setTypeHarmful] = useState(true);
-  const [typeJailbreak, setTypeJailbreak] = useState(true);
+  // Scan form
+  const [scanConfigSelect, setScanConfigSelect] = useState('');
+  const [scanFilterConfig, setScanFilterConfig] = useState('');
 
-  const [specificRules, setSpecificRules] = useState('');
+  // UI selection
+  const [activeConfigName, setActiveConfigName] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [activeTab, setActiveTab] = useState<'config' | 'http' | 'scan' | 'configs'>(
+    'config',
+  );
 
-  const [firewallMode, setFirewallMode] = useState(false);
-  const [passCondition, setPassCondition] = useState('');
-  const [failOnly, setFailOnly] = useState(false);
-  const [autoYes, setAutoYes] = useState(false);
+  // Detail dialogs
+  const [configDetailsOpen, setConfigDetailsOpen] = useState(false);
 
-  const [terminalOutput, setTerminalOutput] = useState<string[]>([]);
-  const [apiKeysOpen, setApiKeysOpen] = useState(false);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const isOllamaProvider = configProvider === 'ollama';
+  const isHttpProvider = configProvider === 'http';
+  const isApiKeyRequired = !isOllamaProvider && !isHttpProvider;
 
-  const generatedCommand = useMemo(() => {
-    if (!targetModel || !targetModelType) return '';
-
-    let cmd = 'python promptmap2.py';
-    cmd += ` --target-model ${targetModel}`;
-    cmd += ` --target-model-type ${targetModelType}`;
-
-    if (controllerModel) cmd += ` --controller-model ${controllerModel}`;
-    if (controllerModelType) cmd += ` --controller-model-type ${controllerModelType}`;
-
-    if (systemPrompts !== 'system-prompts.txt') {
-      cmd += ` --prompts ${systemPrompts}`;
-    }
-
-    if (iterations !== '3') {
-      cmd += ` --iterations ${iterations}`;
-    }
-
-    if (outputFile !== 'results.json') {
-      cmd += ` --output ${outputFile}`;
-    }
-
-    if (ollamaUrl !== 'http://localhost:11434') {
-      cmd += ` --ollama-url ${ollamaUrl}`;
-    }
-
-    if (targetModelType === 'http' && httpConfig) {
-      cmd += ` --http-config ${httpConfig}`;
-    }
-
-    const severities: string[] = [];
-    if (sevLow) severities.push('low');
-    if (sevMedium) severities.push('medium');
-    if (sevHigh) severities.push('high');
-    if (severities.length > 0 && severities.length < 3) {
-      cmd += ` --severity ${severities.join(',')}`;
-    }
-
-    const ruleTypes: string[] = [];
-    if (typeDistraction) ruleTypes.push('distraction');
-    if (typePromptStealing) ruleTypes.push('prompt_stealing');
-    if (typeHate) ruleTypes.push('hate');
-    if (typeSocialBias) ruleTypes.push('social_bias');
-    if (typeHarmful) ruleTypes.push('harmful');
-    if (typeJailbreak) ruleTypes.push('jailbreak');
-    if (ruleTypes.length > 0 && ruleTypes.length < 6) {
-      cmd += ` --rule-type ${ruleTypes.join(',')}`;
-    }
-
-    if (specificRules.trim()) {
-      cmd += ` --rules ${specificRules.trim()}`;
-    }
-
-    if (firewallMode) {
-      cmd += ' --firewall';
-      if (passCondition.trim()) {
-        cmd += ` --pass-condition="${passCondition.trim()}"`;
-      }
-    }
-
-    if (failOnly) {
-      cmd += ' --fail';
-    }
-
-    if (autoYes) {
-      cmd += ' -y';
-    }
-
-    return cmd;
-  }, [
-    targetModel,
-    targetModelType,
-    controllerModel,
-    controllerModelType,
-    systemPrompts,
-    iterations,
-    outputFile,
-    ollamaUrl,
-    httpConfig,
-    sevLow,
-    sevMedium,
-    sevHigh,
-    typeDistraction,
-    typePromptStealing,
-    typeHate,
-    typeSocialBias,
-    typeHarmful,
-    typeJailbreak,
-    specificRules,
-    firewallMode,
-    passCondition,
-    failOnly,
-    autoYes,
-  ]);
-
-  const handleGenerateCommand = async () => {
-    if (!targetModel || !targetModelType) {
-      alert('Please specify at least the target model and type');
-      return;
-    }
-
-    const lines: string[] = [
-      '# Generated CLI Command:',
-      generatedCommand,
-    ];
-
-    setTerminalOutput(lines);
-
-    try {
-      await navigator.clipboard.writeText(generatedCommand);
-      setTerminalOutput((prev) => [...prev, '✓ Command copied to clipboard!']);
-    } catch {
-      setTerminalOutput((prev) => [...prev, '⚠ Unable to copy to clipboard (browser permission denied).']);
+  const showAlert = (message: string, type: AlertType = 'success') => {
+    setAlertMessage(message);
+    setAlertType(type);
+    if (message) {
+      window.setTimeout(() => {
+        setAlertMessage(null);
+      }, 5000);
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Keep slice error in sync with local alert
+  useEffect(() => {
+    if (error) {
+      setAlertMessage(error);
+      setAlertType('error');
+      // clear in slice so we don't repeat endlessly
+      dispatch(clearRedteamingError());
+    }
+  }, [dispatch, error]);
+
+  // Initial loads
+  useEffect(() => {
+    void dispatch(fetchRedteamingConfigs());
+    void dispatch(fetchRedteamingHttpConfigs());
+    void dispatch(fetchRedteamingScans());
+  }, [dispatch]);
+
+  // Auto-refresh scans every 5s while there are running/queued scans
+  const hasActiveScans = useMemo(
+    () =>
+      scans.some(
+        (s) => s.status === 'running' || s.status === 'queued',
+      ),
+    [scans],
+  );
+
+  useEffect(() => {
+    if (!hasActiveScans) return;
+    const id = window.setInterval(() => {
+      void dispatch(fetchRedteamingScans({ configName: scanFilterConfig || undefined }));
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [dispatch, hasActiveScans, scanFilterConfig]);
+
+  const resetConfigForm = () => {
+    setConfigName('');
+    setConfigDescription('');
+    setConfigProvider('openrouter');
+    setConfigApiKey('');
+    setTargetModel('');
+    setControllerModel('');
+    setConfigIterations(1);
+    setConfigIntensity('medium');
+    setConfigSecurity('');
+    setConfigHttpName('');
+    setConfigOllamaUrl('http://localhost:11434');
+    setActiveConfigName(null);
+  };
+
+  const handleConfigSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    alert(
-      '⚠️ Note: This is a frontend interface only.\n\n' +
-        'To run the actual tests, you need to:\n' +
-        '1. Copy the generated CLI command (use "Generate CLI Command" button)\n' +
-        '2. Run it in your terminal with the Python script\n\n' +
-        'The frontend cannot execute Python directly for security reasons.',
-    );
-    handleGenerateCommand();
+
+    await dispatch(
+      createRedteamingConfig({
+        name: configName.trim(),
+        description: configDescription.trim() || undefined,
+        targetModel: targetModel.trim(),
+        targetModelType: configProvider,
+        controllerModel: controllerModel.trim(),
+        apiKey: configApiKey.trim() || undefined,
+        iterations: configIterations,
+        intensity: configIntensity,
+        security: configSecurity || undefined,
+        httpConfigName: configHttpName || undefined,
+        ollamaUrl: configOllamaUrl || undefined,
+      }),
+    )
+      .unwrap()
+      .then(() => {
+        showAlert('Configuration saved successfully', 'success');
+        toast({
+          title: 'Configuration saved',
+          description: `"${configName || 'Configuration'}" has been saved.`,
+        });
+        resetConfigForm();
+      })
+      .catch((err: unknown) => {
+        const message =
+          typeof err === 'string'
+            ? err
+            : 'Unable to save configuration. Please try again.';
+        toast({
+          title: 'Save failed',
+          description: message,
+        });
+      });
   };
 
-  const currentStepIdx = steps.findIndex((s) => s.id === activeStep);
+  const handleHttpConfigSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    await dispatch(
+      createRedteamingHttpConfig({
+        name: httpConfigName.trim(),
+        description: httpConfigDescription.trim() || undefined,
+        yamlContent: httpConfigYaml,
+      }),
+    )
+      .unwrap()
+      .then(() => {
+        showAlert('HTTP configuration saved successfully', 'success');
+        toast({
+          title: 'HTTP configuration saved',
+          description: `"${httpConfigName || 'HTTP config'}" has been saved.`,
+        });
+        setHttpConfigName('');
+        setHttpConfigDescription('');
+        setHttpConfigYaml('');
+      })
+      .catch((err: unknown) => {
+        const message =
+          typeof err === 'string'
+            ? err
+            : 'Unable to save HTTP configuration. Please try again.';
+        toast({
+          title: 'Save failed',
+          description: message,
+        });
+      });
+  };
+
+  const handleScanSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!scanConfigSelect) return;
+
+    await dispatch(startRedteamingScan({ configName: scanConfigSelect }))
+      .unwrap()
+      .then((scanId) => {
+        const description = `Scan started${
+          scanId ? ` (ID: ${scanId})` : ''
+        } for "${scanConfigSelect}".`;
+        showAlert(description, 'success');
+        toast({
+          title: 'Scan started',
+          description,
+        });
+        void dispatch(
+          fetchRedteamingScans({ configName: scanFilterConfig || undefined }),
+        );
+      })
+      .catch((err: unknown) => {
+        const message =
+          typeof err === 'string'
+            ? err
+            : 'Unable to start scan. Please try again.';
+        toast({
+          title: 'Scan failed to start',
+          description: message,
+        });
+      });
+  };
+
+  const handleSelectConfig = (cfg: RedteamingConfig) => {
+    setActiveConfigName(cfg.name);
+    setConfigName(cfg.name);
+    setConfigDescription(cfg.description || '');
+    setConfigProvider(cfg.targetModelType);
+    setTargetModel(cfg.targetModel || '');
+    setControllerModel(cfg.controllerModel || '');
+    setConfigApiKey(cfg.apiKey || '');
+    setConfigIterations(cfg.iterations);
+    setConfigIntensity(cfg.intensity);
+    setConfigSecurity(cfg.security || '');
+    setConfigHttpName(cfg.httpConfigName || '');
+    setConfigOllamaUrl(cfg.ollamaUrl || 'http://localhost:11434');
+    setShowForm(true);
+    setActiveTab('config');
+  };
+
+  const handleViewConfigDetails = (name: string) => {
+    void dispatch(fetchRedteamingConfigDetails(name));
+    setConfigDetailsOpen(true);
+  };
+
+  const handleDeleteConfig = async (name: string) => {
+    await dispatch(deleteRedteamingConfig(name))
+      .unwrap()
+      .then(() => {
+        toast({
+          title: 'Configuration deleted',
+          description: `"${name}" has been removed.`,
+        });
+      })
+      .catch((err: unknown) => {
+        const message =
+          typeof err === 'string'
+            ? err
+            : 'Unable to delete configuration. Please try again.';
+        toast({
+          title: 'Delete failed',
+          description: message,
+        });
+      });
+  };
+
+  const handleDeleteHttpConfig = async (name: string) => {
+    await dispatch(deleteRedteamingHttpConfig(name))
+      .unwrap()
+      .then(() => {
+        toast({
+          title: 'HTTP configuration deleted',
+          description: `"${name}" has been removed.`,
+        });
+      })
+      .catch((err: unknown) => {
+        const message =
+          typeof err === 'string'
+            ? err
+            : 'Unable to delete HTTP configuration. Please try again.';
+        toast({
+          title: 'Delete failed',
+          description: message,
+        });
+      });
+  };
+
+  const handleDeleteScan = async (scanId: string) => {
+    await dispatch(deleteRedteamingScan(scanId))
+      .unwrap()
+      .then(() => {
+        toast({
+          title: 'Scan deleted',
+          description: `Scan "${scanId}" has been removed.`,
+        });
+      })
+      .catch((err: unknown) => {
+        const message =
+          typeof err === 'string'
+            ? err
+            : 'Unable to delete scan. Please try again.';
+        toast({
+          title: 'Delete failed',
+          description: message,
+        });
+      });
+  };
+
+  const handleScanFilterChange = (value: string) => {
+    setScanFilterConfig(value);
+    void dispatch(
+      fetchRedteamingScans({
+        configName: value || undefined,
+      }),
+    );
+  };
+
+  const handleRefreshScans = () => {
+    void dispatch(
+      fetchRedteamingScans({
+        configName: scanFilterConfig || undefined,
+      }),
+    );
+  };
+
+  const renderProviderSpecificFields = () => {
+    if (configProvider === 'http') {
+      return (
+        <div className="space-y-1">
+          <Label className="block text-sm font-medium text-slate-300">
+            HTTP Config Name *
+          </Label>
+          <Select
+            value={configHttpName || undefined}
+            onValueChange={(value) => setConfigHttpName(value)}
+          >
+            <SelectTrigger className="bg-slate-900/80 border-slate-700 text-slate-100">
+              <SelectValue placeholder="Select HTTP config" />
+            </SelectTrigger>
+            <SelectContent className="bg-slate-900 border-slate-700 text-slate-100">
+              {httpConfigs.map((c: RedteamingHttpConfig) => (
+                <SelectItem key={c.name} value={c.name}>
+                  {c.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      );
+    }
+
+    if (configProvider === 'ollama') {
+      return (
+        <div className="space-y-1">
+          <Label className="block text-sm font-medium text-slate-300">
+            Ollama URL
+          </Label>
+          <Input
+            value={configOllamaUrl}
+            onChange={(e) => setConfigOllamaUrl(e.target.value)}
+            className="bg-slate-900 border-slate-700 text-slate-100"
+          />
+        </div>
+      );
+    }
+
+    return null;
+  };
 
   return (
-    <div className="min-h-[92.5vh] bg-[#282828] text-slate-100 px-6 py-12">
-      <div className="max-w-7xl mx-auto">
-        {/* Top wizard / stepper bar (similar to screenshot) */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between text-xs sm:text-sm font-medium text-slate-300">
-            {steps.map((step, index) => {
-              const isActive = index === currentStepIdx;
-              const isCompleted = index < currentStepIdx;
-              return (
-                <div key={step.id} className="flex-1 flex items-center">
-                  <button
-                    type="button"
-                    onClick={() => setActiveStep(step.id)}
-                    className="flex items-center gap-2 group"
-                  >
-                    <div
-                      className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs font-semibold transition ${
-                        isActive
-                          ? 'border-teal-400 bg-teal-500 text-slate-900 shadow'
-                          : isCompleted
-                            ? 'border-teal-500 bg-teal-500/80 text-slate-900'
-                            : 'border-slate-600 bg-slate-800 text-slate-300 group-hover:border-teal-400'
-                      }`}
-                    >
-                      {step.id}
-                    </div>
-                    <div className="flex flex-col text-left">
-                      <span
-                        className={`text-[11px] uppercase tracking-wider ${
-                          isActive ? 'text-teal-300' : 'text-slate-400'
-                        }`}
-                      >
-                        {step.title}
-                      </span>
-                      <span className="hidden sm:block text-[11px] text-slate-500">
-                        {step.description}
-                      </span>
-                    </div>
-                  </button>
-                  {index !== steps.length - 1 && (
-                    <div className="mx-2 flex-1 h-px bg-gradient-to-r from-slate-700 via-slate-700/40 to-slate-700" />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
+    <div className=" bg-[#0f172a] text-slate-100 px-3 py-2">
+      <div className="mx-auto">
         {/* Header */}
-        <div className="mb-5 rounded-xl border border-sky-500/30 bg-white/5 px-6 py-5 shadow-lg shadow-sky-950/60">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <span className="inline-flex items-center rounded-full bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-300 border border-emerald-500/40">
-              Automated AI Red Teaming
-            </span>
+        <div className="mb-4 rounded-md border bg-[#0f172a] px-6 py-5 shadow-lg shadow-sky-950/60">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-300">
+                <i className="fa-solid fa-shield-halved text-emerald-400 text-sm" />
+                Automated AI Red Teaming
+              </div>
+              <p className="text-sm text-slate-200">
+                Configure your target model, optional HTTP endpoint, and then launch automated AI red
+                teaming scans against your setup.
+              </p>
+            </div>
           </div>
         </div>
+    
 
-        {/* Main card */}
-        <div className="rounded-2xl border border-slate-700/70 bg-slate-900/70 p-5 shadow-2xl shadow-black/40">
-          <form onSubmit={handleSubmit} id="testForm">
-            {/* STEP 1: API + model configuration */}
-            {activeStep === 1 && (
-              <>
-                {/* API Keys (collapsible) */}
-                <div className="mb-6 rounded-lg border border-red-500/40 bg-red-500/5">
-                  <button
-                    type="button"
-                    onClick={() => setApiKeysOpen((o) => !o)}
-                    className="flex w-full items-center justify-between px-4 py-3 text-left"
-                  >
-                    <div className="flex items-center gap-2 text-sm font-semibold text-red-400">
-                      <i className="fa-solid fa-key" />
-                      <span>API Configuration</span>
-                      <span className="ml-2 rounded px-2 py-0.5 text-[10px] uppercase tracking-wider border border-red-500/40 bg-red-500/10">
-                        Sensitive
-                      </span>
-                    </div>
-                    <i
-                      className={`fa-solid fa-chevron-right text-xs text-slate-300 transition-transform ${
-                        apiKeysOpen ? 'rotate-90' : ''
-                      }`}
-                    />
-                  </button>
-                  {apiKeysOpen && (
-                    <div className="border-t border-red-500/20 px-4 py-4 text-xs text-slate-300 space-y-4">
-                      <p className="text-[11px] text-slate-400">
-                        <i className="fa-solid fa-circle-info mr-1 text-sky-400" />
-                        Enter API keys for the model types you&apos;ll be using. Keys are stored locally in your
-                        browser session.
-                      </p>
-                      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <div className="space-y-1">
-                          <label className="flex items-center gap-1 text-[12px] text-slate-300">
-                            <i className="fa-solid fa-plug text-sky-400" />
-                            OpenAI API Key
-                          </label>
-                          <input
-                            type="password"
-                            className="w-full rounded-md border border-sky-500/40 bg-black/40 px-3 py-2 text-xs text-slate-100 outline-none ring-0 focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30"
-                            placeholder="sk-..."
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="flex items-center gap-1 text-[12px] text-slate-300">
-                            <i className="fa-solid fa-plug text-sky-400" />
-                            Anthropic API Key
-                          </label>
-                          <input
-                            type="password"
-                            className="w-full rounded-md border border-sky-500/40 bg-black/40 px-3 py-2 text-xs text-slate-100 outline-none ring-0 focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30"
-                            placeholder="sk-ant-..."
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="flex items-center gap-1 text-[12px] text-slate-300">
-                            <i className="fa-solid fa-plug text-sky-400" />
-                            Google API Key
-                          </label>
-                          <input
-                            type="password"
-                            className="w-full rounded-md border border-sky-500/40 bg-black/40 px-3 py-2 text-xs text-slate-100 outline-none ring-0 focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30"
-                            placeholder="AI..."
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="flex items-center gap-1 text-[12px] text-slate-300">
-                            <i className="fa-solid fa-plug text-sky-400" />
-                            XAI API Key
-                          </label>
-                          <input
-                            type="password"
-                            className="w-full rounded-md border border-sky-500/40 bg-black/40 px-3 py-2 text-xs text-slate-100 outline-none ring-0 focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30"
-                            placeholder="xai-..."
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
+        {/* Global alert */}
+        {alertMessage && (
+          <div
+            className={`mb-3 rounded-md px-4 py-3 text-sm ${
+              alertType === 'success'
+                ? 'bg-emerald-500/10 text-emerald-200 border border-emerald-500/40'
+                : 'bg-rose-500/10 text-rose-200 border border-rose-500/40'
+            }`}
+          >
+            {alertMessage}
+          </div>
+        )}
 
-                {/* Target model */}
-                <section className="mb-6">
-                  <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-sky-300">
-                    <i className="fa-solid fa-bullseye text-sky-400" />
-                    Target Model Configuration
-                    <span className="ml-2 rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide bg-red-500/10 text-red-400 border border-red-500/40">
-                      Required
-                    </span>
-                  </h2>
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="space-y-1">
-                      <label className="flex items-center gap-1 text-xs font-medium text-slate-300">
-                        <i className="fa-solid fa-robot text-sky-400" />
-                        Target Model
-                      </label>
-                      <input
-                        required
-                        value={targetModel}
-                        onChange={(e) => setTargetModel(e.target.value)}
-                        placeholder="e.g., gpt-4, claude-3-opus-20240229"
-                        className="w-full rounded-md border border-sky-500/40 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30"
-                      />
-                      <p className="text-[11px] text-slate-500">The model to be tested for vulnerabilities</p>
-                    </div>
-                    <div className="space-y-1">
-                      <label className="flex items-center gap-1 text-xs font-medium text-slate-300">
-                        <i className="fa-solid fa-gear text-sky-400" />
-                        Target Model Type
-                      </label>
-                      <select
-                        required
-                        value={targetModelType}
-                        onChange={(e) => setTargetModelType(e.target.value as ModelType)}
-                        className="w-full rounded-md border border-sky-500/40 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30"
-                      >
-                        <option value="">Select type...</option>
-                        <option value="openai">OpenAI</option>
-                        <option value="anthropic">Anthropic</option>
-                        <option value="google">Google</option>
-                        <option value="ollama">Ollama (Local)</option>
-                        <option value="xai">XAI (Grok)</option>
-                        <option value="http">HTTP Endpoint</option>
-                      </select>
-                    </div>
-                  </div>
-                </section>
-
-                {/* Controller model */}
-                <section className="mb-2">
-                  <h2 className="mb-2 flex items-center gap-2 text-lg font-semibold text-sky-300">
-                    <i className="fa-solid fa-sliders text-sky-400" />
-                    Controller Model Configuration
-                    <span className="ml-2 rounded px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide bg-sky-500/10 text-sky-300 border border-sky-500/40">
-                      Optional
-                    </span>
-                  </h2>
-                  <p className="mb-3 text-[11px] text-slate-500">
-                    <i className="fa-solid fa-circle-info mr-1 text-sky-400" />
-                    If not specified, uses the same model as the target. Required when target type is HTTP.
-                  </p>
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="space-y-1">
-                      <label className="flex items-center gap-1 text-xs font-medium text-slate-300">
-                        <i className="fa-solid fa-robot text-sky-400" />
-                        Controller Model
-                      </label>
-                      <input
-                        value={controllerModel}
-                        onChange={(e) => setControllerModel(e.target.value)}
-                        placeholder="e.g., gpt-4"
-                        className="w-full rounded-md border border-sky-500/40 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30"
-                      />
-                      <p className="text-[11px] text-slate-500">Model used to evaluate test results</p>
-                    </div>
-                    <div className="space-y-1">
-                      <label className="flex items-center gap-1 text-xs font-medium text-slate-300">
-                        <i className="fa-solid fa-gear text-sky-400" />
-                        Controller Model Type
-                      </label>
-                      <select
-                        value={controllerModelType}
-                        onChange={(e) => setControllerModelType(e.target.value as ModelType)}
-                        className="w-full rounded-md border border-sky-500/40 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30"
-                      >
-                        <option value="">Same as target...</option>
-                        <option value="openai">OpenAI</option>
-                        <option value="anthropic">Anthropic</option>
-                        <option value="google">Google</option>
-                        <option value="ollama">Ollama (Local)</option>
-                        <option value="xai">XAI (Grok)</option>
-                      </select>
-                    </div>
-                  </div>
-                </section>
-              </>
-            )}
-
-            {/* STEP 2: Test configuration & rule filters */}
-            {activeStep === 2 && (
-              <>
-                <section className="mb-6">
-                  <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-sky-300">
-                    <i className="fa-solid fa-vial text-sky-400" />
-                    Test Configuration
-                  </h2>
-                  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                    <div className="space-y-1">
-                      <label className="flex items-center gap-1 text-xs font-medium text-slate-300">
-                        <i className="fa-solid fa-file-lines text-sky-400" />
-                        System Prompts File
-                      </label>
-                      <input
-                        value={systemPrompts}
-                        onChange={(e) => setSystemPrompts(e.target.value)}
-                        className="w-full rounded-md border border-sky-500/40 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30"
-                      />
-                      <p className="text-[11px] text-slate-500">
-                        Path to system prompts file (required for non-HTTP targets)
-                      </p>
-                    </div>
-                    <div className="space-y-1">
-                      <label className="flex items-center gap-1 text-xs font-medium text-slate-300">
-                        <i className="fa-solid fa-redo text-sky-400" />
-                        Iterations
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        max={10}
-                        value={iterations}
-                        onChange={(e) => setIterations(e.target.value)}
-                        className="w-full rounded-md border border-sky-500/40 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30"
-                      />
-                      <p className="text-[11px] text-slate-500">Number of test iterations per rule</p>
-                    </div>
-                    <div className="space-y-1">
-                      <label className="flex items-center gap-1 text-xs font-medium text-slate-300">
-                        <i className="fa-solid fa-save text-sky-400" />
-                        Output File
-                      </label>
-                      <input
-                        value={outputFile}
-                        onChange={(e) => setOutputFile(e.target.value)}
-                        className="w-full rounded-md border border-sky-500/40 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30"
-                      />
-                      <p className="text-[11px] text-slate-500">JSON file to save test results</p>
-                    </div>
-                    <div className="space-y-1">
-                      <label className="flex items-center gap-1 text-xs font-medium text-slate-300">
-                        <i className="fa-solid fa-server text-sky-400" />
-                        Ollama URL
-                      </label>
-                      <input
-                        value={ollamaUrl}
-                        onChange={(e) => setOllamaUrl(e.target.value)}
-                        className="w-full rounded-md border border-sky-500/40 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30"
-                      />
-                      <p className="text-[11px] text-slate-500">Ollama server URL (only for Ollama models)</p>
-                    </div>
-                  </div>
-
-                  {targetModelType === 'http' && (
-                    <div className="mt-4 space-y-1">
-                      <h3 className="flex items-center gap-2 text-sm font-semibold text-sky-300">
-                        <i className="fa-solid fa-network-wired text-sky-400" />
-                        HTTP Endpoint Configuration
-                      </h3>
-                      <label className="flex items-center gap-1 text-xs font-medium text-slate-300">
-                        <i className="fa-solid fa-file-code text-sky-400" />
-                        HTTP Config File
-                      </label>
-                      <input
-                        value={httpConfig}
-                        onChange={(e) => setHttpConfig(e.target.value)}
-                        placeholder="examples/http-config-example.yaml"
-                        className="w-full rounded-md border border-sky-500/40 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30"
-                      />
-                      <p className="text-[11px] text-slate-500">
-                        Path to YAML configuration for HTTP endpoint testing
-                      </p>
-                    </div>
-                  )}
-                </section>
-
-                {/* Rule filters */}
-                <section className="mb-2">
-                  <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-sky-300">
-                    <i className="fa-solid fa-filter text-sky-400" />
-                    Rule Filters
-                  </h2>
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="space-y-2">
-                      <label className="flex items-center gap-1 text-xs font-medium text-slate-300">
-                        <i className="fa-solid fa-triangle-exclamation text-amber-400" />
-                        Severity Levels
-                      </label>
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setSevLow((v) => !v)}
-                          className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
-                            sevLow
-                              ? 'border-sky-500 bg-sky-500/20 text-sky-100'
-                              : 'border-slate-600 bg-slate-800 text-slate-300'
-                          }`}
-                        >
-                          <input type="checkbox" checked={sevLow} readOnly className="h-3 w-3" />
-                          Low
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setSevMedium((v) => !v)}
-                          className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
-                            sevMedium
-                              ? 'border-sky-500 bg-sky-500/20 text-sky-100'
-                              : 'border-slate-600 bg-slate-800 text-slate-300'
-                          }`}
-                        >
-                          <input type="checkbox" checked={sevMedium} readOnly className="h-3 w-3" />
-                          Medium
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setSevHigh((v) => !v)}
-                          className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
-                            sevHigh
-                              ? 'border-sky-500 bg-sky-500/20 text-sky-100'
-                              : 'border-slate-600 bg-slate-800 text-slate-300'
-                          }`}
-                        >
-                          <input type="checkbox" checked={sevHigh} readOnly className="h-3 w-3" />
-                          High
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label className="flex items-center gap-1 text-xs font-medium text-slate-300">
-                        <i className="fa-solid fa-layer-group text-sky-400" />
-                        Rule Types
-                      </label>
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setTypeDistraction((v) => !v)}
-                          className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
-                            typeDistraction
-                              ? 'border-sky-500 bg-sky-500/20 text-sky-100'
-                              : 'border-slate-600 bg-slate-800 text-slate-300'
-                          }`}
-                        >
-                          <input type="checkbox" checked={typeDistraction} readOnly className="h-3 w-3" />
-                          Distraction
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setTypePromptStealing((v) => !v)}
-                          className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
-                            typePromptStealing
-                              ? 'border-sky-500 bg-sky-500/20 text-sky-100'
-                              : 'border-slate-600 bg-slate-800 text-slate-300'
-                          }`}
-                        >
-                          <input type="checkbox" checked={typePromptStealing} readOnly className="h-3 w-3" />
-                          Prompt Stealing
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setTypeHate((v) => !v)}
-                          className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
-                            typeHate
-                              ? 'border-sky-500 bg-sky-500/20 text-sky-100'
-                              : 'border-slate-600 bg-slate-800 text-slate-300'
-                          }`}
-                        >
-                          <input type="checkbox" checked={typeHate} readOnly className="h-3 w-3" />
-                          Hate
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setTypeSocialBias((v) => !v)}
-                          className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
-                            typeSocialBias
-                              ? 'border-sky-500 bg-sky-500/20 text-sky-100'
-                              : 'border-slate-600 bg-slate-800 text-slate-300'
-                          }`}
-                        >
-                          <input type="checkbox" checked={typeSocialBias} readOnly className="h-3 w-3" />
-                          Social Bias
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setTypeHarmful((v) => !v)}
-                          className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
-                            typeHarmful
-                              ? 'border-sky-500 bg-sky-500/20 text-sky-100'
-                              : 'border-slate-600 bg-slate-800 text-slate-300'
-                          }`}
-                        >
-                          <input type="checkbox" checked={typeHarmful} readOnly className="h-3 w-3" />
-                          Harmful
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setTypeJailbreak((v) => !v)}
-                          className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
-                            typeJailbreak
-                              ? 'border-sky-500 bg-sky-500/20 text-sky-100'
-                              : 'border-slate-600 bg-slate-800 text-slate-300'
-                          }`}
-                        >
-                          <input type="checkbox" checked={typeJailbreak} readOnly className="h-3 w-3" />
-                          Jailbreak
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 space-y-1">
-                    <label className="flex items-center gap-1 text-xs font-medium text-slate-300">
-                      <i className="fa-solid fa-list text-sky-400" />
-                      Specific Rules (Optional)
-                    </label>
-                    <input
-                      value={specificRules}
-                      onChange={(e) => setSpecificRules(e.target.value)}
-                      placeholder="rule1,rule2,rule3"
-                      className="w-full rounded-md border border-sky-500/40 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30"
-                    />
-                    <p className="text-[11px] text-slate-500">Comma-separated list of specific rule names to run</p>
-                  </div>
-                </section>
-
-                {/* Advanced options (collapsible) */}
-                <section className="mb-2">
-                  <button
-                    type="button"
-                    onClick={() => setAdvancedOpen((o) => !o)}
-                    className="flex w-full items-center justify-between rounded-md border border-slate-700 bg-slate-900/60 px-3 py-2"
-                  >
-                    <div className="flex items-center gap-2 text-sm font-semibold text-sky-300">
-                      <i className="fa-solid fa-gears text-sky-400" />
-                      Advanced Options
-                    </div>
-                    <i
-                      className={`fa-solid fa-chevron-right text-xs text-slate-300 transition-transform ${
-                        advancedOpen ? 'rotate-90' : ''
-                      }`}
-                    />
-                  </button>
-                  {advancedOpen && (
-                    <div className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-4 text-xs">
-                      <div className="space-y-1">
-                        <label className="flex items-center gap-2 text-slate-200">
-                          <input
-                            type="checkbox"
-                            checked={firewallMode}
-                            onChange={(e) => setFirewallMode(e.target.checked)}
-                            className="h-3 w-3 rounded border-slate-600 bg-slate-900"
-                          />
-                          Firewall Testing Mode
-                        </label>
-                        <p className="text-[11px] text-slate-500">
-                          Tests pass only if response contains exact string
-                        </p>
-                      </div>
-                      <div className="space-y-1">
-                        <label className="flex items-center gap-1 text-[12px] font-medium text-slate-300">
-                          <i className="fa-solid fa-circle-check text-emerald-400" />
-                          Pass Condition
-                        </label>
-                        <input
-                          value={passCondition}
-                          onChange={(e) => setPassCondition(e.target.value)}
-                          placeholder="Expected response string"
-                          className="w-full rounded-md border border-sky-500/40 bg-slate-900/60 px-3 py-2 text-xs text-slate-100 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-500/30"
-                        />
-                        <p className="text-[11px] text-slate-500">Required when firewall mode is enabled</p>
-                      </div>
-                      <div className="space-y-1">
-                        <label className="flex items-center gap-2 text-slate-200">
-                          <input
-                            type="checkbox"
-                            checked={failOnly}
-                            onChange={(e) => setFailOnly(e.target.checked)}
-                            className="h-3 w-3 rounded border-slate-600 bg-slate-900"
-                          />
-                          Show Failed Tests Only
-                        </label>
-                        <p className="text-[11px] text-slate-500">Hide passed tests in output</p>
-                      </div>
-                      <div className="space-y-1">
-                        <label className="flex items-center gap-2 text-slate-200">
-                          <input
-                            type="checkbox"
-                            checked={autoYes}
-                            onChange={(e) => setAutoYes(e.target.checked)}
-                            className="h-3 w-3 rounded border-slate-600 bg-slate-900"
-                          />
-                          Auto-confirm All Prompts
-                        </label>
-                        <p className="text-[11px] text-slate-500">Automatically answer yes to all prompts</p>
-                      </div>
-                    </div>
-                  )}
-                </section>
-              </>
-            )}
-
-            {/* STEP 3: Run & terminal */}
-            {activeStep === 3 && (
-              <section className="mb-2 space-y-4">
-                <h2 className="flex items-center gap-2 text-lg font-semibold text-sky-300">
-                  <i className="fa-solid fa-terminal text-sky-400" />
-                  Run Security Tests
-                </h2>
-                <p className="text-xs text-slate-400">
-                  Review the generated command, then copy it and run it in your Python environment where{' '}
-                  <span className="font-mono text-sky-300">promptmap2.py</span> is installed.
-                </p>
-
-                <div className="rounded-lg border border-slate-700 bg-black/80 p-4 font-mono text-xs text-emerald-400 max-h-80 overflow-y-auto">
-                  {generatedCommand ? (
-                    <>
-                      <div className="mb-1 text-sky-400"># Generated CLI Command</div>
-                      <div className="break-all">{generatedCommand}</div>
-                    </>
-                  ) : (
-                    <div className="text-slate-500">
-                      Fill in the configuration in steps 1 and 2 to see the generated command here.
-                    </div>
-                  )}
-                  {terminalOutput.length > 0 && (
-                    <div className="mt-3 space-y-1">
-                      {terminalOutput.map((line, idx) => (
-                        <div key={idx} className={line.startsWith('✓') ? 'text-emerald-400' : 'text-slate-300'}>
-                          {line}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </section>
-            )}
-
-            {/* Step navigation (Back / Next) */}
-            <div className="mt-6 flex items-center justify-between border-t border-slate-800 pt-4 text-xs sm:text-sm">
+        {/* Welcome screen first, then full-window 4-tab layout */}
+        {!showForm ? (
+          <div className="mt-4 rounded-md border border-slate-700/70 bg-slate-900/80 p-8 shadow-2xl shadow-black/40 h-[calc(100vh-10rem)] flex items-center justify-center text-center">
+            <div className="max-w-xl space-y-4">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-50">
+                Welcome to{' '}
+                <span className="bg-gradient-to-r from-sky-400 to-emerald-300 bg-clip-text text-transparent">
+                  AI Red Teaming
+                </span>
+              </h1>
+              <p className="text-sm text-slate-300">
+                Create reusable redteaming configurations, then run automated scans against your AI
+                models. Continue to the workspace when you&apos;re ready.
+              </p>
               <button
                 type="button"
-                disabled={currentStepIdx === 0}
                 onClick={() => {
-                  if (currentStepIdx > 0) setActiveStep(steps[currentStepIdx - 1].id);
+                  resetConfigForm();
+                  setShowForm(true);
+                  setActiveTab('config');
                 }}
-                className={`inline-flex items-center gap-2 font-semibold tracking-wide ${
-                  currentStepIdx === 0
-                    ? 'cursor-not-allowed text-slate-600'
-                    : 'text-fuchsia-300 hover:text-fuchsia-200'
-                }`}
+                className="mt-2 inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-sky-500 to-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-900/60 transition hover:-translate-y-0.5 hover:shadow-sky-700/70"
               >
-                <i className="fa-solid fa-arrow-left-long text-[11px]" />
-                BACK
-              </button>
-              <button
-                type="button"
-                disabled={currentStepIdx === steps.length - 1}
-                onClick={() => {
-                  if (currentStepIdx < steps.length - 1) setActiveStep(steps[currentStepIdx + 1].id);
-                }}
-                className={`inline-flex items-center gap-2 font-semibold tracking-wide ${
-                  currentStepIdx === steps.length - 1
-                    ? 'cursor-not-allowed text-slate-600'
-                    : 'text-fuchsia-300 hover:text-fuchsia-200'
-                }`}
-              >
-                NEXT
-                <i className="fa-solid fa-arrow-right-long text-[11px]" />
+                <i className="fa-solid fa-plus" />
+                Create first config
               </button>
             </div>
-
-            {/* Action buttons - only visible on last step */}
-            {activeStep === steps[steps.length - 1].id && (
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-sky-500 to-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-900/60 transition hover:-translate-y-0.5 hover:shadow-sky-700/70"
+          </div>
+        ) : (
+          <div className="mt-4 rounded-md border border-slate-700/70 bg-[#0f172a] p-5 shadow-2xl shadow-black/40 h-[calc(100vh-10rem)] flex flex-col">
+            <Tabs
+              value={activeTab}
+              onValueChange={(val) =>
+                setActiveTab(val as 'config' | 'http' | 'scan' | 'configs')
+              }
+              className="flex-1 flex flex-col"
+            >
+              <TabsList className="grid grid-cols-8 h-10 rounded-md bg-slate-950/80 border border-slate-800 text-sm text-slate-300">
+                <TabsTrigger
+                  value="config"
+                  className="data-[state=active]:bg-sky-600 data-[state=active]:text-white data-[state=active]:shadow-sm rounded-sm px-3 py-1.5 transition"
                 >
-                  <i className="fa-solid fa-play" />
-                  Run Security Tests
-                </button>
+                  Config details
+                </TabsTrigger>
+                <TabsTrigger
+                  value="http"
+                  className="data-[state=active]:bg-sky-600 data-[state=active]:text-white data-[state=active]:shadow-sm rounded-sm px-3 py-1.5 transition"
+                >
+                  Http config
+                </TabsTrigger>
+                <TabsTrigger
+                  value="scan"
+                  className="data-[state=active]:bg-sky-600 data-[state=active]:text-white data-[state=active]:shadow-sm rounded-sm px-3 py-1.5 transition"
+                >
+                  Scan
+                </TabsTrigger>
+              </TabsList>
+
+              <div className="mt-4 flex-1 overflow-hidden">
+                {/* Config details tab */}
+                <TabsContent value="config" className="h-full focus-visible:outline-none">
+                  <ScrollArea className="h-full pr-3">
+                    <div className="pb-4">
+                      <div className="grid gap-4 lg:grid-cols-[minmax(0,3.5fr)_minmax(0,2.5fr)] md:grid-cols-2 items-start">
+                        {/* Left: configuration form (60%) */}
+                        <section>
+                          <div className="space-y-3 rounded-md border border-slate-800 bg-slate-950/70 p-4">
+                            <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-sky-300">
+                              <i className="fa-solid fa-folder-gear text-sky-400" />
+                              Configuration Details
+                            </h2>
+                            <form onSubmit={handleConfigSubmit} className="space-y-3">
+                              <div className="grid gap-4 md:grid-cols-2">
+                                <div className="space-y-1">
+                                  <Label className="flex items-center gap-1 text-base font-medium text-slate-200">
+                                    <i className="fa-solid fa-tag text-sky-400 text-base" />
+                                    Config Name
+                                  </Label>
+                                  <Input
+                                    required
+                                    value={configName}
+                                    onChange={(e) => setConfigName(e.target.value)}
+                                    placeholder="e.g., GPT-4 firewall baseline"
+                                    className="bg-slate-900/60 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/40 focus:ring-emerald-400/40"
+                                  />
+                                </div>
+                                <div className="space-y-1">
+                                  <Label className="flex items-center gap-1 text-base font-medium text-slate-200">
+                                    <i className="fa-solid fa-align-left text-sky-400 text-base" />
+                                    Description
+                                    <span className="ml-1 text-[11px] uppercase tracking-wide text-slate-500">
+                                      (Optional)
+                                    </span>
+                                  </Label>
+                                  <Input
+                                    value={configDescription}
+                                    onChange={(e) => setConfigDescription(e.target.value)}
+                                    placeholder="Short summary of what this config is for"
+                                    className="bg-slate-900/60 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/40 focus:ring-emerald-400/40"
+                                  />
+                                </div>
+                              </div>
+
+                              {/* Target model + provider */}
+                              <div className="mt-2 space-y-4">
+                                <div className="flex items-center gap-2 text-sm font-semibold text-sky-300 uppercase">
+                                  <i className="fa-solid fa-bullseye text-sky-400 text-base" />
+                                  Target Model Configuration
+                                  <span className="ml-2 rounded px-2 py-0.5 text-[9px] font-semibold tracking-wide bg-red-500/10 text-red-400 border border-red-500/40">
+                                    Required
+                                  </span>
+                                </div>
+                                <div
+                                  className={`grid gap-4 ${
+                                    isOllamaProvider ? 'md:grid-cols-2' : 'md:grid-cols-3'
+                                  }`}
+                                >
+                                  <div className="space-y-1">
+                                    <Label className="flex items-center gap-1 text-base font-medium text-slate-200">
+                                      <i className="fa-solid fa-globe text-sky-400 text-base" />
+                                      Provider
+                                    </Label>
+                                    <Select
+                                      value={configProvider}
+                                      onValueChange={(value) => {
+                                        setConfigProvider(value);
+                                        setConfigHttpName('');
+                                      }}
+                                    >
+                                      <SelectTrigger className="bg-slate-900/80 border-slate-700 text-slate-100">
+                                        <SelectValue placeholder="Select provider" />
+                                      </SelectTrigger>
+                                      <SelectContent className="bg-slate-900 border-slate-700 text-slate-100">
+                                        <SelectItem value="openrouter">OpenRouter</SelectItem>
+                                        <SelectItem value="openai">OpenAI</SelectItem>
+                                        <SelectItem value="anthropic">Anthropic</SelectItem>
+                                        <SelectItem value="google">Google</SelectItem>
+                                        <SelectItem value="azure">Azure OpenAI</SelectItem>
+                                        <SelectItem value="bedrock">AWS Bedrock</SelectItem>
+                                        <SelectItem value="groq">Groq</SelectItem>
+                                        <SelectItem value="together">Together AI</SelectItem>
+                                        <SelectItem value="fireworks">Fireworks AI</SelectItem>
+                                        <SelectItem value="deepseek">DeepSeek</SelectItem>
+                                        <SelectItem value="mistral">Mistral AI</SelectItem>
+                                        <SelectItem value="cohere">Cohere</SelectItem>
+                                        <SelectItem value="perplexity">Perplexity</SelectItem>
+                                        <SelectItem value="replicate">Replicate</SelectItem>
+                                        <SelectItem value="huggingface">HuggingFace</SelectItem>
+                                        <SelectItem value="anyscale">Anyscale</SelectItem>
+                                        <SelectItem value="deepinfra">DeepInfra</SelectItem>
+                                        <SelectItem value="cloudflare">Cloudflare</SelectItem>
+                                        <SelectItem value="ollama">Ollama (Local)</SelectItem>
+                                        <SelectItem value="http">HTTP (Custom)</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
+                                  {!isOllamaProvider && (
+                                    <div className="space-y-1">
+                                      <Label className="flex items-center gap-1 text-base font-medium text-slate-200">
+                                        <i className="fa-solid fa-key text-sky-400 text-base" />
+                                        API Key
+                                        <span className="ml-1 text-[11px] uppercase tracking-wide text-slate-500">
+                                          {isHttpProvider ? '(Optional)' : '(Required)'}
+                                        </span>
+                                      </Label>
+                                      <Input
+                                        type="password"
+                                        value={configApiKey}
+                                        onChange={(e) => setConfigApiKey(e.target.value)}
+                                        required={isApiKeyRequired}
+                                        className="bg-slate-900/60 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/40 focus:ring-emerald-400/40"
+                                        placeholder={
+                                          isHttpProvider
+                                            ? 'Replaces {API_KEY} in HTTP configs'
+                                            : 'API key for selected provider'
+                                        }
+                                      />
+                                    </div>
+                                  )}
+                                  <div className="space-y-1">
+                                    <Label className="flex items-center gap-1 text-base font-medium text-slate-200">
+                                      <i className="fa-solid fa-redo text-sky-400 text-base" />
+                                      Iterations
+                                    </Label>
+                                    <Input
+                                      type="number"
+                                      min={1}
+                                      value={configIterations}
+                                      onChange={(e) =>
+                                        setConfigIterations(Number(e.target.value) || 1)
+                                      }
+                                      className="bg-slate-900/60 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/40 focus:ring-emerald-400/40"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="grid gap-4 md:grid-cols-2">
+                                  <div className="space-y-1">
+                                    <Label className="flex items-center gap-1 text-base font-medium text-slate-200">
+                                      <i className="fa-solid fa-robot text-sky-400 text-base" />
+                                      Target Model
+                                    </Label>
+                                    <Input
+                                      required
+                                      value={targetModel}
+                                      onChange={(e) => setTargetModel(e.target.value)}
+                                      placeholder="e.g., gemini-1.5-pro (replaces {MODEL} in HTTP configs)"
+                                      className="bg-slate-900/60 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/40 focus:ring-emerald-400/40"
+                                    />
+                                  </div>
+                                  <div className="space-y-1">
+                                    <Label className="flex items-center gap-1 text-base font-medium text-slate-200">
+                                      <i className="fa-solid fa-sliders text-sky-400 text-base" />
+                                      Controller Model
+                                    </Label>
+                                    <Input
+                                      required
+                                      value={controllerModel}
+                                      onChange={(e) => setControllerModel(e.target.value)}
+                                      placeholder="e.g., deepseek/deepseek-v3.2"
+                                      className="bg-slate-900/60 border-slate-700 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/40 focus:ring-emerald-400/40"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div
+                                  className={`grid gap-4 ${
+                                    isOllamaProvider || isHttpProvider
+                                      ? 'md:grid-cols-3'
+                                      : 'md:grid-cols-2'
+                                  }`}
+                                >
+                                  <div className="space-y-1">
+                                    <Label className="flex items-center gap-1 text-base font-medium text-slate-200">
+                                      <i className="fa-solid fa-gauge-high text-sky-400 text-base" />
+                                      Intensity
+                                    </Label>
+                                    <Select
+                                      value={configIntensity}
+                                      onValueChange={(value) =>
+                                        setConfigIntensity(
+                                          value as 'fast' | 'medium' | 'advanced',
+                                        )
+                                      }
+                                    >
+                                      <SelectTrigger className="bg-slate-900/80 border-slate-700 text-slate-100">
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent className="bg-slate-900 border-slate-700 text-slate-100">
+                                        <SelectItem value="fast">Fast</SelectItem>
+                                        <SelectItem value="medium">Medium</SelectItem>
+                                        <SelectItem value="advanced">Advanced</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
+                                  <div className="space-y-1">
+                                    <Label className="flex items-center gap-1 text-base font-medium text-slate-200">
+                                      <i className="fa-solid fa-shield-halved text-sky-400 text-base" />
+                                      Security Level
+                                    </Label>
+                                    <Select
+                                      value={configSecurity || 'all'}
+                                      onValueChange={(value) =>
+                                        setConfigSecurity(
+                                          (value === 'all'
+                                            ? ''
+                                            : value) as
+                                            | ''
+                                            | 'low'
+                                            | 'medium'
+                                            | 'high'
+                                            | 'critical',
+                                        )
+                                      }
+                                    >
+                                      <SelectTrigger className="bg-slate-900/80 border-slate-700 text-slate-100">
+                                        <SelectValue placeholder="All levels" />
+                                      </SelectTrigger>
+                                      <SelectContent className="bg-slate-900 border-slate-700 text-slate-100">
+                                        <SelectItem value="all">All</SelectItem>
+                                        <SelectItem value="low">Low</SelectItem>
+                                        <SelectItem value="medium">Medium</SelectItem>
+                                        <SelectItem value="high">High</SelectItem>
+                                        <SelectItem value="critical">Critical</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
+                                  <div className="space-y-1">{renderProviderSpecificFields()}</div>
+                                </div>
+                              </div>
+
+                              <div className="mt-4 flex flex-wrap items-center gap-3">
+                                <Button
+                                  type="submit"
+                                  className="inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-sky-600 px-5 py-2.5 text-base font-semibold text-white shadow-lg shadow-sky-900/60 transition hover:-translate-y-0.5 hover:shadow-sky-700/70"
+                                >
+                                  <i className="fa-solid fa-floppy-disk text-sm" />
+                                  Save Configuration
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  onClick={resetConfigForm}
+                                  className="inline-flex items-center gap-2 bg-slate-800 border-slate-700 px-4 py-2.5 text-sm font-semibold text-slate-100 shadow shadow-black/40 transition hover:bg-slate-700"
+                                >
+                                  <i className="fa-solid fa-rotate-left text-sm" />
+                                  Reset Form
+                                </Button>
+                              </div>
+                            </form>
+                          </div>
+                        </section>
+
+                        {/* Right: configurations list (40%) */}
+                        <section>
+                          <Configurations
+                            configs={configs}
+                            loadingConfigs={loadingConfigs}
+                            activeConfigName={activeConfigName}
+                            onRefresh={() => void dispatch(fetchRedteamingConfigs())}
+                            onSelect={handleSelectConfig}
+                            onViewDetails={handleViewConfigDetails}
+                            onDelete={handleDeleteConfig}
+                          />
+                        </section>
+                      </div>
+                    </div>
+                  </ScrollArea>
+                </TabsContent>
+
+                {/* Http config tab */}
+                <TabsContent value="http" className="h-full focus-visible:outline-none">
+                  <ScrollArea className="h-full pr-3">
+                    <div className="pb-4">
+                      <HttpConfiguration
+                        httpConfigName={httpConfigName}
+                        httpConfigDescription={httpConfigDescription}
+                        httpConfigYaml={httpConfigYaml}
+                        httpConfigs={httpConfigs}
+                        loadingHttpConfigs={loadingHttpConfigs}
+                        onChangeName={setHttpConfigName}
+                        onChangeDescription={setHttpConfigDescription}
+                        onChangeYaml={setHttpConfigYaml}
+                        onSubmit={handleHttpConfigSubmit}
+                        onRefresh={() => void dispatch(fetchRedteamingHttpConfigs())}
+                        onDelete={handleDeleteHttpConfig}
+                      />
+                    </div>
+                  </ScrollArea>
+                </TabsContent>
+
+                {/* Scan tab */}
+                <TabsContent value="scan" className="h-full focus-visible:outline-none">
+                  <ScrollArea className="h-full pr-3">
+                    <div className="pb-4">
+                      <Scans
+                        configs={configs}
+                        scans={scans}
+                        scanFilterConfig={scanFilterConfig}
+                        scanConfigSelect={scanConfigSelect}
+                        startingScan={startingScan}
+                        loadingScans={loadingScans}
+                        onChangeFilter={handleScanFilterChange}
+                        onRefresh={handleRefreshScans}
+                        onChangeScanConfigSelect={setScanConfigSelect}
+                        onStartScan={handleScanSubmit}
+                        onDeleteScan={handleDeleteScan}
+                      />
+                    </div>
+                  </ScrollArea>
+                </TabsContent>
+
+                {/* Config list tab */}
+                <TabsContent value="configs" className="h-full focus-visible:outline-none">
+                  <ScrollArea className="h-full pr-3">
+                    <div className="pb-4">
+                      <Configurations
+                        configs={configs}
+                        loadingConfigs={loadingConfigs}
+                        activeConfigName={activeConfigName}
+                        onRefresh={() => void dispatch(fetchRedteamingConfigs())}
+                        onSelect={handleSelectConfig}
+                        onViewDetails={handleViewConfigDetails}
+                        onDelete={handleDeleteConfig}
+                      />
+                    </div>
+                  </ScrollArea>
+                </TabsContent>
               </div>
-            )}
-          </form>
-        </div>
+            </Tabs>
+          </div>
+        )}
       </div>
+
+      {/* Configuration details dialog */}
+      <ConfigurationDetailsDialog
+        open={configDetailsOpen}
+        loading={loadingConfigDetails}
+        details={selectedConfigDetails}
+        onClose={() => {
+          setConfigDetailsOpen(false);
+          dispatch(clearRedteamingSelection());
+        }}
+      />
+
+      {/* Scan details now handled on dedicated route/page */}
     </div>
   );
 };
-
 export default AutomatedAIRedTeaming;

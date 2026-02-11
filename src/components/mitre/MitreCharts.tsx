@@ -83,16 +83,33 @@ const CoverageByTacticLineChart: React.FC<{
     [topTactics]
   );
 
+  // Robust init that works even when the container starts at 0x0
+  // (e.g. after switching tabs and the grid/layout hasn't sized yet).
   useEffect(() => {
-    const t = setTimeout(() => {
-      if (!chartRef.current) return;
+    let cancelled = false;
+
+    const tryInit = () => {
+      if (cancelled || !chartRef.current) return;
+
       const rect = chartRef.current.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
+      if (rect.width === 0 || rect.height === 0) {
+        // Wait a bit and try again until the card has a real size.
+        window.setTimeout(tryInit, 100);
+        return;
+      }
+
       if (!chartInstance.current) {
         chartInstance.current = echarts.init(chartRef.current);
+      } else {
+        chartInstance.current.resize();
       }
-    }, 100);
-    return () => clearTimeout(t);
+    };
+
+    tryInit();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -249,19 +266,9 @@ const CoverageByTacticLineChart: React.FC<{
 
     return () => {
       window.removeEventListener('resize', handleResize);
-    };
-  }, []);
-
-  useEffect(() => {
-    const handleResize = () => chartInstance.current?.resize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  useEffect(() => {
-    return () => {
       if (chartInstance.current) {
         chartInstance.current.dispose();
+        chartInstance.current = null;
       }
     };
   }, []);
