@@ -34,7 +34,8 @@ class AuthSocketService {
       this.socket.disconnect();
     }
 
-    const serverUrl = getApiBaseUrl();
+    const fullUrl = getApiBaseUrl();
+    const serverUrl = new URL(fullUrl).origin;
     // const serverUrl = 'http://192.168.23.167:3000';
     
     // console.log('🔌 Connecting auth socket with token...');

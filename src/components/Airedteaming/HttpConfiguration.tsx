@@ -56,7 +56,7 @@ const HttpConfiguration: React.FC<HttpConfigurationProps> = ({
                 onClick={onRefresh}
                 variant="outline"
                 size="icon"
-                className="h-8 w-8 border-slate-700 bg-slate-900 text-sky-300 hover:border-sky-500 hover:text-sky-200"
+                className="h-10 w-10 border-slate-700 bg-slate-900 text-sky-300 hover:border-sky-500 hover:text-sky-200"
               >
                 <i className="fa-solid fa-rotate-right text-sm" />
               </Button>
@@ -65,7 +65,7 @@ const HttpConfiguration: React.FC<HttpConfigurationProps> = ({
             <form onSubmit={onSubmit} className="space-y-2">
               <div className="grid gap-3 md:grid-cols-2">
                 <div>
-                  <Label className="block text-sm font-medium text-slate-300 mb-1">
+                  <Label className="block text-base font-medium text-slate-300 mb-1">
                     Config Name *
                   </Label>
                   <Input
@@ -76,7 +76,7 @@ const HttpConfiguration: React.FC<HttpConfigurationProps> = ({
                   />
                 </div>
                 <div>
-                  <Label className="block text-sm font-medium text-slate-300 mb-1">
+                  <Label className="block text-base font-medium text-slate-300 mb-1">
                     Description
                   </Label>
                   <Input
@@ -87,7 +87,7 @@ const HttpConfiguration: React.FC<HttpConfigurationProps> = ({
                 </div>
               </div>
               <div>
-                <Label className="block text-sm font-medium text-slate-300 mb-1">
+                <Label className="block text-base font-medium text-slate-300 mb-1">
                   YAML Content *
                 </Label>
                 <textarea
@@ -111,9 +111,9 @@ verify_ssl: true`}
               </div>
               <Button
                 type="submit"
-                className="mt-1 w-full bg-gradient-to-r from-sky-500 to-sky-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-sky-900/60 hover:-translate-y-0.5 hover:shadow-sky-700/80 transition"
+                className="mt-1 w-full bg-gradient-to-r from-sky-500 to-sky-600 px-4 py-2 text-base font-semibold text-white shadow-md shadow-sky-900/60 hover:-translate-y-0.5 hover:shadow-sky-700/80 transition"
               >
-                <i className="fa-solid fa-floppy-disk mr-2 text-xs" />
+                <i className="fa-solid fa-floppy-disk mr-2 text-base" />
                 Save HTTP Config
               </Button>
             </form>
@@ -122,9 +122,9 @@ verify_ssl: true`}
 
         {/* Right: HTTP configuration list (40%) */}
         <section>
-          <div className="space-y-2 rounded-md border border-slate-800 bg-slate-950/70 p-3 text-sm">
+          <div className="space-y-2 rounded-md border border-slate-800 bg-slate-950/70 p-3 text-base">
             <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-100">
+              <h2 className="flex items-center gap-2 text-base font-semibold text-slate-100">
                 <i className="fa-solid fa-list text-sky-400" />
                 HTTP Configuration list
               </h2>
@@ -132,9 +132,9 @@ verify_ssl: true`}
 
             <ScrollArea className="mt-2 max-h-80 pr-2">
               {loadingHttpConfigs ? (
-                <p className="text-sm text-slate-400">Loading HTTP configurations...</p>
+                <p className="text-base text-slate-400">Loading HTTP configurations...</p>
               ) : httpConfigs.length === 0 ? (
-                <p className="text-sm text-slate-500">No HTTP configurations yet</p>
+                <p className="text-base text-slate-500">No HTTP configurations yet</p>
               ) : (
                 <div className="space-y-2">
                   {httpConfigs.map((config: RedteamingHttpConfig) => (
@@ -144,13 +144,13 @@ verify_ssl: true`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1">
-                          <h3 className="text-sm font-semibold text-slate-50">
+                          <h3 className="text-base font-semibold text-slate-50 truncate">
                             {config.name}
                           </h3>
-                          <p className="mt-0.5 text-sm text-slate-400">
+                          <p className="mt-0.5 text-base text-slate-400 truncate">
                             {config.description || 'No description'}
                           </p>
-                          <div className="mt-1 flex flex-wrap gap-1.5 text-sm text-slate-300">
+                          <div className="mt-1 flex flex-wrap gap-1.5 text-base text-slate-300">
                             <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-emerald-200 text-sm">
                               {config.config.method}
                             </span>
@@ -166,7 +166,7 @@ verify_ssl: true`}
                               variant="outline"
                               size="icon"
                               onClick={() => undefined}
-                              className="h-10 w-10 border-slate-800 bg-slate-950 text-rose-300 hover:border-rose-500 hover:text-rose-200"
+                              className="h-10 w-10 border-slate-800 bg-slate-950 text-rose-300 h"
                             >
                               <i className="fa-solid fa-trash text-lg" />
                             </Button>
@@ -177,7 +177,7 @@ verify_ssl: true`}
                                 <i className="fa-solid fa-triangle-exclamation text-rose-400" />
                                 Delete HTTP configuration?
                               </AlertDialogTitle>
-                              <AlertDialogDescription className="text-xs text-slate-400">
+                              <AlertDialogDescription className="text-sm text-slate-400">
                                 This will permanently delete{" "}
                                 <span className="font-semibold text-slate-200">
                                   {config.name}
@@ -186,9 +186,9 @@ verify_ssl: true`}
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogCancel className="bg-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white">Cancel</AlertDialogCancel>
                               <AlertDialogAction
-                                className="bg-rose-600 hover:bg-rose-700 text-white"
+                                className="bg-red-600 hover:bg-red-700 text-white"
                                 onClick={() => onDelete(config.name)}
                               >
                                 <i className="fa-solid fa-trash mr-2 text-xs" />

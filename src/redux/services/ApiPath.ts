@@ -22,4 +22,4 @@ export const setApiBaseUrl = (url: string | null | undefined): void => {
 };
 
 export const API_BASE_URL = DEFAULT;
-export const API_BASE_URL_AUTH = 'http://localhost:3000/api/v1';
+export const API_BASE_URL_AUTH = 'https://rtf-auth.sandboxsecurity.ae/api/v1';

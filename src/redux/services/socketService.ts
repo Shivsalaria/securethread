@@ -23,7 +23,9 @@ class SocketService {
     if (this.socket) {
       return this.socket;
     }
-    const serverUrl = getApiBaseUrl();
+    const fullUrl = getApiBaseUrl();
+    const serverUrl = new URL(fullUrl).origin;
+
     // const serverUrl = 'http://192.168.23.167:3000';
 
     this.socket = io(serverUrl) as unknown as any;

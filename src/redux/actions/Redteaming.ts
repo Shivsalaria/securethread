@@ -7,6 +7,8 @@ import {
   RedteamingScan,
 } from '../types/Redteaming';
 
+// console.log('getApiBaseUrl', getApiBaseUrl());
+
 export interface CreateConfigPayload {
   name: string;
   description?: string;
