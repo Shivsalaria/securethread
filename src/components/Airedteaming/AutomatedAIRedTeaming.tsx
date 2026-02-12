@@ -71,7 +71,7 @@ const AutomatedAIRedTeaming: React.FC = () => {
     '' | 'low' | 'medium' | 'high' | 'critical'
   >('');
   const [configHttpName, setConfigHttpName] = useState('');
-  const [configOllamaUrl, setConfigOllamaUrl] = useState('http://localhost:11434');
+  const [configOllamaUrl, setConfigOllamaUrl] = useState('http://ollama:11434');
 
   // HTTP config form
   const [httpConfigName, setHttpConfigName] = useState('');
@@ -84,7 +84,6 @@ const AutomatedAIRedTeaming: React.FC = () => {
 
   // UI selection
   const [activeConfigName, setActiveConfigName] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState(false);
   const [activeTab, setActiveTab] = useState<'config' | 'http' | 'scan' | 'configs'>(
     'config',
   );
@@ -151,7 +150,7 @@ const AutomatedAIRedTeaming: React.FC = () => {
     setConfigIntensity('medium');
     setConfigSecurity('');
     setConfigHttpName('');
-    setConfigOllamaUrl('http://localhost:11434');
+    setConfigOllamaUrl('http://ollama:11434');
     setActiveConfigName(null);
   };
 
@@ -270,8 +269,8 @@ const AutomatedAIRedTeaming: React.FC = () => {
     setConfigIntensity(cfg.intensity);
     setConfigSecurity(cfg.security || '');
     setConfigHttpName(cfg.httpConfigName || '');
-    setConfigOllamaUrl(cfg.ollamaUrl || 'http://localhost:11434');
-    setShowForm(true);
+    setConfigOllamaUrl(cfg.ollamaUrl || 'http://ollama:11434');
+
     setActiveTab('config');
   };
 
@@ -438,34 +437,7 @@ const AutomatedAIRedTeaming: React.FC = () => {
         )}
 
         {/* Welcome screen first, then full-window 4-tab layout */}
-        {!showForm ? (
-          <div className="mt-4 rounded-md border border-slate-700/70 bg-slate-900/80 p-8 shadow-2xl shadow-black/40 h-[calc(100vh-10rem)] flex items-center justify-center text-center">
-            <div className="max-w-xl space-y-4">
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-50">
-                Welcome to{' '}
-                <span className="bg-gradient-to-r from-sky-400 to-emerald-300 bg-clip-text text-transparent">
-                  AI Red Teaming
-                </span>
-              </h1>
-              <p className="text-sm text-slate-300">
-                Create reusable redteaming configurations, then run automated scans against your AI
-                models. Continue to the workspace when you&apos;re ready.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  resetConfigForm();
-                  setShowForm(true);
-                  setActiveTab('config');
-                }}
-                className="mt-2 inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-sky-500 to-sky-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-sky-900/60 transition hover:-translate-y-0.5 hover:shadow-sky-700/70"
-              >
-                <i className="fa-solid fa-plus" />
-                Create first config
-              </button>
-            </div>
-          </div>
-        ) : (
+
           <div className="mt-4 rounded-md border border-slate-700/70 bg-[#0f172a] p-5 shadow-2xl shadow-black/40 h-[calc(100vh-10rem)] flex flex-col">
             <Tabs
               value={activeTab}
@@ -828,7 +800,6 @@ const AutomatedAIRedTeaming: React.FC = () => {
               </div>
             </Tabs>
           </div>
-        )}
       </div>
 
       {/* Configuration details dialog */}

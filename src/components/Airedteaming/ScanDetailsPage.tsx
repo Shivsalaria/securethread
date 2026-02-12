@@ -34,6 +34,7 @@ const ScanDetailsPage: React.FC = () => {
   
   const statusDonutCanvasRef = React.useRef<HTMLCanvasElement>(null);
   const severityDonutCanvasRef = React.useRef<HTMLCanvasElement>(null);
+  const [canvasResizeTrigger, setCanvasResizeTrigger] = useState(0);
 
   const searchParams = useMemo(
     () => new URLSearchParams(location.search),
@@ -253,7 +254,7 @@ const ScanDetailsPage: React.FC = () => {
       ctx.fillText(`${value}`, x - 30, legendY + 25);
     });
 
-  }, [resultsArray]);
+  }, [resultsArray, canvasResizeTrigger]);
 
   // Draw status donut chart on canvas
   React.useEffect(() => {
@@ -344,7 +345,31 @@ const ScanDetailsPage: React.FC = () => {
       ctx.fillText(`${value}`, x - 30, legendY + 25);
     });
 
-  }, [metadata.passed, metadata.failed, metadata.totalRules]);
+  }, [metadata.passed, metadata.failed, metadata.totalRules, canvasResizeTrigger]);
+
+  useEffect(() => {
+    const targets: HTMLCanvasElement[] = [];
+    if (severityDonutCanvasRef.current) targets.push(severityDonutCanvasRef.current);
+    if (statusDonutCanvasRef.current) targets.push(statusDonutCanvasRef.current);
+    if (targets.length === 0) return;
+
+    let rafId: number;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        setCanvasResizeTrigger((prev) => prev + 1);
+      });
+    });
+
+    targets.forEach((el) => {
+      if (el.parentElement) observer.observe(el.parentElement);
+    });
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
+  }, [data]);
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-[#0f172a] via-[#1e293b] to-[#0f172a] px-4 py-6 text-slate-100">
