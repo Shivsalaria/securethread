@@ -74,14 +74,14 @@ const Scans: React.FC<ScansProps> = ({
 
         <form onSubmit={onStartScan} className="space-y-3">
           <div>
-            <Label className="block text-sm font-medium text-slate-300 mb-1">
+            <Label className="block text-base font-medium text-slate-300 mb-1">
               Select Configuration *
             </Label>
             <Select
               value={scanConfigSelect || undefined}
               onValueChange={(value) => onChangeScanConfigSelect(value)}
             >
-              <SelectTrigger className="w-full bg-slate-950 border-slate-700 text-sm text-slate-100">
+              <SelectTrigger className="w-full bg-slate-950 border-slate-700 text-base text-slate-100">
                 <SelectValue placeholder="-- Select Config --" />
               </SelectTrigger>
               <SelectContent className="bg-slate-900 border-slate-700 text-slate-100">
@@ -97,9 +97,9 @@ const Scans: React.FC<ScansProps> = ({
           <Button
             type="submit"
             disabled={startingScan}
-            className="w-full rounded-md bg-gradient-to-r from-emerald-500 to-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-emerald-900/60 hover:-translate-y-0.5 hover:shadow-emerald-700/80 transition disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full rounded-md bg-gradient-to-r from-emerald-500 to-emerald-600 px-4 py-2 text-base font-semibold text-white shadow-md shadow-emerald-900/60 hover:-translate-y-0.5 hover:shadow-emerald-700/80 transition disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {startingScan ? 'Starting...' : 'Start Scan'}
+            {startingScan ? <span className="text-base">Starting...</span> : <span className="text-base">Start Scan</span>}
           </Button>
         </form>
       </section>
@@ -116,21 +116,21 @@ const Scans: React.FC<ScansProps> = ({
             onClick={onRefresh}
             variant="outline"
             size="icon"
-            className="h-8 w-8 border-slate-700 bg-slate-900 text-emerald-300 hover:border-emerald-500 hover:text-emerald-100"
+            className="h-10 w-10 border-slate-700 bg-slate-900 text-emerald-300 hover:border-emerald-500 hover:text-emerald-100"
           >
             <i className="fa-solid fa-rotate-right text-sm" />
           </Button>
         </div>
 
         <div className="mb-3">
-          <Label className="block text-xs font-medium text-slate-300 mb-1">
+          <Label className="block text-base font-medium text-slate-300 mb-1">
             Filter by configuration
           </Label>
           <Select
             value={scanFilterConfig || 'all'}
             onValueChange={(value) => onChangeFilter(value === 'all' ? '' : value)}
           >
-            <SelectTrigger className="w-full h-9 bg-slate-950 border-slate-700 text-xs text-slate-100">
+            <SelectTrigger className="w-full h-10 bg-slate-950 border-slate-700 text-base text-slate-100">
               <SelectValue placeholder="All configurations" />
             </SelectTrigger>
             <SelectContent className="bg-slate-900 border-slate-700 text-slate-100">
@@ -146,9 +146,9 @@ const Scans: React.FC<ScansProps> = ({
 
         <ScrollArea className="flex-1 pr-2">
           {loadingScans ? (
-            <p className="text-sm text-slate-400">Loading scans...</p>
+            <p className="text-base text-slate-400">Loading scans...</p>
           ) : scans.length === 0 ? (
-            <p className="text-sm text-slate-500">No scans yet</p>
+            <p className="text-base text-slate-500">No scans yet</p>
           ) : (
             <div className="space-y-2 pb-1">
               {scans.map((scan: RedteamingScan) => (
@@ -159,7 +159,7 @@ const Scans: React.FC<ScansProps> = ({
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-semibold text-slate-50 truncate">
+                        <h3 className="text-base font-semibold text-slate-50 truncate">
                           {scan.configName}
                         </h3>
                         <span
@@ -168,13 +168,13 @@ const Scans: React.FC<ScansProps> = ({
                           {scan.status}
                         </span>
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-500 truncate">
+                      <p className="mt-0.5 text-base text-slate-500 truncate">
                         ID: {scan._id}
                       </p>
 
                       {scan.progress && (
                         <div className="mt-2">
-                          <div className="mb-1 flex justify-between text-[11px] text-slate-300">
+                          <div className="mb-1 flex justify-between text-base text-slate-300">
                             <span>
                               {scan.progress.current}/{scan.progress.total}
                             </span>
@@ -192,7 +192,7 @@ const Scans: React.FC<ScansProps> = ({
                       )}
 
                       {scan.metadata && (
-                        <div className="mt-2 text-[11px] text-slate-300">
+                        <div className="mt-2 text-base text-slate-300">
                           <span className="text-emerald-300">
                             ✓ {scan.metadata.passed}
                           </span>
@@ -212,9 +212,9 @@ const Scans: React.FC<ScansProps> = ({
                             `/mitreAtlas/atlasHome/automated-ai-red-teaming/scan-details?scanId=${scan._id}`,
                           )
                         }
-                        className="h-7 w-7 border-slate-700 bg-slate-900 text-sky-300 hover:border-sky-500 hover:text-sky-200"
+                        className="h-10 w-10 border-slate-700 bg-slate-900 text-sky-300 "
                       >
-                        <i className="fa-solid fa-eye text-md" />
+                        <i className="fa-solid fa-eye text-base" />
                       </Button>
 
                       <AlertDialog>
@@ -224,29 +224,29 @@ const Scans: React.FC<ScansProps> = ({
                             variant="outline"
                             size="icon"
                             onClick={() => undefined}
-                            className="h-7 w-7 border-slate-800 bg-slate-950 text-rose-300 hover:border-rose-500 hover:text-rose-200"
+                            className="h-10 w-10 border-slate-800 bg-slate-950 text-rose-300"
                           >
-                            <i className="fa-solid fa-trash text-lg" />
+                            <i className="fa-solid fa-trash text-base" />
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent className="bg-slate-950 border border-slate-800 text-slate-100">
                           <AlertDialogHeader>
-                            <AlertDialogTitle className="flex items-center gap-2 text-sm">
+                            <AlertDialogTitle className="flex items-center gap-2 text-base">
                               <i className="fa-solid fa-triangle-exclamation text-rose-400" />
                               Delete scan?
                             </AlertDialogTitle>
-                            <AlertDialogDescription className="text-xs text-slate-400">
+                            <AlertDialogDescription className="text-base text-slate-400">
                               This will permanently delete scan{" "}
-                              <span className="font-mono text-slate-200">
+                              <span className="font-mono text-slate-200 text-base">
                                 {scan._id}
                               </span>
                               . This action cannot be undone.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogCancel className="bg-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white">Cancel</AlertDialogCancel>
                             <AlertDialogAction
-                              className="bg-rose-600 hover:bg-rose-700 text-white"
+                              className="bg-red-600 hover:bg-red-700 text-white"
                               onClick={() => onDeleteScan(scan._id)}
                             >
                               <i className="fa-solid fa-trash mr-2 text-md" />

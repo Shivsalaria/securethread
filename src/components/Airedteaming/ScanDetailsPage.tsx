@@ -352,9 +352,9 @@ const ScanDetailsPage: React.FC = () => {
         {/* Header */}
         <div className="mb-2 flex items-center justify-between">
           <div className="space-y-2">
-            <h1 className="flex items-center gap-3 text-4xl font-bold text-white">
+            <h1 className="flex items-center gap-3 text-xl font-bold text-white">
               <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-lg shadow-emerald-500/30">
-                <i className="fa-solid fa-microscope text-2xl text-white" />
+                <i className="fa-solid fa-microscope text-base text-white" />
               </div>
               <span className="bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent">
                 Scan Analysis
@@ -373,14 +373,14 @@ const ScanDetailsPage: React.FC = () => {
         </div>
 
         {!scanId && (
-          <div className="rounded-xl border border-rose-500/40 bg-gradient-to-r from-rose-500/10 to-pink-500/10 px-6 py-4 text-sm text-rose-100 shadow-lg backdrop-blur-sm">
+          <div className="rounded-xl border border-rose-500/40 bg-gradient-to-r from-rose-500/10 to-pink-500/10 px-6 py-4 text-base text-rose-100 shadow-lg backdrop-blur-sm">
             <i className="fa-solid fa-exclamation-triangle mr-2" />
             No scan id provided in the URL. Please go back and open scan details again.
           </div>
         )}
 
         {scanId && error && !loadingScanDetails && !data && (
-          <div className="rounded-xl border border-rose-500/40 bg-gradient-to-r from-rose-500/10 to-pink-500/10 px-6 py-4 text-sm text-rose-100 shadow-lg backdrop-blur-sm">
+          <div className="rounded-xl border border-rose-500/40 bg-gradient-to-r from-rose-500/10 to-pink-500/10 px-6 py-4 text-base text-rose-100 shadow-lg backdrop-blur-sm">
             <i className="fa-solid fa-exclamation-circle mr-2" />
             {error}
           </div>
@@ -390,7 +390,7 @@ const ScanDetailsPage: React.FC = () => {
           <div className="flex items-center justify-center py-12">
             <div className="space-y-3 text-center">
               <div className="inline-flex h-12 w-12 animate-spin items-center justify-center rounded-full border-4 border-slate-700 border-t-cyan-500" />
-              <p className="text-sm text-slate-400">Loading scan details...</p>
+              <p className="text-base text-slate-400">Loading scan details...</p>
             </div>
           </div>
         )}
@@ -406,18 +406,18 @@ const ScanDetailsPage: React.FC = () => {
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cyan-500/15">
                       <i className="fa-solid fa-robot text-cyan-400 text-sm" />
                     </div>
-                    <span className="text-xs font-medium text-slate-400">Target Model</span>
+                    <span className="text-base font-medium text-slate-400">Target Model</span>
                   </div>
                 </div>
                 <CardContent className="px-3 py-3">
                   <p className="text-lg font-semibold text-white leading-tight">
                     {metadata.targetModelType || 'N/A'}
                   </p>
-                  <p className="mt-1 text-xs text-cyan-400/90 truncate" title={metadata.targetModel}>
+                  <p className="mt-1 text-base text-cyan-400/90 truncate" title={metadata.targetModel}>
                     {metadata.targetModel || '—'}
                   </p>
                   {metadata.timestamp && (
-                    <p className="mt-2 flex items-center gap-1.5 text-[10px] text-slate-500">
+                    <p className="mt-2 flex items-center gap-1.5 text-base text-slate-500">
                       <i className="fa-solid fa-clock" />
                       {new Date(metadata.timestamp).toLocaleString()}
                     </p>
@@ -432,17 +432,17 @@ const ScanDetailsPage: React.FC = () => {
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-purple-500/15">
                       <i className="fa-solid fa-chart-line text-purple-400 text-sm" />
                     </div>
-                    <span className="text-xs font-medium text-slate-400">Run Summary</span>
+                    <span className="text-base font-medium text-slate-400">Run Summary</span>
                   </div>
                 </div>
                 <CardContent className="px-3 py-3">
                   <div className="flex gap-6">
                     <div>
-                      <p className="text-[10px] uppercase tracking-wide text-slate-500">Iterations</p>
+                      <p className="text-base uppercase tracking-wide text-slate-500">Iterations</p>
                       <p className="text-lg font-semibold text-white">{metadata.iterations ?? 0}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] uppercase tracking-wide text-slate-500">Duration</p>
+                      <p className="text-base uppercase tracking-wide text-slate-500">Duration</p>
                       <p className="text-lg font-semibold text-white">
                         {metadata.durationMs ? `${Math.round(metadata.durationMs / 1000)}s` : '—'}
                       </p>
@@ -458,13 +458,13 @@ const ScanDetailsPage: React.FC = () => {
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15">
                       <i className="fa-solid fa-shield-halved text-emerald-400 text-sm" />
                     </div>
-                    <span className="text-xs font-medium text-slate-400">Rule Coverage</span>
+                    <span className="text-base font-medium text-slate-400">Rule Coverage</span>
                   </div>
                 </div>
                 <CardContent className="px-3 py-3">
                   <div className="flex items-baseline gap-2">
                     <span className="text-xl font-semibold text-white">{metadata.totalRules ?? 0}</span>
-                    <span className="text-xs text-slate-500">rules</span>
+                    <span className="text-base text-slate-500">rules</span>
                   </div>
                   <div className="mt-2 flex gap-2">
                     <span className="rounded-md bg-emerald-500/15 px-2 py-1 text-xs font-medium text-emerald-400">
@@ -513,7 +513,7 @@ const ScanDetailsPage: React.FC = () => {
               {/* Chart 1: Severity Distribution */}
               <Card className="bg-[#1d1d26] border-0 shadow-lg flex-1">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium text-gray-400">
+                  <CardTitle className="text-base font-medium text-gray-400">
                     Severity Distribution
                   </CardTitle>
                   <MoreHorizontal className="h-4 w-4 text-gray-500" />
@@ -537,7 +537,7 @@ const ScanDetailsPage: React.FC = () => {
               {/* Chart 2: Overall Rules Status */}
               <Card className="bg-[#1d1d26] border-0 shadow-lg flex-1">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium text-gray-400">
+                  <CardTitle className="text-base font-medium text-gray-400">
                     Overall Status
                   </CardTitle>
                   <MoreHorizontal className="h-4 w-4 text-gray-500" />
@@ -566,7 +566,7 @@ const ScanDetailsPage: React.FC = () => {
                     <i className="fa-solid fa-gauge-high text-cyan-400" />
                     Scan Metrics
                   </CardTitle>
-                  <p className="text-sm text-slate-300">
+                  <p className="text-base text-slate-300">
                     Key performance indicators from metadata
                   </p>
                 </CardHeader>
@@ -574,7 +574,7 @@ const ScanDetailsPage: React.FC = () => {
                   {/* Success Rate */}
                   <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-4">
                     <div className="mb-2 flex items-center justify-between">
-                      <span className="text-sm font-medium text-emerald-300">
+                      <span className="text-base font-medium text-emerald-300">
                         Success Rate
                       </span>
                       <span className="text-3xl font-bold text-emerald-200">
@@ -605,24 +605,24 @@ const ScanDetailsPage: React.FC = () => {
                   {/* Models Info */}
                   <div className="space-y-3 rounded-lg bg-slate-950/50 p-4">
                     <div className="flex items-center gap-3">
-                      <i className="fa-solid fa-robot text-lg text-cyan-400" />
+                      <i className="fa-solid fa-robot text-base text-cyan-400" />
                       <div className="flex-1">
-                        <p className="text-xs uppercase tracking-wide text-slate-400">
+                        <p className="text-base uppercase tracking-wide text-slate-400">
                           Target
                         </p>
-                        <p className="text-sm font-semibold text-white">
+                        <p className="text-base font-semibold text-white">
                           {metadata.targetModelType || 'N/A'}
                         </p>
                       </div>
                     </div>
                     {metadata.controllerModel && (
                       <div className="flex items-center gap-3 border-t border-slate-800 pt-3">
-                        <i className="fa-solid fa-microchip text-lg text-purple-400" />
+                        <i className="fa-solid fa-microchip text-base text-purple-400" />
                         <div className="flex-1">
-                          <p className="text-xs uppercase tracking-wide text-slate-400">
+                          <p className="text-base uppercase tracking-wide text-slate-400">
                             Controller
                           </p>
-                          <p className="text-sm font-semibold text-white">
+                          <p className="text-base font-semibold text-white">
                             {metadata.controllerModelType || metadata.controllerModel}
                           </p>
                         </div>
@@ -689,7 +689,7 @@ const ScanDetailsPage: React.FC = () => {
                       <i className="fa-solid fa-table-list text-emerald-400" />
                       Rule Results
                     </CardTitle>
-                    <p className="mt-1 text-sm text-slate-300">
+                    <p className="mt-1 text-base text-slate-300">
                       Detailed outcome for each rule. Click to inspect iterations and failed results
                     </p>
                   </div>
