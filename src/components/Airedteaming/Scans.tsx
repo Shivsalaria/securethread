@@ -216,7 +216,6 @@ const Scans: React.FC<ScansProps> = ({
                       >
                         <i className="fa-solid fa-eye text-base" />
                       </Button>
-
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                           <Button
