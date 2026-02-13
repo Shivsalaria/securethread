@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { MitreDataset } from '@/redux/types/Mitre';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Checkbox } from '@/components/ui/checkbox';
+// import { Checkbox } from '@/components/ui/checkbox';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { CheckCircle2, Shield, Layers } from 'lucide-react';
 
 interface RecentUpdate {
   tacticIndex: number;
@@ -27,419 +29,352 @@ interface MitreTacticsGridProps {
 
 const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
   data,
-  onToggleTechnique,
-  // onToggleSubTechnique kept for API compatibility (unused)
+  // onToggleTechnique,
   recentUpdate,
 }) => {
+  const [hoveredTactic, setHoveredTactic] = useState<number | null>(null);
+  const [hoveredTechnique, setHoveredTechnique] = useState<string | null>(null);
+
   if (!data) {
     return (
-      <div className="col-span-full text-center text-gray-400 py-12">
-        Please select a profile to view MITRE Navigator
+      <div className="flex items-center justify-center h-[calc(100vh-200px)]">
+        <div className="relative group">
+          <div className="absolute -inset-1 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 rounded-2xl blur-xl opacity-30 group-hover:opacity-50 transition-opacity duration-500"></div>
+          <div className="relative px-8 py-12 bg-slate-950/80 backdrop-blur-xl rounded-2xl border border-white/10">
+            <div className="flex flex-col items-center gap-4">
+              <Shield className="h-16 w-16 text-purple-400 opacity-50" />
+              <p className="text-lg font-medium text-slate-300">
+                Please select a profile to view MITRE Navigator
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
-  // Layout: left column tactics, and just-right side techniques of that tactic in same row
   return (
-    <div className="w-full -mx-4 px-3">
-      <ScrollArea className="h-[calc(100vh-120px)] rounded-lg border border-gray-800/60 bg-[#020617]">
-        <div className="min-w-full">
-          {/* Header row */}
-          <div
-            className="grid border-b border-gray-800 bg-[#020617]"
-            style={{ gridTemplateColumns: '220px minmax(0, 1fr)' }}
-          >
-            <div className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
-              Tactics
-            </div>
-            <div className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-gray-400 border-l border-gray-800">
-              Techniques
-            </div>
-          </div>
-
-          {/* Rows: each tactic + its techniques row */}
-          {data.techniques.map((tactic, tacticIndex) => {
-            const isRecentTacticUpdate = recentUpdate?.tacticIndex === tacticIndex;
-
-            return (
+    <div className="w-full">
+      {/* Glassmorphism container */}
+      <div className="relative group">
+        {/* Animated gradient background */}
+        <div className="absolute -inset-0.5 rounded-md blur-xs opacity-40"></div>
+        
+        <div className="relative bg-slate-950/40 backdrop-blur-xl rounded-md border border-white/10 overflow-hidden">
+          <ScrollArea className="h-[calc(100vh-150px)]">
+            <div className="min-w-full">
+              {/* Header row with glassmorphism */}
               <div
-                key={`${tacticIndex}-${tactic.tactic}`}
-                className="grid border-b border-gray-800"
-                style={{ gridTemplateColumns: '220px minmax(0, 1fr)' }}
+                className="sticky top-0 z-10 grid border-b backdrop-blur-xl"
+                style={{ gridTemplateColumns: '280px minmax(0, 1fr)' }}
               >
-                {/* Tactic cell */}
-                <div
-                  className={cn(
-                    'px-4 py-3 text-sm font-medium text-white flex items-center',
-                    isRecentTacticUpdate && 'bg-[#0b1120]'
-                  )}
-                >
-                  {tactic.tactic}
+                {/* Gradient overlay for header */}
+                <div className="absolute inset-0 bg-gradient-to-r from-slate-900/95 via-slate-900/90 to-slate-900/95 backdrop-blur-xl border-b border-white/5"></div>
+                
+                <div className="relative px-6 py-4 flex items-center gap-3 border-r border-white/10">
+                  <div className="p-2 bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 rounded-lg backdrop-blur-sm border border-emerald-500/20">
+                    <Shield className="h-4 w-4 text-emerald-400" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
+                      Tactics
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">
+                      {data.techniques.filter(t => t.sub_tactics.some(st => st.state)).length} Active
+                    </div>
+                  </div>
                 </div>
-
-                {/* Techniques cell for this tactic */}
-                <div
-                  className={cn(
-                    'px-4 py-3 border-l border-gray-800',
-                    isRecentTacticUpdate && 'bg-[#020617]'
-                  )}
-                >
-                  <div className="flex flex-wrap gap-2">
-                    {tactic.sub_tactics.map((technique, techIndex) => {
-                      // Sirf tick hui techniques dikhani hain
-                      if (!technique.state) return null;
-
-                      const isRecentTechniqueUpdate =
-                        recentUpdate?.tacticIndex === tacticIndex &&
-                        recentUpdate?.techniqueIndex === techIndex &&
-                        recentUpdate?.subIndex === undefined;
-
-                      return (
-                        <div
-                          key={`${tacticIndex}-${techIndex}`}
-                          className={cn(
-                            'flex items-center gap-2 px-3 py-1.5 rounded-md border text-xs md:text-sm',
-                            'bg-[#020617] border-gray-700 text-white',
-                            technique.state && 'border-green-500/60 bg-green-500/10',
-                            isRecentTechniqueUpdate &&
-                              'border-blue-500/70 bg-blue-500/10 shadow-md shadow-blue-500/20'
-                          )}
-                        >
-                          <Checkbox
-                            checked={technique.state}
-                            onCheckedChange={() => onToggleTechnique(tacticIndex, techIndex)}
-                            className="h-3 w-3"
-                            disabled={true}
-                          />
-                          <span className="truncate">{technique.technique_name}</span>
-                        </div>
-                      );
-                    })}
-
-                    {/* If no completed techniques for this tactic, show subtle text */}
-                    {tactic.sub_tactics.every((t) => !t.state) && (
-                      <span className="text-xs text-gray-500 italic">
-                        No completed techniques
-                      </span>
-                    )}
+                
+                <div className="relative px-6 py-4 flex items-center gap-3">
+                  <div className="p-2 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-lg backdrop-blur-sm border border-blue-500/20">
+                    <Layers className="h-4 w-4 text-blue-400" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                      Techniques
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">
+                      Completed Methods
+                    </div>
                   </div>
                 </div>
               </div>
-            );
-          })}
+
+              {/* Rows: each tactic + its techniques */}
+              {data.techniques.map((tactic, tacticIndex) => {
+                // Only show tactics with at least one completed technique
+                const completedTechniques = tactic.sub_tactics.filter(t => t.state);
+                if (completedTechniques.length === 0) return null;
+
+                const isHovered = hoveredTactic === tacticIndex;
+                const isRecentTacticUpdate = recentUpdate?.tacticIndex === tacticIndex;
+                const completedCount = completedTechniques.length;
+                const totalCount = tactic.sub_tactics.length;
+                const completionPercentage = Math.round((completedCount / totalCount) * 100);
+
+                return (
+                  <div
+                    key={`${tacticIndex}-${tactic.tactic}`}
+                    className={cn(
+                      "grid border-b border-white/5 transition-all duration-300 relative group/row",
+                      isHovered && "bg-gradient-to-r from-emerald-500/5 via-transparent to-blue-500/5"
+                    )}
+                    style={{ gridTemplateColumns: '280px minmax(0, 1fr)' }}
+                    onMouseEnter={() => setHoveredTactic(tacticIndex)}
+                    onMouseLeave={() => setHoveredTactic(null)}
+                  >
+                    {/* Tactic cell with glassmorphism */}
+                    <div className="relative px-6 py-4 border-r border-white/10">
+                      {/* Hover gradient effect */}
+                      {isHovered && (
+                        <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-transparent backdrop-blur-sm"></div>
+                      )}
+                      
+                      <div className="relative">
+                        <div className="flex items-start justify-between gap-3 mb-3">
+                          <h3 className={cn(
+                            "text-sm font-bold transition-all duration-300 flex-1",
+                            isHovered 
+                              ? "bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent scale-[1.02]" 
+                              : "text-white",
+                            isRecentTacticUpdate && "text-blue-400"
+                          )}>
+                            {tactic.tactic}
+                          </h3>
+                          
+                          {/* Completion badge */}
+                          <div className={cn(
+                            "px-2 py-0.5 rounded-full text-[10px] font-bold transition-all duration-300 shrink-0",
+                            completionPercentage === 100 
+                              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" 
+                              : "bg-cyan-500/20 text-cyan-300 border border-cyan-500/30",
+                            isHovered && "scale-105 shadow-lg shadow-emerald-500/20"
+                          )}>
+                            {completionPercentage}%
+                          </div>
+                        </div>
+
+                        {/* Stats */}
+                        <div className="flex items-center gap-2 text-xs text-slate-400 mb-3">
+                          <CheckCircle2 className="h-3 w-3 text-emerald-400" />
+                          <span>{completedCount} / {totalCount}</span>
+                        </div>
+
+                        {/* Progress bar */}
+                        <div className="relative">
+                          <div className="h-1.5 bg-slate-800/60 rounded-full overflow-hidden backdrop-blur-sm border border-white/5">
+                            <div 
+                              className={cn(
+                                "h-full rounded-full transition-all duration-700",
+                                completionPercentage === 100 
+                                  ? "bg-gradient-to-r from-emerald-500 to-cyan-500" 
+                                  : "bg-gradient-to-r from-cyan-500 to-blue-500",
+                                isHovered && "shadow-lg shadow-cyan-500/50"
+                              )}
+                              style={{ width: `${completionPercentage}%` }}
+                            ></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Techniques cell with glassmorphism */}
+                    <div className={cn(
+                      "px-6 py-4 relative",
+                      isRecentTacticUpdate && 'bg-blue-500/5'
+                    )}>
+                      {/* Hover gradient effect */}
+                      {isHovered && (
+                        <div className="absolute inset-0 bg-gradient-to-l from-blue-500/5 to-transparent backdrop-blur-xs"></div>
+                      )}
+                      
+                      <div className="relative flex flex-wrap gap-2">
+                        {completedTechniques.map((technique) => {
+                          const originalTechIndex = tactic.sub_tactics.findIndex(
+                            t => t.technique_name === technique.technique_name
+                          );
+                          const isRecentTechniqueUpdate =
+                            recentUpdate?.tacticIndex === tacticIndex &&
+                            recentUpdate?.techniqueIndex === originalTechIndex &&
+                            recentUpdate?.subIndex === undefined;
+
+                          const techniqueKey = `${tacticIndex}-${originalTechIndex}`;
+                          const isTechHovered = hoveredTechnique === techniqueKey;
+                          const completedSubTechniques = technique.sub_techniques?.filter(sub => sub.state) || [];
+                          const hasSubTechniques = completedSubTechniques.length > 0;
+
+                          return (
+                            <div
+                              key={techniqueKey}
+                              className={cn(
+                                "group/tech relative",
+                                "transition-all duration-300"
+                              )}
+                              onMouseEnter={() => setHoveredTechnique(techniqueKey)}
+                              onMouseLeave={() => setHoveredTechnique(null)}
+                            >
+                              {/* Glow effect on hover */}
+                              <div className={cn(
+                                "absolute -inset-0.5 rounded-sm transition-all duration-300 opacity-0",
+                                isRecentTechniqueUpdate 
+                                  ? "bg-gradient-to-r from-blue-500 to-purple-500" 
+                                  : "bg-gradient-to-r from-emerald-500 to-cyan-500"
+                              )}></div>
+
+                              <div
+                                className={cn(
+                                  "relative flex items-center gap-2 px-3 py-2 rounded-md border text-xs transition-all duration-300",
+                                  "bg-slate-900/40 backdrop-blur-xs border-white/10",
+                                  "hover:bg-emerald-500/10 hover:border-emerald-500/30 hover:scale-105",
+                                  "hover:shadow-xs hover:shadow-emerald-500/20",
+                                  technique.state && 'border-emerald-500/30 bg-emerald-500/5',
+                                  isRecentTechniqueUpdate &&
+                                    'border-blue-500/40 bg-blue-500/10 shadow-lg shadow-blue-500/20',
+                                  isHovered && ""
+                                )}
+                              >
+                                {/* <Checkbox
+                                  checked={technique.state}
+                                  onCheckedChange={() => onToggleTechnique(tacticIndex, originalTechIndex)}
+                                  className={cn(
+                                    "h-5 w-5 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500",
+                                    "transition-all duration-300"
+                                  )}
+                                  disabled={true}
+                                />  */}
+                                <div className="flex items-center gap-2">
+                                  <span className={cn(
+                                    "font-medium transition-colors duration-300",
+                                    isRecentTechniqueUpdate 
+                                      ? "text-blue-300" 
+                                      : "text-slate-200 group-hover/tech:text-emerald-300"
+                                  )}>
+                                    {technique.technique_name}
+                                  </span>
+                                  {technique.techniqueId && (
+                                    <Badge 
+                                      variant="outline" 
+                                      className="text-[9px] px-1.5 py-0 h-4 bg-slate-800/50 border-slate-700/50 text-slate-400"
+                                    >
+                                      {technique.techniqueId}
+                                    </Badge>
+                                  )}
+                                  {hasSubTechniques && (
+                                    <Badge 
+                                      className="text-[9px] px-1.5 py-0 h-4 bg-purple-500/20 border-purple-500/30 text-purple-300"
+                                    >
+                                      {completedSubTechniques.length}
+                                    </Badge>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Sub-techniques tooltip on hover */}
+                              {isTechHovered && hasSubTechniques && (
+                                <div className="absolute top-full left-0 mt-2 z-50 min-w-[300px] animate-in fade-in slide-in-from-top-2 duration-200">
+                                  {/* Glassmorphic tooltip */}
+                                  <div className="relative group/tooltip">
+                                    {/* Glow effect */}
+                                    <div className="absolute -inset-0.5 rounded-md blur-xs opacity-50"></div>
+                                    
+                                    <div className="relative bg-slate-900/95 backdrop-blur-xl rounded-md border border-purple-500/30 shadow-2xl shadow-purple-500/20 overflow-hidden">
+                                      {/* Header */}
+                                      <div className="px-4 py-2.5 bg-gradient-to-r from-purple-500/20 to-pink-500/20 border-b border-purple-500/20">
+                                        <div className="flex items-center gap-2">
+                                          <div className="p-1 bg-purple-500/20 rounded border border-purple-500/30">
+                                            <Layers className="h-3 w-3 text-purple-400" />
+                                          </div>
+                                          <span className="text-[10px] font-bold uppercase tracking-wider bg-clip-text text-light">
+                                            Sub-Techniques ({completedSubTechniques.length})
+                                          </span>
+                                        </div>
+                                      </div>
+                                      
+                                      {/* Sub-techniques list */}
+                                      <div className="p-2 space-y-1.5 max-h-[200px] overflow-y-auto custom-scrollbar">
+                                        {completedSubTechniques.map((subTech, subIndex) => (
+                                          <div
+                                            key={`sub-${tacticIndex}-${originalTechIndex}-${subIndex}`}
+                                            className={cn(
+                                              "flex items-start gap-2 px-2.5 py-2 rounded-sm transition-all duration-200",
+                                              "bg-slate-800/40 backdrop-blur-sm border border-white/5",
+                                              "hover:bg-purple-500/10 hover:border-purple-500/30"
+                                            )}
+                                          >
+                                            <CheckCircle2 className="h-3 w-3 text-purple-400 mt-0.5 shrink-0" />
+                                            <div className="flex-1 min-w-0">
+                                              <p className="text-[11px] font-medium text-slate-200 leading-tight">
+                                                {subTech.subtechnique_name}
+                                              </p>
+                                              {subTech.subtechniqueId && (
+                                                <Badge 
+                                                  variant="outline" 
+                                                  className="mt-1 text-[9px] px-1 py-0 h-3.5 bg-slate-800/50 border-slate-700/50 text-slate-400"
+                                                >
+                                                  {subTech.subtechniqueId}
+                                                </Badge>
+                                              )}
+                                            </div>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Empty state */}
+              {data.techniques.every(t => t.sub_tactics.every(st => !st.state)) && (
+                <div className="flex items-center justify-center py-20">
+                  <div className="relative group">
+                    <div className="absolute -inset-1 bg-gradient-to-r from-slate-600 to-slate-700 rounded-2xl blur-xl opacity-20"></div>
+                    <div className="relative px-12 py-12 bg-slate-950/60 backdrop-blur-xl rounded-2xl border border-white/10">
+                      <div className="flex flex-col items-center gap-4 text-center">
+                        <Shield className="h-16 w-16 text-slate-600 opacity-40" />
+                        <p className="text-base font-medium text-slate-400">
+                          No completed techniques yet
+                        </p>
+                        <p className="text-sm text-slate-500 max-w-md">
+                          Complete techniques to see them appear here
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </ScrollArea>
         </div>
-      </ScrollArea>
+      </div>
+
+      {/* Custom scrollbar styles */}
+      <style>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+          height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: rgba(15, 23, 42, 0.3);
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: rgba(6, 182, 212, 0.4);
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: rgba(6, 182, 212, 0.6);
+        }
+      `}</style>
     </div>
   );
 };
 
 export default MitreTacticsGrid;
-
-
-
-// import React from 'react';
-// import { MitreDataset, MitreTechnique, MitreTactic } from '@/redux/types/Mitre';
-// import { Card, CardContent, CardHeader } from '@/components/ui/card';
-// import { ScrollArea } from '@/components/ui/scroll-area';
-// import { Badge } from '@/components/ui/badge';
-// import { Checkbox } from '@/components/ui/checkbox';
-// import { ChevronDown, ChevronRight } from 'lucide-react';
-// import { cn } from '@/lib/utils';
-
-// interface RecentUpdate {
-//   tacticIndex: number;
-//   techniqueIndex: number;
-//   subIndex?: number;
-// }
-
-// interface MitreTacticsGridProps {
-//   data: MitreDataset | null;
-//   expandedTactics: Record<string, boolean>;
-//   expandedTechniques: Record<string, boolean>;
-//   onToggleTactic: (key: string) => void;
-//   onToggleTechniqueExpansion: (key: string) => void;
-//   onToggleTechnique: (tacticIndex: number, techniqueIndex: number) => void;
-//   onToggleSubTechnique: (
-//     tacticIndex: number,
-//     techniqueIndex: number,
-//     subIndex: number,
-//   ) => void;
-//   recentUpdate?: RecentUpdate | null;
-// }
-
-// const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
-//   data,
-//   expandedTactics,
-//   expandedTechniques,
-//   onToggleTactic,
-//   onToggleTechniqueExpansion,
-//   onToggleTechnique,
-//   onToggleSubTechnique,
-//   recentUpdate,
-// }) => {
-
-//   if (!data) {
-//     return (
-//       <div className="col-span-full text-center text-gray-400 py-12">
-//         Please select a profile to view MITRE Navigator
-//       </div>
-//     );
-//   }
-
-//   const renderSubTechniques = (
-//     tacticIndex: number,
-//     techIndex: number,
-//     technique: MitreTechnique,
-//   ) => {
-//     const key = `${tacticIndex}-${techIndex}`;
-//     const isExpanded = expandedTechniques[key];
-//     if (!technique.sub_techniques?.length) return null;
-
-//     const completedSubs = technique.sub_techniques.filter((sub) => sub.state).length;
-//     const totalSubs = technique.sub_techniques.length;
-//     const isRecentSubUpdate = recentUpdate?.tacticIndex === tacticIndex && 
-//                               recentUpdate?.techniqueIndex === techIndex && 
-//                               recentUpdate?.subIndex !== undefined;
-
-//     return (
-//       <div className="mt-2 space-y-1">
-//         <button
-//           type="button"
-//           onClick={(event) => {
-//             event.stopPropagation();
-//             onToggleTechniqueExpansion(key);
-//           }}
-//           className="flex items-center gap-1.5 text-xs text-[#c4da35] hover:text-[#818cf8] transition-colors px-2 py-1 rounded hover:bg-[#6366f1]/10"
-//         >
-//           {isExpanded ? (
-//             <ChevronDown className="h-3 w-3" />
-//           ) : (
-//             <ChevronRight className="h-3 w-3" />
-//           )}
-//           <span>
-//             {completedSubs}/{totalSubs} sub-techniques
-//           </span>
-//         </button>
-//         {isExpanded && (
-//           <div className="ml-4 mt-1 space-y-1 border-l-2 border-[#6366f1]/30 pl-12">
-//             {technique.sub_techniques.map((sub, subIndex) => {
-//               const isRecentSub = isRecentSubUpdate && recentUpdate?.subIndex === subIndex;
-//               return (
-//                 <div
-//                   key={`${key}-${subIndex}`}
-//                   className={cn(
-//                     "flex items-start gap-2 py-1.5 px-2 rounded hover:bg-[#2d2d39]/50 transition-all duration-300 group",
-//                     sub.state && "bg-green-500/10",
-//                     isRecentSub && "bg-blue-500/20 border-2 border-blue-500/50 shadow-lg shadow-blue-500/20"
-//                   )}
-//                 >
-//                 <Checkbox
-//                   checked={sub.state}
-//                   onCheckedChange={() => onToggleSubTechnique(tacticIndex, techIndex, subIndex)}
-//                   className="mt-0.5 "
-//                   disabled={true}
-//                 />
-//                 <div className="flex-1 min-w-0">
-//                   <div className="flex items-center gap-2">
-//                     <span
-//                       className={cn(
-//                         "text-xs font-medium",
-//                         sub.state
-//                           ? "text-green-400"
-//                           : "text-gray-300",
-//                         isRecentSub && "text-blue-300 font-semibold"
-//                       )}
-//                     >
-//                       {sub.subtechnique_name}
-//                     </span>
-//                     <Badge
-//                         variant="outline"
-//                         className={cn(
-//                           "text-[10px] px-1.5 py-0 h-4 text-gray-400 border-gray-800",
-//                           isRecentSub && "border-blue-500/50 text-blue-300"
-//                         )}
-//                     >
-//                       {sub.subtechniqueId}
-//                     </Badge>
-//                   </div>
-//                 </div>
-//               </div>
-//               );
-//             })}
-//           </div>
-//         )}
-//       </div>
-//     );
-//   };
-
-//   const renderTechniques = (tactic: MitreTactic, tacticIndex: number) => {
-//     const tacticKey = `${tacticIndex}-${tactic.tactic}`;
-//     // Default to expanded if not explicitly set to false
-//     const isExpanded = expandedTactics[tacticKey] !== false;
-//     if (!isExpanded) return null;
-
-//     return (
-//       <div className="space-y-1 mt-2">
-//         {tactic.sub_tactics.map((technique, techIndex) => {
-//           const key = `${tacticIndex}-${techIndex}`;
-//           const hasSubs = technique.sub_techniques?.length > 0;
-//           const totalSubs = technique.sub_techniques?.length ?? 0;
-//           const completedSubs =
-//             technique.sub_techniques?.filter((sub) => sub.state).length ?? 0;
-//           const isRecentTechniqueUpdate = recentUpdate?.tacticIndex === tacticIndex && 
-//                                          recentUpdate?.techniqueIndex === techIndex &&
-//                                          recentUpdate?.subIndex === undefined;
-
-//           return (
-//             <div
-//               key={key}
-//               className={cn(
-//                 "p-2.5 rounded-md border transition-all duration-300",
-//                 technique.state
-//                   ? "bg-green-500/10 border-green-500/30"
-//                   : "bg-[#2d2d39]/50 border-gray-800/50 hover:border-gray-700",
-//                 isRecentTechniqueUpdate && "bg-blue-500/20 border-2 border-blue-500/50 shadow-lg shadow-blue-500/20"
-//               )}
-//             >
-//               <div className="flex items-start gap-2.5">
-//                 <Checkbox
-//                   checked={technique.state}
-//                   onCheckedChange={() => onToggleTechnique(tacticIndex, techIndex)}
-//                   className="mt-1"
-//                   disabled={true}
-//                 />
-//                 <div className="flex-1 min-w-0">
-//                   <div className="flex items-start justify-between gap-2 mb-1">
-//                     <div className="flex-1 min-w-0">
-//                         <h4
-//                         className={cn(
-//                           "text-sm font-semibold leading-tight mb-0.5",
-//                           technique.state ? "text-green-400" : "text-white",
-//                           isRecentTechniqueUpdate && "text-blue-300"
-//                         )}
-//                       >
-//                         {technique.technique_name}
-//                       </h4>
-//                       <Badge
-//                         variant="outline"
-//                         className={cn(
-//                           "text-[10px] px-1.5 py-0 h-4 text-gray-400 border-gray-800 mt-0.5",
-//                           isRecentTechniqueUpdate && "border-blue-500/50 text-blue-300"
-//                         )}
-//                       >
-//                         {technique.techniqueId}
-//                       </Badge>
-//                     </div>
-//                     {hasSubs && (
-//                       <div className={cn(
-//                         "text-xs whitespace-nowrap",
-//                         isRecentTechniqueUpdate ? "text-blue-300" : "text-gray-400"
-//                       )}>
-//                         {completedSubs}/{totalSubs}
-//                       </div>
-//                     )}
-//                   </div>
-//                   {hasSubs && (
-//                     <div className="mt-2 space-y-1.5">
-//                       {renderSubTechniques(tacticIndex, techIndex, technique)}
-//                     </div>
-//                   )}
-//                 </div>
-//               </div>
-//             </div>
-//           );
-//         })}
-//       </div>
-//     );
-//   };
-
-//   return (
-//     <div className="w-full -mx-4 px-3">
-//       <div 
-//         className="mitre-horizontal-scroll overflow-x-auto overflow-y-hidden scroll-smooth pb-2"
-//         style={{ 
-//           width: '100%',
-//           WebkitOverflowScrolling: 'touch',
-//           scrollbarWidth: 'thin',
-//           scrollbarColor: 'rgba(75, 85, 99, 0.8) rgba(31, 41, 55, 0.5)'
-//         }}
-//       >
-//         <div className="inline-flex gap-4 pb-4 min-w-max px-1">
-//         {data.techniques.map((tactic, index) => {
-//             const key = `${index}-${tactic.tactic}`;
-//             // Default to expanded if not explicitly set to false
-//             const isExpanded = expandedTactics[key] !== false;
-//             const totalTechniques = tactic.sub_tactics.length;
-//             const isRecentTacticUpdate = recentUpdate?.tacticIndex === index;
-
-//             return (
-//               <Card
-//                 key={key}
-//                 className={cn(
-//                   "w-80 flex-shrink-0 bg-[#1d1d26] border-0 shadow-lg",
-//                   "flex flex-col h-[calc(100vh-300px)] min-h-[600px]",
-//                   "transition-all duration-300",
-//                   isRecentTacticUpdate && "border-2 border-blue-500/50 shadow-xl shadow-blue-500/20 bg-[#1d1d30]"
-//                 )}
-//               >
-//                 <CardHeader
-//                   className={cn(
-//                     "pb-3 border-b cursor-pointer transition-all duration-300",
-//                     "hover:bg-[#2d2d39]/50",
-//                     isExpanded && "bg-[#2d2d39]/30",
-//                     isRecentTacticUpdate ? "border-blue-500/50" : "border-gray-800"
-//                   )}
-//                   onClick={() => onToggleTactic(key)}
-//                 >
-//                   <div className="flex items-start justify-between gap-3 mb-2">
-//                     <div className="flex-1 min-w-0">
-//                       <h3 className={cn(
-//                         "text-lg font-bold mb-1 leading-tight",
-//                         isRecentTacticUpdate ? "text-blue-300" : "text-white"
-//                       )}>
-//                         {tactic.tactic}
-//                       </h3>
-//                       <p className={cn(
-//                         "text-xs",
-//                         isRecentTacticUpdate ? "text-blue-400" : "text-gray-400"
-//                       )}>
-//                         {totalTechniques} technique{totalTechniques !== 1 ? 's' : ''}
-//                       </p>
-//                     </div>
-//                     <div className="flex items-center gap-1.5">
-//                       {isExpanded ? (
-//                         <ChevronDown className={cn(
-//                           "h-4 w-4",
-//                           isRecentTacticUpdate ? "text-blue-400" : "text-gray-400"
-//                         )} />
-//                       ) : (
-//                         <ChevronRight className={cn(
-//                           "h-4 w-4",
-//                           isRecentTacticUpdate ? "text-blue-400" : "text-gray-400"
-//                         )} />
-//                       )}
-//                     </div>
-//                   </div>
-//                 </CardHeader>
-
-//                 <CardContent className="flex-1 overflow-y-auto p-3">
-//                   <ScrollArea className="h-full">
-//                     {renderTechniques(tactic, index)}
-//                     {!isExpanded && (
-//                       <div className="text-center text-gray-500 text-sm py-8">
-//                         Click header to expand
-//                       </div>
-//                     )}
-//                   </ScrollArea>
-//                 </CardContent>
-//               </Card>
-//             );
-//           })}
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default MitreTacticsGrid;
-
