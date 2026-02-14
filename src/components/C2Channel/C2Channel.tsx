@@ -26,7 +26,11 @@ import { C2Framework, C2Origin } from '@/redux/types/C2Framework';
 import { FontAwesomeIcon } from './FontAwesomeIcon';
 
 
-export const C2Channel: React.FC = () => {
+interface C2ChannelProps {
+  hideSessionTab?: boolean;
+}
+
+export const C2Channel: React.FC<C2ChannelProps> = ({ hideSessionTab = false }) => {
   const dispatch = useDispatch<AppDispatch>();
   const { profiles, activeProfile } = useSelector((state: RootState) => state.profile);
   const { dataset: mitreData } = useSelector((state: RootState) => state.mitre);
@@ -46,7 +50,7 @@ export const C2Channel: React.FC = () => {
   const [selectedOrigin, setSelectedOrigin] = useState<string | null>(null);
   const [addFrameworkOpen, setAddFrameworkOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
-  const [activeInnerTab, setActiveInnerTab] = useState<string>('session');
+  const [activeInnerTab, setActiveInnerTab] = useState<string>(hideSessionTab ? 'ip-display' : 'session');
 
   const profileRecord = useMemo(
     () => profiles.find((profile) => profile.name === activeProfile),
@@ -116,7 +120,8 @@ export const C2Channel: React.FC = () => {
     dispatch(setCurrentFramework(framework));
     setSelectedOrigin(null);
     // Default to C2 Threat Map when selecting a framework so config is visible
-    setActiveInnerTab('ip-display');
+    // If hideSessionTab is true, always use ip-display
+    setActiveInnerTab(hideSessionTab ? 'ip-display' : 'ip-display');
   };
 
   const handleInitializeFrameworks = async () => {
@@ -296,7 +301,7 @@ export const C2Channel: React.FC = () => {
 
         {/* Node Configuration Panel - show only when a framework is selected
             and user is on the C2 Threat Map tab, so Session tab gets full width terminal */}
-        {currentFramework && activeInnerTab === 'ip-display' && (
+        {currentFramework && (hideSessionTab || activeInnerTab === 'ip-display') && (
           <NodeConfigurationPanel
             currentFramework={currentFramework}
             nodes={nodes}
@@ -310,6 +315,16 @@ export const C2Channel: React.FC = () => {
 
         {/* Main Tabs - Always Visible */}
         <div className="flex-1 flex flex-col bg-[#0a0f1e] min-h-0 overflow-hidden">
+          {/* Show empty state if hideSessionTab is true and no framework is selected */}
+          {hideSessionTab && !currentFramework ? (
+            <div className="flex-1 flex items-center justify-center">
+              <div className="text-center text-slate-400">
+                <Shield className="h-20 w-20 mx-auto mb-4 opacity-30" />
+                <h3 className="text-lg font-semibold mb-2">No Framework Selected</h3>
+                <p className="text-sm text-slate-500">Please select a C2 framework from the sidebar</p>
+              </div>
+            </div>
+          ) : (
           <Tabs
             value={activeInnerTab}
             onValueChange={setActiveInnerTab}
@@ -317,12 +332,14 @@ export const C2Channel: React.FC = () => {
           >
           {/* Main Content Tabs */}
             <TabsList className="bg-slate-800/80 border-b border-cyan-500/20 rounded-none h-auto p-0 flex-shrink-0">
-              <TabsTrigger
-                value="session"
-                className="px-6 py-3 data-[state=active]:bg-cyan-500/10 data-[state=active]:text-cyan-400 data-[state=active]:border-b-2 data-[state=active]:border-cyan-500 text-slate-400"
-              >
-                Session
-              </TabsTrigger>
+              {!hideSessionTab && (
+                <TabsTrigger
+                  value="session"
+                  className="px-6 py-3 data-[state=active]:bg-cyan-500/10 data-[state=active]:text-cyan-400 data-[state=active]:border-b-2 data-[state=active]:border-cyan-500 text-slate-400"
+                >
+                  Session
+                </TabsTrigger>
+              )}
               {currentFramework && origins.length > 0 && (
                 <TabsTrigger
                   value="ip-display"
@@ -334,15 +351,17 @@ export const C2Channel: React.FC = () => {
             </TabsList>
 
             {/* Tab Contents */}
-            <TabsContent
-              value="session"
-              forceMount
-              className="flex flex-col m-0 p-0 overflow-hidden data-[state=active]:flex-1 data-[state=inactive]:hidden"
-            >
-              <div className="flex flex-1">
-                <WebTerminal />
-              </div>
-            </TabsContent>
+            {!hideSessionTab && (
+              <TabsContent
+                value="session"
+                forceMount
+                className="flex flex-col m-0 p-0 overflow-hidden data-[state=active]:flex-1 data-[state=inactive]:hidden"
+              >
+                <div className="flex flex-1">
+                  <WebTerminal />
+                </div>
+              </TabsContent>
+            )}
 
             {currentFramework && origins.length > 0 && (
               <TabsContent
@@ -420,6 +439,7 @@ export const C2Channel: React.FC = () => {
               </TabsContent>
             )}
           </Tabs>
+          )}
         </div>
       </div>
 

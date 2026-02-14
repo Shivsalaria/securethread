@@ -185,7 +185,7 @@ const AuthSignIn: React.FC<AuthSignInProps> = ({ onSuccess }) => {
                   <h2 className="text-3xl lg:text-4xl font-semibold tracking-tight text-white mb-2">
                     Welcome to{' '}
                     <span className="bg-gradient-to-r from-sky-400 to-blue-300 bg-clip-text text-transparent">
-                      Red Team
+                     Satlas
                     </span>{' '}
                     Framework
                   </h2>

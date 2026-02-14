@@ -328,18 +328,18 @@ export const frameworkData: Category[] = [
     ]
   },
   {
-    id: "mitreAttack",
-    title: "MITRE ATT&CK",
-    icon: faBug,
-    techniques: [],
-    categories: dynamicMitreCategories
-  },
-  {
     id: "mitreAtlas",
     title: "MITRE ATLAS",
     icon: faSitemap,
     techniques: [],
     categories: dynamicAtlasCategories
+  },
+  {
+    id: "mitreAttack",
+    title: "MITRE ATT&CK",
+    icon: faBug,
+    techniques: [],
+    categories: dynamicMitreCategories
   },
     ]
 
