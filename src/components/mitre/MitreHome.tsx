@@ -11,6 +11,7 @@ import MitreCharts from './MitreCharts';
 // import MitreOverallProgress from './MitreOverallProgress';
 import MitreTacticsGrid from './MitreTacticsGrid';
 import MitreTacticsGridScope from './MitreTacticsGridScope';
+import { C2Channel } from '@/components/C2Channel';
 import { MitreProfile, StatusState, StatusType } from './types';
 import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
 import {
@@ -29,7 +30,7 @@ import {
 import { setActiveProfile } from '@/redux/slices/profileSlice';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
-import { Home, GitBranch, ClipboardList } from 'lucide-react';
+import { Home, GitBranch, ClipboardList, Network } from 'lucide-react';
 
 // console.log('persistMitreMatrix',persistMitreMatrix);
 
@@ -716,7 +717,7 @@ const MitreHome: React.FC = () => {
       <div className="overflow-x-hidden">
         <div className="mb-2">
           <Tabs defaultValue="home" value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid grid-cols-10 h-11 w-full items-center rounded-sm bg-slate-800/50 backdrop-blur-sm p-0 text-slate-400 border border-slate-700/50 shadow-lg">
+            <TabsList className="grid grid-cols-4 h-11 w-full items-center rounded-sm bg-slate-800/50 backdrop-blur-sm p-0 text-slate-400 border border-slate-700/50 shadow-lg">
               <TabsTrigger
                 value="home"
                 className="inline-flex w-full items-center justify-center whitespace-nowrap rounded-sm px-6 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-blue-700 data-[state=active]:text-white data-[state=active]:shadow-md hover:text-slate-200 hover:bg-slate-700/50"
@@ -737,6 +738,13 @@ const MitreHome: React.FC = () => {
               >
                 <ClipboardList className="h-4 w-4 mr-2" />
                 Project Scope
+              </TabsTrigger>
+              <TabsTrigger
+                value="threat-map"
+                className="inline-flex w-full items-center justify-center whitespace-nowrap rounded-sm px-6 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-blue-700 data-[state=active]:text-white data-[state=active]:shadow-md hover:text-slate-200 hover:bg-slate-700/50"
+              >
+                <Network className="h-4 w-4 mr-2" />
+                Threat Map
               </TabsTrigger>
             </TabsList>
 
@@ -791,6 +799,15 @@ const MitreHome: React.FC = () => {
                 onToggleTechnique={handleTechniqueScopeToggle}
                 onToggleSubTechnique={handleSubTechniqueScopeToggle}
               />
+            </TabsContent>
+
+            <TabsContent value="threat-map" className="mt-6 focus-visible:outline-none focus-visible:ring-0">
+              <div className="relative">
+                <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-xl blur-lg opacity-40"></div>
+                <div className="relative bg-slate-900/40 backdrop-blur-xl rounded-xl border border-white/10 overflow-hidden">
+                  <C2Channel hideSessionTab={true} />
+                </div>
+              </div>
             </TabsContent>
           </Tabs>
         </div>
