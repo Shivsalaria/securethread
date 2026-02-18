@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
 import { loginUser } from '@/modules/auth/redux/asyncthunk/auth';
 import { Card } from '@/components/ui/card';
@@ -377,12 +377,12 @@ const AuthSignIn: React.FC<AuthSignInProps> = ({ onSuccess }) => {
                         >
                           Password
                         </Label>
-                        {/* <Link
+                        <Link
                           to="/forgot-password"
                           className="text-sm text-blue-400 hover:text-blue-300 transition-colors cursor-pointer"
                         >
                           Forgot password?
-                        </Link> */}
+                        </Link>
                       </div>
                       <div className="relative">
                         <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm">

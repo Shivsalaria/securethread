@@ -7,6 +7,8 @@ import Profile from '../components/profile/Profile';
 import { frameworkData } from '../components/layout/Routes';
 import TechniquePage from '../components/common/TechniquePage';
 import SignIn from '../components/auth/SignIn';
+import ForgotPassword from '../modules/auth/components/ForgotPassword';
+import ResetPassword from '../modules/auth/components/ResetPassword';
 import HostEndpointDialog from '../components/auth/HostEndpointDialog';
 import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
 import { logoutUser } from '@/modules/auth/redux/asyncthunk/auth';
@@ -158,18 +160,23 @@ const AppRoutes = ({
   };
   
   // Public routes (unauthenticated access allowed)
-  const isPublicRoute = location.pathname === '/' || location.pathname === '/signin';
+  const isPublicRoute = location.pathname === '/' || 
+                        location.pathname === '/signin' || 
+                        location.pathname === '/forgot-password' || 
+                        location.pathname === '/reset-password';
   
   if (!isAuthenticated) {
     // If not authenticated and trying to access protected route, redirect to signin
     if (!isPublicRoute) {
       return <Navigate to="/signin" replace />;
     }
-    // Show login page for / and /signin
+    // Show login page for / and /signin, forgot password and reset password pages
     return (
       <Routes>
         <Route path="/" element={<SignIn />} />
         <Route path="/signin" element={<SignIn />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="*" element={<Navigate to="/signin" replace />} />
       </Routes>
     );
