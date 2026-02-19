@@ -5,7 +5,7 @@ import { getAllFindings, getFindingsByTactic, getFindingsByTechnique, getFinding
 import { clearFindings } from '@/redux/slices/notesSlice';
 import { useLocation } from 'react-router-dom';
 import { extractAttackProfileFromPath, titleCaseToSnakeCase } from '@/utils/findingsUtils';
-import { attackMatrixData } from '@/components/layout/AppRoutes';
+import { attackMatrixData } from '@/data/mitreAttackMatrix';
 import {
   Table,
   TableBody,

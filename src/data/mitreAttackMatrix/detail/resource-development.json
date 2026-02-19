@@ -1,0 +1,689 @@
+{
+    "tactic": "Resource Development",
+    "sub_tactics": [
+        {
+            "technique_name": "Acquire Access",
+            "mitigation": [
+                {
+                    "id": "M1056",
+                    "name": "Pre-compromise",
+                    "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. "
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0884",
+                    "strategy_name": "Detection of Acquire Access",
+                    "analytic_id": "AN2016",
+                    "analytic_name": "Analytic 2016",
+                    "analytic_description": "Much of this takes place outside the visibility of the target organization, making detection difficult for defenders. \n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access. "
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Acquire Infrastructure",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Domains",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "Organizations may intentionally register similar domains to their own to deter adversaries from creating typosquatting domains. Other facets of this technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0892",
+                            "strategy_name": "Detection of Domains",
+                            "analytic_id": "AN2024",
+                            "analytic_name": "Analytic 2024",
+                            "analytic_description": "Monitor logged domain name system (DNS) data for purchased domains that can be used during targeting. Reputation/category-based detection may be difficult until the categorization is updated. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access and Command and Control. \nDomain registration information is, by design, captured in public registration logs. Consider use of services that may aid in tracking of newly acquired domains, such as WHOIS databases and/or passive DNS. In some cases it may be possible to pivot on known pieces of domain registration information to uncover other infrastructure purchased by the adversary. Consider monitoring for domains created with a similar structure to your own, including under a different TLD. Though various tools and services exist to track, query, and monitor domain name registration information, tracking across multiple DNS infrastructures can require multiple tools/services or more advanced analytics.(Citation: ThreatConnect Infrastructure Dec 2020) Detection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access and Command and Control.\nMonitor queried domain name system (DNS) registry data for purchased domains that can be used during targeting. Reputation/category-based detection may be difficult until the categorization is updated. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access and Command and Control."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "DNS Server",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0862",
+                            "strategy_name": "Detection of DNS Server",
+                            "analytic_id": "AN1994",
+                            "analytic_name": "Analytic 1994",
+                            "analytic_description": "Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Command and Control."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Virtual Private Server",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0838",
+                            "strategy_name": "Detection of Virtual Private Server",
+                            "analytic_id": "AN1970",
+                            "analytic_name": "Analytic 1970",
+                            "analytic_description": "Once adversaries have provisioned a VPS (ex: for use as a command and control server), internet scans may reveal servers that adversaries have acquired. Consider looking for identifiable patterns such as services listening, certificates in use, SSL/TLS negotiation features, or other response artifacts associated with adversary C2 software.(Citation: ThreatConnect Infrastructure Dec 2020)(Citation: Mandiant SCANdalous Jul 2020)(Citation: Koczwara Beacon Hunting Sep 2021) Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Command and Control.\nMuch of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Command and Control."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Server",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0871",
+                            "strategy_name": "Detection of Server",
+                            "analytic_id": "AN2003",
+                            "analytic_name": "Analytic 2003",
+                            "analytic_description": "Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Command and Control.\nOnce adversaries have provisioned a server (ex: for use as a command and control server), internet scans may reveal servers that adversaries have acquired. Consider looking for identifiable patterns such as services listening, certificates in use, SSL/TLS negotiation features, or other response artifacts associated with adversary C2 software.(Citation: ThreatConnect Infrastructure Dec 2020)(Citation: Mandiant SCANdalous Jul 2020)(Citation: Koczwara Beacon Hunting Sep 2021)"
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Botnet",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0837",
+                            "strategy_name": "Detection of Botnet",
+                            "analytic_id": "AN1969",
+                            "analytic_name": "Analytic 1969",
+                            "analytic_description": "Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on related stages of the adversary lifecycle, such as during [Phishing](https://attack.mitre.org/techniques/T1566), [Endpoint Denial of Service](https://attack.mitre.org/techniques/T1499), or [Network Denial of Service](https://attack.mitre.org/techniques/T1498)."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Web Services",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0896",
+                            "strategy_name": "Detection of Web Services",
+                            "analytic_id": "AN2028",
+                            "analytic_name": "Analytic 2028",
+                            "analytic_description": "Once adversaries leverage the web service as infrastructure (ex: for command and control), it may be possible to look for unique characteristics associated with adversary software, if known.(Citation: ThreatConnect Infrastructure Dec 2020) Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Command and Control ([Web Service](https://attack.mitre.org/techniques/T1102)) or [Exfiltration Over Web Service](https://attack.mitre.org/techniques/T1567)."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Serverless",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0829",
+                            "strategy_name": "Detection of Serverless",
+                            "analytic_id": "AN1961",
+                            "analytic_name": "Analytic 1961",
+                            "analytic_description": "Once adversaries leverage serverless functions as infrastructure (ex: for command and control), it may be possible to look for unique characteristics associated with adversary software, if known.(Citation: ThreatConnect Infrastructure Dec 2020) Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on related stages of the adversary lifecycle. "
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Malvertising",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should be focused on initial access activities, such as drive by compromise where ad blocking adblockers can help prevent malicious code from executing."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0836",
+                            "strategy_name": "Detection of Malvertising",
+                            "analytic_id": "AN1968",
+                            "analytic_name": "Analytic 1968",
+                            "analytic_description": "If infrastructure or patterns in the malicious web content related to malvertising have been previously identified, internet scanning may uncover when an adversary has staged malicious web content. Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on other phases of the adversary lifecycle, such as [Drive-by Compromise](https://attack.mitre.org/techniques/T1189) or [Exploitation for Client Execution](https://attack.mitre.org/techniques/T1203)."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Comporomise Accounts",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Email Accounts",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0861",
+                            "strategy_name": "Detection of Email Accounts",
+                            "analytic_id": "AN1993",
+                            "analytic_name": "Analytic 1993",
+                            "analytic_description": "Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access (ex: [Phishing](https://attack.mitre.org/techniques/T1566))."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Social Media Accounts",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0870",
+                            "strategy_name": "Detection of Social Media Accounts",
+                            "analytic_id": "AN2002",
+                            "analytic_name": "Analytic 2002",
+                            "analytic_description": "Consider monitoring social media activity related to your organization. Suspicious activity may include personas claiming to work for your organization or recently modified accounts making numerous connection requests to accounts affiliated with your organization.\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access (ex: [Spearphishing via Service](https://attack.mitre.org/techniques/T1566/003)).\nMonitor and analyze traffic patterns and packet inspection associated to protocol(s), leveraging SSL/TLS inspection for encrypted traffic, that do not follow the expected protocol standards and traffic flows (e.g extraneous packets that do not belong to established flows, gratuitous or anomalous traffic patterns, anomalous syntax, or structure). Consider correlation with process monitoring and command line to detect anomalous processes execution and command line arguments associated to traffic patterns (e.g. monitor anomalies in use of files that do not normally initiate connections for respective protocol(s))."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Cloud Accounts",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0879",
+                            "strategy_name": "Detection of Cloud Accounts",
+                            "analytic_id": "AN2011",
+                            "analytic_name": "Analytic 2011",
+                            "analytic_description": "Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on related stages of the adversary lifecycle, such as during exfiltration (ex: [Transfer Data to Cloud Account](https://attack.mitre.org/techniques/T1537))."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Comporomise Infrastructure",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Domains",
+                    "mitigation": [],
+                    "detection": []
+                },
+                {
+                    "subtechnique_name": "DNS Server",
+                    "mitigation": [],
+                    "detection": []
+                },
+                {
+                    "subtechnique_name": "Virtual Private Server",
+                    "mitigation": [],
+                    "detection": []
+                },
+                {
+                    "subtechnique_name": "Server",
+                    "mitigation": [],
+                    "detection": []
+                },
+                {
+                    "subtechnique_name": "Botnet",
+                    "mitigation": [],
+                    "detection": []
+                },
+                {
+                    "subtechnique_name": "Web Services",
+                    "mitigation": [],
+                    "detection": []
+                },
+                {
+                    "subtechnique_name": "Serverless",
+                    "mitigation": [],
+                    "detection": []
+                },
+                {
+                    "subtechnique_name": "Network Devices",
+                    "mitigation": [],
+                    "detection": []
+                }
+            ]
+        },
+        {
+            "technique_name": "Develop Capabilities",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Malware",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0872",
+                            "strategy_name": "Detection of Malware",
+                            "analytic_id": "AN2004",
+                            "analytic_name": "Analytic 2004",
+                            "analytic_description": "Consider analyzing malware for features that may be associated with the adversary and/or their developers, such as compiler used, debugging artifacts, or code similarities. Malware repositories can also be used to identify additional samples associated with the adversary and identify development patterns over time.\nMonitor for contextual data about a malicious payload, such as compilation times, file hashes, as well as watermarks or other identifiable configuration information. Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on post-compromise phases of the adversary lifecycle."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Code Signing Certificates",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0833",
+                            "strategy_name": "Detection of Code Signing Certificates",
+                            "analytic_id": "AN1965",
+                            "analytic_name": "Analytic 1965",
+                            "analytic_description": "Consider analyzing self-signed code signing certificates for features that may be associated with the adversary and/or their developers, such as the thumbprint, algorithm used, validity period, and common name. Malware repositories can also be used to identify additional samples associated with the adversary and identify patterns an adversary has used in crafting self-signed code signing certificates.\nMuch of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on related follow-on behavior, such as [Code Signing](https://attack.mitre.org/techniques/T1553/002) or [Install Root Certificate](https://attack.mitre.org/techniques/T1553/004)."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Digital Certificates",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0844",
+                            "strategy_name": "Detection of Digital Certificates",
+                            "analytic_id": "AN1976",
+                            "analytic_name": "Analytic 1976",
+                            "analytic_description": "Consider use of services that may aid in the tracking of certificates in use on sites across the Internet. In some cases it may be possible to pivot on known pieces of certificate information to uncover other adversary infrastructure.(Citation: Splunk Kovar Certificates 2017)\nDetection efforts may be focused on related behaviors, such as [Web Protocols](https://attack.mitre.org/techniques/T1071/001) , [Asymmetric Cryptography](https://attack.mitre.org/techniques/T1573/002) , and/or [Install Root Certificate](https://attack.mitre.org/techniques/T1553/004) ."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Exploits",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0894",
+                            "strategy_name": "Detection of Exploits",
+                            "analytic_id": "AN2026",
+                            "analytic_name": "Analytic 2026",
+                            "analytic_description": "Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on behaviors relating to the use of exploits (i.e. [Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190), [Exploitation for Client Execution](https://attack.mitre.org/techniques/T1203), [Exploitation for Privilege Escalation](https://attack.mitre.org/techniques/T1068), [Exploitation for Defense Evasion](https://attack.mitre.org/techniques/T1211), [Exploitation for Credential Access](https://attack.mitre.org/techniques/T1212), [Exploitation of Remote Services](https://attack.mitre.org/techniques/T1210), and [Application or System Exploitation](https://attack.mitre.org/techniques/T1499/004))."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "T1585",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "T1585.002",
+                    "mitigation": [],
+                    "detection": []
+                },
+                {
+                    "subtechnique_name": "Social Media Accounts",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0851",
+                            "strategy_name": "Detection of Social Media Accounts",
+                            "analytic_id": "AN1983",
+                            "analytic_name": "Analytic 1983",
+                            "analytic_description": "Monitor and analyze traffic patterns and packet inspection associated to protocol(s) that do not follow the expected protocol standards and traffic flows (e.g extraneous packets that do not belong to established flows, gratuitous or anomalous traffic patterns, anomalous syntax, or structure). Consider correlation with process monitoring and command line to detect anomalous processes execution and command line arguments associated to traffic patterns (e.g. monitor anomalies in use of files that do not normally initiate connections for respective protocol(s)).\nConsider monitoring social media activity related to your organization. Suspicious activity may include personas claiming to work for your organization or recently created/modified accounts making numerous connection requests to accounts affiliated with your organization.\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access (ex: [Spearphishing via Service](https://attack.mitre.org/techniques/T1566/003))."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Cloud Accounts",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0846",
+                            "strategy_name": "Detection of Cloud Accounts",
+                            "analytic_id": "AN1978",
+                            "analytic_name": "Analytic 1978",
+                            "analytic_description": "Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on related stages of the adversary lifecycle, such as during exfiltration (ex: [Transfer Data to Cloud Account](https://attack.mitre.org/techniques/T1537))."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "T1588",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Malware",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0845",
+                            "strategy_name": "Detection of Malware",
+                            "analytic_id": "AN1977",
+                            "analytic_name": "Analytic 1977",
+                            "analytic_description": "Monitor for contextual data about a malicious payload, such as compilation times, file hashes, as well as watermarks or other identifiable configuration information. Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on post-compromise phases of the adversary lifecycle.\nConsider analyzing malware for features that may be associated with malware providers, such as compiler used, debugging artifacts, code similarities, or even group identifiers associated with specific MaaS offerings. Malware repositories can also be used to identify additional samples associated with the developers and the adversary utilizing their services. Identifying overlaps in malware use by different adversaries may indicate malware was obtained by the adversary rather than developed by them. In some cases, identifying overlapping characteristics in malware used by different adversaries may point to a shared quartermaster.(Citation: FireEyeSupplyChain)"
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Tool",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0852",
+                            "strategy_name": "Detection of Tool",
+                            "analytic_id": "AN1984",
+                            "analytic_name": "Analytic 1984",
+                            "analytic_description": "Monitor for contextual data about a malicious payload, such as compilation times, file hashes, as well as watermarks or other identifiable configuration information. In some cases, malware repositories can also be used to identify features of tool use associated with an adversary, such as watermarks in [Cobalt Strike](https://attack.mitre.org/software/S0154) payloads.(Citation: Analyzing CS Dec 2020)\nMuch of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on post-compromise phases of the adversary lifecycle."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Code Signing Certificates",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0875",
+                            "strategy_name": "Detection of Code Signing Certificates",
+                            "analytic_id": "AN2007",
+                            "analytic_name": "Analytic 2007",
+                            "analytic_description": "Consider analyzing code signing certificates for features that may be associated with the adversary and/or their developers, such as the thumbprint, algorithm used, validity period, common name, and certificate authority. Malware repositories can also be used to identify additional samples associated with the adversary and identify patterns an adversary has used in procuring code signing certificates.\nMuch of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on related follow-on behavior, such as [Code Signing](https://attack.mitre.org/techniques/T1553/002) or [Install Root Certificate](https://attack.mitre.org/techniques/T1553/004)."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Digital Certificates",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0848",
+                            "strategy_name": "Detection of Digital Certificates",
+                            "analytic_id": "AN1980",
+                            "analytic_name": "Analytic 1980",
+                            "analytic_description": "Consider use of services that may aid in the tracking of newly issued certificates and/or certificates in use on sites across the Internet. In some cases it may be possible to pivot on known pieces of certificate information to uncover other adversary infrastructure.(Citation: Splunk Kovar Certificates 2017) Some server-side components of adversary tools may have default values set for SSL/TLS certificates.(Citation: Recorded Future Beacon Certificates)\nMonitor for logged network traffic in response to a scan showing both protocol header and body values that may buy and/or steal SSL/TLS certificates that can be used during targeting. Detection efforts may be focused on related behaviors, such as [Web Protocols](https://attack.mitre.org/techniques/T1071/001), [Asymmetric Cryptography](https://attack.mitre.org/techniques/T1573/002), and/or [Install Root Certificate](https://attack.mitre.org/techniques/T1553/004)."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Exploits",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0827",
+                            "strategy_name": "Detection of Exploits",
+                            "analytic_id": "AN1959",
+                            "analytic_name": "Analytic 1959",
+                            "analytic_description": "\nMuch of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on behaviors relating to the use of exploits (i.e. [Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190), [Exploitation for Client Execution](https://attack.mitre.org/techniques/T1203), [Exploitation for Privilege Escalation](https://attack.mitre.org/techniques/T1068), [Exploitation for Defense Evasion](https://attack.mitre.org/techniques/T1211), [Exploitation for Credential Access](https://attack.mitre.org/techniques/T1212), [Exploitation of Remote Services](https://attack.mitre.org/techniques/T1210), and [Application or System Exploitation](https://attack.mitre.org/techniques/T1499/004))."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Vulnerability",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0808",
+                            "strategy_name": "Detection of Vulnerabilities",
+                            "analytic_id": "AN1940",
+                            "analytic_name": "Analytic 1940",
+                            "analytic_description": "Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on behaviors relating to the potential use of exploits for vulnerabilities (i.e. [Exploit Public-Facing Application](https://attack.mitre.org/techniques/T1190), [Exploitation for Client Execution](https://attack.mitre.org/techniques/T1203), [Exploitation for Privilege Escalation](https://attack.mitre.org/techniques/T1068), [Exploitation for Defense Evasion](https://attack.mitre.org/techniques/T1211), [Exploitation for Credential Access](https://attack.mitre.org/techniques/T1212), [Exploitation of Remote Services](https://attack.mitre.org/techniques/T1210), and [Application or System Exploitation](https://attack.mitre.org/techniques/T1499/004))."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Artificial Intelligence",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0842",
+                            "strategy_name": "Detection of Artificial Intelligence",
+                            "analytic_id": "AN1974",
+                            "analytic_name": "Analytic 1974",
+                            "analytic_description": "Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on behaviors relating to the potential use of generative artificial intelligence (i.e. [Phishing](https://attack.mitre.org/techniques/T1566), [Phishing for Information](https://attack.mitre.org/techniques/T1598))."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Stage Capabilities",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Upload Malware",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0824",
+                            "strategy_name": "Detection of Upload Malware",
+                            "analytic_id": "AN1956",
+                            "analytic_name": "Analytic 1956",
+                            "analytic_description": "If infrastructure or patterns in malware have been previously identified, internet scanning may uncover when an adversary has staged malware to make it accessible for targeting.\nMuch of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on post-compromise phases of the adversary lifecycle, such as [User Execution](https://attack.mitre.org/techniques/T1204) or [Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105) ."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Upload Tool",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0834",
+                            "strategy_name": "Detection of Upload Tool",
+                            "analytic_id": "AN1966",
+                            "analytic_name": "Analytic 1966",
+                            "analytic_description": "If infrastructure or patterns in tooling have been previously identified, internet scanning may uncover when an adversary has staged tools to make them accessible for targeting.\nMuch of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on post-compromise phases of the adversary lifecycle, such as [Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105)."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Install Digital Certificates",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0840",
+                            "strategy_name": "Detection of Install Digital Certificate",
+                            "analytic_id": "AN1972",
+                            "analytic_name": "Analytic 1972",
+                            "analytic_description": "Consider use of services that may aid in the tracking of certificates in use on sites across the Internet. In some cases it may be possible to pivot on known pieces of certificate information to uncover other adversary infrastructure.(Citation: Splunk Kovar Certificates 2017)\nDetection efforts may be focused on related behaviors, such as [Web Protocols](https://attack.mitre.org/techniques/T1071/001) or [Asymmetric Cryptography](https://attack.mitre.org/techniques/T1573/002)."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Drive-by Target",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0825",
+                            "strategy_name": "Detection of Drive-by Target",
+                            "analytic_id": "AN1957",
+                            "analytic_name": "Analytic 1957",
+                            "analytic_description": "If infrastructure or patterns in the malicious web content utilized to deliver a [Drive-by Compromise](https://attack.mitre.org/techniques/T1189) have been previously identified, internet scanning may uncover when an adversary has staged web content for use in a strategic web compromise.\nMuch of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on other phases of the adversary lifecycle, such as [Drive-by Compromise](https://attack.mitre.org/techniques/T1189) or [Exploitation for Client Execution](https://attack.mitre.org/techniques/T1203)."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Link Target",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0893",
+                            "strategy_name": "Detection of Link Target",
+                            "analytic_id": "AN2025",
+                            "analytic_name": "Analytic 2025",
+                            "analytic_description": "If infrastructure or patterns in malicious web content have been previously identified, internet scanning may uncover when an adversary has staged web content to make it accessible for targeting.\nMuch of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on other phases of the adversary lifecycle, such as during [Spearphishing Link](https://attack.mitre.org/techniques/T1598/003) , [Spearphishing Link](https://attack.mitre.org/techniques/T1566/002) , or [Malicious Link](https://attack.mitre.org/techniques/T1204/001) ."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "SEO Positioning",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0881",
+                            "strategy_name": "Detection of SEO Poisoning",
+                            "analytic_id": "AN2013",
+                            "analytic_name": "Analytic 2013",
+                            "analytic_description": "If infrastructure or patterns in the malicious web content related to SEO poisoning or [Drive-by Target](https://attack.mitre.org/techniques/T1608/004) have been previously identified, internet scanning may uncover when an adversary has staged web content supporting a strategic web compromise. Much of this activity will take place outside the visibility of the target organization, making detection of this behavior difficult. Detection efforts may be focused on other phases of the adversary lifecycle, such as [Drive-by Compromise](https://attack.mitre.org/techniques/T1189) or [Exploitation for Client Execution](https://attack.mitre.org/techniques/T1203)."
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

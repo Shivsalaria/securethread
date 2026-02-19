@@ -43,8 +43,8 @@ import {
   faSyringe,
   faSitemap
 } from '@fortawesome/free-solid-svg-icons';
-import attackMatrixData from './AppRoutes';
-import atlasData from './AtlasRoutes';
+import attackMatrixData from '@/data/mitreAttackMatrix';
+import atlasData from '@/data/mitreAtlasMatrix';
 
 export interface SubTechnique {
   name: string;

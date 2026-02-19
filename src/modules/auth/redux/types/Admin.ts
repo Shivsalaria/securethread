@@ -83,5 +83,6 @@ export interface UpdateUserPayload {
   firstName?: string;
   lastName?: string;
   role?: string;
+  isActive?: boolean;
 }
 

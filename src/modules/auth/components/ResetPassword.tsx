@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useParams } from 'react-router-dom';
 import { useAppDispatch } from '@/redux/store/hooks';
 import { resetPassword } from '@/modules/auth/redux/asyncthunk/auth';
 import { Card } from '@/components/ui/card';
@@ -22,6 +22,7 @@ const ResetPassword: React.FC = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const [searchParams] = useSearchParams();
+  const { token: tokenFromPath } = useParams<{ token: string }>();
 
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -34,7 +35,8 @@ const ResetPassword: React.FC = () => {
     confirmPassword: '',
   });
 
-  const token = searchParams.get('token');
+  // Token from URL path (/reset-password/:token) or query (?token=...)
+  const token = tokenFromPath ?? searchParams.get('token');
 
   useEffect(() => {
     if (!token) {

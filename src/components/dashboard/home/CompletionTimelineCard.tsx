@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Calendar } from "lucide-react"
+// import { Calendar } from "lucide-react"
 import * as echarts from 'echarts'
 
 interface CompletionTimelineCardProps {
@@ -367,10 +367,6 @@ export default function CompletionTimelineCard({ data }: CompletionTimelineCardP
             }`}
           >
             Monthly
-          </button>
-          <div className="w-px h-3 bg-gray-800 mx-1"></div>
-          <button className="px-2 text-gray-500 hover:text-white">
-            <Calendar className="h-3.5 w-3.5" />
           </button>
         </div>
       </CardHeader>

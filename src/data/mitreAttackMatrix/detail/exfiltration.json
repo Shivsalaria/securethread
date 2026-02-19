@@ -1,0 +1,654 @@
+{
+    "tactic": "Exfiltration",
+    "sub_tactics": [
+        {
+            "technique_name": "Automated Exfiltration",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Traffic Duplication",
+                    "mitigation": [
+                        {
+                            "id": "M1041",
+                            "name": "Encrypt Sensitive Information",
+                            "description": "Ensure that all wired and/or wireless traffic is encrypted appropriately. Use best practices for authentication protocols, such as Kerberos, and ensure web traffic that may contain credentials is protected by SSL/TLS."
+                        },
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "In cloud environments, ensure that users are not granted permissions to create or modify traffic mirrors unless this is explicitly required."
+                        },
+                        {
+                            "id": "M1057",
+                            "name": "Data Loss Prevention",
+                            "description": "Implement Data Loss Prevention (DLP) solutions to monitor, detect, and control the flow of sensitive information. DLP tools can be configured to block unauthorized attempts to exfiltrate data, such as preventing emails from being forwarded to external recipients or monitoring for suspicious data transfers. By creating email flow rules and applying policies to detect anomalies, DLP solutions help mitigate the risk of data exfiltration over alternative protocols."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0403",
+                            "strategy_name": "Detection Strategy for Traffic Duplication via Mirroring in IaaS and Network Devices",
+                            "analytic_id": "AN1131",
+                            "analytic_name": "Analytic 1131",
+                            "analytic_description": "Configuration changes to virtual TAP/mirror policies that forward traffic to unapproved destinations. Detection correlates management plane API calls with mirrored traffic observation."
+                        },
+                        {
+                            "strategy_id": "DET0403",
+                            "strategy_name": "Detection Strategy for Traffic Duplication via Mirroring in IaaS and Network Devices",
+                            "analytic_id": "AN1132",
+                            "analytic_name": "Analytic 1132",
+                            "analytic_description": "Unauthorized mirroring sessions initiated on routers/switches (e.g., via `monitor session`, `mirror port`) coupled with outbound traffic from mirrored interface to unexpected destinations."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Data Transfer Size Limits",
+            "mitigation": [
+                {
+                    "id": "M1031",
+                    "name": "Network Intrusion Prevention",
+                    "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary command and control infrastructure and malware can be used to mitigate activity at the network level."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0213",
+                    "strategy_name": "Detection Strategy for Data Transfer Size Limits and Chunked Exfiltration",
+                    "analytic_id": "AN0596",
+                    "analytic_name": "Analytic 0596",
+                    "analytic_description": "Adversary uses a process to establish outbound connections that transmit uniform packet sizes at a consistent interval, avoiding threshold-based network alerts."
+                },
+                {
+                    "strategy_id": "DET0213",
+                    "strategy_name": "Detection Strategy for Data Transfer Size Limits and Chunked Exfiltration",
+                    "analytic_id": "AN0597",
+                    "analytic_name": "Analytic 0597",
+                    "analytic_description": "Outbound connections from non-network-facing processes repeatedly send similarly sized payloads within uniform time intervals."
+                },
+                {
+                    "strategy_id": "DET0213",
+                    "strategy_name": "Detection Strategy for Data Transfer Size Limits and Chunked Exfiltration",
+                    "analytic_id": "AN0598",
+                    "analytic_name": "Analytic 0598",
+                    "analytic_description": "Processes on macOS initiate external connections that consistently transmit data in fixed sizes using LaunchAgents or unexpected users."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Exfiltration Over Alternative Protocol",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Exfiltration Over Symmetric Encrypted Non-C2 Protocol",
+                    "mitigation": [
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Enforce proxies and use dedicated servers for services such as DNS and only allow those systems to communicate over respective ports/protocols, instead of all systems within a network. "
+                        },
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary command and control infrastructure and malware can be used to mitigate activity at the network level. "
+                        },
+                        {
+                            "id": "M1030",
+                            "name": "Network Segmentation",
+                            "description": "Follow best practices for network firewall configurations to allow only necessary ports and traffic to enter and exit the network.(Citation: TechNet Firewall Design)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0503",
+                            "strategy_name": "Behavioral Detection Strategy for Exfiltration Over Symmetric Encrypted Non-C2 Protocol",
+                            "analytic_id": "AN1389",
+                            "analytic_name": "Analytic 1389",
+                            "analytic_description": "Detects the execution of non-browser processes establishing outbound encrypted network connections using uncommon symmetric encryption protocols (e.g., AES via PowerShell or custom scripts) to alternate external destinations."
+                        },
+                        {
+                            "strategy_id": "DET0503",
+                            "strategy_name": "Behavioral Detection Strategy for Exfiltration Over Symmetric Encrypted Non-C2 Protocol",
+                            "analytic_id": "AN1390",
+                            "analytic_name": "Analytic 1390",
+                            "analytic_description": "Detects command-line utilities or scripts using encryption libraries or symmetric algorithms (e.g., OpenSSL AES, GPG, Python + PyCrypto) in conjunction with outbound file transfers or traffic to external destinations."
+                        },
+                        {
+                            "strategy_id": "DET0503",
+                            "strategy_name": "Behavioral Detection Strategy for Exfiltration Over Symmetric Encrypted Non-C2 Protocol",
+                            "analytic_id": "AN1391",
+                            "analytic_name": "Analytic 1391",
+                            "analytic_description": "Detects symmetric key-based encryption operations (e.g., AES via Python, AppleScript, or OpenSSL) followed by unusual outbound connections from non-browser applications or scripted tools."
+                        },
+                        {
+                            "strategy_id": "DET0503",
+                            "strategy_name": "Behavioral Detection Strategy for Exfiltration Over Symmetric Encrypted Non-C2 Protocol",
+                            "analytic_id": "AN1392",
+                            "analytic_name": "Analytic 1392",
+                            "analytic_description": "Detects unexpected encrypted egress traffic from management services (e.g., hostd) or guest VMs utilizing symmetric encryption without traditional protocols (e.g., FTP with embedded AES ciphertext)."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Exfiltration Over Asymmetric Encrypted Non-C2 Protocol",
+                    "mitigation": [
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary command and control infrastructure and malware can be used to mitigate activity at the network level. "
+                        },
+                        {
+                            "id": "M1030",
+                            "name": "Network Segmentation",
+                            "description": "Follow best practices for network firewall configurations to allow only necessary ports and traffic to enter and exit the network.(Citation: TechNet Firewall Design)"
+                        },
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Enforce proxies and use dedicated servers for services such as DNS and only allow those systems to communicate over respective ports/protocols, instead of all systems within a network. "
+                        },
+                        {
+                            "id": "M1057",
+                            "name": "Data Loss Prevention",
+                            "description": "Data loss prevention can detect and block sensitive data being uploaded via web browsers."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0512",
+                            "strategy_name": "Detection of Exfiltration Over Asymmetric Encrypted Non-C2 Protocol",
+                            "analytic_id": "AN1413",
+                            "analytic_name": "Analytic 1413",
+                            "analytic_description": "Detects non-browser processes that establish encrypted outbound connections (e.g., TLS/SSL) to unfamiliar or atypical destinations for the host/user, following a data staging or compression event."
+                        },
+                        {
+                            "strategy_id": "DET0512",
+                            "strategy_name": "Detection of Exfiltration Over Asymmetric Encrypted Non-C2 Protocol",
+                            "analytic_id": "AN1414",
+                            "analytic_name": "Analytic 1414",
+                            "analytic_description": "Detects staged file access (e.g., archive or obfuscation), followed by an encrypted outbound connection (TLS/HTTPS) from unusual processes such as curl/wget, Python scripts, or custom binaries."
+                        },
+                        {
+                            "strategy_id": "DET0512",
+                            "strategy_name": "Detection of Exfiltration Over Asymmetric Encrypted Non-C2 Protocol",
+                            "analytic_id": "AN1415",
+                            "analytic_name": "Analytic 1415",
+                            "analytic_description": "Detects abnormal encrypted network connections (via TLS/HTTPS) initiated by non-browser binaries, particularly after sensitive file access or compression events."
+                        },
+                        {
+                            "strategy_id": "DET0512",
+                            "strategy_name": "Detection of Exfiltration Over Asymmetric Encrypted Non-C2 Protocol",
+                            "analytic_id": "AN1416",
+                            "analytic_name": "Analytic 1416",
+                            "analytic_description": "Detects unexpected encrypted outbound connections from management components or guest VMs using TLS, particularly after data volume spikes or script-based orchestration from within guest environments."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Exfiltration Over Unencrypted Non-C2 Protocol",
+                    "mitigation": [
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary command and control infrastructure and malware can be used to mitigate activity at the network level. "
+                        },
+                        {
+                            "id": "M1057",
+                            "name": "Data Loss Prevention",
+                            "description": "Data loss prevention can detect and block sensitive data being sent over unencrypted protocols."
+                        },
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Enforce proxies and use dedicated servers for services such as DNS and only allow those systems to communicate over respective ports/protocols, instead of all systems within a network. "
+                        },
+                        {
+                            "id": "M1030",
+                            "name": "Network Segmentation",
+                            "description": "Follow best practices for network firewall configurations to allow only necessary ports and traffic to enter and exit the network.(Citation: TechNet Firewall Design)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0149",
+                            "strategy_name": "Detection of Exfiltration Over Unencrypted Non-C2 Protocol",
+                            "analytic_id": "AN0423",
+                            "analytic_name": "Analytic 0423",
+                            "analytic_description": "Detects data access or staging events followed by outbound data flows using unencrypted protocols (e.g., FTP, HTTP) initiated by unexpected processes or to rare destinations."
+                        },
+                        {
+                            "strategy_id": "DET0149",
+                            "strategy_name": "Detection of Exfiltration Over Unencrypted Non-C2 Protocol",
+                            "analytic_id": "AN0424",
+                            "analytic_name": "Analytic 0424",
+                            "analytic_description": "Detects file access or compression utilities followed by outbound connections using curl, wget, ftp, or custom binaries communicating over unencrypted protocols."
+                        },
+                        {
+                            "strategy_id": "DET0149",
+                            "strategy_name": "Detection of Exfiltration Over Unencrypted Non-C2 Protocol",
+                            "analytic_id": "AN0425",
+                            "analytic_name": "Analytic 0425",
+                            "analytic_description": "Detects abnormal outbound HTTP/FTP connections by local scripts or binaries outside of standard browser activity, following access to local documents or user data."
+                        },
+                        {
+                            "strategy_id": "DET0149",
+                            "strategy_name": "Detection of Exfiltration Over Unencrypted Non-C2 Protocol",
+                            "analytic_id": "AN0426",
+                            "analytic_name": "Analytic 0426",
+                            "analytic_description": "Detects shell-based scripts accessing configuration files or snapshots and transmitting them over unencrypted protocols such as FTP or HTTP to non-management IPs."
+                        },
+                        {
+                            "strategy_id": "DET0149",
+                            "strategy_name": "Detection of Exfiltration Over Unencrypted Non-C2 Protocol",
+                            "analytic_id": "AN0427",
+                            "analytic_name": "Analytic 0427",
+                            "analytic_description": "Detects use of unencrypted protocols (e.g., TFTP, FTP, HTTP) to transfer configuration files, routing tables, or logs to untrusted IP addresses, especially using administrative commands like `copy run ftp:`."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Exfiltration Over C2 Channel",
+            "mitigation": [
+                {
+                    "id": "M1031",
+                    "name": "Network Intrusion Prevention",
+                    "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific obfuscation technique used by a particular adversary or tool, and will likely be different across various malware families and versions. Adversaries will likely change tool command and control signatures over time or construct protocols in such a way to avoid detection by common defensive tools. (Citation: University of Birmingham C2)"
+                },
+                {
+                    "id": "M1057",
+                    "name": "Data Loss Prevention",
+                    "description": "Data loss prevention can detect and block sensitive data being sent over unencrypted protocols."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0348",
+                    "strategy_name": "Detection Strategy for Exfiltration Over C2 Channel",
+                    "analytic_id": "AN0988",
+                    "analytic_name": "Analytic 0988",
+                    "analytic_description": "Identifies suspicious outbound traffic volume mismatches from processes that typically do not generate network activity, particularly over C2 protocols like HTTPS, DNS, or custom TCP/UDP ports, following file or data access."
+                },
+                {
+                    "strategy_id": "DET0348",
+                    "strategy_name": "Detection Strategy for Exfiltration Over C2 Channel",
+                    "analytic_id": "AN0989",
+                    "analytic_name": "Analytic 0989",
+                    "analytic_description": "Monitors for processes reading sensitive files then immediately initiating unusual outbound connections or bulk transfer sessions over persistent sockets, particularly with encrypted or binary payloads."
+                },
+                {
+                    "strategy_id": "DET0348",
+                    "strategy_name": "Detection Strategy for Exfiltration Over C2 Channel",
+                    "analytic_id": "AN0990",
+                    "analytic_name": "Analytic 0990",
+                    "analytic_description": "Detects unauthorized applications or scripts accessing sensitive data followed by establishing encrypted outbound communication to rare external destinations or with abnormal byte ratios."
+                },
+                {
+                    "strategy_id": "DET0348",
+                    "strategy_name": "Detection Strategy for Exfiltration Over C2 Channel",
+                    "analytic_id": "AN0991",
+                    "analytic_name": "Analytic 0991",
+                    "analytic_description": "Detects VMs sending outbound traffic through non-standard services or to unknown destinations. Exfiltration over reverse shells tunneled via VMkernel or custom payloads routed via hostd/vpxa."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Exfiltration Over Other Network Medium",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Exfiltration Over Bluetooth",
+                    "mitigation": [
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "Disable Bluetooth in local computer security settings or by group policy if it is not needed within an environment."
+                        },
+                        {
+                            "id": "M1028",
+                            "name": "Operating System Configuration",
+                            "description": "Prevent the creation of new network adapters where possible."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0554",
+                            "strategy_name": "Detection of Bluetooth-Based Data Exfiltration",
+                            "analytic_id": "AN1531",
+                            "analytic_name": "Analytic 1531",
+                            "analytic_description": "Detection of non-interactive or suspicious processes accessing Bluetooth interfaces and transmitting outbound traffic following file access or staging activity."
+                        },
+                        {
+                            "strategy_id": "DET0554",
+                            "strategy_name": "Detection of Bluetooth-Based Data Exfiltration",
+                            "analytic_id": "AN1532",
+                            "analytic_name": "Analytic 1532",
+                            "analytic_description": "Use of hcitool, bluetoothctl, or rfcomm to initialize Bluetooth connection paired with recent file reads by the same user or session."
+                        },
+                        {
+                            "strategy_id": "DET0554",
+                            "strategy_name": "Detection of Bluetooth-Based Data Exfiltration",
+                            "analytic_id": "AN1533",
+                            "analytic_name": "Analytic 1533",
+                            "analytic_description": "Observation of `blueutil`/`networksetup` commands or low-level APIs toggling Bluetooth or initiating transfers, especially if paired with recent large file read activity by non-GUI processes."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Exfiltration Over Physical Medium",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Exfiltration over USB",
+                    "mitigation": [
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "Disable Autorun if it is unnecessary. (Citation: Microsoft Disable Autorun) Disallow or restrict removable media at an organizational policy level if they are not required for business operations. (Citation: TechNet Removable Media Control)"
+                        },
+                        {
+                            "id": "M1034",
+                            "name": "Limit Hardware Installation",
+                            "description": "Limit the use of USB devices and removable media within a network."
+                        },
+                        {
+                            "id": "M1057",
+                            "name": "Data Loss Prevention",
+                            "description": "Data loss prevention can detect and block sensitive data being copied to USB devices."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0220",
+                            "strategy_name": "Detection of USB-Based Data Exfiltration",
+                            "analytic_id": "AN0616",
+                            "analytic_name": "Analytic 0616",
+                            "analytic_description": "Detects USB device insertion followed by high-volume or sensitive file access and staging activity by suspicious processes or accounts."
+                        },
+                        {
+                            "strategy_id": "DET0220",
+                            "strategy_name": "Detection of USB-Based Data Exfiltration",
+                            "analytic_id": "AN0617",
+                            "analytic_name": "Analytic 0617",
+                            "analytic_description": "Detects USB block device mount followed by file access in sensitive directories or high-volume copy operations by user-controlled processes."
+                        },
+                        {
+                            "strategy_id": "DET0220",
+                            "strategy_name": "Detection of USB-Based Data Exfiltration",
+                            "analytic_id": "AN0618",
+                            "analytic_name": "Analytic 0618",
+                            "analytic_description": "Detects external volume mount with Finder, Terminal, or script-initiated file copy from user profiles, sensitive folders, or cloud storage sync directories to USB."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Exfiltration Over Web Service",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Exfiltration to Cloud Storage",
+                    "mitigation": [
+                        {
+                            "id": "M1021",
+                            "name": "Restrict Web-Based Content",
+                            "description": "Web proxies can be used to enforce an external network communication policy that prevents use of unauthorized external services."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0318",
+                            "strategy_name": "Detection Strategy for Exfiltration to Code Repository",
+                            "analytic_id": "AN0895",
+                            "analytic_name": "Analytic 0895",
+                            "analytic_description": "Processes such as PowerShell, Git, or curl initiating outbound HTTPS POST requests to known code repository APIs (e.g., github.com, gitlab.com) immediately following large file reads. Defender view: correlation between file access of sensitive directories (e.g., Documents, Finance) and abnormal data uploads to repository domains."
+                        },
+                        {
+                            "strategy_id": "DET0318",
+                            "strategy_name": "Detection Strategy for Exfiltration to Code Repository",
+                            "analytic_id": "AN0896",
+                            "analytic_name": "Analytic 0896",
+                            "analytic_description": "Processes like git, curl, or python scripts executing commands that package files (tar, gzip) followed by HTTPS uploads to code repository endpoints. Defender view: detect unusual git push activity or scripted HTTPS requests outside normal developer work hours."
+                        },
+                        {
+                            "strategy_id": "DET0318",
+                            "strategy_name": "Detection Strategy for Exfiltration to Code Repository",
+                            "analytic_id": "AN0897",
+                            "analytic_name": "Analytic 0897",
+                            "analytic_description": "Office or scripting applications initiating unusual HTTPS traffic to code repository APIs with high outbound-to-inbound ratios. Defender perspective: monitor for sensitive file access in combination with network connections to github.com, gitlab.com, or bitbucket.org."
+                        },
+                        {
+                            "strategy_id": "DET0318",
+                            "strategy_name": "Detection Strategy for Exfiltration to Code Repository",
+                            "analytic_id": "AN0898",
+                            "analytic_name": "Analytic 0898",
+                            "analytic_description": "ESXi host processes (vmx, hostd) initiating HTTPS sessions toward external code repositories. Defender perspective: detect datastore reads followed by outbound web traffic inconsistent with administrative baselines."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Exfiltration to Code Repository",
+                    "mitigation": [
+                        {
+                            "id": "M1021",
+                            "name": "Restrict Web-Based Content",
+                            "description": "Web proxies can be used to enforce an external network communication policy that prevents use of unauthorized external services."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0570",
+                            "strategy_name": "Detection Strategy for Exfiltration to Cloud Storage",
+                            "analytic_id": "AN1571",
+                            "analytic_name": "Analytic 1571",
+                            "analytic_description": "Unusual processes (e.g., powershell.exe, excel.exe) accessing large local files and subsequently initiating HTTPS POST requests to domains associated with cloud storage services (e.g., dropbox.com, drive.google.com, box.com). Defender perspective: correlation between file reads in sensitive directories and high outbound traffic volume to known storage APIs."
+                        },
+                        {
+                            "strategy_id": "DET0570",
+                            "strategy_name": "Detection Strategy for Exfiltration to Cloud Storage",
+                            "analytic_id": "AN1572",
+                            "analytic_name": "Analytic 1572",
+                            "analytic_description": "Processes such as curl, wget, rclone, or custom scripts executing uploads to cloud storage endpoints. Defender perspective: detect chained events where tar/gzip is executed to compress files followed by HTTPS PUT/POST requests to known storage services."
+                        },
+                        {
+                            "strategy_id": "DET0570",
+                            "strategy_name": "Detection Strategy for Exfiltration to Cloud Storage",
+                            "analytic_id": "AN1573",
+                            "analytic_name": "Analytic 1573",
+                            "analytic_description": "Applications or scripts invoking cloud storage APIs (Dropbox sync, iCloud, Google Drive client) in unexpected contexts. Defender perspective: detect sensitive file reads by non-standard applications followed by unusual encrypted uploads to external cloud storage domains."
+                        },
+                        {
+                            "strategy_id": "DET0570",
+                            "strategy_name": "Detection Strategy for Exfiltration to Cloud Storage",
+                            "analytic_id": "AN1574",
+                            "analytic_name": "Analytic 1574",
+                            "analytic_description": "Unusual ESXi processes (vmx, hostd) reading datastore files and generating outbound HTTPS traffic toward external cloud storage endpoints. Defender perspective: anomalous datastore activity followed by network transfers to Dropbox, AWS S3, or other storage services."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Exfiltration to Text Storage Sites",
+                    "mitigation": [
+                        {
+                            "id": "M1021",
+                            "name": "Restrict Web-Based Content",
+                            "description": "Web proxies can be used to enforce an external network communication policy that prevents use of unauthorized external services."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0284",
+                            "strategy_name": "Detection Strategy for Exfiltration to Text Storage Sites",
+                            "analytic_id": "AN0787",
+                            "analytic_name": "Analytic 0787",
+                            "analytic_description": "Unexpected processes (e.g., powershell.exe, wscript.exe, office apps) initiating HTTP POST/PUT requests to text storage domains like pastebin.com or hastebin.com, particularly when preceded by file access in sensitive directories. Defender perspective: correlation of process lineage, large clipboard/file read operations, and outbound uploads to text storage services."
+                        },
+                        {
+                            "strategy_id": "DET0284",
+                            "strategy_name": "Detection Strategy for Exfiltration to Text Storage Sites",
+                            "analytic_id": "AN0788",
+                            "analytic_name": "Analytic 0788",
+                            "analytic_description": "Use of curl, wget, or custom scripts to POST data to pastebin-like services. Defender perspective: identify chained behavior where files are compressed/read followed by HTTPS POST requests to text-sharing endpoints."
+                        },
+                        {
+                            "strategy_id": "DET0284",
+                            "strategy_name": "Detection Strategy for Exfiltration to Text Storage Sites",
+                            "analytic_id": "AN0789",
+                            "analytic_name": "Analytic 0789",
+                            "analytic_description": "Processes such as osascript, curl, or office applications sending data to text storage APIs/domains. Defender perspective: anomalous clipboard or file reads by unexpected applications immediately followed by outbound HTTPS requests to pastebin-like services."
+                        },
+                        {
+                            "strategy_id": "DET0284",
+                            "strategy_name": "Detection Strategy for Exfiltration to Text Storage Sites",
+                            "analytic_id": "AN0790",
+                            "analytic_name": "Analytic 0790",
+                            "analytic_description": "ESXi services (vmx, hostd) generating outbound HTTPS POST requests to text storage sites. Defender perspective: anomalous datastore or log reads chained with traffic to pastebin-like destinations."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Exfiltration Over Webhook",
+                    "mitigation": [
+                        {
+                            "id": "M1057",
+                            "name": "Data Loss Prevention",
+                            "description": "Data loss prevention can be detect and block sensitive data being uploaded to web services via web browsers."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0153",
+                            "strategy_name": "Detection Strategy for Exfiltration Over Webhook",
+                            "analytic_id": "AN0436",
+                            "analytic_name": "Analytic 0436",
+                            "analytic_description": "Unusual processes (e.g., powershell.exe, wscript.exe, mshta.exe) posting data to webhook endpoints (Discord, Slack, webhook.site) using HTTP POST/PUT requests. Defender perspective: suspicious process lineage followed by outbound HTTPS traffic to webhook domains."
+                        },
+                        {
+                            "strategy_id": "DET0153",
+                            "strategy_name": "Detection Strategy for Exfiltration Over Webhook",
+                            "analytic_id": "AN0437",
+                            "analytic_name": "Analytic 0437",
+                            "analytic_description": "Processes such as curl, wget, or custom scripts initiating POST requests to webhook endpoints with encoded or bulk data. Defender perspective: abnormal chaining of file compression or access followed by outbound data to webhook URLs."
+                        },
+                        {
+                            "strategy_id": "DET0153",
+                            "strategy_name": "Detection Strategy for Exfiltration Over Webhook",
+                            "analytic_id": "AN0438",
+                            "analytic_name": "Analytic 0438",
+                            "analytic_description": "Unexpected apps or scripts (osascript, curl, Automator workflows) exfiltrating data via webhooks. Defender perspective: correlation of clipboard/file read operations followed by HTTPS POST traffic to webhook services."
+                        },
+                        {
+                            "strategy_id": "DET0153",
+                            "strategy_name": "Detection Strategy for Exfiltration Over Webhook",
+                            "analytic_id": "AN0439",
+                            "analytic_name": "Analytic 0439",
+                            "analytic_description": "VMware services or management daemons generating HTTP POST requests to webhook endpoints, chained with unusual datastore or log access. Defender perspective: exfiltration from VM logs or disk images over webhook URLs."
+                        },
+                        {
+                            "strategy_id": "DET0153",
+                            "strategy_name": "Detection Strategy for Exfiltration Over Webhook",
+                            "analytic_id": "AN0440",
+                            "analytic_name": "Analytic 0440",
+                            "analytic_description": "Suspicious SaaS tenant activity involving webhook configurations pointing to external or untrusted domains. Defender perspective: repeated automated exports or suspicious webhook endpoint registrations."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Scheduled Transfer",
+            "mitigation": [
+                {
+                    "id": "M1031",
+                    "name": "Network Intrusion Prevention",
+                    "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary command and control infrastructure and malware can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific obfuscation technique used by a particular adversary or tool, and will likely be different across various malware families and versions. Adversaries will likely change tool command and control signatures over time or construct protocols in such a way to avoid detection by common defensive tools. (Citation: University of Birmingham C2)"
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0399",
+                    "strategy_name": "Detection Strategy for Scheduled Transfer and Recurrent Exfiltration Patterns",
+                    "analytic_id": "AN1118",
+                    "analytic_name": "Analytic 1118",
+                    "analytic_description": "Recurring network exfiltration initiated by scheduled or script-based processes exhibiting time-based regularity and consistent external destinations."
+                },
+                {
+                    "strategy_id": "DET0399",
+                    "strategy_name": "Detection Strategy for Scheduled Transfer and Recurrent Exfiltration Patterns",
+                    "analytic_id": "AN1119",
+                    "analytic_name": "Analytic 1119",
+                    "analytic_description": "Detection of cron-based or script-based recurring transfers where the same script, user, or destination reappears at predictable intervals."
+                },
+                {
+                    "strategy_id": "DET0399",
+                    "strategy_name": "Detection Strategy for Scheduled Transfer and Recurrent Exfiltration Patterns",
+                    "analytic_id": "AN1120",
+                    "analytic_name": "Analytic 1120",
+                    "analytic_description": "LaunchAgent or launchd recurring jobs initiating data transfer to consistent external IPs or domains with repeat timing signatures."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Transfer Data to Cloud Account",
+            "mitigation": [
+                {
+                    "id": "M1057",
+                    "name": "Data Loss Prevention",
+                    "description": "Data loss prevention can prevent and block sensitive data from being shared with individuals outside an organization.(Citation: Microsoft Purview Data Loss Prevention) (Citation: Google Workspace Data Loss Prevention)"
+                },
+                {
+                    "id": "M1018",
+                    "name": "User Account Management",
+                    "description": "Limit user account and IAM policies to the least privileges required."
+                },
+                {
+                    "id": "M1054",
+                    "name": "Software Configuration",
+                    "description": "Configure appropriate data sharing restrictions in cloud services. For example, external sharing in Microsoft SharePoint and Google Drive can be turned off altogether, blocked for certain domains, or restricted to certain users.(Citation: Google Workspace External Sharing) (Citation: Microsoft 365 External Sharing)"
+                },
+                {
+                    "id": "M1037",
+                    "name": "Filter Network Traffic",
+                    "description": "Implement network-based filtering restrictions to prohibit data transfers to untrusted VPCs."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0573",
+                    "strategy_name": "Cross-Platform Detection of Data Transfer to Cloud Account",
+                    "analytic_id": "AN1580",
+                    "analytic_name": "Analytic 1580",
+                    "analytic_description": "Detects snapshot sharing, backup exports, or data object transfers from victim-owned cloud accounts to other cloud identities within the same provider (e.g., AWS, Azure) using snapshot sharing, S3 bucket policy updates, or SAS URI generation."
+                },
+                {
+                    "strategy_id": "DET0573",
+                    "strategy_name": "Cross-Platform Detection of Data Transfer to Cloud Account",
+                    "analytic_id": "AN1581",
+                    "analytic_name": "Analytic 1581",
+                    "analytic_description": "Detects user activity that shares or syncs files with external domains via link generation, OneDrive external sharing, or file transfer actions involving non-whitelisted partner tenants."
+                },
+                {
+                    "strategy_id": "DET0573",
+                    "strategy_name": "Cross-Platform Detection of Data Transfer to Cloud Account",
+                    "analytic_id": "AN1582",
+                    "analytic_name": "Analytic 1582",
+                    "analytic_description": "Detects use of built-in SaaS sharing mechanisms to transfer ownership or share access of critical data to external tenants or untrusted users through API calls or link generation features."
+                }
+            ],
+            "sub_techniques": []
+        }
+    ]
+}

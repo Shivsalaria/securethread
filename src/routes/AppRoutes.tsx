@@ -9,6 +9,7 @@ import TechniquePage from '../components/common/TechniquePage';
 import SignIn from '../components/auth/SignIn';
 import ForgotPassword from '../modules/auth/components/ForgotPassword';
 import ResetPassword from '../modules/auth/components/ResetPassword';
+import VerifyEmail from '../modules/auth/components/VerifyEmail';
 import HostEndpointDialog from '../components/auth/HostEndpointDialog';
 import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
 import { logoutUser } from '@/modules/auth/redux/asyncthunk/auth';
@@ -163,20 +164,33 @@ const AppRoutes = ({
   const isPublicRoute = location.pathname === '/' || 
                         location.pathname === '/signin' || 
                         location.pathname === '/forgot-password' || 
-                        location.pathname === '/reset-password';
+                        location.pathname === '/reset-password' ||
+                        location.pathname.startsWith('/reset-password/') ||
+                        location.pathname === '/verify-email';
   
   if (!isAuthenticated) {
     // If not authenticated and trying to access protected route, redirect to signin
     if (!isPublicRoute) {
       return <Navigate to="/signin" replace />;
     }
-    // Show login page for / and /signin, forgot password and reset password pages
+    const verifyEmailToken = new URLSearchParams(location.search).get('verify-email');
+    if (verifyEmailToken && (location.pathname === '/' || location.pathname === '/signin')) {
+      return (
+        <Navigate
+          to={`/verify-email?verify-email=${encodeURIComponent(verifyEmailToken)}`}
+          replace
+        />
+      );
+    }
+    
     return (
       <Routes>
         <Route path="/" element={<SignIn />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="*" element={<Navigate to="/signin" replace />} />
       </Routes>
     );

@@ -103,7 +103,9 @@ export default class AdminAction {
    */
   public async deleteUser(userId: string) {
     try {
-      const url = this.deleteUserApiUri.replace('{id}', userId);
+      const url = this.deleteUserApiUri
+        .replace('{id}', userId)
+        .replace(':id', userId);
       const response = await apiClient.delete(url);
       return response;
     } catch (error) {
