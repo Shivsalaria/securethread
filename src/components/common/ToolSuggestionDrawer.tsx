@@ -178,9 +178,9 @@ const ToolSuggestionDrawer: React.FC<ToolSuggestionDrawerProps> = ({ disabled })
         maxSize={70}
       >
         <div className="h-full w-full flex flex-col px-2 ">
-          <DrawerHeader className="pb-2 text-slate-100">
+          <DrawerHeader className="pb-2 text-slate-100 px-4 mt-2">
           <DrawerTitle className="text-2xl font-semibold text-white">{techniqueLabel}</DrawerTitle>
-          <DrawerDescription className="flex flex-wrap items-center justify-between gap-3 text-slate-400">
+          <DrawerDescription className="flex flex-wrap items-center justify-between gap-3 text-slate-400 ">
             <span>
               Auto-curated stack for <span className="font-semibold text-slate-100">{activeProfileName}</span>
             </span>

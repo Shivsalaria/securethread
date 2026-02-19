@@ -7,6 +7,7 @@ import FileSystem from './FileSystem';
 import socketService from '../../redux/services/socketService';
 import { Button } from '../ui/button';
 import { ActionButtons } from '../common/ActionButtons';
+import { useLocation } from 'react-router-dom';
 
 // Type definitions
 type ActiveSession = {
@@ -37,6 +38,7 @@ type SocketErrorEvent = {
 };
 
 const WebTerminal: React.FC = () => {
+  const location = useLocation();
   // Track all opened sessions for tabs
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
   // Track which session tab is active (selected)
@@ -151,8 +153,34 @@ const WebTerminal: React.FC = () => {
 
   // Handler for creating a terminal with name
   const handleCreateTerminal = useCallback((name: string): void => {
-    socketService.createTerminal(name || 'Terminal');
-  }, []);
+    const rawName = name || 'Terminal';
+    const trimmedName = rawName.trim();
+
+    // Derive path from current URL, e.g.
+    // /mitreAttack/mitreHome/mitre-home  -> path = "mitreAttack"
+    // /mitreAtlas/atlasHome/atlas-home  -> path = "mitreAtlas"
+    let path: string | undefined;
+    if (location?.pathname) {
+      const cleaned = location.pathname.replace(/^\/+/, '');
+      if (cleaned) {
+        const [rootSegment] = cleaned.split('/');
+        path = rootSegment || undefined;
+      }
+    }
+
+    if (path) {
+      console.log('[WebTerminal] Creating terminal with:', {
+        name: trimmedName,
+        path,
+      });
+    } else {
+      console.log('[WebTerminal] Creating terminal with:', {
+        name: trimmedName,
+      });
+    }
+
+    socketService.createTerminal(trimmedName, path);
+  }, [location?.pathname]);
 
   // Handler for Available Session button
   const handleAvailableSession = useCallback((): void => {

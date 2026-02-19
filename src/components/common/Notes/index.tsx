@@ -98,10 +98,30 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
       if (attachmentPreview) {
         URL.revokeObjectURL(attachmentPreview);
       }
+
+      if (file) {
+        const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+        if (file.size > MAX_FILE_SIZE) {
+          setAttachment(null);
+          setAttachmentPreview(null);
+          toast({
+            variant: 'destructive',
+            title: 'File too large',
+            description: 'Evidence file size must be 10MB or less.',
+          });
+          return;
+        }
+      }
+
       setAttachment(file);
-      setAttachmentPreview(file ? URL.createObjectURL(file) : null);
+
+      if (file && file.type.startsWith('image/')) {
+        setAttachmentPreview(URL.createObjectURL(file));
+      } else {
+        setAttachmentPreview(null);
+      }
     },
-    [attachmentPreview]
+    [attachmentPreview, toast]
   );
 
   const handleClearAttachment = useCallback(() => {
@@ -168,6 +188,11 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
     dispatch(clearNotes());
     fetchNotes();
   }, [dispatch, fetchNotes]);
+
+  // Reset form state when route/path changes to avoid leaking data between paths
+  useEffect(() => {
+    resetForm();
+  }, [currentPathName, resetForm]);
 
   // Set initial title when path changes
   useEffect(() => {
@@ -312,12 +337,15 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
               {/* Always show form */}
               <div className="space-y-4">
                 <NoteForm
+                  key={formattedPathName}
                   title={title}
                   description={description}
                   status={status}
                   isEditing={isEditing}
                   attachmentPreview={attachmentPreview}
                   existingImageUrl={currentNote?.image}
+                  attachmentName={attachment?.name || null}
+                  isAttachmentImage={attachment ? attachment.type.startsWith('image/') : !!currentNote?.image}
                   showAddButton={!hasNotesForCurrentPath && !isEditing}
                   onTitleChange={setTitle}
                   onDescriptionChange={setDescription}

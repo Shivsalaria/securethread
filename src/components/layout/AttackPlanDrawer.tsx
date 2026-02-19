@@ -129,6 +129,21 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
     onOpenChange(open);
   };
 
+  const pathname = location.pathname;
+  const pathSegments = pathname.split('/').filter(Boolean);
+  const rootSegment = pathSegments[0];
+
+  const shouldShowAttackPlanButton =
+    rootSegment === 'mitreAtlas' || rootSegment === 'mitreAttack';
+
+  let attackPlanButtonLabel = rootSegment ?? 'Attack Plan';
+
+  if (rootSegment === 'mitreAtlas') {
+    attackPlanButtonLabel = 'MITRE ATLAS';
+  } else if (rootSegment === 'mitreAttack') {
+    attackPlanButtonLabel = 'MITRE ATT&CK';
+  }
+
   const renderSkeletonLines = () => (
     <div className="space-y-3">
       {skeletonWidths.map((width, index) => (
@@ -144,14 +159,16 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
 
   return (
     <Drawer open={isOpen} onOpenChange={handleDrawerOpenChange} modal={false}>
-      <DrawerTrigger asChild>
-        <Button
-          variant="ghost"
-          className="group flex items-center gap-2 rounded-sm border border-white/5 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500/20 hover:text-blue-300"
-        >
-          Attack Plan
-        </Button>
-      </DrawerTrigger>
+      {shouldShowAttackPlanButton && (
+        <DrawerTrigger asChild>
+          <Button
+            variant="ghost"
+            className="group flex items-center gap-2 rounded-sm border border-white/5 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500/20 hover:text-blue-300 text-uppercase"
+          >
+            {attackPlanButtonLabel}
+          </Button>
+        </DrawerTrigger>
+      )}
       <DrawerContent 
         overlay={false}
         defaultSize={30}
