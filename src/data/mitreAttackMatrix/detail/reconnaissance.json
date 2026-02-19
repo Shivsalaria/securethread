@@ -12,7 +12,7 @@
                         {
                             "id": "M1056",
                             "name": "Pre-compromise",
-                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties shiv."
                         }
                     ],
                     "detection": [
@@ -21,7 +21,7 @@
                             "strategy_name": "Detection of Scanning IP Blocks",
                             "analytic_id": "AN1949",
                             "analytic_name": "Analytic 1949",
-                            "analytic_description": "Monitoring the content of network traffic can help detect patterns associated with active scanning activities. This can include identifying repeated connection attempts, unusual scanning behaviors, or probing activity targeting multiple IP addresses across a network.\nMonitor network data for uncommon data flows. Processes utilizing the network that do not normally have network communication or have never been seen before are suspicious."
+                            "analytic_description": "Monitoring the content of network traffic can help detect patterns associated with active scanning activities. This can include identifying repeated connection attempts, unusual scanning behaviors, or probing activity targeting multiple IP addresses across a network.\nMonitor network data for uncommon data flows. Processes utilizing the network that do not normally have network communication or have never been seen before are suspicious shiv."
                         }
                     ]
                 },

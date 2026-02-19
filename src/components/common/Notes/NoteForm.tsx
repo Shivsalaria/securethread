@@ -13,6 +13,8 @@ interface NoteFormProps {
   isEditing: boolean;
   attachmentPreview: string | null;
   existingImageUrl?: string;
+  attachmentName?: string | null;
+  isAttachmentImage?: boolean;
   showAddButton?: boolean;
   onTitleChange: (value: string) => void;
   onDescriptionChange: (value: string) => void;
@@ -31,6 +33,8 @@ export const NoteForm: React.FC<NoteFormProps> = ({
   isEditing,
   attachmentPreview,
   existingImageUrl,
+  attachmentName,
+  isAttachmentImage = true,
   showAddButton = true,
   onTitleChange,
   onDescriptionChange,
@@ -83,9 +87,9 @@ export const NoteForm: React.FC<NoteFormProps> = ({
               </div>
 
               {/* Body */}
-              <div className="px-5 py-4 space-y-6">
+              <div className="px-5 py-4 space-y-5">
                 {/* Title + Description */}
-                <div className="grid gap-4">
+                <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)]">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <Label htmlFor="note-title" className="text-xs font-semibold tracking-wide text-slate-300 uppercase">
@@ -130,18 +134,18 @@ export const NoteForm: React.FC<NoteFormProps> = ({
                           Evidence (optional)
                         </Label>
                       </div>
-                      <span className="text-[11px] text-slate-500">Screenshots, PoC, logs</span>
+                      <span className="text-[11px] text-slate-500">Screenshots, PoC, logs (max 10MB)</span>
                     </div>
                     <div className="relative">
                       <input
                         ref={fileInputRef}
                         id="note-attachment"
                         type="file"
-                        accept="image/*"
+                        accept="image/*,.pdf,.txt,.log,.json,.csv"
                         onChange={(e) => onFileChange(e.target.files && e.target.files[0] ? e.target.files[0] : null)}
                         className="hidden"
                       />
-                      {(attachmentPreview || existingImageUrl) ? (
+                      {(attachmentPreview || existingImageUrl) && isAttachmentImage ? (
                         <div
                           onClick={handleFileClick}
                           className="relative w-full border border-emerald-400/40 rounded-xl bg-gradient-to-br from-[#020617] to-[#020617] overflow-hidden cursor-pointer group hover:border-emerald-400/70 transition-all duration-300"
@@ -171,6 +175,36 @@ export const NoteForm: React.FC<NoteFormProps> = ({
                             </Button>
                           </div>
                         </div>
+                      ) : attachmentName ? (
+                        <div
+                          onClick={handleFileClick}
+                          className="flex items-center justify-between w-full rounded-xl border border-emerald-400/40 bg-[#020617] px-4 py-3 cursor-pointer hover:border-emerald-400/70 transition-all duration-300"
+                        >
+                          <div className="flex items-center gap-3 overflow-hidden">
+                            <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/40">
+                              <FileText className="h-4 w-4 text-emerald-300" />
+                            </div>
+                            <div className="flex flex-col min-w-0">
+                              <span className="text-xs font-medium text-slate-100 truncate">
+                                {attachmentName}
+                              </span>
+                              <span className="text-[11px] text-slate-500">
+                                Click to replace evidence
+                              </span>
+                            </div>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onClearAttachment();
+                            }}
+                            className="h-7 w-7 p-0 bg-rose-500/90 hover:bg-rose-500 text-white rounded-full shadow-lg transition-all z-10"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
                       ) : (
                         <div
                           onClick={handleFileClick}
@@ -184,7 +218,7 @@ export const NoteForm: React.FC<NoteFormProps> = ({
                               Click to upload or drag and drop
                             </p>
                             <p className="text-[11px] text-slate-500 mt-0.5">
-                              PNG, JPG, GIF up to 10MB
+                              Images, PDFs, text, logs, JSON (max 10MB)
                             </p>
                           </div>
                         </div>
@@ -289,9 +323,11 @@ export const NoteForm: React.FC<NoteFormProps> = ({
                     onAddNote();
                   }
                 }}
-                className="group flex items-center gap-2 rounded-sm border border-white/5 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500/20 hover:text-blue-300"
+                className={`group flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-gradient-to-r from-emerald-600 via-emerald-500 to-cyan-500 px-5 py-2 text-sm font-semibold text-white shadow-[0_10px_25px_rgba(16,185,129,0.35)] hover:from-emerald-500 hover:via-emerald-400 hover:to-cyan-400 hover:shadow-[0_14px_32px_rgba(16,185,129,0.45)] transition-all ${
+                  showForm ? 'min-w-[160px]' : 'min-w-[140px]'
+                }`}
               >
-                <Plus className="h-5 w-5" />
+                <Plus className="h-4 w-4" />
                 {showForm ? 'Save Finding' : 'Add Finding'}
               </Button>
             )}

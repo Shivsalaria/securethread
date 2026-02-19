@@ -8,7 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Notes } from './Notes';
 import { MarkdownDrawer } from './MarkdownDrawer';
 import ToolSuggestionDrawer from './ToolSuggestionDrawer';
+import MitigationDrawer from './Mitigation';
+
 interface ActionButtonsProps {
+
     // Tool Tracking related props
     isEditing?: boolean;
     mdLoading?: boolean;
@@ -117,6 +120,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
             <MarkdownDrawer open={markdownDrawerOpen} onOpenChange={setMarkdownDrawerOpen} />
             {renderToolTrackingButton()}
             <ToolSuggestionDrawer disabled={!activeProfileId} />
+            <MitigationDrawer disabled={!activeProfileId} />
         </>
     );
 };

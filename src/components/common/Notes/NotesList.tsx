@@ -76,7 +76,28 @@ export const NotesList: React.FC<NotesListProps> = ({
             {isLoading ? (
                 <div className="text-center text-slate-400 py-8">Loading findings...</div>
             ) : displayData.length === 0 ? (
-                <div className="text-center text-slate-500 py-8">No findings found</div>
+                <div className="py-6">
+                    <div className="relative overflow-hidden rounded-2xl border border-slate-700/70 bg-[#020617] px-6 py-7 shadow-lg shadow-black/60">
+                        <div className="absolute inset-0 pointer-events-none opacity-40 bg-[radial-gradient(circle_at_top,_rgba(37,99,235,0.18),_transparent_55%),radial-gradient(circle_at_bottom,_rgba(16,185,129,0.12),_transparent_55%)]" />
+                        <div className="relative flex flex-col items-center gap-4 text-center">
+                            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1 border border-emerald-400/50">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.9)]" />
+                                <span className="text-[11px] font-semibold tracking-[0.18em] text-emerald-200 uppercase">
+                                    No findings yet for this path
+                                </span>
+                            </div>
+                            <div className="space-y-1 max-w-2xl">
+                                <p className="text-sm font-semibold text-slate-50">
+                                    Capture your first finding for this technique.
+                                </p>
+                                <p className="text-xs text-slate-300">
+                                    Log impact, reproduction steps, and attach evidence so you can track and report issues later.
+                                </p>
+                            </div>
+                            {/* No extra button here; main Add/Save button lives in the form */}
+                        </div>
+                    </div>
+                </div>
             ) : (
                 <div className="grid grid-cols-1 gap-4">
                     {displayData.map((item) => (

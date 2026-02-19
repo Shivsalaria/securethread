@@ -52,10 +52,27 @@ class SocketService {
   /**
    * Request to create a new terminal
    * @param name - User-provided name for the terminal
+   * @param path - Optional top-level path (e.g. "mitreAttack")
    */
-  createTerminal(name: string): void {
+  createTerminal(name: string, path?: string): void {
     if (this.socket && this.connected) {
-      this.socket.emit('create_terminal', { name });
+      const trimmedName = name.trim();
+
+      if (path) {
+        console.log('[SocketService] Creating terminal with payload:', {
+          name: trimmedName,
+          path,
+        });
+      } else {
+        console.log('[SocketService] Creating terminal with payload:', {
+          name: trimmedName,
+        });
+      }
+
+      this.socket.emit('create_terminal', {
+        name: trimmedName,
+        ...(path ? { path } : {}),
+      });
     } else {
       console.error('Socket not connected');
     }
