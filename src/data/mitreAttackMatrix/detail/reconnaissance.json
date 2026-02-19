@@ -1,0 +1,774 @@
+{
+    "tactic": "Reconnaissance",
+    "sub_tactics": [
+        {
+            "technique_name": "Active Scanning",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Scanning IP Blocks",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0817",
+                            "strategy_name": "Detection of Scanning IP Blocks",
+                            "analytic_id": "AN1949",
+                            "analytic_name": "Analytic 1949",
+                            "analytic_description": "Monitoring the content of network traffic can help detect patterns associated with active scanning activities. This can include identifying repeated connection attempts, unusual scanning behaviors, or probing activity targeting multiple IP addresses across a network.\nMonitor network data for uncommon data flows. Processes utilizing the network that do not normally have network communication or have never been seen before are suspicious."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Vulnerability Scanning",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0867",
+                            "strategy_name": "Detection of Vulnerability Scanning",
+                            "analytic_id": "AN1999",
+                            "analytic_name": "Analytic 1999",
+                            "analytic_description": "Monitor and analyze traffic patterns and packet inspection associated to protocol(s) that do not follow the expected protocol standards and traffic flows (e.g extraneous packets that do not belong to established flows, gratuitous or anomalous traffic patterns, anomalous syntax, or structure). Consider correlation with process monitoring and command line to detect anomalous processes execution and command line arguments associated to traffic patterns (e.g. monitor anomalies in use of files that do not normally initiate connections for respective protocol(s)).\nMonitor network data for uncommon data flows. Processes utilizing the network that do not normally have network communication or have never been seen before are suspicious."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Wordlist Scanning",
+                    "mitigation": [
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "Remove or disable access to any systems, resources, and infrastructure that are not explicitly required to be available externally."
+                        },
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0868",
+                            "strategy_name": "Detection of Wordlist Scanning",
+                            "analytic_id": "AN2000",
+                            "analytic_name": "Analytic 2000",
+                            "analytic_description": "Monitor for suspicious network traffic that could be indicative of scanning, such as large quantities originating from a single source (especially if the source is known to be associated with an adversary/botnet)."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Gather Victim Host Information",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Client Configuration",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0820",
+                            "strategy_name": "Detection of Client Configurations",
+                            "analytic_id": "AN1952",
+                            "analytic_name": "Analytic 1952",
+                            "analytic_description": "Internet scanners may be used to look for patterns associated with malicious content designed to collect client configuration information from visitors.(Citation: ThreatConnect Infrastructure Dec 2020)(Citation: ATT ScanBox)\nMuch of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Firmware",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0818",
+                            "strategy_name": "Detection of Firmware",
+                            "analytic_id": "AN1950",
+                            "analytic_name": "Analytic 1950",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Hardware",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0887",
+                            "strategy_name": "Detection of Hardware",
+                            "analytic_id": "AN2019",
+                            "analytic_name": "Analytic 2019",
+                            "analytic_description": "Internet scanners may be used to look for patterns associated with malicious content designed to collect host hardware information from visitors.(Citation: ThreatConnect Infrastructure Dec 2020)(Citation: ATT ScanBox)\nMuch of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Software",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0888",
+                            "strategy_name": "Detection of Software",
+                            "analytic_id": "AN2020",
+                            "analytic_name": "Analytic 2020",
+                            "analytic_description": "Internet scanners may be used to look for patterns associated with malicious content designed to collect host software information from visitors.(Citation: ThreatConnect Infrastructure Dec 2020)(Citation: ATT ScanBox)\nMuch of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders. Detection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Gather Victim Identity Information",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Email Addresses",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0814",
+                            "strategy_name": "Detection of Email Addresses",
+                            "analytic_id": "AN1946",
+                            "analytic_name": "Analytic 1946",
+                            "analytic_description": "Monitor for suspicious network traffic that could be indicative of probing for email addresses and/or usernames, such as large/iterative quantities of authentication requests originating from a single source (especially if the source is known to be associated with an adversary/botnet). Analyzing web metadata may also reveal artifacts that can be attributed to potentially malicious activity, such as referer or user-agent string HTTP/S fields."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Credentials",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0813",
+                            "strategy_name": "Detection of Credentials",
+                            "analytic_id": "AN1945",
+                            "analytic_name": "Analytic 1945",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Employee Names",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0857",
+                            "strategy_name": "Detection of Employee Names",
+                            "analytic_id": "AN1989",
+                            "analytic_name": "Analytic 1989",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Gather Victim Network Information",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Domain Properties",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0847",
+                            "strategy_name": "Detection of Domain Properties",
+                            "analytic_id": "AN1979",
+                            "analytic_name": "Analytic 1979",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "DNS",
+                    "mitigation": [
+                        {
+                            "id": "M1054",
+                            "name": "Software Configuration",
+                            "description": "Consider implementing policies for DNS servers, such as Zone Transfer Policies, that enforce a list of validated servers permitted for zone transfers.(Citation: DNS-msft)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0843",
+                            "strategy_name": "Detection of DNS",
+                            "analytic_id": "AN1975",
+                            "analytic_name": "Analytic 1975",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Network Trust Dependencies",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0828",
+                            "strategy_name": "Detection of Network Trust Dependencies",
+                            "analytic_id": "AN1960",
+                            "analytic_name": "Analytic 1960",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Network Topology",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0819",
+                            "strategy_name": "Detection of Network Topology",
+                            "analytic_id": "AN1951",
+                            "analytic_name": "Analytic 1951",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "IP Addresses",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0815",
+                            "strategy_name": "Detection of IP Addresses",
+                            "analytic_id": "AN1947",
+                            "analytic_name": "Analytic 1947",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Network Security Appliances",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0889",
+                            "strategy_name": "Detection of Network Security Appliances",
+                            "analytic_id": "AN2021",
+                            "analytic_name": "Analytic 2021",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Gather Victim Org Information",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Business Relationships",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0855",
+                            "strategy_name": "Detection of Business Relationships",
+                            "analytic_id": "AN1987",
+                            "analytic_name": "Analytic 1987",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Determine Physical Locations",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0806",
+                            "strategy_name": "Detection of Determine Physical Locations",
+                            "analytic_id": "AN1938",
+                            "analytic_name": "Analytic 1938",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Identity Business Tempo",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0849",
+                            "strategy_name": "Detection of Identify Business Tempo",
+                            "analytic_id": "AN1981",
+                            "analytic_name": "Analytic 1981",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Identity  Roles",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0807",
+                            "strategy_name": "Detection of Identify Roles",
+                            "analytic_id": "AN1939",
+                            "analytic_name": "Analytic 1939",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Phishing for Information",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Spearphishing Attachment",
+                    "mitigation": [
+                        {
+                            "id": "M1017",
+                            "name": "User Training",
+                            "description": "Users can be trained to identify social engineering techniques and spearphishing attempts."
+                        },
+                        {
+                            "id": "M1054",
+                            "name": "Software Configuration",
+                            "description": "Use anti-spoofing and email authentication mechanisms to filter messages based on validity checks of the sender domain (using SPF) and integrity of messages (using DKIM). Enabling these mechanisms within an organization (through policies such as DMARC) may enable recipients (intra-org and cross domain) to perform similar message filtering and validation.(Citation: Microsoft Anti Spoofing)(Citation: ACSC Email Spoofing)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0865",
+                            "strategy_name": "Detection of Spearphishing Attachment",
+                            "analytic_id": "AN1997",
+                            "analytic_name": "Analytic 1997",
+                            "analytic_description": "Monitor network data for uncommon data flows. Processes utilizing the network that do not normally have network communication or have never been seen before are suspicious.\nMonitor for suspicious email activity, such as numerous accounts receiving messages from a single unusual/unknown sender. Filtering based on DKIM+SPF or header analysis can help detect when the email sender is spoofed.(Citation: Microsoft Anti Spoofing)(Citation: ACSC Email Spoofing)\nMonitor and analyze traffic patterns and packet inspection associated to protocol(s) that do not follow the expected protocol standards and traffic flows (e.g extraneous packets that do not belong to established flows, gratuitous or anomalous traffic patterns, anomalous syntax, or structure). Consider correlation with process monitoring and command line to detect anomalous processes execution and command line arguments associated to traffic patterns (e.g. monitor anomalies in use of files that do not normally initiate connections for respective protocol(s))."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Spearphishing Link",
+                    "mitigation": [
+                        {
+                            "id": "M1017",
+                            "name": "User Training",
+                            "description": "Users can be trained to identify social engineering techniques and spearphishing attempts. Additionally, users may perform visual checks of the domains they visit; however, homographs in ASCII and in IDN domains and URL schema obfuscation may render manual checks difficult. Phishing training and other cybersecurity training may raise awareness to check URLs before visiting the sites."
+                        },
+                        {
+                            "id": "M1054",
+                            "name": "Software Configuration",
+                            "description": "Use anti-spoofing and email authentication mechanisms to filter messages based on validity checks of the sender domain (using SPF) and integrity of messages (using DKIM). Enabling these mechanisms within an organization (through policies such as DMARC) may enable recipients (intra-org and cross domain) to perform similar message filtering and validation.(Citation: Microsoft Anti Spoofing)(Citation: ACSC Email Spoofing)\n\nFurthermore, policies may enforce / install browser extensions that protect against IDN and homograph attacks. Browser password managers may also be configured to only populate credential fields when the URL matches that of the original, legitimate site. "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0878",
+                            "strategy_name": "Detection of Spearphishing Link",
+                            "analytic_id": "AN2010",
+                            "analytic_name": "Analytic 2010",
+                            "analytic_description": "Monitor for suspicious email activity, such as numerous accounts receiving messages from a single unusual/unknown sender. Filtering based on DKIM+SPF or header analysis can help detect when the email sender is spoofed.(Citation: Microsoft Anti Spoofing)(Citation: ACSC Email Spoofing) Monitor for references to uncategorized or known-bad sites. URL inspection within email (including expanding shortened links and identifying obfuscated URLs) can also help detect links leading to known malicious sites.(Citation: Mandiant URL Obfuscation 2023)\n\nFurthermore, monitor browser logs for homographs in ASCII and in internationalized domain names abusing different character sets (e.g. Cyrillic vs Latin versions of trusted sites).\nMonitor network data for uncommon data flows. Processes utilizing the network that do not normally have network communication or have never been seen before are suspicious.\nMonitor and analyze traffic patterns and packet inspection associated to protocol(s), leveraging SSL/TLS inspection for encrypted traffic, that do not follow the expected protocol standards and traffic flows (e.g extraneous packets that do not belong to established flows, gratuitous or anomalous traffic patterns, anomalous syntax, or structure). Consider correlation with process monitoring and command line to detect anomalous processes execution and command line arguments associated to traffic patterns (e.g. monitor anomalies in use of files that do not normally initiate connections for respective protocol(s)).\n\nFurthermore, monitor network traffic for homographs via the use of internationalized domain names abusing different character sets (e.g. Cyrillic vs Latin versions of trusted sites). Also monitor and analyze traffic patterns and packet inspection for indicators of cloned websites. For example, if adversaries use HTTrack to clone websites,  <code> Mirrored from (victim URL)</code> may be visible in the HTML section of packets. "
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Spearphishing via Service",
+                    "mitigation": [
+                        {
+                            "id": "M1017",
+                            "name": "User Training",
+                            "description": "Users can be trained to identify social engineering techniques and spearphishing attempts."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0821",
+                            "strategy_name": "Detection of Spearphishing Service",
+                            "analytic_id": "AN1953",
+                            "analytic_name": "Analytic 1953",
+                            "analytic_description": "Monitor social media traffic for suspicious activity, including messages requesting information as well as abnormal file or data transfers (especially those involving unknown, or otherwise suspicious accounts).\nMuch of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access.\nMonitor network data for uncommon data flows. Processes utilizing the network that do not normally have network communication or have never been seen before are suspicious.\nMonitor and analyze traffic patterns and packet inspection associated to protocol(s) that do not follow the expected protocol standards and traffic flows (e.g extraneous packets that do not belong to established flows, gratuitous or anomalous traffic patterns, anomalous syntax, or structure). Consider correlation with process monitoring and command line to detect anomalous processes execution and command line arguments associated to traffic patterns (e.g. monitor anomalies in use of files that do not normally initiate connections for respective protocol(s))."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Spearphishing Voice",
+                    "mitigation": [
+                        {
+                            "id": "M1017",
+                            "name": "User Training",
+                            "description": "Users can be trained to identify and report social engineering techniques and spearphishing attempts, while also being suspicious of and verifying the identify of callers.(Citation: CISA Phishing)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0886",
+                            "strategy_name": "Detection of Spearphishing Voice",
+                            "analytic_id": "AN2018",
+                            "analytic_name": "Analytic 2018",
+                            "analytic_description": "Monitor call logs from corporate devices to identify patterns of potential voice phishing, such as calls to/from known malicious phone numbers."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Search Closed Sources",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Threat Intel Vendors",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0816",
+                            "strategy_name": "Detection of Threat Intel Vendors",
+                            "analytic_id": "AN1948",
+                            "analytic_name": "Analytic 1948",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Purchase Technical Data",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0880",
+                            "strategy_name": "Detection of Purchase Technical Data",
+                            "analytic_id": "AN2012",
+                            "analytic_name": "Analytic 2012",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Search Open Technical Databases",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "WHOIS",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0832",
+                            "strategy_name": "Detection of WHOIS",
+                            "analytic_id": "AN1964",
+                            "analytic_name": "Analytic 1964",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "DNS/Passive DNS",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0877",
+                            "strategy_name": "Detection of DNS/Passive DNS",
+                            "analytic_id": "AN2009",
+                            "analytic_name": "Analytic 2009",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Digital Certificates",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0831",
+                            "strategy_name": "Detection of Digital Certificates",
+                            "analytic_id": "AN1963",
+                            "analytic_name": "Analytic 1963",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "CDNs",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0809",
+                            "strategy_name": "Detection of CDNs",
+                            "analytic_id": "AN1941",
+                            "analytic_name": "Analytic 1941",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Scan Databases",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0858",
+                            "strategy_name": "Detection of Scan Databases",
+                            "analytic_id": "AN1990",
+                            "analytic_name": "Analytic 1990",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Search Open Website/Domians",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Social Media",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0812",
+                            "strategy_name": "Detection of Social Media",
+                            "analytic_id": "AN1944",
+                            "analytic_name": "Analytic 1944",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Search Engines",
+                    "mitigation": [
+                        {
+                            "id": "M1056",
+                            "name": "Pre-compromise",
+                            "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0811",
+                            "strategy_name": "Detection of Search Engines",
+                            "analytic_id": "AN1943",
+                            "analytic_name": "Analytic 1943",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders.\n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Code Repositories",
+                    "mitigation": [
+                        {
+                            "id": "M1013",
+                            "name": "Application Developer Guidance",
+                            "description": "Application developers uploading to public code repositories should be careful to avoid publishing sensitive information such as credentials and API keys."
+                        },
+                        {
+                            "id": "M1047",
+                            "name": "Audit",
+                            "description": "Scan public code repositories for exposed credentials or other sensitive information before making commits. Ensure that any leaked credentials are removed from the commit history, not just the current latest version of the code."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0805",
+                            "strategy_name": "Detection of Code Repositories",
+                            "analytic_id": "AN1937",
+                            "analytic_name": "Analytic 1937",
+                            "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders. \n\nDetection efforts may be focused on related stages of the adversary lifecycle, such as during Initial Access."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Search Threat Vendor Data",
+            "mitigation": [
+                {
+                    "id": "M1056",
+                    "name": "Pre-compromise",
+                    "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on designing defenses that are not reliant on atomic indicators."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0866",
+                    "strategy_name": "Detection of Search Threat Vendor Data",
+                    "analytic_id": "AN1998",
+                    "analytic_name": "Analytic 1998",
+                    "analytic_description": "Much of this activity may have a very high occurrence and associated false positive rate, as well as potentially taking place outside the visibility of the target organization, making detection difficult for defenders."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Search Victim-Owned Websites",
+            "mitigation": [
+                {
+                    "id": "M1056",
+                    "name": "Pre-compromise",
+                    "description": "This technique cannot be easily mitigated with preventive controls since it is based on behaviors performed outside of the scope of enterprise defenses and controls. Efforts should focus on minimizing the amount and sensitivity of data available to external parties."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0810",
+                    "strategy_name": "Detection of Search Victim-Owned Websites",
+                    "analytic_id": "AN1942",
+                    "analytic_name": "Analytic 1942",
+                    "analytic_description": "Monitor for suspicious network traffic that could be indicative of adversary reconnaissance, such as rapid successions of requests indicative of web crawling and/or large quantities of requests originating from a single source (especially if the source is known to be associated with an adversary). Analyzing web metadata may also reveal artifacts that can be attributed to potentially malicious activity, such as referer or user-agent string HTTP/S fields."
+                }
+            ],
+            "sub_techniques": []
+        }
+    ]
+}

@@ -66,6 +66,7 @@ export const UsersManagement: React.FC<UsersManagementProps> = () => {
     firstName: '',
     lastName: '',
     role: 'MEMBER' as 'MEMBER' | 'ADMIN',
+    isActive: true,
   });
 
   useEffect(() => {
@@ -178,6 +179,7 @@ export const UsersManagement: React.FC<UsersManagementProps> = () => {
       firstName: user.firstName,
       lastName: user.lastName,
       role: user.role as 'MEMBER' | 'ADMIN',
+      isActive: user.isActive,
     });
     setEditDialogOpen(true);
   };
@@ -296,7 +298,7 @@ export const UsersManagement: React.FC<UsersManagementProps> = () => {
                   <Button
                     variant="outline"
                     onClick={() => setCreateDialogOpen(false)}
-                    className="border-slate-700 text-slate-200 hover:bg-slate-800/80"
+                    className="border-slate-700 text-slate-200 bg-red-500 hover:bg-red-600 hover:text-white"
                   >
                     Cancel
                   </Button>
@@ -520,12 +522,33 @@ export const UsersManagement: React.FC<UsersManagementProps> = () => {
                   </SelectContent>
                 </Select>
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-status" className="text-slate-200 font-medium">Status</Label>
+                <Select
+                  value={editForm.isActive ? 'active' : 'inactive'}
+                  onValueChange={(value: 'active' | 'inactive') =>
+                    setEditForm({ ...editForm, isActive: value === 'active' })
+                  }
+                >
+                  <SelectTrigger className="bg-slate-900/60 border-slate-700 text-slate-50 focus:border-blue-500/50 focus:ring-blue-500/20">
+                    <SelectValue placeholder="Select status" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-900 border-slate-700">
+                    <SelectItem value="active" className="text-slate-50 focus:bg-slate-800 focus:text-white">
+                      Active
+                    </SelectItem>
+                    <SelectItem value="inactive" className="text-slate-50 focus:bg-slate-800 focus:text-white">
+                      Inactive (Suspended)
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
             <DialogFooter>
               <Button 
                 variant="outline" 
                 onClick={() => setEditDialogOpen(false)}
-                className="border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
+                className="border-slate-700 text-slate-300 bg-red-500 hover:bg-red-600 hover:text-white"
               >
                 Cancel
               </Button>
@@ -559,7 +582,7 @@ export const UsersManagement: React.FC<UsersManagementProps> = () => {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel className="border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white">
+              <AlertDialogCancel className="border-slate-700 text-slate-300 bg-red-500 hover:bg-red-600 hover:text-white">
                 Cancel
               </AlertDialogCancel>
               <AlertDialogAction 

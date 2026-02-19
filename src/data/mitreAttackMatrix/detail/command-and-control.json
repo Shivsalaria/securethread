@@ -1,0 +1,1585 @@
+{
+    "tactic": "Command and Control",
+    "sub_tactics": [
+        {
+            "technique_name": "Application Layer Protocol",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Web Protocols",
+                    "mitigation": [
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. "
+                        },
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Restrict and monitor outbound web traffic (HTTP/HTTPS) from critical servers to only approved destinations. Limiting the ability to initiate outbound HTTP/HTTPS connections, especially from public-facing servers, can prevent attackers from using tools like curl or wget to communicate with external C2 servers or download malicious payloads."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0027",
+                            "strategy_name": "Detection of Web Protocol-Based C2 Over HTTP, HTTPS, or WebSockets",
+                            "analytic_id": "AN0075",
+                            "analytic_name": "Analytic 0075",
+                            "analytic_description": "Detects unexpected or high-volume HTTP/S/WebSocket communication from suspicious processes (e.g., PowerShell, rundll32) using uncommon user agents or mimicking browser traffic to unusual domains or IPs."
+                        },
+                        {
+                            "strategy_id": "DET0027",
+                            "strategy_name": "Detection of Web Protocol-Based C2 Over HTTP, HTTPS, or WebSockets",
+                            "analytic_id": "AN0076",
+                            "analytic_name": "Analytic 0076",
+                            "analytic_description": "Detects curl, wget, Python requests, or custom HTTP clients communicating over non-standard ports, with repetitive or beacon-like patterns or POST-heavy behavior to rare domains."
+                        },
+                        {
+                            "strategy_id": "DET0027",
+                            "strategy_name": "Detection of Web Protocol-Based C2 Over HTTP, HTTPS, or WebSockets",
+                            "analytic_id": "AN0077",
+                            "analytic_name": "Analytic 0077",
+                            "analytic_description": "Detects applications such as Automator, AppleScript, or LaunchDaemons invoking HTTP/S traffic to non-standard domains or using suspicious headers (e.g., Base64 in URIs or cookie fields)."
+                        },
+                        {
+                            "strategy_id": "DET0027",
+                            "strategy_name": "Detection of Web Protocol-Based C2 Over HTTP, HTTPS, or WebSockets",
+                            "analytic_id": "AN0078",
+                            "analytic_name": "Analytic 0078",
+                            "analytic_description": "Detects HTTP or HTTPS communication initiated by shell-based scripts or management daemons, especially those reaching public IPs over ports 80/443 using embedded curl or wget."
+                        },
+                        {
+                            "strategy_id": "DET0027",
+                            "strategy_name": "Detection of Web Protocol-Based C2 Over HTTP, HTTPS, or WebSockets",
+                            "analytic_id": "AN0079",
+                            "analytic_name": "Analytic 0079",
+                            "analytic_description": "Detects Web protocol misuse such as encoded HTTP headers, WebSocket upgrade requests with abnormal payloads, or TLS handshake anomalies suggesting embedded C2 channels."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "File Transfer Protocols",
+                    "mitigation": [
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Filter outbound FTP/SFTP traffic from sensitive systems, allowing file transfers only to trusted internal or known IP addresses. This measure can prevent attackers from transferring data or payloads via FTP/SFTP channels to or from unauthorized external systems."
+                        },
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0416",
+                            "strategy_name": "Detection of File Transfer Protocol-Based C2 (FTP, FTPS, SMB, TFTP)",
+                            "analytic_id": "AN1169",
+                            "analytic_name": "Analytic 1169",
+                            "analytic_description": "Detects FTP, SMB, or TFTP traffic initiated by suspicious processes like PowerShell, cmd.exe, or rundll32.exe—especially with large outbound file transfers or unbalanced traffic volume."
+                        },
+                        {
+                            "strategy_id": "DET0416",
+                            "strategy_name": "Detection of File Transfer Protocol-Based C2 (FTP, FTPS, SMB, TFTP)",
+                            "analytic_id": "AN1170",
+                            "analytic_name": "Analytic 1170",
+                            "analytic_description": "Detects usage of FTP, SCP, or TFTP by non-interactive shells or automation scripts transferring large data volumes to untrusted IPs."
+                        },
+                        {
+                            "strategy_id": "DET0416",
+                            "strategy_name": "Detection of File Transfer Protocol-Based C2 (FTP, FTPS, SMB, TFTP)",
+                            "analytic_id": "AN1171",
+                            "analytic_name": "Analytic 1171",
+                            "analytic_description": "Detects Automator, AppleScript, or Terminal executing curl, lftp, or TFTP for binary transfer to untrusted IPs or unusual ports."
+                        },
+                        {
+                            "strategy_id": "DET0416",
+                            "strategy_name": "Detection of File Transfer Protocol-Based C2 (FTP, FTPS, SMB, TFTP)",
+                            "analytic_id": "AN1172",
+                            "analytic_name": "Analytic 1172",
+                            "analytic_description": "Detects file movement or outbound TFTP/FTP transfers from ESXi host initiated via shell commands or injected scripts, particularly from scratch partitions or /tmp."
+                        },
+                        {
+                            "strategy_id": "DET0416",
+                            "strategy_name": "Detection of File Transfer Protocol-Based C2 (FTP, FTPS, SMB, TFTP)",
+                            "analytic_id": "AN1173",
+                            "analytic_name": "Analytic 1173",
+                            "analytic_description": "Detects internal hosts generating large outbound FTP/TFTP/SMB sessions to external IPs, or file transfers using non-standard ports and application mismatches (e.g., FTP over port 80)."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Mail Protocols",
+                    "mitigation": [
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Limit the ability of servers and critical systems to initiate outbound email communications. Filtering SMTP/IMAP/POP3 traffic to only trusted mail servers reduces the risk of attackers using compromised systems to exfiltrate data via email or to receive commands from attacker-controlled email accounts."
+                        },
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0135",
+                            "strategy_name": "Detection of Mail Protocol-Based C2 Activity (SMTP, IMAP, POP3)",
+                            "analytic_id": "AN0379",
+                            "analytic_name": "Analytic 0379",
+                            "analytic_description": "Detects unauthorized use of SMTP/IMAP/POP3 by suspicious binaries (e.g., PowerShell, rundll32) to exfiltrate data or beacon via email, often bypassing proxy or content filters."
+                        },
+                        {
+                            "strategy_id": "DET0135",
+                            "strategy_name": "Detection of Mail Protocol-Based C2 Activity (SMTP, IMAP, POP3)",
+                            "analytic_id": "AN0380",
+                            "analytic_name": "Analytic 0380",
+                            "analytic_description": "Detects non-interactive or script-driven email transmission using tools like `sendmail`, `mailx`, or custom SMTP scripts by background processes, especially when sending attachments or large payloads."
+                        },
+                        {
+                            "strategy_id": "DET0135",
+                            "strategy_name": "Detection of Mail Protocol-Based C2 Activity (SMTP, IMAP, POP3)",
+                            "analytic_id": "AN0381",
+                            "analytic_name": "Analytic 0381",
+                            "analytic_description": "Detects email-sending behavior via Terminal, AppleScript, or Automator that interfaces with SMTP or IMAP, typically using curl or mail-related APIs in unsanctioned contexts."
+                        },
+                        {
+                            "strategy_id": "DET0135",
+                            "strategy_name": "Detection of Mail Protocol-Based C2 Activity (SMTP, IMAP, POP3)",
+                            "analytic_id": "AN0382",
+                            "analytic_name": "Analytic 0382",
+                            "analytic_description": "Detects hosts transmitting large volumes of SMTP, IMAP, or POP3 traffic to external IPs or relays that aren't associated with the enterprise mail infrastructure."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "DNS",
+                    "mitigation": [
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Consider filtering DNS requests to unknown, untrusted, or known bad domains and resources. Resolving DNS requests with on-premise/proxy servers may also disrupt adversary attempts to conceal data within DNS packets. "
+                        },
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0400",
+                            "strategy_name": "Behavioral Detection of DNS Tunneling and Application Layer Abuse",
+                            "analytic_id": "AN1121",
+                            "analytic_name": "Analytic 1121",
+                            "analytic_description": "Detects high-frequency or anomalous DNS queries initiated by non-browser, non-system processes (e.g., PowerShell, rundll32, python.exe) used to establish command and control via DNS tunneling."
+                        },
+                        {
+                            "strategy_id": "DET0400",
+                            "strategy_name": "Behavioral Detection of DNS Tunneling and Application Layer Abuse",
+                            "analytic_id": "AN1122",
+                            "analytic_name": "Analytic 1122",
+                            "analytic_description": "Detects local daemons or scripts generating outbound DNS queries with long or frequent subdomains, indicative of DNS tunneling via tools like `iodine`, `dnscat2`, or `dig` from cronjobs or reverse shells."
+                        },
+                        {
+                            "strategy_id": "DET0400",
+                            "strategy_name": "Behavioral Detection of DNS Tunneling and Application Layer Abuse",
+                            "analytic_id": "AN1123",
+                            "analytic_name": "Analytic 1123",
+                            "analytic_description": "Detects scripting environments (AppleScript, osascript, curl) or non-native tools performing DNS queries with encoded subdomains, often used for data exfiltration or beaconing."
+                        },
+                        {
+                            "strategy_id": "DET0400",
+                            "strategy_name": "Behavioral Detection of DNS Tunneling and Application Layer Abuse",
+                            "analytic_id": "AN1124",
+                            "analytic_name": "Analytic 1124",
+                            "analytic_description": "Detects clients issuing DNS queries with high volume, long subdomain lengths, encoded payload patterns, or to known malicious infrastructure; indicative of DNS-based C2 channels."
+                        },
+                        {
+                            "strategy_id": "DET0400",
+                            "strategy_name": "Behavioral Detection of DNS Tunneling and Application Layer Abuse",
+                            "analytic_id": "AN1125",
+                            "analytic_name": "Analytic 1125",
+                            "analytic_description": "Detects unusual outbound DNS traffic from ESXi hosts, often from shell scripts, custom daemons, or malicious VIBs interacting with external DNS infrastructure outside the management plane."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Publish/Subscribe Protocols",
+                    "mitigation": [
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Consider filtering publish/subscribe protocol requests to untrusted or known bad resources over irregular ports (e.g. MQTT’s standard ports are 1883 or 8883)."
+                        },
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0002",
+                            "strategy_name": "Behavioral Detection of Publish/Subscribe Protocol Misuse for C2",
+                            "analytic_id": "AN0002",
+                            "analytic_name": "Analytic 0002",
+                            "analytic_description": "Detects non-standard processes (e.g., PowerShell, python.exe, rundll32.exe) making outbound connections using publish/subscribe protocols (e.g., MQTT, AMQP) over non-browser, encrypted channels, often beaconing to message brokers."
+                        },
+                        {
+                            "strategy_id": "DET0002",
+                            "strategy_name": "Behavioral Detection of Publish/Subscribe Protocol Misuse for C2",
+                            "analytic_id": "AN0003",
+                            "analytic_name": "Analytic 0003",
+                            "analytic_description": "Detects CLI tools (e.g., mosquitto_pub, nc, python scripts) interacting with pub/sub brokers using unusual topic names, high-frequency publication rates, or obfuscated payloads to non-standard hosts."
+                        },
+                        {
+                            "strategy_id": "DET0002",
+                            "strategy_name": "Behavioral Detection of Publish/Subscribe Protocol Misuse for C2",
+                            "analytic_id": "AN0004",
+                            "analytic_name": "Analytic 0004",
+                            "analytic_description": "Detects osascript, curl, or custom binaries interacting with XMPP/MQTT brokers in unapproved destinations with encrypted payloads or frequent POST-like requests to broker URIs."
+                        },
+                        {
+                            "strategy_id": "DET0002",
+                            "strategy_name": "Behavioral Detection of Publish/Subscribe Protocol Misuse for C2",
+                            "analytic_id": "AN0005",
+                            "analytic_name": "Analytic 0005",
+                            "analytic_description": "Detects pub/sub traffic over unusual ports, high-frequency topic publications, and connections to known-bad or dynamic broker endpoints outside allowlisted infrastructure."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Communication Through Removable Media",
+            "mitigation": [
+                {
+                    "id": "M1042",
+                    "name": "Disable or Remove Feature or Program",
+                    "description": "Disable Autoruns if it is unnecessary.(Citation: Microsoft Disable Autorun)"
+                },
+                {
+                    "id": "M1028",
+                    "name": "Operating System Configuration",
+                    "description": "Disallow or restrict removable media at an organizational policy level if they are not required for business operations.(Citation: TechNet Removable Media Control)"
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0090",
+                    "strategy_name": "Cross-host C2 via Removable Media Relay",
+                    "analytic_id": "AN0247",
+                    "analytic_name": "Analytic 0247",
+                    "analytic_description": "Behavioral sequence where removable media is mounted, files are written/updated, and subsequently read/executed on a separate host, suggesting removable-media relay communication."
+                },
+                {
+                    "strategy_id": "DET0090",
+                    "strategy_name": "Cross-host C2 via Removable Media Relay",
+                    "analytic_id": "AN0248",
+                    "analytic_name": "Analytic 0248",
+                    "analytic_description": "Detection of file write-access to USB-mount directories (e.g., /media/, /run/media/) followed by same-file access or execution on another host."
+                },
+                {
+                    "strategy_id": "DET0090",
+                    "strategy_name": "Cross-host C2 via Removable Media Relay",
+                    "analytic_id": "AN0249",
+                    "analytic_name": "Analytic 0249",
+                    "analytic_description": "Correlates removable volume mounts (disk arbitration) with file I/O events on that volume, followed by same file execution shortly after insert."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Content Injection",
+            "mitigation": [
+                {
+                    "id": "M1021",
+                    "name": "Restrict Web-Based Content",
+                    "description": "Consider blocking download/transfer and execution of potentially uncommon file types known to be used in adversary campaigns."
+                },
+                {
+                    "id": "M1041",
+                    "name": "Encrypt Sensitive Information",
+                    "description": "Where possible, ensure that online traffic is appropriately encrypted through services such as trusted VPNs."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0349",
+                    "strategy_name": "Detection Strategy for Content Injection",
+                    "analytic_id": "AN0992",
+                    "analytic_name": "Analytic 0992",
+                    "analytic_description": "Detect suspicious file creations and process executions triggered by browser activity (e.g., injected payloads written to %AppData% or Temp directories, then executed). Correlate network anomalies with subsequent local process creation or script execution."
+                },
+                {
+                    "strategy_id": "DET0349",
+                    "strategy_name": "Detection Strategy for Content Injection",
+                    "analytic_id": "AN0993",
+                    "analytic_name": "Analytic 0993",
+                    "analytic_description": "Detect curl/wget commands saving executable/script payloads to /tmp or /var/tmp followed by execution. Monitor packet captures or IDS/IPS alerts for injected responses or mismatched content types."
+                },
+                {
+                    "strategy_id": "DET0349",
+                    "strategy_name": "Detection Strategy for Content Injection",
+                    "analytic_id": "AN0994",
+                    "analytic_name": "Analytic 0994",
+                    "analytic_description": "Monitor unified logs for processes spawned from Safari or other browsers that immediately load scripts or executables. Detect file drops in ~/Library/Caches or ~/Downloads that execute shortly after being written."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Data Encoding",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Standard Encoding",
+                    "mitigation": [
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific obfuscation technique used by a particular adversary or tool, and will likely be different across various malware families and versions. Adversaries will likely change tool C2 signatures over time or construct protocols in such a way as to avoid detection by common defensive tools."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0124",
+                            "strategy_name": "Behavior-chain detection for T1132.001 Data Encoding: Standard Encoding (Base64/Hex/MIME) across Windows, Linux, macOS, ESXi",
+                            "analytic_id": "AN0345",
+                            "analytic_name": "Analytic 0345",
+                            "analytic_description": "Process invokes a standard encoder (e.g., PowerShell -enc, certutil -encode, base64 via .NET/Invoke-Expression) or emits long Base64/hex literals → shortly followed by outbound network egress with high bytes_out:bytes_in ratio or HTTP headers/payloads containing Base64/MIME blocks."
+                        },
+                        {
+                            "strategy_id": "DET0124",
+                            "strategy_name": "Behavior-chain detection for T1132.001 Data Encoding: Standard Encoding (Base64/Hex/MIME) across Windows, Linux, macOS, ESXi",
+                            "analytic_id": "AN0346",
+                            "analytic_name": "Analytic 0346",
+                            "analytic_description": "Shell/utility (base64, xxd -p, od, openssl enc -base64, python/perl base64 libraries) encodes data → subsequent outbound connections (curl/wget/bash TCP, socat, python requests) with high asymmetry or Base64/MIME blobs in HTTP/DNS payloads."
+                        },
+                        {
+                            "strategy_id": "DET0124",
+                            "strategy_name": "Behavior-chain detection for T1132.001 Data Encoding: Standard Encoding (Base64/Hex/MIME) across Windows, Linux, macOS, ESXi",
+                            "analytic_id": "AN0347",
+                            "analytic_name": "Analytic 0347",
+                            "analytic_description": "Processes use base64/xxd/openssl/python Objective‑C APIs to encode data (seen in EndpointSecurity exec events or Unified Logs) → quick outbound connections with large bytes_out or HTTP POSTs carrying Base64/MIME bodies."
+                        },
+                        {
+                            "strategy_id": "DET0124",
+                            "strategy_name": "Behavior-chain detection for T1132.001 Data Encoding: Standard Encoding (Base64/Hex/MIME) across Windows, Linux, macOS, ESXi",
+                            "analytic_id": "AN0348",
+                            "analytic_name": "Analytic 0348",
+                            "analytic_description": "ESXi shell (BusyBox) or VMware utilities (openssl, python if present) used to Base64/hex encode data from datastore or config files → followed by abnormal egress from the host (NSX/flow logs) with asymmetric bytes_out or HTTPS posts to non-management endpoints."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Non-Standard Encoding",
+                    "mitigation": [
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific obfuscation technique used by a particular adversary or tool, and will likely be different across various malware families and versions. Adversaries will likely change tool C2 signatures over time or construct protocols in such a way as to avoid detection by common defensive tools."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0326",
+                            "strategy_name": "Behavior-chain detection for T1132.002 Data Encoding: Non-Standard Encoding across Windows, Linux, macOS, ESXi",
+                            "analytic_id": "AN0927",
+                            "analytic_name": "Analytic 0927",
+                            "analytic_description": "A process/script constructs or references a custom/alphabet translation table (e.g., 64/85/32+ arbitrary chars, XOR/base-N loops) or emits long high-entropy strings that do NOT validate as standard Base64/Hex → shortly after, the same process (or its child) generates outbound traffic with asymmetric bytes_out:bytes_in, fixed-size beacons, or protocol/header mismatches (e.g., Content-Type says JSON but body fails JSON parse / contains non-standard alphabet)."
+                        },
+                        {
+                            "strategy_id": "DET0326",
+                            "strategy_name": "Behavior-chain detection for T1132.002 Data Encoding: Non-Standard Encoding across Windows, Linux, macOS, ESXi",
+                            "analytic_id": "AN0928",
+                            "analytic_name": "Analytic 0928",
+                            "analytic_description": "Shell scripts or binaries implement custom mapping tables (tr/sed/awk/golang/rust/python encode loops), or emit long high-entropy tokens that fail Base64/Hex validation → correlated with egress showing asymmetric flow, protocol-mismatch payloads, or DNS/HTTP bodies containing low-diversity-but-long custom alphabets."
+                        },
+                        {
+                            "strategy_id": "DET0326",
+                            "strategy_name": "Behavior-chain detection for T1132.002 Data Encoding: Non-Standard Encoding across Windows, Linux, macOS, ESXi",
+                            "analytic_id": "AN0929",
+                            "analytic_name": "Analytic 0929",
+                            "analytic_description": "EndpointSecurity/Unified Logs show processes generating custom alphabets or long high-entropy, non-standard tokens → network logs (PF/Zeek/EDR) show asymmetric beacons, protocol mismatches, or periodic fixed-size posts."
+                        },
+                        {
+                            "strategy_id": "DET0326",
+                            "strategy_name": "Behavior-chain detection for T1132.002 Data Encoding: Non-Standard Encoding across Windows, Linux, macOS, ESXi",
+                            "analytic_id": "AN0930",
+                            "analytic_name": "Analytic 0930",
+                            "analytic_description": "ESXi shell or scripts produce long, high-entropy tokens (non-standard alphabets) in shell.log/hostd, followed by outbound flows (NSX/Zeek) with asymmetric ratios or protocol mismatches to non-management endpoints."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Data Obfuscation",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Junk Data",
+                    "mitigation": [
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate some obfuscation activity at the network level. "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0011",
+                            "strategy_name": "Detecting Junk Data in C2 Channels via Behavioral Analysis",
+                            "analytic_id": "AN0030",
+                            "analytic_name": "Analytic 0030",
+                            "analytic_description": "Processes generating large outbound connections with disproportionate send/receive ratios, often to uncommon ports or hosts, potentially inserting meaningless data into protocol payloads."
+                        },
+                        {
+                            "strategy_id": "DET0011",
+                            "strategy_name": "Detecting Junk Data in C2 Channels via Behavioral Analysis",
+                            "analytic_id": "AN0031",
+                            "analytic_name": "Analytic 0031",
+                            "analytic_description": "Outbound traffic with anomalous payload sizes and patterns from non-networking processes, often observed via packet inspection or connection logs."
+                        },
+                        {
+                            "strategy_id": "DET0011",
+                            "strategy_name": "Detecting Junk Data in C2 Channels via Behavioral Analysis",
+                            "analytic_id": "AN0032",
+                            "analytic_name": "Analytic 0032",
+                            "analytic_description": "Previously unseen applications generating outbound connections with atypical data flow characteristics, such as excessive data with no return response."
+                        },
+                        {
+                            "strategy_id": "DET0011",
+                            "strategy_name": "Detecting Junk Data in C2 Channels via Behavioral Analysis",
+                            "analytic_id": "AN0033",
+                            "analytic_name": "Analytic 0033",
+                            "analytic_description": "Anomalous traffic from ESXi host management daemons (like hostd or vpxa) embedding non-standard payloads in management protocols (e.g., HTTPS) or beaconing behavior."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Steganography",
+                    "mitigation": [
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate some obfuscation activity at the network level. "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0235",
+                            "strategy_name": "Detecting Steganographic Command and Control via File + Network Correlation",
+                            "analytic_id": "AN0651",
+                            "analytic_name": "Analytic 0651",
+                            "analytic_description": "Detect the creation or modification of common media file formats (e.g., .jpg, .png, .wav) following suspicious process activity like compression or encryption, especially when paired with lateral movement or exfiltration behavior."
+                        },
+                        {
+                            "strategy_id": "DET0235",
+                            "strategy_name": "Detecting Steganographic Command and Control via File + Network Correlation",
+                            "analytic_id": "AN0652",
+                            "analytic_name": "Analytic 0652",
+                            "analytic_description": "Unusual use of steganographic or media processing binaries (e.g., `steghide`, `ffmpeg`, `imagemagick`) followed by outbound communication to external IPs with high data output and media MIME types."
+                        },
+                        {
+                            "strategy_id": "DET0235",
+                            "strategy_name": "Detecting Steganographic Command and Control via File + Network Correlation",
+                            "analytic_id": "AN0653",
+                            "analytic_name": "Analytic 0653",
+                            "analytic_description": "Abnormal usage of Preview, ImageMagick, or binary editors to alter images/documents, followed by exfiltration or outbound connections with mismatched file MIME types or payload structure."
+                        },
+                        {
+                            "strategy_id": "DET0235",
+                            "strategy_name": "Detecting Steganographic Command and Control via File + Network Correlation",
+                            "analytic_id": "AN0654",
+                            "analytic_name": "Analytic 0654",
+                            "analytic_description": "Suspicious modification of file artifacts (e.g., logs, ISO templates) on ESXi datastores, followed by beaconing or POST operations to external IPs potentially hiding payloads in file-like traffic."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Protocol or Service Impersonation",
+                    "mitigation": [
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate some obfuscation activity at the network level."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0470",
+                            "strategy_name": "Detecting Protocol or Service Impersonation via Anomalous TLS, HTTP Header, and Port Mismatch Correlation",
+                            "analytic_id": "AN1294",
+                            "analytic_name": "Analytic 1294",
+                            "analytic_description": "Untrusted processes creating outbound TLS/HTTPS connections with malformed certificates or header fields, often mismatched with target service behavior. Detects protocol impersonation attempts via traffic metadata analysis and host process lineage."
+                        },
+                        {
+                            "strategy_id": "DET0470",
+                            "strategy_name": "Detecting Protocol or Service Impersonation via Anomalous TLS, HTTP Header, and Port Mismatch Correlation",
+                            "analytic_id": "AN1295",
+                            "analytic_name": "Analytic 1295",
+                            "analytic_description": "Detection of binaries spawning encrypted sessions using OpenSSL or curl to external services with mismatched ports/protocols. Identifies behavior where internal services simulate trusted cloud service traffic patterns."
+                        },
+                        {
+                            "strategy_id": "DET0470",
+                            "strategy_name": "Detecting Protocol or Service Impersonation via Anomalous TLS, HTTP Header, and Port Mismatch Correlation",
+                            "analytic_id": "AN1296",
+                            "analytic_name": "Analytic 1296",
+                            "analytic_description": "Unsigned or suspicious applications initiating network traffic claiming to be browser, mail, or cloud clients. Detects impersonation via TLS fingerprint and User-Agent string deviation."
+                        },
+                        {
+                            "strategy_id": "DET0470",
+                            "strategy_name": "Detecting Protocol or Service Impersonation via Anomalous TLS, HTTP Header, and Port Mismatch Correlation",
+                            "analytic_id": "AN1297",
+                            "analytic_name": "Analytic 1297",
+                            "analytic_description": "ESXi hosts initiating connections from non-standard daemons mimicking HTTP/HTTPS or SNMP traffic, but with irregular payload formats or expired/unsigned TLS certificates."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Dynamic Resolution",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Fast Flux DNS",
+                    "mitigation": [],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0485",
+                            "strategy_name": "Detection Strategy for Dynamic Resolution using Fast Flux DNS",
+                            "analytic_id": "AN1331",
+                            "analytic_name": "Analytic 1331",
+                            "analytic_description": "Identify repeated DNS resolutions where the same domain name returns multiple IPs in short succession, combined with low TTL values and high query volume from unusual processes. Correlate with process lineage (e.g., Office apps spawning abnormal DNS lookups)."
+                        },
+                        {
+                            "strategy_id": "DET0485",
+                            "strategy_name": "Detection Strategy for Dynamic Resolution using Fast Flux DNS",
+                            "analytic_id": "AN1332",
+                            "analytic_name": "Analytic 1332",
+                            "analytic_description": "Monitor resolver logs and auditd events for domains resolving to a rotating set of IPs within very short TTL intervals. Correlate high query rates from non-browser applications (e.g., python, curl)."
+                        },
+                        {
+                            "strategy_id": "DET0485",
+                            "strategy_name": "Detection Strategy for Dynamic Resolution using Fast Flux DNS",
+                            "analytic_id": "AN1333",
+                            "analytic_name": "Analytic 1333",
+                            "analytic_description": "Use unified logs to identify processes issuing repeated DNS queries where the resolved IP addresses change frequently within very short TTL values. Correlate with outbound network traffic to validate C2-like patterns."
+                        },
+                        {
+                            "strategy_id": "DET0485",
+                            "strategy_name": "Detection Strategy for Dynamic Resolution using Fast Flux DNS",
+                            "analytic_id": "AN1334",
+                            "analytic_name": "Analytic 1334",
+                            "analytic_description": "Monitor ESXi syslog and esxcli outputs for abnormal DNS resolver behavior, such as frequent domain-to-IP changes or unauthorized modifications of DNS settings used by management agents. Correlate domain lookups with short TTL values."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Domain Generation Algorithms",
+                    "mitigation": [
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. Malware researchers can reverse engineer malware variants that use DGAs and determine future domains that the malware will attempt to contact, but this is a time and resource intensive effort.(Citation: Cybereason Dissecting DGAs)(Citation: Cisco Umbrella DGA Brute Force) Malware is also increasingly incorporating seed values that can be unique for each instance, which would then need to be determined to extract future generated domains. In some cases, the seed that a particular sample uses can be extracted from DNS traffic.(Citation: Akamai DGA Mitigation) Even so, there can be thousands of possible domains generated per day; this makes it impractical for defenders to preemptively register all possible C2 domains due to the cost."
+                        },
+                        {
+                            "id": "M1021",
+                            "name": "Restrict Web-Based Content",
+                            "description": "In some cases a local DNS sinkhole may be used to help prevent DGA-based command and control at a reduced cost."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0419",
+                            "strategy_name": "Detection Strategy for Dynamic Resolution using Domain Generation Algorithms.",
+                            "analytic_id": "AN1178",
+                            "analytic_name": "Analytic 1178",
+                            "analytic_description": "Correlate DNS queries that generate domains with high entropy or gibberish patterns, combined with short-lived connections from unusual processes. Monitor Sysmon DNS events and Windows Security logs for abnormal query rates and failed lookups."
+                        },
+                        {
+                            "strategy_id": "DET0419",
+                            "strategy_name": "Detection Strategy for Dynamic Resolution using Domain Generation Algorithms.",
+                            "analytic_id": "AN1179",
+                            "analytic_name": "Analytic 1179",
+                            "analytic_description": "Identify processes issuing repeated DNS queries to random-looking domains with abnormal entropy or word concatenations. Correlate resolver logs with high NXDOMAIN rates and auditd socket connections."
+                        },
+                        {
+                            "strategy_id": "DET0419",
+                            "strategy_name": "Detection Strategy for Dynamic Resolution using Domain Generation Algorithms.",
+                            "analytic_id": "AN1180",
+                            "analytic_name": "Analytic 1180",
+                            "analytic_description": "Monitor unified DNS logs for abnormal domain queries with low lexical similarity to known domains, repeated failed lookups, and random string structures. Cross-check with process logs to confirm unusual origins (non-browser apps)."
+                        },
+                        {
+                            "strategy_id": "DET0419",
+                            "strategy_name": "Detection Strategy for Dynamic Resolution using Domain Generation Algorithms.",
+                            "analytic_id": "AN1181",
+                            "analytic_name": "Analytic 1181",
+                            "analytic_description": "Use ESXi syslogs to track abnormal DNS query patterns from management agents or VMs. Identify high-frequency, low-TTL, or unresolvable domains as suspicious. Correlate with unusual management plane process activity."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "DNS Calculation",
+                    "mitigation": [],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0262",
+                            "strategy_name": "Detection Strategy for Dynamic Resolution through DNS Calculation",
+                            "analytic_id": "AN0728",
+                            "analytic_name": "Analytic 0728",
+                            "analytic_description": "Monitor DNS query results where subsequent connections use derived or unusual port numbers not explicitly resolved, especially when tied to suspicious processes. Correlate Sysmon DNS logs (Event ID 22) with process creation and socket activity."
+                        },
+                        {
+                            "strategy_id": "DET0262",
+                            "strategy_name": "Detection Strategy for Dynamic Resolution through DNS Calculation",
+                            "analytic_id": "AN0729",
+                            "analytic_name": "Analytic 0729",
+                            "analytic_description": "Inspect resolver and audit logs for processes initiating outbound connections to ports calculated from DNS response IPs. Abnormal ephemeral port usage shortly after DNS queries can indicate DNS calculation behavior."
+                        },
+                        {
+                            "strategy_id": "DET0262",
+                            "strategy_name": "Detection Strategy for Dynamic Resolution through DNS Calculation",
+                            "analytic_id": "AN0730",
+                            "analytic_name": "Analytic 0730",
+                            "analytic_description": "Use unified logs to detect unusual DNS responses correlated with subsequent connections to calculated or non-standard ports. Monitor non-browser apps making repeated outbound connections that deviate from expected patterns."
+                        },
+                        {
+                            "strategy_id": "DET0262",
+                            "strategy_name": "Detection Strategy for Dynamic Resolution through DNS Calculation",
+                            "analytic_id": "AN0731",
+                            "analytic_name": "Analytic 0731",
+                            "analytic_description": "Analyze ESXi syslogs for management agents or VMs making outbound connections to dynamically calculated ports derived from DNS responses. Cross-check with VM traffic baselines to identify anomalies."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Encrypted Channel",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Symmetric Cryptography",
+                    "mitigation": [
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0143",
+                            "strategy_name": "Detection Strategy for Encrypted Channel via Symmetric Cryptography across OS Platforms",
+                            "analytic_id": "AN0400",
+                            "analytic_name": "Analytic 0400",
+                            "analytic_description": "Processes that typically do not perform cryptographic operations loading symmetric encryption libraries (e.g., bcryptprimitives.dll, aes.dll), then initiating outbound connections with high-entropy payloads. Defender correlates process creation, DLL load, and anomalous encrypted traffic patterns."
+                        },
+                        {
+                            "strategy_id": "DET0143",
+                            "strategy_name": "Detection Strategy for Encrypted Channel via Symmetric Cryptography across OS Platforms",
+                            "analytic_id": "AN0401",
+                            "analytic_name": "Analytic 0401",
+                            "analytic_description": "Unexpected processes (e.g., bash, python, custom binaries) dynamically loading libcrypto or performing AES/RC4 encryption operations, then initiating outbound sessions with abnormal byte entropy or asymmetric traffic patterns."
+                        },
+                        {
+                            "strategy_id": "DET0143",
+                            "strategy_name": "Detection Strategy for Encrypted Channel via Symmetric Cryptography across OS Platforms",
+                            "analytic_id": "AN0402",
+                            "analytic_name": "Analytic 0402",
+                            "analytic_description": "Launchd jobs or user processes invoking symmetric crypto APIs from the Security framework and generating outbound connections carrying randomized payloads inconsistent with normal TLS patterns."
+                        },
+                        {
+                            "strategy_id": "DET0143",
+                            "strategy_name": "Detection Strategy for Encrypted Channel via Symmetric Cryptography across OS Platforms",
+                            "analytic_id": "AN0403",
+                            "analytic_name": "Analytic 0403",
+                            "analytic_description": "ESXi daemons (hostd, vpxa) unexpectedly using symmetric encryption routines for external connections. Defender identifies logs of service traffic with encrypted payloads inconsistent with VMware management baselines."
+                        },
+                        {
+                            "strategy_id": "DET0143",
+                            "strategy_name": "Detection Strategy for Encrypted Channel via Symmetric Cryptography across OS Platforms",
+                            "analytic_id": "AN0404",
+                            "analytic_name": "Analytic 0404",
+                            "analytic_description": "Flows showing encrypted payloads with high entropy not matching TLS handshake patterns, particularly when occurring on non-standard ports. Defender observes NetFlow/IPFIX byte distribution anomalies or IDS/IPS detecting symmetric encryption patterns without associated key exchange."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Asymmetric Cryptography",
+                    "mitigation": [
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level."
+                        },
+                        {
+                            "id": "M1020",
+                            "name": "SSL/TLS Inspection",
+                            "description": "SSL/TLS inspection can be used to see the contents of encrypted sessions to look for network-based indicators of malware communication protocols."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0543",
+                            "strategy_name": "Detection Strategy for Encrypted Channel via Asymmetric Cryptography across OS Platforms",
+                            "analytic_id": "AN1496",
+                            "analytic_name": "Analytic 1496",
+                            "analytic_description": "Processes not typically associated with encryption loading asymmetric crypto libraries (e.g., rsaenh.dll, crypt32.dll) and subsequently initiating outbound TLS/SSL connections with abnormal certificate chains or handshakes. Defender correlates process creation, module load, and unusual encrypted sessions."
+                        },
+                        {
+                            "strategy_id": "DET0543",
+                            "strategy_name": "Detection Strategy for Encrypted Channel via Asymmetric Cryptography across OS Platforms",
+                            "analytic_id": "AN1497",
+                            "analytic_name": "Analytic 1497",
+                            "analytic_description": "Processes (e.g., bash, python, custom binaries) dynamically linking libcrypto/libssl for RSA key exchange, then creating external connections with abnormal certificate validation or handshake anomalies. Defender observes syscall traces and outbound asymmetric key exchanges from non-SSL-native processes."
+                        },
+                        {
+                            "strategy_id": "DET0543",
+                            "strategy_name": "Detection Strategy for Encrypted Channel via Asymmetric Cryptography across OS Platforms",
+                            "analytic_id": "AN1498",
+                            "analytic_name": "Analytic 1498",
+                            "analytic_description": "Applications or launchd services invoking RSA or public-key routines from the Security framework, followed by outbound SSL/TLS sessions with unrecognized certs or anomalous handshakes. Defender observes unified logs of API calls and suspicious network entropy."
+                        },
+                        {
+                            "strategy_id": "DET0543",
+                            "strategy_name": "Detection Strategy for Encrypted Channel via Asymmetric Cryptography across OS Platforms",
+                            "analytic_id": "AN1499",
+                            "analytic_name": "Analytic 1499",
+                            "analytic_description": "VMware services (hostd, vpxa) unexpectedly negotiating asymmetric crypto sessions to external endpoints outside vCenter or update servers. Defender sees encrypted handshakes in logs inconsistent with baseline ESXi communication patterns."
+                        },
+                        {
+                            "strategy_id": "DET0543",
+                            "strategy_name": "Detection Strategy for Encrypted Channel via Asymmetric Cryptography across OS Platforms",
+                            "analytic_id": "AN1500",
+                            "analytic_name": "Analytic 1500",
+                            "analytic_description": "Encrypted sessions detected with asymmetric key exchange anomalies on non-standard ports or with invalid/malformed certs. Defender correlates NetFlow/IPFIX with IDS/IPS detecting RSA exchanges outside expected TLS flows."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Fallback Channels",
+            "mitigation": [
+                {
+                    "id": "M1031",
+                    "name": "Network Intrusion Prevention",
+                    "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific protocol used by a particular adversary or tool, and will likely be different across various malware families and versions. Adversaries will likely change tool C2 signatures over time or construct protocols in such a way as to avoid detection by common defensive tools. (Citation: University of Birmingham C2)"
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0499",
+                    "strategy_name": "Behavioral Detection of Fallback or Alternate C2 Channels",
+                    "analytic_id": "AN1376",
+                    "analytic_name": "Analytic 1376",
+                    "analytic_description": "Establishing network connections on uncommon ports or protocols following C2 disruption or blocking. Often executed by processes that typically exhibit no network activity."
+                },
+                {
+                    "strategy_id": "DET0499",
+                    "strategy_name": "Behavioral Detection of Fallback or Alternate C2 Channels",
+                    "analytic_id": "AN1377",
+                    "analytic_name": "Analytic 1377",
+                    "analytic_description": "Creation of outbound connections on alternate ports or using covert transport (e.g., ICMP, DNS) from non-network-intensive processes, following known disruption or blocked traffic."
+                },
+                {
+                    "strategy_id": "DET0499",
+                    "strategy_name": "Behavioral Detection of Fallback or Alternate C2 Channels",
+                    "analytic_id": "AN1378",
+                    "analytic_name": "Analytic 1378",
+                    "analytic_description": "Outbound fallback traffic from low-profile or background launch agents using unusual protocols or destinations after primary channel inactivity."
+                },
+                {
+                    "strategy_id": "DET0499",
+                    "strategy_name": "Behavioral Detection of Fallback or Alternate C2 Channels",
+                    "analytic_id": "AN1379",
+                    "analytic_name": "Analytic 1379",
+                    "analytic_description": "Outbound traffic from host management services or guest-to-host interactions over unusual interfaces (e.g., backdoor API endpoints or external VPN tunnels)."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Ingress Tool Transfer",
+            "mitigation": [
+                {
+                    "id": "M1031",
+                    "name": "Network Intrusion Prevention",
+                    "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware or unusual data transfer over known protocols like FTP can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific obfuscation technique used by a particular adversary or tool, and will likely be different across various malware families and versions. Adversaries will likely change tool C2 signatures over time or construct protocols in such a way as to avoid detection by common defensive tools.(Citation: University of Birmingham C2)"
+                },
+                {
+                    "id": "M1037",
+                    "name": "Filter Network Traffic",
+                    "description": "Use network filtering to block outbound traffic from compromised systems to unapproved external destinations. Restricting access to known, trusted IP addresses and protocols can prevent attackers from downloading malicious tools or payloads onto compromised servers after gaining initial access."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0060",
+                    "strategy_name": "Detect Ingress Tool Transfers via Behavioral Chain",
+                    "analytic_id": "AN0165",
+                    "analytic_name": "Analytic 0165",
+                    "analytic_description": "Unusual or uncommon processes initiate network connections to external destinations followed by file creation (tools downloaded)."
+                },
+                {
+                    "strategy_id": "DET0060",
+                    "strategy_name": "Detect Ingress Tool Transfers via Behavioral Chain",
+                    "analytic_id": "AN0166",
+                    "analytic_name": "Analytic 0166",
+                    "analytic_description": "Shell-based tools (curl, wget, scp) initiate connections to external domains followed by creation of executable files on disk."
+                },
+                {
+                    "strategy_id": "DET0060",
+                    "strategy_name": "Detect Ingress Tool Transfers via Behavioral Chain",
+                    "analytic_id": "AN0167",
+                    "analytic_name": "Analytic 0167",
+                    "analytic_description": "Process execution of curl or wget followed by a network connection and a file created in temporary or user-specific directories."
+                },
+                {
+                    "strategy_id": "DET0060",
+                    "strategy_name": "Detect Ingress Tool Transfers via Behavioral Chain",
+                    "analytic_id": "AN0168",
+                    "analytic_name": "Analytic 0168",
+                    "analytic_description": "Command line interface or vCLI triggers remote transfer using wget or curl, writing files into datastore paths or local tmp directories."
+                },
+                {
+                    "strategy_id": "DET0060",
+                    "strategy_name": "Detect Ingress Tool Transfers via Behavioral Chain",
+                    "analytic_id": "AN0169",
+                    "analytic_name": "Analytic 0169",
+                    "analytic_description": "Network device logs show anomalous inbound file transfers or uncharacteristic flows with high payload volume to network devices with storage or automation hooks."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Multi-Stage Channels",
+            "mitigation": [
+                {
+                    "id": "M1031",
+                    "name": "Network Intrusion Prevention",
+                    "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0228",
+                    "strategy_name": "Detect Multi-Stage Command and Control Channels",
+                    "analytic_id": "AN0637",
+                    "analytic_name": "Analytic 0637",
+                    "analytic_description": "Initial process initiates outbound connection to first-stage C2, receives payloads or commands, then spawns or injects into a second process that establishes a new outbound connection to an unrelated destination (second-stage C2)."
+                },
+                {
+                    "strategy_id": "DET0228",
+                    "strategy_name": "Detect Multi-Stage Command and Control Channels",
+                    "analytic_id": "AN0638",
+                    "analytic_name": "Analytic 0638",
+                    "analytic_description": "Shell script or binary initiates curl/wget request to staging domain, writes output to disk or memory, and shortly afterward launches another process that establishes new outbound connection to a different IP or hostname."
+                },
+                {
+                    "strategy_id": "DET0228",
+                    "strategy_name": "Detect Multi-Stage Command and Control Channels",
+                    "analytic_id": "AN0639",
+                    "analytic_name": "Analytic 0639",
+                    "analytic_description": "Initial process using NSURLSession or similar APIs reaches out to known staging domains, followed by creation of a reverse shell or RAT connecting to a second unrelated server."
+                },
+                {
+                    "strategy_id": "DET0228",
+                    "strategy_name": "Detect Multi-Stage Command and Control Channels",
+                    "analytic_id": "AN0640",
+                    "analytic_name": "Analytic 0640",
+                    "analytic_description": "CLI-based or API-based network call from the hypervisor to external staging host, shortly followed by a connection to a second external IP by a spawned process or scheduled task."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Non-Application Layer Protocol",
+            "mitigation": [
+                {
+                    "id": "M1031",
+                    "name": "Network Intrusion Prevention",
+                    "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level."
+                },
+                {
+                    "id": "M1047",
+                    "name": "Audit",
+                    "description": "Periodically investigate ESXi hosts for open VMCI ports. Running the `lsof -A` command and inspecting results with a type of `SOCKET_VMCI` will reveal processes that have open VMCI ports.(Citation: Google Cloud Threat Intelligence ESXi Hardening 2023)"
+                },
+                {
+                    "id": "M1037",
+                    "name": "Filter Network Traffic",
+                    "description": "Filter network traffic to prevent use of protocols across the network boundary that are unnecessary.  If VMCI is not required in ESXi environments, consider restricting guest virtual machines from accessing VMCI services.(Citation: Broadcom VMCI Firewall)"
+                },
+                {
+                    "id": "M1030",
+                    "name": "Network Segmentation",
+                    "description": "Properly configure firewalls and proxies to limit outgoing traffic to only necessary ports and through proper network gateway systems. Also ensure hosts are only provisioned to communicate over authorized interfaces."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0457",
+                    "strategy_name": "Detection of Non-Application Layer Protocols for C2",
+                    "analytic_id": "AN1254",
+                    "analytic_name": "Analytic 1254",
+                    "analytic_description": "Anomalous use of ICMP or UDP by non-network service processes for data exfiltration or remote control, especially if traffic bypasses proxy infrastructure or shows unusual flow patterns."
+                },
+                {
+                    "strategy_id": "DET0457",
+                    "strategy_name": "Detection of Non-Application Layer Protocols for C2",
+                    "analytic_id": "AN1255",
+                    "analytic_name": "Analytic 1255",
+                    "analytic_description": "ICMP or raw socket traffic generated by user-mode processes like bash, Python, or nc, typically using `ping`, `hping3`, or crafted packets via libpcap or scapy."
+                },
+                {
+                    "strategy_id": "DET0457",
+                    "strategy_name": "Detection of Non-Application Layer Protocols for C2",
+                    "analytic_id": "AN1256",
+                    "analytic_name": "Analytic 1256",
+                    "analytic_description": "Unsigned binaries or interpreted scripts initiating non-standard protocols (ICMP, UDP, SOCKS) outside of baseline network behavior."
+                },
+                {
+                    "strategy_id": "DET0457",
+                    "strategy_name": "Detection of Non-Application Layer Protocols for C2",
+                    "analytic_id": "AN1257",
+                    "analytic_name": "Analytic 1257",
+                    "analytic_description": "VMCI (Virtual Machine Communication Interface) traffic between guest and host, or between VMs, originating from non-management tools or unauthorized binaries."
+                },
+                {
+                    "strategy_id": "DET0457",
+                    "strategy_name": "Detection of Non-Application Layer Protocols for C2",
+                    "analytic_id": "AN1258",
+                    "analytic_name": "Analytic 1258",
+                    "analytic_description": "Non-standard port/protocol pairings or low-entropy ICMP traffic resembling tunneling patterns (e.g., fixed-size pings with delays)."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Non-Standard Port",
+            "mitigation": [
+                {
+                    "id": "M1030",
+                    "name": "Network Segmentation",
+                    "description": "Properly configure firewalls and proxies to limit outgoing traffic to only necessary ports for that particular network segment."
+                },
+                {
+                    "id": "M1031",
+                    "name": "Network Intrusion Prevention",
+                    "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0227",
+                    "strategy_name": "Detection Strategy for Non-Standard Ports",
+                    "analytic_id": "AN0633",
+                    "analytic_name": "Analytic 0633",
+                    "analytic_description": "Processes initiating outbound connections on uncommon ports or using protocols inconsistent with the assigned port. Correlating process creation with subsequent network connections reveals anomalies such as svchost.exe or Office applications using high, atypical ports."
+                },
+                {
+                    "strategy_id": "DET0227",
+                    "strategy_name": "Detection Strategy for Non-Standard Ports",
+                    "analytic_id": "AN0634",
+                    "analytic_name": "Analytic 0634",
+                    "analytic_description": "Unusual daemons or user processes binding/listening on ports outside of standard ranges, or initiating client connections using mismatched protocol/port pairings."
+                },
+                {
+                    "strategy_id": "DET0227",
+                    "strategy_name": "Detection Strategy for Non-Standard Ports",
+                    "analytic_id": "AN0635",
+                    "analytic_name": "Analytic 0635",
+                    "analytic_description": "Applications making outbound connections on non-standard ports or launchd services bound to ports inconsistent with system baselines."
+                },
+                {
+                    "strategy_id": "DET0227",
+                    "strategy_name": "Detection Strategy for Non-Standard Ports",
+                    "analytic_id": "AN0636",
+                    "analytic_name": "Analytic 0636",
+                    "analytic_description": "VM services or management daemons communicating on ports not defined by VMware defaults, such as vpxa or hostd processes initiating traffic over high-numbered or unexpected ports."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Protocol Tunneling",
+            "mitigation": [
+                {
+                    "id": "M1037",
+                    "name": "Filter Network Traffic",
+                    "description": "Consider filtering network traffic to untrusted or known bad domains and resources. "
+                },
+                {
+                    "id": "M1031",
+                    "name": "Network Intrusion Prevention",
+                    "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. "
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0538",
+                    "strategy_name": "Detection Strategy for Protocol Tunneling accross OS platforms.",
+                    "analytic_id": "AN1483",
+                    "analytic_name": "Analytic 1483",
+                    "analytic_description": "Processes such as plink.exe, ssh.exe, or netsh.exe establishing outbound network connections where traffic patterns show encapsulated protocols (e.g., RDP over SSH). Defender observations include anomalous process-to-network relationships, large asymmetric data flows, and port usage mismatches."
+                },
+                {
+                    "strategy_id": "DET0538",
+                    "strategy_name": "Detection Strategy for Protocol Tunneling accross OS platforms.",
+                    "analytic_id": "AN1484",
+                    "analytic_name": "Analytic 1484",
+                    "analytic_description": "sshd, socat, or custom binaries initiating port forwarding or encapsulating traffic (e.g., RDP, SMB) through SSH or HTTP. Defender sees abnormal connect/bind syscalls, encrypted traffic on ports typically used for non-encrypted services, and outlier traffic volume patterns."
+                },
+                {
+                    "strategy_id": "DET0538",
+                    "strategy_name": "Detection Strategy for Protocol Tunneling accross OS platforms.",
+                    "analytic_id": "AN1485",
+                    "analytic_name": "Analytic 1485",
+                    "analytic_description": "launchd or user-invoked processes (ssh, socat) encapsulating traffic via SSH tunnels, VPN-style tooling, or DNS-over-HTTPS clients. Defender sees outbound TLS traffic with embedded DNS or RDP payloads."
+                },
+                {
+                    "strategy_id": "DET0538",
+                    "strategy_name": "Detection Strategy for Protocol Tunneling accross OS platforms.",
+                    "analytic_id": "AN1486",
+                    "analytic_name": "Analytic 1486",
+                    "analytic_description": "VMware daemons or user processes encapsulating traffic (e.g., guest VMs tunneling via hostd). Defender sees network services inside ESXi creating flows inconsistent with management plane traffic, such as SSH forwarding or DNS-over-HTTPS from management interfaces."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Proxy",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Internal Proxy",
+                    "mitigation": [
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific C2 protocol used by a particular adversary or tool, and will likely be different across various malware families and versions. Adversaries will likely change tool C2 signatures over time or construct protocols in such a way as to avoid detection by common defensive tools.(Citation: University of Birmingham C2)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0075",
+                            "strategy_name": "Internal Proxy Behavior via Lateral Host-to-Host C2 Relay",
+                            "analytic_id": "AN0204",
+                            "analytic_name": "Analytic 0204",
+                            "analytic_description": "Anomalous process (e.g., `rundll32`, `svchost`, `cmd`) initiates connections to internal peer hosts not seen in typical communication baselines, used to proxy or forward traffic internally, often using SMB, RPC, or high ports."
+                        },
+                        {
+                            "strategy_id": "DET0075",
+                            "strategy_name": "Internal Proxy Behavior via Lateral Host-to-Host C2 Relay",
+                            "analytic_id": "AN0205",
+                            "analytic_name": "Analytic 0205",
+                            "analytic_description": "`socat`, `ssh`, `iptables`, or `ncat` invoked from user space or cron jobs to create port forwarding, reverse shells, or inter-host tunnels between compromised Linux systems. Behavior is typically paired with socket activity and high entropy traffic."
+                        },
+                        {
+                            "strategy_id": "DET0075",
+                            "strategy_name": "Internal Proxy Behavior via Lateral Host-to-Host C2 Relay",
+                            "analytic_id": "AN0206",
+                            "analytic_name": "Analytic 0206",
+                            "analytic_description": "Execution of AppleScript or Automator services launching `ssh -L`, `socat`, or `launchctl` items that dynamically reroute traffic from one Mac endpoint to another. LaunchAgents used to establish permanent internal tunnels."
+                        },
+                        {
+                            "strategy_id": "DET0075",
+                            "strategy_name": "Internal Proxy Behavior via Lateral Host-to-Host C2 Relay",
+                            "analytic_id": "AN0207",
+                            "analytic_name": "Analytic 0207",
+                            "analytic_description": "ESXi shell execution of tools/scripts (`nc`, `socat`, `perl`) relaying network traffic to other internal hosts, especially when initiated by unauthorized users or VMs."
+                        },
+                        {
+                            "strategy_id": "DET0075",
+                            "strategy_name": "Internal Proxy Behavior via Lateral Host-to-Host C2 Relay",
+                            "analytic_id": "AN0208",
+                            "analytic_name": "Analytic 0208",
+                            "analytic_description": "Configuration of internal NAT or proxy rules that redirect traffic between client segments internally (e.g., site-to-site port forwarding). Often used to relay internal beaconing or move traffic laterally through trust zones."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "External Proxy",
+                    "mitigation": [
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific C2 protocol used by a particular adversary or tool, and will likely be different across various malware families and versions. Adversaries will likely change tool C2 signatures over time or construct protocols in such a way as to avoid detection by common defensive tools.(Citation: University of Birmingham C2)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0325",
+                            "strategy_name": "External Proxy Behavior via Outbound Relay to Intermediate Infrastructure",
+                            "analytic_id": "AN0922",
+                            "analytic_name": "Analytic 0922",
+                            "analytic_description": "Unusual process (e.g., `rundll32`, `mshta`, `wscript`, or custom payloads) initiates network connection to external IPs/domains that proxy C2 traffic, often over uncommon ports or high entropy HTTP/S connections."
+                        },
+                        {
+                            "strategy_id": "DET0325",
+                            "strategy_name": "External Proxy Behavior via Outbound Relay to Intermediate Infrastructure",
+                            "analytic_id": "AN0923",
+                            "analytic_name": "Analytic 0923",
+                            "analytic_description": "`curl`, `wget`, `ncat`, `socat`, or custom binaries initiate outbound traffic to Internet-based proxies (e.g., via VPS or CDN). Behavior may include reverse shell constructs or persistent outbound beacons."
+                        },
+                        {
+                            "strategy_id": "DET0325",
+                            "strategy_name": "External Proxy Behavior via Outbound Relay to Intermediate Infrastructure",
+                            "analytic_id": "AN0924",
+                            "analytic_name": "Analytic 0924",
+                            "analytic_description": "AppleScript or terminal sessions launch tools (`curl`, `nc`, `ssh`) to external IPs not commonly accessed. Outbound connections are made by LaunchAgents/LaunchDaemons, often masquerading as system services."
+                        },
+                        {
+                            "strategy_id": "DET0325",
+                            "strategy_name": "External Proxy Behavior via Outbound Relay to Intermediate Infrastructure",
+                            "analytic_id": "AN0925",
+                            "analytic_name": "Analytic 0925",
+                            "analytic_description": "ESXi shell or guest VM tools initiate external connections via scripted traffic forwarding to Internet-based proxies. Detected by firewall or shell audit logs showing outbound connection spikes from hypervisor or guest VM to remote proxy nodes."
+                        },
+                        {
+                            "strategy_id": "DET0325",
+                            "strategy_name": "External Proxy Behavior via Outbound Relay to Intermediate Infrastructure",
+                            "analytic_id": "AN0926",
+                            "analytic_name": "Analytic 0926",
+                            "analytic_description": "Changes to NAT/firewall policies enabling outbound port forwarding from internal IPs to Internet-based proxy endpoints. Log spikes in outbound flows to CDN, VPS, or anomalous ASNs with few return packets."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Multi-hop Proxy",
+                    "mitigation": [
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Traffic to known anonymity networks and C2 infrastructure can be blocked through the use of network allow and block lists. It should be noted that this kind of blocking may be circumvented by other techniques like [Domain Fronting](https://attack.mitre.org/techniques/T1090/004)."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0359",
+                            "strategy_name": "Multi-hop Proxy Behavior via Relay Node Chaining, Onion Routing, and Network Tunneling",
+                            "analytic_id": "AN1020",
+                            "analytic_name": "Analytic 1020",
+                            "analytic_description": "Suspicious processes (e.g., Tor clients, relays, unknown binaries) launch with sustained encrypted outbound traffic to known anonymity infrastructure (e.g., Tor, I2P), and may relay to additional internal systems via reverse proxying, ICMP tunneling, or socket forwarding."
+                        },
+                        {
+                            "strategy_id": "DET0359",
+                            "strategy_name": "Multi-hop Proxy Behavior via Relay Node Chaining, Onion Routing, and Network Tunneling",
+                            "analytic_id": "AN1021",
+                            "analytic_name": "Analytic 1021",
+                            "analytic_description": "Tools such as `tor`, `nglite`, `proxychains`, `chisel`, or custom daemons repeatedly initiate outbound sessions to multiple nodes before final destination. This behavior is abnormal for Linux services outside of VPN, monitoring, or CDN relay contexts."
+                        },
+                        {
+                            "strategy_id": "DET0359",
+                            "strategy_name": "Multi-hop Proxy Behavior via Relay Node Chaining, Onion Routing, and Network Tunneling",
+                            "analytic_id": "AN1022",
+                            "analytic_name": "Analytic 1022",
+                            "analytic_description": "LaunchAgents or LaunchDaemons initiate persistent Tor or relay processes that make encrypted outbound connections. May be paired with sandbox bypasses or unsigned executables communicating over SOCKS proxies."
+                        },
+                        {
+                            "strategy_id": "DET0359",
+                            "strategy_name": "Multi-hop Proxy Behavior via Relay Node Chaining, Onion Routing, and Network Tunneling",
+                            "analytic_id": "AN1023",
+                            "analytic_name": "Analytic 1023",
+                            "analytic_description": "Outbound encrypted traffic initiated from hypervisor shell or via VM backdoor mechanisms to relays in VPS infrastructure, especially if traversing multiple nodes before reaching Internet destination. Packet captures or firewall logs show non-VM communication paths."
+                        },
+                        {
+                            "strategy_id": "DET0359",
+                            "strategy_name": "Multi-hop Proxy Behavior via Relay Node Chaining, Onion Routing, and Network Tunneling",
+                            "analytic_id": "AN1024",
+                            "analytic_name": "Analytic 1024",
+                            "analytic_description": "Encrypted traffic or ICMP tunneling from border routers to internal routers or unknown external IPs. Forwarded traffic shows consistent hop-to-hop relaying without matching configured VPN or expected network topology."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Domain Fronting",
+                    "mitigation": [
+                        {
+                            "id": "M1020",
+                            "name": "SSL/TLS Inspection",
+                            "description": "If it is possible to inspect HTTPS traffic, the captures can be analyzed for connections that appear to be domain fronting."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0196",
+                            "strategy_name": "Domain Fronting Behavior via Mismatched TLS SNI and HTTP Host Headers",
+                            "analytic_id": "AN0564",
+                            "analytic_name": "Analytic 0564",
+                            "analytic_description": "Suspicious outbound HTTPS connections where the TLS Server Name Indication (SNI) does not match the HTTP Host header, indicating potential use of domain fronting to mask C2 traffic via CDNs."
+                        },
+                        {
+                            "strategy_id": "DET0196",
+                            "strategy_name": "Domain Fronting Behavior via Mismatched TLS SNI and HTTP Host Headers",
+                            "analytic_id": "AN0565",
+                            "analytic_name": "Analytic 0565",
+                            "analytic_description": "Applications such as `curl`, `wget`, or custom binaries initiate HTTPS connections where the TLS SNI is mismatched or absent while HTTP Host targets CDN-available C2 endpoints."
+                        },
+                        {
+                            "strategy_id": "DET0196",
+                            "strategy_name": "Domain Fronting Behavior via Mismatched TLS SNI and HTTP Host Headers",
+                            "analytic_id": "AN0566",
+                            "analytic_name": "Analytic 0566",
+                            "analytic_description": "Unsigned or user-space apps initiate TLS connections with one hostname and HTTP headers requesting a different domain, commonly abused in CDN-resident domain fronting techniques."
+                        },
+                        {
+                            "strategy_id": "DET0196",
+                            "strategy_name": "Domain Fronting Behavior via Mismatched TLS SNI and HTTP Host Headers",
+                            "analytic_id": "AN0567",
+                            "analytic_name": "Analytic 0567",
+                            "analytic_description": "Traffic originating from ESXi hosts or management interfaces displays SNI-to-Host mismatch behavior, particularly anomalous given typical infrastructure communication patterns."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Remote Access Tools",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Remote Desktop Software",
+                    "mitigation": [
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "Use Group Policies to require user authentication by disabling anonymous tunnel access, preventing any unauthenticated tunnel creation or usage. Disable the Visual Studio Dev Tunnels feature to block tunnel-related commands, allowing only minimal exceptions for utility functions (unset, echo, ping, and user). Restrict tunnel access to approved Microsoft Entra tenant IDs by specifying allowed tenants; all other users are denied access by default.(Citation: Microsoft Dev Tunnels Group Policy Mitigation)(Citation: Microsoft Dev Tunnels Group Policies)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0133",
+                            "strategy_name": "IDE Tunneling Detection via Process, File, and Network Behaviors",
+                            "analytic_id": "AN0375",
+                            "analytic_name": "Analytic 0375",
+                            "analytic_description": "Detection of the creation of VSCode or JetBrains CLI tunneling profiles followed by persistent remote access via IDE-integrated tunnels, potentially authenticated via GitHub or JetBrains accounts."
+                        },
+                        {
+                            "strategy_id": "DET0133",
+                            "strategy_name": "IDE Tunneling Detection via Process, File, and Network Behaviors",
+                            "analytic_id": "AN0376",
+                            "analytic_name": "Analytic 0376",
+                            "analytic_description": "Creation of VSCode tunnel configuration file combined with interactive remote session via code CLI or ssh with JetBrains gateway."
+                        },
+                        {
+                            "strategy_id": "DET0133",
+                            "strategy_name": "IDE Tunneling Detection via Process, File, and Network Behaviors",
+                            "analytic_id": "AN0377",
+                            "analytic_name": "Analytic 0377",
+                            "analytic_description": "Detection of JetBrains or VSCode tunnel profile creation followed by unusual persistent SSH or IDE-based tunnel communications to devtunnel APIs."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Remote Access Hardware",
+                    "mitigation": [
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "Consider disabling unnecessary remote connection functionality, including both unapproved software installations and specific features built into supported applications."
+                        },
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Properly configure firewalls, application firewalls, and proxies to limit outgoing traffic to sites and services used by remote access software."
+                        },
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "Use application control to mitigate installation and use of unapproved software that can be used for remote access."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0259",
+                            "strategy_name": "Remote Desktop Software Execution and Beaconing Detection",
+                            "analytic_id": "AN0714",
+                            "analytic_name": "Analytic 0714",
+                            "analytic_description": "Adversary installation or use of RMM software (e.g., TeamViewer, AnyDesk, ScreenConnect) followed by outbound beaconing or remote session establishment"
+                        },
+                        {
+                            "strategy_id": "DET0259",
+                            "strategy_name": "Remote Desktop Software Execution and Beaconing Detection",
+                            "analytic_id": "AN0715",
+                            "analytic_name": "Analytic 0715",
+                            "analytic_description": "Execution of known or custom VNC/remote desktop daemons or tunneling agents that initiate external communication after launch"
+                        },
+                        {
+                            "strategy_id": "DET0259",
+                            "strategy_name": "Remote Desktop Software Execution and Beaconing Detection",
+                            "analytic_id": "AN0716",
+                            "analytic_name": "Analytic 0716",
+                            "analytic_description": "Initiation of remote desktop sessions via AnyDesk, TeamViewer, or Chrome Remote Desktop accompanied by unexpected user logins or system modifications"
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "IDE Tunneling",
+                    "mitigation": [
+                        {
+                            "id": "M1034",
+                            "name": "Limit Hardware Installation",
+                            "description": "Block the use of IP-based KVM devices within the network if they are not required. "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0159",
+                            "strategy_name": "Detect Remote Access via USB Hardware (TinyPilot, PiKVM)",
+                            "analytic_id": "AN0446",
+                            "analytic_name": "Analytic 0446",
+                            "analytic_description": "Detection of USB-based remote access hardware (e.g., TinyPilot, PiKVM) attached to the host via drive or peripheral enumeration, triggering vendor identifiers or unusual EDID announcements."
+                        },
+                        {
+                            "strategy_id": "DET0159",
+                            "strategy_name": "Detect Remote Access via USB Hardware (TinyPilot, PiKVM)",
+                            "analytic_id": "AN0447",
+                            "analytic_name": "Analytic 0447",
+                            "analytic_description": "Insertion of USB-based hardware proxies (e.g., PiKVM) which register under predictable names (e.g., tinypilot) or mount under known paths (e.g., /opt/tinypilot-privileged)."
+                        },
+                        {
+                            "strategy_id": "DET0159",
+                            "strategy_name": "Detect Remote Access via USB Hardware (TinyPilot, PiKVM)",
+                            "analytic_id": "AN0448",
+                            "analytic_name": "Analytic 0448",
+                            "analytic_description": "Attachment of hardware-backed USB KVM devices (e.g., TinyPilot) that enumerate new HID or serial communication interfaces with identifiable metadata."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Traffic Signaling",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Port Knocking",
+                    "mitigation": [
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Mitigation of some variants of this technique could be achieved through the use of stateful firewalls, depending upon how it is implemented."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0302",
+                            "strategy_name": "Port-knock → rule/daemon change → first successful connect (T1205.001)",
+                            "analytic_id": "AN0842",
+                            "analytic_name": "Analytic 0842",
+                            "analytic_description": "A remote source rapidly touches a short sequence of closed ports (SYN→RST/S0) on a Windows host. Within a short window the host changes firewall state (WFP rule added/modified or service starts listening) and then the same source completes the first successful handshake to the newly opened port."
+                        },
+                        {
+                            "strategy_id": "DET0302",
+                            "strategy_name": "Port-knock → rule/daemon change → first successful connect (T1205.001)",
+                            "analytic_id": "AN0843",
+                            "analytic_name": "Analytic 0843",
+                            "analytic_description": "A source performs a short closed-port sequence; the host then modifies iptables/nftables/ufw rules or starts a daemon binding a new socket, followed by a successful connection from the same source."
+                        },
+                        {
+                            "strategy_id": "DET0302",
+                            "strategy_name": "Port-knock → rule/daemon change → first successful connect (T1205.001)",
+                            "analytic_id": "AN0844",
+                            "analytic_name": "Analytic 0844",
+                            "analytic_description": "A source performs a closed-port sequence; the endpoint enables a PF/socketfilterfw rule or a background process binds a port; then a successful connection completes from the same source."
+                        },
+                        {
+                            "strategy_id": "DET0302",
+                            "strategy_name": "Port-knock → rule/daemon change → first successful connect (T1205.001)",
+                            "analytic_id": "AN0845",
+                            "analytic_name": "Analytic 0845",
+                            "analytic_description": "Router/switch receives a knock pattern (same src touches device unicast, broadcast, and network-address on same or stepped ports) followed by ACL/line-vty/service enable and the first mgmt session success."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Socket Filters",
+                    "mitigation": [
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Mitigation of some variants of this technique could be achieved through the use of stateful firewalls, depending upon how it is implemented."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0162",
+                            "strategy_name": "Socket-filter trigger → on-host raw-socket activity → reverse connection (T1205.002)",
+                            "analytic_id": "AN0462",
+                            "analytic_name": "Analytic 0462",
+                            "analytic_description": "Adversary installs/uses packet-capture or raw-socket capability (WinPcap/Npcap, wpcap/packet DLLs or raw socket attach) and sets a filter. A crafted inbound packet is observed; within a short window the host process that loaded capture libraries initiates an outbound connection (e.g., reverse shell) to the packet origin."
+                        },
+                        {
+                            "strategy_id": "DET0162",
+                            "strategy_name": "Socket-filter trigger → on-host raw-socket activity → reverse connection (T1205.002)",
+                            "analytic_id": "AN0463",
+                            "analytic_name": "Analytic 0463",
+                            "analytic_description": "Process creates a raw/packet socket and attaches a (e)BPF filter (setsockopt SO_ATTACH_FILTER/ATTACH_BPF or bpf(BPF_PROG_LOAD)). Immediately after a matching inbound packet, the same process binds/connects outward to a remote host (reverse shell or beacon)."
+                        },
+                        {
+                            "strategy_id": "DET0162",
+                            "strategy_name": "Socket-filter trigger → on-host raw-socket activity → reverse connection (T1205.002)",
+                            "analytic_id": "AN0464",
+                            "analytic_name": "Analytic 0464",
+                            "analytic_description": "Process opens /dev/bpf* (libpcap) or loads NetworkExtension filter, then after a crafted inbound packet the same process initiates an outbound connection to the trigger origin."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Web Service",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Dead Drop Resolver",
+                    "mitigation": [
+                        {
+                            "id": "M1021",
+                            "name": "Restrict Web-Based Content",
+                            "description": "Web proxies can be used to enforce external network communication policy that prevents use of unauthorized external services."
+                        },
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0058",
+                            "strategy_name": "Detection Strategy for Web Service: Dead Drop Resolver",
+                            "analytic_id": "AN0158",
+                            "analytic_name": "Analytic 0158",
+                            "analytic_description": "Detection of a process or script that accesses a common web service to retrieve content containing obfuscated indicators of a secondary C2 server (dead drop resolver behavior)."
+                        },
+                        {
+                            "strategy_id": "DET0058",
+                            "strategy_name": "Detection Strategy for Web Service: Dead Drop Resolver",
+                            "analytic_id": "AN0159",
+                            "analytic_name": "Analytic 0159",
+                            "analytic_description": "Detection of a process or script that accesses a common web service to retrieve content containing obfuscated indicators of a secondary C2 server (dead drop resolver behavior)."
+                        },
+                        {
+                            "strategy_id": "DET0058",
+                            "strategy_name": "Detection Strategy for Web Service: Dead Drop Resolver",
+                            "analytic_id": "AN0160",
+                            "analytic_name": "Analytic 0160",
+                            "analytic_description": "Detection of a process or script that accesses a common web service to retrieve content containing obfuscated indicators of a secondary C2 server (dead drop resolver behavior)."
+                        },
+                        {
+                            "strategy_id": "DET0058",
+                            "strategy_name": "Detection Strategy for Web Service: Dead Drop Resolver",
+                            "analytic_id": "AN0161",
+                            "analytic_name": "Analytic 0161",
+                            "analytic_description": "Detection of a process or script that accesses a common web service to retrieve content containing obfuscated indicators of a secondary C2 server (dead drop resolver behavior)."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Bidirectional Communication",
+                    "mitigation": [
+                        {
+                            "id": "M1021",
+                            "name": "Restrict Web-Based Content",
+                            "description": "Web proxies can be used to enforce external network communication policy that prevents use of unauthorized external services."
+                        },
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0035",
+                            "strategy_name": "Detect Bidirectional Web Service C2 Channels via Process & Network Correlation",
+                            "analytic_id": "AN0100",
+                            "analytic_name": "Analytic 0100",
+                            "analytic_description": "Suspicious processes initiating encrypted HTTPS connections to common web service domains, followed by abnormal data upload behavior or automated posting behavior indicative of C2 bidirectional traffic."
+                        },
+                        {
+                            "strategy_id": "DET0035",
+                            "strategy_name": "Detect Bidirectional Web Service C2 Channels via Process & Network Correlation",
+                            "analytic_id": "AN0101",
+                            "analytic_name": "Analytic 0101",
+                            "analytic_description": "Non-interactive system processes making encrypted HTTPS connections to well-known web services followed by high outbound traffic volume or scripted upload patterns."
+                        },
+                        {
+                            "strategy_id": "DET0035",
+                            "strategy_name": "Detect Bidirectional Web Service C2 Channels via Process & Network Correlation",
+                            "analytic_id": "AN0102",
+                            "analytic_name": "Analytic 0102",
+                            "analytic_description": "Scripting engines (e.g., osascript, Python) initiating HTTPS requests to social media or content-sharing platforms, paired with automated response handling indicative of two-way communication."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "One-Way Communication",
+                    "mitigation": [
+                        {
+                            "id": "M1021",
+                            "name": "Restrict Web-Based Content",
+                            "description": "Web proxies can be used to enforce external network communication policy that prevents use of unauthorized external services."
+                        },
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware can be used to mitigate activity at the network level."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0581",
+                            "strategy_name": "Detect One-Way Web Service Command Channels",
+                            "analytic_id": "AN1599",
+                            "analytic_name": "Analytic 1599",
+                            "analytic_description": "Suspicious process initiating outbound connections to web services without corresponding response or return traffic, indicative of one-way command channels."
+                        },
+                        {
+                            "strategy_id": "DET0581",
+                            "strategy_name": "Detect One-Way Web Service Command Channels",
+                            "analytic_id": "AN1600",
+                            "analytic_name": "Analytic 1600",
+                            "analytic_description": "Curl, wget, or custom HTTP clients initiated by uncommon user accounts or cron jobs to popular web services, with no observed response parsing logic."
+                        },
+                        {
+                            "strategy_id": "DET0581",
+                            "strategy_name": "Detect One-Way Web Service Command Channels",
+                            "analytic_id": "AN1601",
+                            "analytic_name": "Analytic 1601",
+                            "analytic_description": "Process using URLSession or similar API to fetch from web services without any response handling, indicative of one-way C2 channels."
+                        },
+                        {
+                            "strategy_id": "DET0581",
+                            "strategy_name": "Detect One-Way Web Service Command Channels",
+                            "analytic_id": "AN1602",
+                            "analytic_name": "Analytic 1602",
+                            "analytic_description": "ESXi shell or scheduled tasks initiating outbound HTTPS to known public services without inbound return or loggable response, used to fetch instructions."
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

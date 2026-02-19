@@ -129,17 +129,17 @@ export const RTFDashboard: React.FC<RTFDashboardProps> = () => {
 
   return (
     <div className="min-h-screen bg-[#0f172a] text-slate-100">
-      <div className="mx-auto p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6">
+      <div className="mx-auto p-4 md:p-2 lg:p-2 space-y-2 md:space-y-2">
 
         {/* Admin Stats */}
         {isAdmin && stats && statCards.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-2">
             {statCards.map((card) => {
               const IconComponent = card.icon;
               return (
                 <Card
                   key={card.id}
-                  className={`border border-slate-700/70 shadow-xl hover:shadow-2xl ${card.hoverBorder} transition-all duration-300 bg-[#1d1d26] overflow-hidden group backdrop-blur-sm h-auto`}
+                  className={`border border-slate-700/70 shadow-xl hover:shadow-2xl ${card.hoverBorder} transition-all duration-300 bg-[#1d1d26] overflow-hidden group backdrop-blur-sm h-auto rounded-md`}
                 >
                   <CardContent className="p-4 md:p-5">
                     <div className="flex items-start justify-between mb-3">

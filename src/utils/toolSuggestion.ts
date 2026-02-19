@@ -1,4 +1,4 @@
-import attackMatrixData from '@/components/layout/AppRoutes';
+import attackMatrixData from '@/data/mitreAttackMatrix';
 
 type MatrixSubTechnique = {
   subtechniqueId?: string;

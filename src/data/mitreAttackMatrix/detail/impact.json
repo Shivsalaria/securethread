@@ -1,0 +1,1124 @@
+{
+    "tactic": "Impact",
+    "sub_tactics": [
+        {
+            "technique_name": "Account Access Removal",
+            "mitigation": [],
+            "detection": [
+                {
+                    "strategy_id": "DET0120",
+                    "strategy_name": "Account Access Removal via Multi-Platform Audit Correlation",
+                    "analytic_id": "AN0334",
+                    "analytic_name": "Analytic 0334",
+                    "analytic_description": "Correlated user account modification (reset, disable, deletion) events with anomalous process lineage (e.g., PowerShell or net.exe from an interactive session), especially outside of IT admin change windows or by non-admin users."
+                },
+                {
+                    "strategy_id": "DET0120",
+                    "strategy_name": "Account Access Removal via Multi-Platform Audit Correlation",
+                    "analytic_id": "AN0335",
+                    "analytic_name": "Analytic 0335",
+                    "analytic_description": "Password changes or account deletions via 'passwd', 'userdel', or 'chage' preceded by interactive shell or remote command execution from non-privileged accounts."
+                },
+                {
+                    "strategy_id": "DET0120",
+                    "strategy_name": "Account Access Removal via Multi-Platform Audit Correlation",
+                    "analytic_id": "AN0336",
+                    "analytic_name": "Analytic 0336",
+                    "analytic_description": "Execution of dscl or sysadminctl commands to disable, delete, or modify users combined with anomalous process ancestry or terminal session launch."
+                },
+                {
+                    "strategy_id": "DET0120",
+                    "strategy_name": "Account Access Removal via Multi-Platform Audit Correlation",
+                    "analytic_id": "AN0337",
+                    "analytic_name": "Analytic 0337",
+                    "analytic_description": "Invocation of esxcli 'system account remove' from vCLI, SSH, or vSphere API with anomalous user access or outside maintenance windows."
+                },
+                {
+                    "strategy_id": "DET0120",
+                    "strategy_name": "Account Access Removal via Multi-Platform Audit Correlation",
+                    "analytic_id": "AN0338",
+                    "analytic_name": "Analytic 0338",
+                    "analytic_description": "O365 UnifiedAuditLog entries for Remove-Mailbox or Set-Mailbox with account disable or delete actions correlated with suspicious login locations or MFA bypass."
+                },
+                {
+                    "strategy_id": "DET0120",
+                    "strategy_name": "Account Access Removal via Multi-Platform Audit Correlation",
+                    "analytic_id": "AN0339",
+                    "analytic_name": "Analytic 0339",
+                    "analytic_description": "Deletion or disablement of user accounts in platforms like Okta, Salesforce, or Zoom with anomalies in admin session attributes or mass actions within short duration."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Data Destruction",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Lifecycle-Triggered Deletion",
+                    "mitigation": [
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "In cloud environments, limit permissions to modify cloud bucket lifecycle policies (e.g., `PutLifecycleConfiguration` in AWS) to only those accounts that require it. In AWS environments, consider using Service Control policies to limit the use of the `PutBucketLifecycle` API call. "
+                        },
+                        {
+                            "id": "M1053",
+                            "name": "Data Backup",
+                            "description": "Consider implementing IT disaster recovery plans that contain procedures for taking regular data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and protected from common methods adversaries may use to gain access and destroy the backups to prevent recovery."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0041",
+                            "strategy_name": "Detection of Lifecycle Policy Modifications for Triggered Deletion in IaaS Cloud Storage",
+                            "analytic_id": "AN0117",
+                            "analytic_name": "Analytic 0117",
+                            "analytic_description": "Adversary with write access to storage modifies lifecycle policies (e.g., via PutBucketLifecycle) to schedule rapid object deletion across one or more storage buckets. This is often used to trigger impact (destruction), remove logs (defense evasion), or force extortion (ransomware)."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Data Encrypted for Impact",
+            "mitigation": [
+                {
+                    "id": "M1040",
+                    "name": "Behavior Prevention on Endpoint",
+                    "description": "On Windows 10, enable cloud-delivered protection and Attack Surface Reduction (ASR) rules to block the execution of files that resemble ransomware.(Citation: win10_asr) In AWS environments, create an IAM policy to restrict or block the use of SSE-C on S3 buckets.(Citation: Halcyon AWS Ransomware 2025)"
+                },
+                {
+                    "id": "M1053",
+                    "name": "Data Backup",
+                    "description": "Consider implementing IT disaster recovery plans that contain procedures for regularly taking and testing data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and is protected from common methods adversaries may use to gain access and destroy the backups to prevent recovery. Consider enabling versioning in cloud environments to maintain backup copies of storage objects.(Citation: Rhino S3 Ransomware Part 2)"
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0215",
+                    "strategy_name": "Detection of Multi-Platform File Encryption for Impact",
+                    "analytic_id": "AN0602",
+                    "analytic_name": "Analytic 0602",
+                    "analytic_description": "High-frequency file write operations using uncommon extensions, followed by ransom note creation, registry tampering, or shadow copy deletion. Often uses CLI tools like vssadmin, wbadmin, cipher, or PowerShell."
+                },
+                {
+                    "strategy_id": "DET0215",
+                    "strategy_name": "Detection of Multi-Platform File Encryption for Impact",
+                    "analytic_id": "AN0603",
+                    "analytic_name": "Analytic 0603",
+                    "analytic_description": "Encryption via custom or open-source tools (e.g., openssl, gpg, aescrypt) recursively targeting user or system directories. Also includes overwrite of existing data and ransom note drops."
+                },
+                {
+                    "strategy_id": "DET0215",
+                    "strategy_name": "Detection of Multi-Platform File Encryption for Impact",
+                    "analytic_id": "AN0604",
+                    "analytic_name": "Analytic 0604",
+                    "analytic_description": "Userland or kernel-level ransomware encrypting user files (Documents, Desktop) using `srm`, `gpg`, or compiled payloads. Often correlated with ransom note creation in multiple directories."
+                },
+                {
+                    "strategy_id": "DET0215",
+                    "strategy_name": "Detection of Multi-Platform File Encryption for Impact",
+                    "analytic_id": "AN0605",
+                    "analytic_name": "Analytic 0605",
+                    "analytic_description": "Ransomware encrypts .vmdk, .vmx, .log, or VM config files in VMFS datastores. May rename to .locked or delete/overwrite with encrypted versions. Often correlates with shell commands run through `dcui`, SSH, or vSphere."
+                },
+                {
+                    "strategy_id": "DET0215",
+                    "strategy_name": "Detection of Multi-Platform File Encryption for Impact",
+                    "analytic_id": "AN0606",
+                    "analytic_name": "Analytic 0606",
+                    "analytic_description": "Encryption of cloud storage objects (e.g., S3 buckets) via Server-Side Encryption (SSE-C) or by replacing objects with encrypted variants. May include API patterns like PutObject with SSE-C headers."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Data Manipulation",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Stored Data Manipulation",
+                    "mitigation": [
+                        {
+                            "id": "M1022",
+                            "name": "Restrict File and Directory Permissions",
+                            "description": "Ensure least privilege principles are applied to important information resources to reduce exposure to data manipulation risk."
+                        },
+                        {
+                            "id": "M1029",
+                            "name": "Remote Data Storage",
+                            "description": "Consider implementing IT disaster recovery plans that contain procedures for taking regular data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and is protected from common methods adversaries may use to gain access and manipulate backups."
+                        },
+                        {
+                            "id": "M1041",
+                            "name": "Encrypt Sensitive Information",
+                            "description": "Consider encrypting important information to reduce an adversary’s ability to perform tailored data modifications."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0193",
+                            "strategy_name": "Detection Strategy for Stored Data Manipulation across OS Platforms.",
+                            "analytic_id": "AN0555",
+                            "analytic_name": "Analytic 0555",
+                            "analytic_description": "Identify unauthorized creation, deletion, or modification of business-critical stored data such as Office documents, database files, and log archives. Detect anomalous processes modifying stored data outside of expected workflows (e.g., non-database processes modifying database files)."
+                        },
+                        {
+                            "strategy_id": "DET0193",
+                            "strategy_name": "Detection Strategy for Stored Data Manipulation across OS Platforms.",
+                            "analytic_id": "AN0556",
+                            "analytic_name": "Analytic 0556",
+                            "analytic_description": "Detect suspicious file creation, modification, or deletion in stored data directories (e.g., `/var/lib/mysql/`, `/var/log/`, mail spools). Identify shell commands interacting directly with structured data files instead of legitimate database utilities."
+                        },
+                        {
+                            "strategy_id": "DET0193",
+                            "strategy_name": "Detection Strategy for Stored Data Manipulation across OS Platforms.",
+                            "analytic_id": "AN0557",
+                            "analytic_name": "Analytic 0557",
+                            "analytic_description": "Monitor sensitive data files such as plist-based storage, mail archives, or Office files for unexpected modifications. Detect anomalous processes modifying stored data outside expected update cycles using FSEvents and Unified Logs."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Transmitted Data Manipulation",
+                    "mitigation": [
+                        {
+                            "id": "M1041",
+                            "name": "Encrypt Sensitive Information",
+                            "description": "Encrypt all important data flows to reduce the impact of tailored modifications on data in transit."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0254",
+                            "strategy_name": "Detection Strategy of Transmitted Data Manipulation",
+                            "analytic_id": "AN0702",
+                            "analytic_name": "Analytic 0702",
+                            "analytic_description": "Monitor for anomalies in transmitted data streams, including mismatched file integrity checks, API interception, or man-in-the-middle modifications. Detect unexpected use of APIs that handle network I/O where transmitted data integrity could be manipulated."
+                        },
+                        {
+                            "strategy_id": "DET0254",
+                            "strategy_name": "Detection Strategy of Transmitted Data Manipulation",
+                            "analytic_id": "AN0703",
+                            "analytic_name": "Analytic 0703",
+                            "analytic_description": "Detect alterations of transmitted data via monitoring syscalls (`send`, `recv`, `write`) or middleware interception. Identify mismatched file hashes when compared at origin vs. destination. Watch for anomalous activity from processes interacting with secure transmission services (e.g., OpenSSL, scp)."
+                        },
+                        {
+                            "strategy_id": "DET0254",
+                            "strategy_name": "Detection Strategy of Transmitted Data Manipulation",
+                            "analytic_id": "AN0704",
+                            "analytic_name": "Analytic 0704",
+                            "analytic_description": "Monitor system APIs such as CFNetwork and SecureTransport for anomalies in transmitted data streams. Detect mismatches in file hashes or SSL/TLS downgrade attempts that enable manipulation of transmitted data."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Runtime Data Manipulation",
+                    "mitigation": [
+                        {
+                            "id": "M1030",
+                            "name": "Network Segmentation",
+                            "description": "Identify critical business and system processes that may be targeted by adversaries and work to isolate and secure those systems against unauthorized access and tampering."
+                        },
+                        {
+                            "id": "M1022",
+                            "name": "Restrict File and Directory Permissions",
+                            "description": "Prevent critical business and system processes from being replaced, overwritten, or reconfigured to load potentially malicious code."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0391",
+                            "strategy_name": "Detection Strategy for Runtime Data Manipulation.",
+                            "analytic_id": "AN1097",
+                            "analytic_name": "Analytic 1097",
+                            "analytic_description": "Monitor for runtime data manipulations by detecting suspicious modification of application binaries, API hooking, or unexpected behavior from processes responsible for rendering or displaying data. Correlate registry edits, process creation, and unexpected binary hash mismatches."
+                        },
+                        {
+                            "strategy_id": "DET0391",
+                            "strategy_name": "Detection Strategy for Runtime Data Manipulation.",
+                            "analytic_id": "AN1098",
+                            "analytic_name": "Analytic 1098",
+                            "analytic_description": "Detect runtime manipulation by monitoring system calls for modifications to shared libraries, ELF binaries, or environment variables that affect how data is displayed. Look for suspicious writes to application directories and mismatch in binary integrity baselines."
+                        },
+                        {
+                            "strategy_id": "DET0391",
+                            "strategy_name": "Detection Strategy for Runtime Data Manipulation.",
+                            "analytic_id": "AN1099",
+                            "analytic_name": "Analytic 1099",
+                            "analytic_description": "Monitor for runtime manipulation by observing changes in application bundles, unexpected signing modifications, and runtime API calls that inject or alter how data is displayed. Detect alterations in CFNetwork or CoreFoundation frameworks responsible for rendering data."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Defacement",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Internal Defacement",
+                    "mitigation": [
+                        {
+                            "id": "M1053",
+                            "name": "Data Backup",
+                            "description": "Consider implementing IT disaster recovery plans that contain procedures for taking regular data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and is protected from common methods adversaries may use to gain access and destroy the backups to prevent recovery."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0082",
+                            "strategy_name": "Internal Website and System Content Defacement via UI or Messaging Modifications",
+                            "analytic_id": "AN0229",
+                            "analytic_name": "Analytic 0229",
+                            "analytic_description": "Adversary modifies internal UI messages (e.g., login banners, desktop wallpapers) or hosted intranet web pages by creating or altering content files using scripts or unauthorized access. Often preceded by privilege escalation or web shell deployment."
+                        },
+                        {
+                            "strategy_id": "DET0082",
+                            "strategy_name": "Internal Website and System Content Defacement via UI or Messaging Modifications",
+                            "analytic_id": "AN0230",
+                            "analytic_name": "Analytic 0230",
+                            "analytic_description": "Adversary leverages root or sudo access to alter system banners, web content directories (e.g., /var/www/html), or login configurations (/etc/issue). File creation or overwrites may coincide with suspicious script execution or cron job activity."
+                        },
+                        {
+                            "strategy_id": "DET0082",
+                            "strategy_name": "Internal Website and System Content Defacement via UI or Messaging Modifications",
+                            "analytic_id": "AN0231",
+                            "analytic_name": "Analytic 0231",
+                            "analytic_description": "Modification of user desktop backgrounds, login screen messages, or system banners by adversaries using admin privileges or script execution. May coincide with tampering in /Library/Desktop Pictures/ or use of AppleScript."
+                        },
+                        {
+                            "strategy_id": "DET0082",
+                            "strategy_name": "Internal Website and System Content Defacement via UI or Messaging Modifications",
+                            "analytic_id": "AN0232",
+                            "analytic_name": "Analytic 0232",
+                            "analytic_description": "Adversary modifies ESXi host login banner or MOTD file (/etc/motd), either through SSH or host console access. May involve configuration file overwrite or API calls from compromised vSphere clients."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "External Defacement",
+                    "mitigation": [
+                        {
+                            "id": "M1053",
+                            "name": "Data Backup",
+                            "description": "Consider implementing IT disaster recovery plans that contain procedures for taking regular data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and is protected from common methods adversaries may use to gain access and destroy the backups to prevent recovery."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0590",
+                            "strategy_name": "Behavioral Detection of External Website Defacement across Platforms",
+                            "analytic_id": "AN1622",
+                            "analytic_name": "Analytic 1622",
+                            "analytic_description": "Adversary modifies externally-facing web content by accessing and overwriting hosted HTML/JS/CSS files, typically following web shell deployment, credential abuse, or exploitation of web application vulnerabilities."
+                        },
+                        {
+                            "strategy_id": "DET0590",
+                            "strategy_name": "Behavioral Detection of External Website Defacement across Platforms",
+                            "analytic_id": "AN1623",
+                            "analytic_name": "Analytic 1623",
+                            "analytic_description": "Adversary compromises a Linux-based web server and modifies hosted web files by exploiting upload vulnerabilities, remote code execution, or replacing index.html via SSH/webshell."
+                        },
+                        {
+                            "strategy_id": "DET0590",
+                            "strategy_name": "Behavioral Detection of External Website Defacement across Platforms",
+                            "analytic_id": "AN1624",
+                            "analytic_name": "Analytic 1624",
+                            "analytic_description": "Adversary modifies web-facing content on macOS via web development environments like MAMP or misconfigured Apache instances, typically with access to the hosting user account or via persistence tools."
+                        },
+                        {
+                            "strategy_id": "DET0590",
+                            "strategy_name": "Behavioral Detection of External Website Defacement across Platforms",
+                            "analytic_id": "AN1625",
+                            "analytic_name": "Analytic 1625",
+                            "analytic_description": "Adversary modifies content in cloud-hosted websites (e.g., AWS S3-backed, Azure Blob-hosted sites) by gaining access to management consoles or APIs and uploading altered HTML/JS files."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Disk Wipe",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Disk Content Wipe",
+                    "mitigation": [
+                        {
+                            "id": "M1053",
+                            "name": "Data Backup",
+                            "description": "Consider implementing IT disaster recovery plans that contain procedures for taking regular data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and is protected from common methods adversaries may use to gain access and destroy the backups to prevent recovery."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0316",
+                            "strategy_name": "Detection Strategy for Disk Content Wipe via Direct Access and Overwrite",
+                            "analytic_id": "AN0882",
+                            "analytic_name": "Analytic 0882",
+                            "analytic_description": "Processes attempting raw disk access via \\\\.\\PhysicalDrive paths, abnormal file I/O to MBR/boot sectors, or loading of third-party drivers (e.g., RawDisk) that enable disk overwrite. Correlate process creation, privilege usage, and disk modification events within a short time window."
+                        },
+                        {
+                            "strategy_id": "DET0316",
+                            "strategy_name": "Detection Strategy for Disk Content Wipe via Direct Access and Overwrite",
+                            "analytic_id": "AN0883",
+                            "analytic_name": "Analytic 0883",
+                            "analytic_description": "Execution of destructive utilities (dd, shred, wipe) targeting block devices, or processes invoking syscalls to directly overwrite /dev/sd* or /dev/nvme* partitions. Correlate abnormal file write attempts with shell process execution and block device access."
+                        },
+                        {
+                            "strategy_id": "DET0316",
+                            "strategy_name": "Detection Strategy for Disk Content Wipe via Direct Access and Overwrite",
+                            "analytic_id": "AN0884",
+                            "analytic_name": "Analytic 0884",
+                            "analytic_description": "Abnormal invocation of diskutil or asr with destructive flags (eraseDisk, zeroDisk), or low-level IOKit calls that overwrite raw disk content. Detect correlation between elevated process execution and disk erase operations."
+                        },
+                        {
+                            "strategy_id": "DET0316",
+                            "strategy_name": "Detection Strategy for Disk Content Wipe via Direct Access and Overwrite",
+                            "analytic_id": "AN0885",
+                            "analytic_name": "Analytic 0885",
+                            "analytic_description": "Execution of CLI commands erasing file systems or storage (erase flash:, format disk, erase nvram:). Detect authentication events followed by destructive commands within the same privileged session."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Disk Structure Wipe",
+                    "mitigation": [
+                        {
+                            "id": "M1053",
+                            "name": "Data Backup",
+                            "description": "Consider implementing IT disaster recovery plans that contain procedures for taking regular data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and is protected from common methods adversaries may use to gain access and destroy the backups to prevent recovery."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0297",
+                            "strategy_name": "Detection Strategy for Disk Structure Wipe via Boot/Partition Overwrite",
+                            "analytic_id": "AN0827",
+                            "analytic_name": "Analytic 0827",
+                            "analytic_description": "Processes attempting raw disk access to overwrite sensitive structures such as the MBR or partition table using \\\\.\\PhysicalDrive notation. Detection relies on correlating process creation, privilege escalation, and raw sector writes in Sysmon and Security logs."
+                        },
+                        {
+                            "strategy_id": "DET0297",
+                            "strategy_name": "Detection Strategy for Disk Structure Wipe via Boot/Partition Overwrite",
+                            "analytic_id": "AN0828",
+                            "analytic_name": "Analytic 0828",
+                            "analytic_description": "Execution of utilities (dd, hdparm, sgdisk) or custom binaries attempting to overwrite disk boot structures (/dev/sda MBR sector or partition tables). Detection correlates shell execution with syscalls writing to sector 0 or disk metadata blocks."
+                        },
+                        {
+                            "strategy_id": "DET0297",
+                            "strategy_name": "Detection Strategy for Disk Structure Wipe via Boot/Partition Overwrite",
+                            "analytic_id": "AN0829",
+                            "analytic_name": "Analytic 0829",
+                            "analytic_description": "Abnormal invocation of diskutil or asr that modifies partition tables or initializes raw devices. Monitor for IOKit system calls targeting disk headers or EFI boot sectors, correlated with elevated privileges."
+                        },
+                        {
+                            "strategy_id": "DET0297",
+                            "strategy_name": "Detection Strategy for Disk Structure Wipe via Boot/Partition Overwrite",
+                            "analytic_id": "AN0830",
+                            "analytic_name": "Analytic 0830",
+                            "analytic_description": "Execution of destructive CLI commands such as format flash:, format disk, or equivalent vendor-specific commands that erase filesystem structures. Detection correlates AAA logs showing privileged access with immediate format/erase commands."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Email Bombing",
+            "mitigation": [
+                {
+                    "id": "M1018",
+                    "name": "User Account Management",
+                    "description": "Limit the ability to access and export sensitive logs to privileged accounts where possible."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0255",
+                    "strategy_name": "Detection Strategy for Log Enumeration",
+                    "analytic_id": "AN0705",
+                    "analytic_name": "Analytic 0705",
+                    "analytic_description": "Monitor for use of native utilities such as wevtutil.exe or PowerShell cmdlets (Get-WinEvent, Get-EventLog) to enumerate or export logs. Unusual access to security or system event channels, especially by non-administrative users or processes, should be correlated with subsequent file export or network transfer activity."
+                },
+                {
+                    "strategy_id": "DET0255",
+                    "strategy_name": "Detection Strategy for Log Enumeration",
+                    "analytic_id": "AN0706",
+                    "analytic_name": "Analytic 0706",
+                    "analytic_description": "Monitor for suspicious use of commands such as cat, less, grep, or journalctl accessing /var/log/ files. Abnormal enumeration of authentication logs (auth.log, secure) or bulk access to multiple logs in short time windows should be flagged."
+                },
+                {
+                    "strategy_id": "DET0255",
+                    "strategy_name": "Detection Strategy for Log Enumeration",
+                    "analytic_id": "AN0707",
+                    "analytic_name": "Analytic 0707",
+                    "analytic_description": "Detect abnormal access to unified logs via log show or fs_usage targeting system log files. Monitor for execution of shell utilities (cat, grep) against /var/log/system.log and for plist modifications enabling verbose logging."
+                },
+                {
+                    "strategy_id": "DET0255",
+                    "strategy_name": "Detection Strategy for Log Enumeration",
+                    "analytic_id": "AN0708",
+                    "analytic_name": "Analytic 0708",
+                    "analytic_description": "Monitor for cloud API calls that export or collect guest or system logs. Abnormal use of Azure VM Agent’s CollectGuestLogs.exe or AWS CloudWatch GetLogEvents across multiple instances should be correlated with lateral movement or data staging."
+                },
+                {
+                    "strategy_id": "DET0255",
+                    "strategy_name": "Detection Strategy for Log Enumeration",
+                    "analytic_id": "AN0709",
+                    "analytic_name": "Analytic 0709",
+                    "analytic_description": "Monitor ESXi shell or API access to host logs under /var/log/. Abnormal enumeration of vmkernel.log, hostd.log, or vpxa.log by unauthorized accounts should be flagged."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Endpoint Denial of Service",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "OS Exhaustion Flood",
+                    "mitigation": [
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Leverage services provided by Content Delivery Networks (CDN) or providers specializing in DoS mitigations to filter traffic upstream from services.(Citation: CERT-EU DDoS March 2017) Filter boundary traffic by blocking source addresses sourcing the attack, blocking ports that are being targeted, or blocking protocols being used for transport. To defend against SYN floods, enable SYN Cookies."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0356",
+                            "strategy_name": "Endpoint DoS via OS Exhaustion Flood Detection Strategy",
+                            "analytic_id": "AN1012",
+                            "analytic_name": "Analytic 1012",
+                            "analytic_description": "Burst of incomplete TCP handshakes (e.g., SYN floods) or uncorrelated ACK packets targeting the state table resulting in OS resource exhaustion."
+                        },
+                        {
+                            "strategy_id": "DET0356",
+                            "strategy_name": "Endpoint DoS via OS Exhaustion Flood Detection Strategy",
+                            "analytic_id": "AN1013",
+                            "analytic_name": "Analytic 1013",
+                            "analytic_description": "Flood of spoofed SYN or ACK packets causing exhaustion of OS TCP state table, potentially via user-space utilities or kernel-level DoS agents."
+                        },
+                        {
+                            "strategy_id": "DET0356",
+                            "strategy_name": "Endpoint DoS via OS Exhaustion Flood Detection Strategy",
+                            "analytic_id": "AN1014",
+                            "analytic_name": "Analytic 1014",
+                            "analytic_description": "Adversary tool/script issuing mass SYN/ACK floods that degrade OS responsiveness and interrupt service response on macOS endpoints."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Service Exhaustion Flood",
+                    "mitigation": [
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Leverage services provided by Content Delivery Networks (CDN) or providers specializing in DoS mitigations to filter traffic upstream from services.(Citation: CERT-EU DDoS March 2017) Filter boundary traffic by blocking source addresses sourcing the attack, blocking ports that are being targeted, or blocking protocols being used for transport."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0173",
+                            "strategy_name": "Detection Strategy for Endpoint DoS via Service Exhaustion Flood",
+                            "analytic_id": "AN0489",
+                            "analytic_name": "Analytic 0489",
+                            "analytic_description": "High-frequency, repetitive service requests (e.g., HTTP, TLS renegotiation) originating from a single or small set of source IPs targeting endpoint web services or application ports, leading to exhaustion of CPU or memory on targeted Windows services."
+                        },
+                        {
+                            "strategy_id": "DET0173",
+                            "strategy_name": "Detection Strategy for Endpoint DoS via Service Exhaustion Flood",
+                            "analytic_id": "AN0490",
+                            "analytic_name": "Analytic 0490",
+                            "analytic_description": "Excessive inbound HTTP or TLS connections to services such as Apache or Nginx, causing worker thread exhaustion or segmentation faults."
+                        },
+                        {
+                            "strategy_id": "DET0173",
+                            "strategy_name": "Detection Strategy for Endpoint DoS via Service Exhaustion Flood",
+                            "analytic_id": "AN0491",
+                            "analytic_name": "Analytic 0491",
+                            "analytic_description": "Flood of incoming TLS or HTTP(S) connections to macOS-hosted services (e.g., MAMP, Apache), causing high CPU usage and system unresponsiveness."
+                        },
+                        {
+                            "strategy_id": "DET0173",
+                            "strategy_name": "Detection Strategy for Endpoint DoS via Service Exhaustion Flood",
+                            "analytic_id": "AN0492",
+                            "analytic_name": "Analytic 0492",
+                            "analytic_description": "Automated or scripted HTTP/TLS flooding from one VM or cloud instance against another service, exploiting compute-based billing or exhaustion of service infrastructure."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Application Exhaustion Flood",
+                    "mitigation": [
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Leverage services provided by Content Delivery Networks (CDN) or providers specializing in DoS mitigations to filter traffic upstream from services.(Citation: CERT-EU DDoS March 2017) Filter boundary traffic by blocking source addresses sourcing the attack, blocking ports that are being targeted, or blocking protocols being used for transport."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0415",
+                            "strategy_name": "Application Exhaustion Flood Detection Across Platforms",
+                            "analytic_id": "AN1165",
+                            "analytic_name": "Analytic 1165",
+                            "analytic_description": "Repeated invocation of high-resource application endpoints or GUI components causing CPU and memory spikes, logged as elevated request volumes, prolonged handle locks, or frequent crash recoveries."
+                        },
+                        {
+                            "strategy_id": "DET0415",
+                            "strategy_name": "Application Exhaustion Flood Detection Across Platforms",
+                            "analytic_id": "AN1166",
+                            "analytic_name": "Analytic 1166",
+                            "analytic_description": "Automated scripts or repeated CLI/API requests that trigger application backends to consume high CPU or memory (e.g., Apache/PHP, MySQL, mail servers), resulting in syslog errors and excessive process spawning."
+                        },
+                        {
+                            "strategy_id": "DET0415",
+                            "strategy_name": "Application Exhaustion Flood Detection Across Platforms",
+                            "analytic_id": "AN1167",
+                            "analytic_name": "Analytic 1167",
+                            "analytic_description": "Repetitive triggering of GUI or backend application workflows that cause increased CPU/memory usage, logged in unified logs as spin reports or crash dumps."
+                        },
+                        {
+                            "strategy_id": "DET0415",
+                            "strategy_name": "Application Exhaustion Flood Detection Across Platforms",
+                            "analytic_id": "AN1168",
+                            "analytic_name": "Analytic 1168",
+                            "analytic_description": "Automated abuse of cloud-hosted applications (e.g., web apps, REST endpoints, internal APIs) causing compute exhaustion, high 5xx error rates, or frequent autoscaling triggers logged in app insights or cloudwatch."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Application or System Exploitation",
+                    "mitigation": [
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Leverage services provided by Content Delivery Networks (CDN) or providers specializing in DoS mitigations to filter traffic upstream from services.(Citation: CERT-EU DDoS March 2017) Filter boundary traffic by blocking source addresses sourcing the attack, blocking ports that are being targeted, or blocking protocols being used for transport."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0304",
+                            "strategy_name": "Detection Strategy for Endpoint DoS via Application or System Exploitation",
+                            "analytic_id": "AN0850",
+                            "analytic_name": "Analytic 0850",
+                            "analytic_description": "Exploitation of system or application vulnerability (e.g., CVE-based exploit) followed by service crash, restart, or repeated failure within a short time frame, impacting application/system availability."
+                        },
+                        {
+                            "strategy_id": "DET0304",
+                            "strategy_name": "Detection Strategy for Endpoint DoS via Application or System Exploitation",
+                            "analytic_id": "AN0851",
+                            "analytic_name": "Analytic 0851",
+                            "analytic_description": "User or remote input triggers application crash or segmentation fault (e.g., SIGSEGV) with service recovery attempts, observed via audit logs and systemd journaling."
+                        },
+                        {
+                            "strategy_id": "DET0304",
+                            "strategy_name": "Detection Strategy for Endpoint DoS via Application or System Exploitation",
+                            "analytic_id": "AN0852",
+                            "analytic_name": "Analytic 0852",
+                            "analytic_description": "Application crash or repeated restart cycle triggered by malformed input or exploit file, observed via unified logs and process crash monitoring."
+                        },
+                        {
+                            "strategy_id": "DET0304",
+                            "strategy_name": "Detection Strategy for Endpoint DoS via Application or System Exploitation",
+                            "analytic_id": "AN0853",
+                            "analytic_name": "Analytic 0853",
+                            "analytic_description": "Cloud workload exploitation leads to repeated container, service, or VM termination/restart, typically associated with CVE-based crash triggers or fuzzed payloads."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Financial Theft",
+            "mitigation": [
+                {
+                    "id": "M1017",
+                    "name": "User Training",
+                    "description": "Train and encourage users to identify social engineering techniques used to enable financial theft. Also consider training users on procedures to prevent and respond to swatting and doxing, acts increasingly deployed by financially motivated groups to further coerce victims into satisfying ransom/extortion demands.(Citation: Cyber Safety Review Board: Lapsus)(Citation: SWAT-hospital)"
+                },
+                {
+                    "id": "M1018",
+                    "name": "User Account Management",
+                    "description": "Limit access/authority to execute sensitive transactions, and switch to systems and procedures designed to authenticate/approve payments and purchase requests outside of insecure communication lines such as email."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0495",
+                    "strategy_name": "Detection Strategy for Financial Theft",
+                    "analytic_id": "AN1361",
+                    "analytic_name": "Analytic 1361",
+                    "analytic_description": "Monitor for anomalous access to financial applications, browser-based banking sessions, or enterprise ERP systems from Windows endpoints. Detect mass emailing of payment instructions, sudden rule changes in Outlook for financial staff, or use of clipboard data exfiltration tied to cryptocurrency wallet addresses."
+                },
+                {
+                    "strategy_id": "DET0495",
+                    "strategy_name": "Detection Strategy for Financial Theft",
+                    "analytic_id": "AN1362",
+                    "analytic_name": "Analytic 1362",
+                    "analytic_description": "Monitor server and endpoint logs for unusual outbound network connections to cryptocurrency nodes, unauthorized scripts accessing financial systems, or automation targeting payment file formats. Detect curl/wget activity aimed at exfiltrating transaction data or credentials from financial apps."
+                },
+                {
+                    "strategy_id": "DET0495",
+                    "strategy_name": "Detection Strategy for Financial Theft",
+                    "analytic_id": "AN1363",
+                    "analytic_name": "Analytic 1363",
+                    "analytic_description": "Monitor unified logs for access to payment applications, browser plug-ins, or Apple Pay services from non-standard processes. Detect anomalous use of Automator scripts or keychain extraction targeting financial account credentials."
+                },
+                {
+                    "strategy_id": "DET0495",
+                    "strategy_name": "Detection Strategy for Financial Theft",
+                    "analytic_id": "AN1364",
+                    "analytic_name": "Analytic 1364",
+                    "analytic_description": "Monitor SaaS financial systems (e.g., QuickBooks, Workday, SAP S/4HANA cloud) for unauthorized access, rule changes, or mass export of financial data. Detect anomalous transfers initiated via SaaS APIs or new MFA-disabled logins targeting finance apps."
+                },
+                {
+                    "strategy_id": "DET0495",
+                    "strategy_name": "Detection Strategy for Financial Theft",
+                    "analytic_id": "AN1365",
+                    "analytic_name": "Analytic 1365",
+                    "analytic_description": "Monitor email and document management systems for fraudulent invoices, impersonation of vendors, or BEC-style payment redirections. Detect abnormal editing of invoice templates, or emails containing known fraud language combined with attachment delivery."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Firmware Corruption",
+            "mitigation": [
+                {
+                    "id": "M1051",
+                    "name": "Update Software",
+                    "description": "Patch the BIOS and other firmware as necessary to prevent successful use of known vulnerabilities."
+                },
+                {
+                    "id": "M1026",
+                    "name": "Privileged Account Management",
+                    "description": "Prevent adversary access to privileged accounts or access necessary to replace system firmware."
+                },
+                {
+                    "id": "M1046",
+                    "name": "Boot Integrity",
+                    "description": "Check the integrity of the existing BIOS and device firmware to determine if it is vulnerable to modification."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0167",
+                    "strategy_name": "Firmware Modification via Flash Tool or Corrupted Firmware Upload",
+                    "analytic_id": "AN0474",
+                    "analytic_name": "Analytic 0474",
+                    "analytic_description": "Firmware flash utility invoked with elevated privileges followed by raw access to firmware device path or changes to boot configuration."
+                },
+                {
+                    "strategy_id": "DET0167",
+                    "strategy_name": "Firmware Modification via Flash Tool or Corrupted Firmware Upload",
+                    "analytic_id": "AN0475",
+                    "analytic_name": "Analytic 0475",
+                    "analytic_description": "Direct write access to /dev/mem or /sys/firmware combined with usage of firmware flashing utilities (e.g., flashrom)."
+                },
+                {
+                    "strategy_id": "DET0167",
+                    "strategy_name": "Firmware Modification via Flash Tool or Corrupted Firmware Upload",
+                    "analytic_id": "AN0476",
+                    "analytic_name": "Analytic 0476",
+                    "analytic_description": "EFI updates executed via system processes or binaries outside of expected patch windows or using unsigned firmware packages."
+                },
+                {
+                    "strategy_id": "DET0167",
+                    "strategy_name": "Firmware Modification via Flash Tool or Corrupted Firmware Upload",
+                    "analytic_id": "AN0477",
+                    "analytic_name": "Analytic 0477",
+                    "analytic_description": "Firmware image uploaded via TFTP/SCP or web interface followed by reboot or unexpected loss of connectivity."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Inhibit System Recovery",
+            "mitigation": [
+                {
+                    "id": "M1038",
+                    "name": "Execution Prevention",
+                    "description": "Consider using application control configured to block execution of utilities such as `diskshadow.exe` that may not be required for a given system or network to prevent potential misuse by adversaries. "
+                },
+                {
+                    "id": "M1028",
+                    "name": "Operating System Configuration",
+                    "description": "Consider technical controls to prevent the disabling of services or deletion of files involved in system recovery. Additionally, ensure that WinRE is enabled using the following command: <code>reagentc /enable</code>.(Citation: reagentc_cmd)"
+                },
+                {
+                    "id": "M1018",
+                    "name": "User Account Management",
+                    "description": "Limit the user accounts that have access to backups to only those required. In AWS environments, consider using Service Control Policies to restrict API calls to delete backups, snapshots, and images. "
+                },
+                {
+                    "id": "M1053",
+                    "name": "Data Backup",
+                    "description": "Consider implementing IT disaster recovery plans that contain procedures for taking regular data backups that can be used to restore organizational data.(Citation: Ready.gov IT DRP) Ensure backups are stored off system and is protected from common methods adversaries may use to gain access and destroy the backups to prevent recovery. In cloud environments, enable versioning on storage objects where possible, and copy backups to other accounts or regions to isolate them from the original copies.(Citation: Unit 42 Palo Alto Ransomware in Public Clouds 2022) On ESXi servers, ensure that disk images and snapshots of virtual machines are regularly taken, with copies stored off system.(Citation: Crowdstrike Hypervisor Jackpotting Pt 2 2021)"
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0329",
+                    "strategy_name": "Behavioral Detection for T1490 - Inhibit System Recovery",
+                    "analytic_id": "AN0933",
+                    "analytic_name": "Analytic 0933",
+                    "analytic_description": "Process chains that use native utilities (vssadmin, wbadmin, diskshadow, bcdedit, REAgentC, wmic) with arguments to delete shadow copies, disable recovery, or remove backup catalogs"
+                },
+                {
+                    "strategy_id": "DET0329",
+                    "strategy_name": "Behavioral Detection for T1490 - Inhibit System Recovery",
+                    "analytic_id": "AN0934",
+                    "analytic_name": "Analytic 0934",
+                    "analytic_description": "Shell utilities or scripts deleting `/etc/systemd/system/rescue.target`, `/etc/fstab` backups, or `/boot/efi` partitions; chattr used to block snapshot auto-recovery"
+                },
+                {
+                    "strategy_id": "DET0329",
+                    "strategy_name": "Behavioral Detection for T1490 - Inhibit System Recovery",
+                    "analytic_id": "AN0935",
+                    "analytic_name": "Analytic 0935",
+                    "analytic_description": "ESXi shell or vim-cmd execution that deletes all VM snapshots using vmsvc/snapshot.removeall or rm on snapshot paths"
+                },
+                {
+                    "strategy_id": "DET0329",
+                    "strategy_name": "Behavioral Detection for T1490 - Inhibit System Recovery",
+                    "analytic_id": "AN0936",
+                    "analytic_name": "Analytic 0936",
+                    "analytic_description": "Execution of `erase`, `format`, and `reload` in immediate sequence from a privileged AAA session"
+                },
+                {
+                    "strategy_id": "DET0329",
+                    "strategy_name": "Behavioral Detection for T1490 - Inhibit System Recovery",
+                    "analytic_id": "AN0937",
+                    "analytic_name": "Analytic 0937",
+                    "analytic_description": "Cloud API calls disabling snapshot scheduling, backup policies, versioning, followed by DeleteSnapshot/DeleteVolume operations"
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Network Denial of Service",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Direct Network Flood",
+                    "mitigation": [
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "When flood volumes exceed the capacity of the network connection being targeted, it is typically necessary to intercept the incoming traffic upstream to filter out the attack traffic from the legitimate traffic. Such defenses can be provided by the hosting Internet Service Provider (ISP) or by a 3rd party such as a Content Delivery Network (CDN) or providers specializing in DoS mitigations.(Citation: CERT-EU DDoS March 2017)\n\nDepending on flood volume, on-premises filtering may be possible by blocking source addresses sourcing the attack, blocking ports that are being targeted, or blocking protocols being used for transport.(Citation: CERT-EU DDoS March 2017)\n\nAs immediate response may require rapid engagement of 3rd parties, analyze the risk associated to critical resources being affected by Network DoS attacks and create a disaster recovery plan/business continuity plan to respond to incidents.(Citation: CERT-EU DDoS March 2017)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0343",
+                            "strategy_name": "Direct Network Flood Detection across IaaS, Linux, Windows, and macOS",
+                            "analytic_id": "AN0969",
+                            "analytic_name": "Analytic 0969",
+                            "analytic_description": "High-volume packet generation by local processes (e.g., PowerShell, cmd, curl.exe) or network service processes resulting in excessive outbound traffic over short time window, correlated with abnormal resource usage or degraded host responsiveness."
+                        },
+                        {
+                            "strategy_id": "DET0343",
+                            "strategy_name": "Direct Network Flood Detection across IaaS, Linux, Windows, and macOS",
+                            "analytic_id": "AN0970",
+                            "analytic_name": "Analytic 0970",
+                            "analytic_description": "Kernel or userland processes generating high-rate network traffic (ICMP, UDP, TCP SYN) beyond expected interface throughput or user behavior norms."
+                        },
+                        {
+                            "strategy_id": "DET0343",
+                            "strategy_name": "Direct Network Flood Detection across IaaS, Linux, Windows, and macOS",
+                            "analytic_id": "AN0971",
+                            "analytic_name": "Analytic 0971",
+                            "analytic_description": "Excessive outbound traffic via `ping`, `curl`, or custom scripts indicating flooding behavior, especially with no UI context or user interaction."
+                        },
+                        {
+                            "strategy_id": "DET0343",
+                            "strategy_name": "Direct Network Flood Detection across IaaS, Linux, Windows, and macOS",
+                            "analytic_id": "AN0972",
+                            "analytic_name": "Analytic 0972",
+                            "analytic_description": "VM or cloud instance generating anomalously high network egress targeting same destination IP or service, especially using stateless protocols."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Reflection Amplification",
+                    "mitigation": [
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "When flood volumes exceed the capacity of the network connection being targeted, it is typically necessary to intercept the incoming traffic upstream to filter out the attack traffic from the legitimate traffic. Such defenses can be provided by the hosting Internet Service Provider (ISP) or by a 3rd party such as a Content Delivery Network (CDN) or providers specializing in DoS mitigations.(Citation: CERT-EU DDoS March 2017)\n\nDepending on flood volume, on-premises filtering may be possible by blocking source addresses sourcing the attack, blocking ports that are being targeted, or blocking protocols being used for transport.(Citation: CERT-EU DDoS March 2017)\n\nAs immediate response may require rapid engagement of 3rd parties, analyze the risk associated to critical resources being affected by Network DoS attacks and create a disaster recovery plan/business continuity plan to respond to incidents.(Citation: CERT-EU DDoS March 2017)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0408",
+                            "strategy_name": "Detection Strategy for Reflection Amplification DoS (T1498.002)",
+                            "analytic_id": "AN1140",
+                            "analytic_name": "Analytic 1140",
+                            "analytic_description": "Outbound spoofed traffic to known amplification protocols (e.g., DNS, NTP, Memcached) combined with abnormal network traffic volume targeting remote reflectors, resulting in disproportionate traffic returned to a victim"
+                        },
+                        {
+                            "strategy_id": "DET0408",
+                            "strategy_name": "Detection Strategy for Reflection Amplification DoS (T1498.002)",
+                            "analytic_id": "AN1141",
+                            "analytic_name": "Analytic 1141",
+                            "analytic_description": "Spoofed outbound packets sent to amplification services from command-line tools or scripts, combined with abnormal outbound packet volume on known reflector ports"
+                        },
+                        {
+                            "strategy_id": "DET0408",
+                            "strategy_name": "Detection Strategy for Reflection Amplification DoS (T1498.002)",
+                            "analytic_id": "AN1142",
+                            "analytic_name": "Analytic 1142",
+                            "analytic_description": "Command-line initiated UDP traffic bursts to external reflection amplification ports using built-in scripting or binaries with network anomalies"
+                        },
+                        {
+                            "strategy_id": "DET0408",
+                            "strategy_name": "Detection Strategy for Reflection Amplification DoS (T1498.002)",
+                            "analytic_id": "AN1143",
+                            "analytic_name": "Analytic 1143",
+                            "analytic_description": "Cloud-hosted VM or container generates spoofed UDP requests to third-party services on known amplifier ports, with high outbound-to-inbound traffic ratios in VPC Flow Logs"
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Bandwidth Hijacking",
+                    "mitigation": [],
+                    "detection": []
+                }
+            ]
+        },
+        {
+            "technique_name": "Resource Hijacking",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Compute Hijacking",
+                    "mitigation": [],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0540",
+                            "strategy_name": "Multi-Platform Behavioral Detection for Compute Hijacking",
+                            "analytic_id": "AN1489",
+                            "analytic_name": "Analytic 1489",
+                            "analytic_description": "Sustained execution of resource-intensive processes (e.g., cryptocurrency miners), often launched via scheduled tasks, WMI, or PowerShell. These processes frequently establish persistent external connections and attempt to evade detection using masqueraded or renamed binaries."
+                        },
+                        {
+                            "strategy_id": "DET0540",
+                            "strategy_name": "Multi-Platform Behavioral Detection for Compute Hijacking",
+                            "analytic_id": "AN1490",
+                            "analytic_name": "Analytic 1490",
+                            "analytic_description": "Unusual long-running processes consuming high CPU cycles (e.g., via 'top' or 'ps') initiated via cron, shell scripts, or Docker. Connections to known mining pools or DNS over HTTPS usage as evasion."
+                        },
+                        {
+                            "strategy_id": "DET0540",
+                            "strategy_name": "Multi-Platform Behavioral Detection for Compute Hijacking",
+                            "analytic_id": "AN1491",
+                            "analytic_name": "Analytic 1491",
+                            "analytic_description": "Persistent or background daemons (e.g., plist or launchd jobs) spawning high-CPU processes like xmrig or cpuminer. Outbound encrypted traffic to IPs/domains commonly used by mining proxies."
+                        },
+                        {
+                            "strategy_id": "DET0540",
+                            "strategy_name": "Multi-Platform Behavioral Detection for Compute Hijacking",
+                            "analytic_id": "AN1492",
+                            "analytic_name": "Analytic 1492",
+                            "analytic_description": "Ephemeral or unauthorized container instantiation using public images (e.g., from DockerHub) that initiate high CPU usage shortly after startup. Often scheduled via Kubernetes or Docker socket abuse."
+                        },
+                        {
+                            "strategy_id": "DET0540",
+                            "strategy_name": "Multi-Platform Behavioral Detection for Compute Hijacking",
+                            "analytic_id": "AN1493",
+                            "analytic_name": "Analytic 1493",
+                            "analytic_description": "Unauthorized instance creation in unmonitored or unused regions. Burst of compute-intensive jobs in spot instances or sudden spike in resource usage in legitimate VMs."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Cloud Service Hijacking",
+                    "mitigation": [],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0028",
+                            "strategy_name": "Detect Excessive or Unauthorized Bandwidth Usage for Botnet, Proxyjacking, or Scanning Purposes",
+                            "analytic_id": "AN0080",
+                            "analytic_name": "Analytic 0080",
+                            "analytic_description": "Processes invoking network-intensive child processes or uploading large data volumes, often from non-standard user or system contexts, with evidence of long-duration TCP/UDP sessions to unusual destinations."
+                        },
+                        {
+                            "strategy_id": "DET0028",
+                            "strategy_name": "Detect Excessive or Unauthorized Bandwidth Usage for Botnet, Proxyjacking, or Scanning Purposes",
+                            "analytic_id": "AN0081",
+                            "analytic_name": "Analytic 0081",
+                            "analytic_description": "User-initiated processes generating sustained outbound traffic over common or non-standard ports, often outside business hours, potentially linked to scanning or proxyjacking. Includes curl, wget, masscan, or proxy clients."
+                        },
+                        {
+                            "strategy_id": "DET0028",
+                            "strategy_name": "Detect Excessive or Unauthorized Bandwidth Usage for Botnet, Proxyjacking, or Scanning Purposes",
+                            "analytic_id": "AN0082",
+                            "analytic_name": "Analytic 0082",
+                            "analytic_description": "Suspicious long-lived or high-throughput connections by non-Apple signed apps or processes not commonly associated with network uploads. Detect background processes using open sockets for data egress."
+                        },
+                        {
+                            "strategy_id": "DET0028",
+                            "strategy_name": "Detect Excessive or Unauthorized Bandwidth Usage for Botnet, Proxyjacking, or Scanning Purposes",
+                            "analytic_id": "AN0083",
+                            "analytic_name": "Analytic 0083",
+                            "analytic_description": "Containerized apps or sidecar containers generating excessive outbound traffic or being leveraged for proxy networks. Includes sudden increases in network interface stats, especially in dormant or low-util apps."
+                        },
+                        {
+                            "strategy_id": "DET0028",
+                            "strategy_name": "Detect Excessive or Unauthorized Bandwidth Usage for Botnet, Proxyjacking, or Scanning Purposes",
+                            "analytic_id": "AN0084",
+                            "analytic_name": "Analytic 0084",
+                            "analytic_description": "Virtual instances or workloads generating sustained outbound data rates, often to TOR, VPN, or proxy endpoints. Often coincides with unusual IAM usage or deployed scripts (e.g., cron jobs using proxy clients)."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "SMS Pumping",
+                    "mitigation": [
+                        {
+                            "id": "M1013",
+                            "name": "Application Developer Guidance",
+                            "description": "Consider implementing CAPTCHA protection on forms that send messages via SMS. "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0156",
+                            "strategy_name": "Detection Strategy for Resource Hijacking: SMS Pumping via SaaS Application Logs",
+                            "analytic_id": "AN0443",
+                            "analytic_name": "Analytic 0443",
+                            "analytic_description": "Automated and repetitive triggering of SMS messages through OTP/account verification fields on SaaS platforms, leveraging background messaging APIs such as Twilio, AWS SNS, or Amazon Cognito to generate traffic toward attacker-controlled numbers."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Bandwidth Hijacking",
+                    "mitigation": [],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0147",
+                            "strategy_name": "Detection Strategy for Cloud Service Hijacking via SaaS Abuse",
+                            "analytic_id": "AN0417",
+                            "analytic_name": "Analytic 0417",
+                            "analytic_description": "Adversary gains access to cloud-hosted services such as AWS SES, SNS, or OpenAI API, enables or modifies usage policies, and initiates resource-intensive actions (e.g., mass email/SMS or LLM queries), often from unauthorized regions or under anomalous identity conditions."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Service Stop",
+            "mitigation": [
+                {
+                    "id": "M1030",
+                    "name": "Network Segmentation",
+                    "description": "Operate intrusion detection, analysis, and response systems on a separate network from the production environment to lessen the chances that an adversary can see and interfere with critical response functions."
+                },
+                {
+                    "id": "M1018",
+                    "name": "User Account Management",
+                    "description": "Limit privileges of user accounts and groups so that only authorized administrators can interact with service changes and service configurations."
+                },
+                {
+                    "id": "M1060",
+                    "name": "Out-of-Band Communications Channel",
+                    "description": "Develop and enforce security policies that include the use of out-of-band communication channels for critical communications during a security incident.(Citation: TrustedSec OOB Communications)"
+                },
+                {
+                    "id": "M1024",
+                    "name": "Restrict Registry Permissions",
+                    "description": "Ensure proper registry permissions are in place to inhibit adversaries from disabling or interfering with critical services."
+                },
+                {
+                    "id": "M1022",
+                    "name": "Restrict File and Directory Permissions",
+                    "description": "Ensure proper process and file permissions are in place to inhibit adversaries from disabling or interfering with critical services."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0021",
+                    "strategy_name": "Behavioral Detection for Service Stop across Platforms",
+                    "analytic_id": "AN0061",
+                    "analytic_name": "Analytic 0061",
+                    "analytic_description": "Adversary disables or stops critical services (e.g., Exchange, SQL, AV, endpoint monitoring) using native utilities or API calls, often preceding destructive actions (T1485, T1486). Behavioral chain: Elevated execution context + stop-service or sc.exe or ChangeServiceConfigW + terminated or disabled service + possible follow-up file manipulation."
+                },
+                {
+                    "strategy_id": "DET0021",
+                    "strategy_name": "Behavioral Detection for Service Stop across Platforms",
+                    "analytic_id": "AN0062",
+                    "analytic_name": "Analytic 0062",
+                    "analytic_description": "Adversary executes systemctl or service stop targeting high-value services (e.g., mysql, sshd), possibly followed by rm or shred against data stores. Behavioral chain: sudo/su usage + stop command + /var/log/messages or syslog entries + file access/delete."
+                },
+                {
+                    "strategy_id": "DET0021",
+                    "strategy_name": "Behavioral Detection for Service Stop across Platforms",
+                    "analytic_id": "AN0063",
+                    "analytic_name": "Analytic 0063",
+                    "analytic_description": "Use of launchctl to stop services or kill critical background processes (e.g., securityd, com.apple.*), typically followed by command-line tools like rm or diskutil. Behavioral chain: Terminal or remote shell + launchctl bootout/disable + process termination + follow-on modification."
+                },
+                {
+                    "strategy_id": "DET0021",
+                    "strategy_name": "Behavioral Detection for Service Stop across Platforms",
+                    "analytic_id": "AN0064",
+                    "analytic_name": "Analytic 0064",
+                    "analytic_description": "Attacker disables VM-related services or stops VMs forcibly to target vmdk or logs. Behavioral chain: esxcli or vim-cmd stop + audit log showing user privilege use + datastore file manipulation."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "System Shutdown/Reboot",
+            "mitigation": [],
+            "detection": [
+                {
+                    "strategy_id": "DET0559",
+                    "strategy_name": "Multi-Platform Shutdown or Reboot Detection via Execution and Host Status Events",
+                    "analytic_id": "AN1538",
+                    "analytic_name": "Analytic 1538",
+                    "analytic_description": "Correlate process execution of shutdown/reboot commands (e.g., shutdown.exe, restart-computer) with host status change logs (Event IDs 1074, 6006) and absence of related administrative context (e.g., user not in Helpdesk group)."
+                },
+                {
+                    "strategy_id": "DET0559",
+                    "strategy_name": "Multi-Platform Shutdown or Reboot Detection via Execution and Host Status Events",
+                    "analytic_id": "AN1539",
+                    "analytic_name": "Analytic 1539",
+                    "analytic_description": "Detect 'shutdown', 'reboot', or 'systemctl poweroff' executions with auditd/syslog and absence of scheduled maintenance windows or approved user context."
+                },
+                {
+                    "strategy_id": "DET0559",
+                    "strategy_name": "Multi-Platform Shutdown or Reboot Detection via Execution and Host Status Events",
+                    "analytic_id": "AN1540",
+                    "analytic_name": "Analytic 1540",
+                    "analytic_description": "Identify use of 'shutdown', 'reboot', or 'osascript' system shutdown invocations within unified logs and track unexpected shutdown sequences initiated by GUI or script. Cross-reference with user activity or absence thereof."
+                },
+                {
+                    "strategy_id": "DET0559",
+                    "strategy_name": "Multi-Platform Shutdown or Reboot Detection via Execution and Host Status Events",
+                    "analytic_id": "AN1541",
+                    "analytic_name": "Analytic 1541",
+                    "analytic_description": "Detect commands such as 'esxcli system shutdown' or 'vim-cmd vmsvc/power.shutdown' executed outside of maintenance windows or via unusual users. Reboot logs in hostd.log and shell logs should be correlated."
+                },
+                {
+                    "strategy_id": "DET0559",
+                    "strategy_name": "Multi-Platform Shutdown or Reboot Detection via Execution and Host Status Events",
+                    "analytic_id": "AN1542",
+                    "analytic_name": "Analytic 1542",
+                    "analytic_description": "Monitor CLI 'reload' commands issued without scheduled maintenance, and correlate to TACACS+/AAA logs for privilege validation."
+                }
+            ],
+            "sub_techniques": []
+        }
+    ]
+}

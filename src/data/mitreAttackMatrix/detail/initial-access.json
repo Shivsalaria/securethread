@@ -1,0 +1,1006 @@
+{
+    "tactic": "Initial Access",
+    "sub_tactics": [
+        {
+            "technique_name": "Content Injection",
+            "mitigation": [
+                {
+                    "id": "M1021",
+                    "name": "Restrict Web-Based Content",
+                    "description": "Consider blocking download/transfer and execution of potentially uncommon file types known to be used in adversary campaigns."
+                },
+                {
+                    "id": "M1041",
+                    "name": "Encrypt Sensitive Information",
+                    "description": "Where possible, ensure that online traffic is appropriately encrypted through services such as trusted VPNs."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0349",
+                    "strategy_name": "Detection Strategy for Content Injection",
+                    "analytic_id": "AN0992",
+                    "analytic_name": "Analytic 0992",
+                    "analytic_description": "Detect suspicious file creations and process executions triggered by browser activity (e.g., injected payloads written to %AppData% or Temp directories, then executed). Correlate network anomalies with subsequent local process creation or script execution."
+                },
+                {
+                    "strategy_id": "DET0349",
+                    "strategy_name": "Detection Strategy for Content Injection",
+                    "analytic_id": "AN0993",
+                    "analytic_name": "Analytic 0993",
+                    "analytic_description": "Detect curl/wget commands saving executable/script payloads to /tmp or /var/tmp followed by execution. Monitor packet captures or IDS/IPS alerts for injected responses or mismatched content types."
+                },
+                {
+                    "strategy_id": "DET0349",
+                    "strategy_name": "Detection Strategy for Content Injection",
+                    "analytic_id": "AN0994",
+                    "analytic_name": "Analytic 0994",
+                    "analytic_description": "Monitor unified logs for processes spawned from Safari or other browsers that immediately load scripts or executables. Detect file drops in ~/Library/Caches or ~/Downloads that execute shortly after being written."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Drive-by Compromise",
+            "mitigation": [
+                {
+                    "id": "M1050",
+                    "name": "Exploit Protection",
+                    "description": "Security applications that look for behavior used during exploitation such as Windows Defender Exploit Guard (WDEG) and the Enhanced Mitigation Experience Toolkit (EMET) can be used to mitigate some exploitation behavior.(Citation: TechNet Moving Beyond EMET) Control flow integrity checking is another way to potentially identify and stop a software exploit from occurring.(Citation: Wikipedia Control Flow Integrity) Many of these protections depend on the architecture and target application binary for compatibility."
+                },
+                {
+                    "id": "M1051",
+                    "name": "Update Software",
+                    "description": "Ensuring that all browsers and plugins are kept updated can help prevent the exploit phase of this technique. Use modern browsers with security features turned on.(Citation: Browser-updates)\n"
+                },
+                {
+                    "id": "M1048",
+                    "name": "Application Isolation and Sandboxing",
+                    "description": "Browser sandboxes can be used to mitigate some of the impact of exploitation, but sandbox escapes may still exist.(Citation: Windows Blogs Microsoft Edge Sandbox)(Citation: Ars Technica Pwn2Own 2017 VM Escape)\n\nOther types of virtualization and application microsegmentation may also mitigate the impact of client-side exploitation. The risks of additional exploits and weaknesses in implementation may still exist for these types of systems.(Citation: Ars Technica Pwn2Own 2017 VM Escape)"
+                },
+                {
+                    "id": "M1021",
+                    "name": "Restrict Web-Based Content",
+                    "description": "Adblockers can help prevent malicious code served through ads from executing in the first place. Script blocking extensions can also help to prevent the execution of JavaScript. \n\nConsider disabling browser push notifications from certain applications and browsers.(Citation: mac security virus popup)(Citation: push notifications -infosecinstitute)(Citation: site notifications - krebsonsecurity)"
+                },
+                {
+                    "id": "M1017",
+                    "name": "User Training",
+                    "description": "Train users to be aware of access or manipulation attempts by an adversary to reduce the risk of successful spearphishing, social engineering, and other techniques that involve user interaction."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0176",
+                    "strategy_name": "Drive-by Compromise — Behavior-based, Multi-platform Detection Strategy (T1189)",
+                    "analytic_id": "AN0498",
+                    "analytic_name": "Analytic 0498",
+                    "analytic_description": "Correlated evidence of anomalous browser/network behavior (suspicious external resource fetches and script injection patterns) followed by atypical child processes, ephemeral execution contexts, memory modification or process injection, and unexpected file drops. Defender sees network requests to previously unseen/suspicious domains or resources + browser process spawning unusual children or loading unsigned modules + file writes or registry changes shortly after those requests."
+                },
+                {
+                    "strategy_id": "DET0176",
+                    "strategy_name": "Drive-by Compromise — Behavior-based, Multi-platform Detection Strategy (T1189)",
+                    "analytic_id": "AN0499",
+                    "analytic_name": "Analytic 0499",
+                    "analytic_description": "Correlated evidence of browser or webview fetches to uncommon domains or mutated JS resources (proxy/NGFW logs + Zeek/HTTP logs) followed by unexpected interpreters or script engines executing (python, ruby, sh) spawned from browser processes or user sessions, rapid on-disk staging in /tmp, and outbound connections that deviate from baseline. Defender sees: uncommon resource fetch → short-lived child process executions from user browser context → file writes in temp directories → anomalous outbound C2-like connections."
+                },
+                {
+                    "strategy_id": "DET0176",
+                    "strategy_name": "Drive-by Compromise — Behavior-based, Multi-platform Detection Strategy (T1189)",
+                    "analytic_id": "AN0500",
+                    "analytic_name": "Analytic 0500",
+                    "analytic_description": "Correlated evidence where Safari/Chrome/WebKit-based processes issue network requests for uncommon or obfuscated JS resources followed by spawning of script interpreters, launchd or ad-hoc binaries, unusual child processes, or dynamic library loads into browser processes. Defender sees: proxy/HTTP logs with suspicious resource content + unifiedlogs/ASL showing browser/plugin crashes or extension loads + process events indicating child process creation and file writes to /var/folders or /tmp shortly after the fetch."
+                },
+                {
+                    "strategy_id": "DET0176",
+                    "strategy_name": "Drive-by Compromise — Behavior-based, Multi-platform Detection Strategy (T1189)",
+                    "analytic_id": "AN0501",
+                    "analytic_name": "Analytic 0501",
+                    "analytic_description": "Post-compromise identity & session anomalies that follow a drive-by compromise: token reuse from new/unfamiliar IPs, anomalous sign-in patterns for previously inactive users, unexpected consent/grant events, or provisioning changes. Defender sees an endpoint/browser compromise (network + endpoint signals) followed by unusual IdP events: new refresh token issuance, consent/consent-grant events, odd MFA bypass patterns, or unusual OAuth client registrations."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Exploit Public-Facing Application",
+            "mitigation": [
+                {
+                    "id": "M1048",
+                    "name": "Application Isolation and Sandboxing",
+                    "description": "Application isolation will limit what other processes and system features the exploited target can access."
+                },
+                {
+                    "id": "M1037",
+                    "name": "Filter Network Traffic",
+                    "description": "Restrict outbound network traffic from public-facing servers to prevent unauthorized connections from initiating communications with attacker-controlled infrastructure. While this may not prevent the initial exploitation, it limits the attacker's ability to verify and control the compromised server post-exploit, reducing the overall impact of the attack."
+                },
+                {
+                    "id": "M1030",
+                    "name": "Network Segmentation",
+                    "description": "Segment externally facing servers and services from the rest of the network with a DMZ or on separate hosting infrastructure."
+                },
+                {
+                    "id": "M1016",
+                    "name": "Vulnerability Scanning",
+                    "description": "Regularly scan externally facing systems for vulnerabilities and establish procedures to rapidly patch systems when critical vulnerabilities are discovered through scanning and through public disclosure.(Citation: OWASP Top 10)"
+                },
+                {
+                    "id": "M1026",
+                    "name": "Privileged Account Management",
+                    "description": "Use least privilege for service accounts will limit what permissions the exploited process gets on the rest of the system."
+                },
+                {
+                    "id": "M1050",
+                    "name": "Exploit Protection",
+                    "description": "Web Application Firewalls may be used to limit exposure of applications to prevent exploit traffic from reaching the application."
+                },
+                {
+                    "id": "M1035",
+                    "name": "Limit Access to Resource Over Network",
+                    "description": "Ensure that all publicly exposed services are actually intended to be so, and restrict access to any that should only be available internally. "
+                },
+                {
+                    "id": "M1051",
+                    "name": "Update Software",
+                    "description": "Update software regularly by employing patch management for externally exposed applications."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0080",
+                    "strategy_name": "Exploit Public-Facing Application – multi-signal correlation (request → error → post-exploit process/egress)",
+                    "analytic_id": "AN0219",
+                    "analytic_name": "Analytic 0219",
+                    "analytic_description": "Adversary sends crafted HTTP/S (or other service) input to an Internet-facing app (IIS/ASP.NET, API, device portal). Chain: (1) abnormal request patterns to public endpoint → (2) elevated 4xx/5xx or unusual methods/paths → (3) server process (w3wp.exe/other service) spawns shell/LOLbins or loads non-standard modules → (4) optional outbound callback from the host/container."
+                },
+                {
+                    "strategy_id": "DET0080",
+                    "strategy_name": "Exploit Public-Facing Application – multi-signal correlation (request → error → post-exploit process/egress)",
+                    "analytic_id": "AN0220",
+                    "analytic_name": "Analytic 0220",
+                    "analytic_description": "Adversary exploits Apache/Nginx/app servers. Chain: (1) suspicious requests in access logs → (2) spike of 5xx or WAF blocks → (3) web server or interpreter (apache2/nginx/php-fpm/node/python) spawns /bin/sh, curl, wget, socat, or writes webshell → (4) outbound callback."
+                },
+                {
+                    "strategy_id": "DET0080",
+                    "strategy_name": "Exploit Public-Facing Application – multi-signal correlation (request → error → post-exploit process/egress)",
+                    "analytic_id": "AN0221",
+                    "analytic_name": "Analytic 0221",
+                    "analytic_description": "Adversary targets macOS-hosted public services (e.g., nginx, node). Chain: suspicious inbound request → service crash/5xx → service spawns shell or writes file → new outbound connection."
+                },
+                {
+                    "strategy_id": "DET0080",
+                    "strategy_name": "Exploit Public-Facing Application – multi-signal correlation (request → error → post-exploit process/egress)",
+                    "analytic_id": "AN0222",
+                    "analytic_name": "Analytic 0222",
+                    "analytic_description": "Adversary exploits containerized app via ingress or service. Chain: (1) suspicious request in ingress/app logs → (2) container process spawns a shell/exec/sidecar (kubectl exec/docker exec) → (3) egress to Internet or metadata service (169.254.169.254)."
+                },
+                {
+                    "strategy_id": "DET0080",
+                    "strategy_name": "Exploit Public-Facing Application – multi-signal correlation (request → error → post-exploit process/egress)",
+                    "analytic_id": "AN0223",
+                    "analytic_name": "Analytic 0223",
+                    "analytic_description": "Adversary targets cloud-hosted public endpoints. Chain: (1) ALB/ELB/Cloud LB logs show exploit-like inputs or error spikes → (2) workload spawns shell or reaches metadata API → (3) egress to new external hosts."
+                },
+                {
+                    "strategy_id": "DET0080",
+                    "strategy_name": "Exploit Public-Facing Application – multi-signal correlation (request → error → post-exploit process/egress)",
+                    "analytic_id": "AN0224",
+                    "analytic_name": "Analytic 0224",
+                    "analytic_description": "Adversary exploits exposed OpenSLP on ESXi or vCenter public endpoints. Chain: inbound request pattern to mgmt service → hostd/vpxd error/crash/restart → unexpected process behavior or datastore access → outbound callback."
+                },
+                {
+                    "strategy_id": "DET0080",
+                    "strategy_name": "Exploit Public-Facing Application – multi-signal correlation (request → error → post-exploit process/egress)",
+                    "analytic_id": "AN0225",
+                    "analytic_name": "Analytic 0225",
+                    "analytic_description": "Adversary exploits public admin services on routers/firewalls/switches. Chain: anomalous HTTP/SNMP/SmartInstall inputs → device syslog errors/restarts → config changes/CLI spawn → egress to attacker C2."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "External Remote Services",
+            "mitigation": [
+                {
+                    "id": "M1021",
+                    "name": "Restrict Web-Based Content",
+                    "description": "Restrict all traffic to and from public Tor nodes. (Citation: Defending Against Malicious Cyber Activity Originating from Tor)"
+                },
+                {
+                    "id": "M1030",
+                    "name": "Network Segmentation",
+                    "description": "Deny direct remote access to internal systems through the use of network proxies, gateways, and firewalls."
+                },
+                {
+                    "id": "M1042",
+                    "name": "Disable or Remove Feature or Program",
+                    "description": "Disable or block remotely available services that may be unnecessary."
+                },
+                {
+                    "id": "M1035",
+                    "name": "Limit Access to Resource Over Network",
+                    "description": "Limit access to remote services through centrally managed concentrators such as VPNs and other managed remote access systems."
+                },
+                {
+                    "id": "M1032",
+                    "name": "Multi-factor Authentication",
+                    "description": "Use strong two-factor or multi-factor authentication for remote service accounts to mitigate an adversary's ability to leverage stolen credentials, but be aware of [Multi-Factor Authentication Interception](https://attack.mitre.org/techniques/T1111) techniques for some two-factor authentication implementations."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0354",
+                    "strategy_name": "Behavior-chain detection for T1133 External Remote Services across Windows, Linux, macOS, Containers",
+                    "analytic_id": "AN1004",
+                    "analytic_name": "Analytic 1004",
+                    "analytic_description": "Unusual or unauthorized external remote access attempts (e.g., RDP, VPN, Citrix) → repeated failed logins followed by a successful session from uncommon geolocations or outside business hours → subsequent internal lateral movement or data exfiltration activities."
+                },
+                {
+                    "strategy_id": "DET0354",
+                    "strategy_name": "Behavior-chain detection for T1133 External Remote Services across Windows, Linux, macOS, Containers",
+                    "analytic_id": "AN1005",
+                    "analytic_name": "Analytic 1005",
+                    "analytic_description": "Repeated SSH, VPN, or RDP gateway authentication attempts from external IPs → subsequent successful logon → remote shell or lateral movement activity (e.g., scp/sftp)."
+                },
+                {
+                    "strategy_id": "DET0354",
+                    "strategy_name": "Behavior-chain detection for T1133 External Remote Services across Windows, Linux, macOS, Containers",
+                    "analytic_id": "AN1006",
+                    "analytic_name": "Analytic 1006",
+                    "analytic_description": "Unexpected inbound or outbound VNC/SSH/Screen Sharing connections from external sources → repeated failed logins followed by success → remote interactive sessions or abnormal file transfers."
+                },
+                {
+                    "strategy_id": "DET0354",
+                    "strategy_name": "Behavior-chain detection for T1133 External Remote Services across Windows, Linux, macOS, Containers",
+                    "analytic_id": "AN1007",
+                    "analytic_name": "Analytic 1007",
+                    "analytic_description": "Connections to exposed container services (e.g., Docker API, Kubernetes API server) from unauthorized external IPs → abnormal container creation/start → lateral activity within cluster nodes."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Hardware Additions",
+            "mitigation": [
+                {
+                    "id": "M1035",
+                    "name": "Limit Access to Resource Over Network",
+                    "description": "Establish network access control policies, such as using device certificates and the 802.1x standard. (Citation: Wikipedia 802.1x) Restrict use of DHCP to registered devices to prevent unregistered devices from communicating with trusted systems."
+                },
+                {
+                    "id": "M1034",
+                    "name": "Limit Hardware Installation",
+                    "description": "Block unknown devices and accessories by endpoint security configuration and monitoring agent."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0069",
+                    "strategy_name": "Detect unauthorized or suspicious Hardware Additions (USB/Thunderbolt/Network)",
+                    "analytic_id": "AN0185",
+                    "analytic_name": "Analytic 0185",
+                    "analytic_description": "Chain: (1) a new external device is recognized by Windows (USB/Thunderbolt/PCIe) or a new block device appears; (2) within a short window, the same user/session spawns processes or the OS mounts a new volume; (3) optional follow-on activity such as HID keystroke injection, DMA driver load, or new network interface MAC on DHCP. Correlate Security EID 6416 / Kernel-PnP with sysmon and DHCP/network metadata."
+                },
+                {
+                    "strategy_id": "DET0069",
+                    "strategy_name": "Detect unauthorized or suspicious Hardware Additions (USB/Thunderbolt/Network)",
+                    "analytic_id": "AN0186",
+                    "analytic_name": "Analytic 0186",
+                    "analytic_description": "Chain: (1) udev / kernel logs show hot-plug (USB/Thunderbolt/PCIe); (2) block device created by udisks/diskarbitration; (3) optional: new network interface or DHCP lease observed. Correlate /var/log/messages|syslog, auditd SYSCALL open/creat on /dev, and DHCP/Zeek."
+                },
+                {
+                    "strategy_id": "DET0069",
+                    "strategy_name": "Detect unauthorized or suspicious Hardware Additions (USB/Thunderbolt/Network)",
+                    "analytic_id": "AN0187",
+                    "analytic_name": "Analytic 0187",
+                    "analytic_description": "Chain: (1) unified logs report IOUSBHost/IOThunderbolt device arrival; (2) diskarbitrationd attaches a new volume; (3) optional: config profile manipulation or new network interface MAC obtains a lease. Correlate unifiedlogs (subsystems: IOUSBHost, IOKit, diskarbitrationd), FSEvents, and DHCP/Zeek."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Phishing",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Spearphishing Attachment",
+                    "mitigation": [
+                        {
+                            "id": "M1049",
+                            "name": "Antivirus/Antimalware",
+                            "description": "Anti-virus can also automatically quarantine suspicious files."
+                        },
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Apply user account management principles to limit permissions for accounts interacting with email attachments, ensuring that only necessary accounts have the ability to open or execute files. Restricting account privileges reduces the potential impact of malicious attachments by preventing unauthorized execution or spread of malware within the environment."
+                        },
+                        {
+                            "id": "M1047",
+                            "name": "Audit",
+                            "description": "Enable auditing and monitoring for email attachments and file transfers to detect and investigate suspicious activity. Regularly review logs for anomalies related to attachments containing potentially malicious content, as well as any attempts to execute or interact with these files. This practice helps identify spearphishing attempts before they can lead to further compromise."
+                        },
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network intrusion prevention systems and systems designed to scan and remove malicious email attachments can be used to block activity."
+                        },
+                        {
+                            "id": "M1054",
+                            "name": "Software Configuration",
+                            "description": "Use anti-spoofing and email authentication mechanisms to filter messages based on validity checks of the sender domain (using SPF) and integrity of messages (using DKIM). Enabling these mechanisms within an organization (through policies such as DMARC) may enable recipients (intra-org and cross domain) to perform similar message filtering and validation.(Citation: Microsoft Anti Spoofing)(Citation: ACSC Email Spoofing)"
+                        },
+                        {
+                            "id": "M1017",
+                            "name": "User Training",
+                            "description": "Users can be trained to identify social engineering techniques and spearphishing emails."
+                        },
+                        {
+                            "id": "M1021",
+                            "name": "Restrict Web-Based Content",
+                            "description": "Block unknown or unused attachments by default that should not be transmitted over email as a best practice to prevent some vectors, such as .scr, .exe, .pif, .cpl, etc. Some email scanning devices can open and analyze compressed and encrypted formats, such as zip and rar that may be used to conceal malicious attachments."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0236",
+                            "strategy_name": "Detection Strategy for Spearphishing Attachment across OS Platforms",
+                            "analytic_id": "AN0655",
+                            "analytic_name": "Analytic 0655",
+                            "analytic_description": "Detection of spearphishing attachments by correlating suspicious email delivery with subsequent file creation and abnormal process execution (e.g., Office spawning PowerShell or CMD). Behavior chain includes inbound email metadata → attachment stored on disk → process execution → outbound network activity."
+                        },
+                        {
+                            "strategy_id": "DET0236",
+                            "strategy_name": "Detection Strategy for Spearphishing Attachment across OS Platforms",
+                            "analytic_id": "AN0656",
+                            "analytic_name": "Analytic 0656",
+                            "analytic_description": "Phishing attachments executed on Linux systems are detected by linking email logs to file creation in mail directories and subsequent suspicious process execution. Look for unexpected binaries or scripts spawned from user mail directories and anomalous outbound network activity."
+                        },
+                        {
+                            "strategy_id": "DET0236",
+                            "strategy_name": "Detection Strategy for Spearphishing Attachment across OS Platforms",
+                            "analytic_id": "AN0657",
+                            "analytic_name": "Analytic 0657",
+                            "analytic_description": "Phishing attachment detection on macOS through correlation of Mail app logs, file creation in user directories, and abnormal process execution (e.g., Preview.app or Mail.app spawning Terminal or scripting binaries). Network traffic after attachment interaction is also monitored."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Spearphishing Link",
+                    "mitigation": [
+                        {
+                            "id": "M1054",
+                            "name": "Software Configuration",
+                            "description": "Use anti-spoofing and email authentication mechanisms to filter messages based on validity checks of the sender domain (using SPF) and integrity of messages (using DKIM). Enabling these mechanisms within an organization (through policies such as DMARC) may enable recipients (intra-org and cross domain) to perform similar message filtering and validation.(Citation: Microsoft Anti Spoofing)(Citation: ACSC Email Spoofing).\n\nFurthermore, policies may enforce / install browser extensions that protect against IDN and homograph attacks."
+                        },
+                        {
+                            "id": "M1021",
+                            "name": "Restrict Web-Based Content",
+                            "description": "Determine if certain websites that can be used for spearphishing are necessary for business operations and consider blocking access if activity cannot be monitored well or if it poses a significant risk."
+                        },
+                        {
+                            "id": "M1047",
+                            "name": "Audit",
+                            "description": "Audit applications and their permissions to ensure access to data and resources are limited based upon necessity and principle of least privilege."
+                        },
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Azure AD Administrators apply limitations upon the ability for users to grant consent to unfamiliar or unverified third-party applications. "
+                        },
+                        {
+                            "id": "M1017",
+                            "name": "User Training",
+                            "description": "Users can be trained to identify social engineering techniques and spearphishing emails with malicious links which includes phishing for consent with OAuth 2.0. Additionally, users may perform visual checks of the domains they visit; however, homographs in ASCII and in IDN domains and URL schema obfuscation may render manual checks difficult. Use email warning banners to alert users when emails contain links from external senders, prompting them to exercise caution and reducing the likelihood of falling victim to spearphishing attacks. Phishing training and other cybersecurity training may raise awareness to check URLs before visiting the sites."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0107",
+                            "strategy_name": "Detection Strategy for Spearphishing Links",
+                            "analytic_id": "AN0298",
+                            "analytic_name": "Analytic 0298",
+                            "analytic_description": "Correlation of inbound emails with embedded links followed by user-driven browser navigation to suspicious or obfuscated domains. Detection chain includes malicious URL in email → user click recorded in Office logs → browser process spawning unusual child processes (e.g., PowerShell, cmd) or download activity."
+                        },
+                        {
+                            "strategy_id": "DET0107",
+                            "strategy_name": "Detection Strategy for Spearphishing Links",
+                            "analytic_id": "AN0299",
+                            "analytic_name": "Analytic 0299",
+                            "analytic_description": "Detection of spearphishing links through mail logs and browser activity. Behavior includes email with suspicious URLs → user click recorded in mail/web proxy logs → shell or interpreter launched from browser process."
+                        },
+                        {
+                            "strategy_id": "DET0107",
+                            "strategy_name": "Detection Strategy for Spearphishing Links",
+                            "analytic_id": "AN0300",
+                            "analytic_name": "Analytic 0300",
+                            "analytic_description": "Correlation of Mail.app logs with Safari/Chrome activity. Suspicious behavior includes email links → Safari/Chrome accessing newly registered or lookalike domains → osascript or Terminal spawned unexpectedly."
+                        },
+                        {
+                            "strategy_id": "DET0107",
+                            "strategy_name": "Detection Strategy for Spearphishing Links",
+                            "analytic_id": "AN0301",
+                            "analytic_name": "Analytic 0301",
+                            "analytic_description": "Detection of OAuth consent phishing or malicious login attempts initiated through spearphishing links. Behavior chain includes inbound email with OAuth URL → consent page visited → unusual token grants logged in IdP logs."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Spearphishing via Service",
+                    "mitigation": [
+                        {
+                            "id": "M1017",
+                            "name": "User Training",
+                            "description": "Users can be trained to identify social engineering techniques and spearphishing messages with malicious links."
+                        },
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Enforce strict user account management policies on third-party service accounts to control access and limit privileges. Configure accounts with the minimum permissions necessary to perform their roles and regularly review access levels. This minimizes the risk of adversaries exploiting service accounts to execute spearphishing attacks or gain unauthorized access to sensitive resources."
+                        },
+                        {
+                            "id": "M1049",
+                            "name": "Antivirus/Antimalware",
+                            "description": "Anti-virus can also automatically quarantine suspicious files."
+                        },
+                        {
+                            "id": "M1021",
+                            "name": "Restrict Web-Based Content",
+                            "description": "Determine if certain social media sites, personal webmail services, or other service that can be used for spearphishing is necessary for business operations and consider blocking access if activity cannot be monitored well or if it poses a significant risk."
+                        },
+                        {
+                            "id": "M1047",
+                            "name": "Audit",
+                            "description": "Implement auditing and logging for interactions with third-party messaging services or collaboration platforms. Monitor user activity and review logs for signs of suspicious links, downloads, or file exchanges that could indicate spearphishing attempts. Effective auditing allows for the quick identification of malicious activity originating from compromised service accounts."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0115",
+                            "strategy_name": "Detection Strategy for Spearphishing via a Service across OS Platforms",
+                            "analytic_id": "AN0320",
+                            "analytic_name": "Analytic 0320",
+                            "analytic_description": "Inbound spearphishing attempts delivered via third-party services (e.g., Gmail, LinkedIn messages) leading to malicious file downloads or browser-initiated script execution. Defender view includes correlation of external service logins, unexpected file write operations, and suspicious descendant processes spawned from productivity or browser applications."
+                        },
+                        {
+                            "strategy_id": "DET0115",
+                            "strategy_name": "Detection Strategy for Spearphishing via a Service across OS Platforms",
+                            "analytic_id": "AN0321",
+                            "analytic_name": "Analytic 0321",
+                            "analytic_description": "Use of non-enterprise email or messaging services in Thunderbird, Evolution, or browsers leading to suspicious file downloads and subsequent execution. Defender view includes browser-initiated downloads of unexpected content and shell or interpreter processes launched post-download."
+                        },
+                        {
+                            "strategy_id": "DET0115",
+                            "strategy_name": "Detection Strategy for Spearphishing via a Service across OS Platforms",
+                            "analytic_id": "AN0322",
+                            "analytic_name": "Analytic 0322",
+                            "analytic_description": "Phishing attempts via iCloud Mail, Gmail, or social media apps accessed on macOS systems. Defender view includes Mail.app or Safari downloads of files followed by osascript, Terminal, or abnormal child process execution."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Spearphishing Voice",
+                    "mitigation": [
+                        {
+                            "id": "M1017",
+                            "name": "User Training",
+                            "description": "Users can be trained to identify and report social engineering techniques and spearphishing attempts, while also being suspicious of and verifying the identify of callers.(Citation: CISA Phishing)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0245",
+                            "strategy_name": "Detection Strategy for Spearphishing Voice across OS platforms",
+                            "analytic_id": "AN0683",
+                            "analytic_name": "Analytic 0683",
+                            "analytic_description": "Monitor call log records from corporate devices for unusual or unauthorized numbers, especially repeated calls to/from known malicious phone numbers. Correlate with subsequent system events (e.g., browser navigation, remote management tool execution)."
+                        },
+                        {
+                            "strategy_id": "DET0245",
+                            "strategy_name": "Detection Strategy for Spearphishing Voice across OS platforms",
+                            "analytic_id": "AN0684",
+                            "analytic_name": "Analytic 0684",
+                            "analytic_description": "Audit VoIP/SIP logs for suspicious outbound calls or call setup messages to unusual endpoints. Correlate with user activity such as browser execution or package installation following the call."
+                        },
+                        {
+                            "strategy_id": "DET0245",
+                            "strategy_name": "Detection Strategy for Spearphishing Voice across OS platforms",
+                            "analytic_id": "AN0685",
+                            "analytic_name": "Analytic 0685",
+                            "analytic_description": "Monitor Facetime, iMessage, or SIP client logs for anomalous voice call attempts. Link to subsequent user execution events (downloads, RMM installs) triggered post-call."
+                        },
+                        {
+                            "strategy_id": "DET0245",
+                            "strategy_name": "Detection Strategy for Spearphishing Voice across OS platforms",
+                            "analytic_id": "AN0686",
+                            "analytic_name": "Analytic 0686",
+                            "analytic_description": "Correlate MFA push fatigue or unusual consent grant attempts with call activity where adversaries may have socially engineered the user over voice."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Replication Through Removable Media",
+            "mitigation": [
+                {
+                    "id": "M1042",
+                    "name": "Disable or Remove Feature or Program",
+                    "description": "Disable Autorun if it is unnecessary. (Citation: Microsoft Disable Autorun) Disallow or restrict removable media at an organizational policy level if it is not required for business operations. (Citation: TechNet Removable Media Control)"
+                },
+                {
+                    "id": "M1034",
+                    "name": "Limit Hardware Installation",
+                    "description": "Limit the use of USB devices and removable media within a network."
+                },
+                {
+                    "id": "M1040",
+                    "name": "Behavior Prevention on Endpoint",
+                    "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to block unsigned/untrusted executable files (such as .exe, .dll, or .scr) from running from USB removable drives. (Citation: win10_asr)"
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0301",
+                    "strategy_name": "Removable Media Execution Chain Detection via File and Process Activity",
+                    "analytic_id": "AN0841",
+                    "analytic_name": "Analytic 0841",
+                    "analytic_description": "Execution of files originating from removable media after drive mount, with correlation to file write activity, autorun usage, or lateral spread via staged tools."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Supply Chain Compromise",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Compromise Hardware Supply Chain",
+                    "mitigation": [
+                        {
+                            "id": "M1046",
+                            "name": "Boot Integrity",
+                            "description": "Use Trusted Platform Module technology and a secure or trusted boot process to prevent system integrity from being compromised. Check the integrity of the existing BIOS or EFI to determine if it is vulnerable to modification. (Citation: TCG Trusted Platform Module) (Citation: TechNet Secure Boot Process)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0368",
+                            "strategy_name": "Hardware Supply Chain Compromise Detection via Host Status & Boot Integrity Checks",
+                            "analytic_id": "AN1035",
+                            "analytic_name": "Analytic 1035",
+                            "analytic_description": "Detects tampered hardware or firmware via anomalous host status telemetry. Behavioral chain: (1) Pre-OS or firmware components exhibit unexpected version changes, signature failures, or modified boot paths; (2) System management/firmware tools log hardware inventory drift; (3) Sensor health telemetry or boot attestation events fail baseline checks; (4) Follow-on process execution from altered firmware or unknown drivers after boot."
+                        },
+                        {
+                            "strategy_id": "DET0368",
+                            "strategy_name": "Hardware Supply Chain Compromise Detection via Host Status & Boot Integrity Checks",
+                            "analytic_id": "AN1036",
+                            "analytic_name": "Analytic 1036",
+                            "analytic_description": "Monitors for hardware or firmware tampering by correlating system boot logs, hardware inventory changes, and secure boot/firmware verification failures. Behavioral chain: (1) UEFI/BIOS version drift; (2) secure boot disabled or signature verification errors; (3) unexpected modules or hardware devices enumerated at boot; (4) new device firmware images loaded from non-approved sources."
+                        },
+                        {
+                            "strategy_id": "DET0368",
+                            "strategy_name": "Hardware Supply Chain Compromise Detection via Host Status & Boot Integrity Checks",
+                            "analytic_id": "AN1037",
+                            "analytic_name": "Analytic 1037",
+                            "analytic_description": "Detects tampered Mac hardware/firmware by analyzing unified logs, EndpointSecurity events, and Apple Mobile File Integrity (AMFI) checks. Behavioral chain: (1) Boot process reports firmware signature mismatch; (2) Secure Boot policy altered; (3) new EFI drivers or hardware devices appear in inventory; (4) system extension loads from unapproved developer IDs post-boot."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Compromise Software Dependencies and Development Tools",
+                    "mitigation": [
+                        {
+                            "id": "M1033",
+                            "name": "Limit Software Installation",
+                            "description": "Where possible, consider requiring developers to pull from internal repositories containing verified and approved packages rather than from external ones.(Citation: Cider Security Top 10 CICD Security Risks)"
+                        },
+                        {
+                            "id": "M1016",
+                            "name": "Vulnerability Scanning",
+                            "description": "Continuous monitoring of vulnerability sources and the use of automatic and manual code review tools should also be implemented as well.(Citation: OWASP Top 10)"
+                        },
+                        {
+                            "id": "M1051",
+                            "name": "Update Software",
+                            "description": "A patch management process should be implemented to check unused dependencies, unmaintained and/or previously vulnerable dependencies, unnecessary features, components, files, and documentation."
+                        },
+                        {
+                            "id": "M1013",
+                            "name": "Application Developer Guidance",
+                            "description": "Application developers should be cautious when selecting third-party libraries to integrate into their application. Additionally, where possible, developers should lock software dependencies to specific versions rather than pulling the latest version on build.(Citation: Cider Security Top 10 CICD Security Risks) GitHub Actions may be pinned to a specific commit hash rather than a tag or branch.(Citation: Unit 42 Palo Alto GitHub Actions Supply Chain Attack 2025) "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0009",
+                            "strategy_name": "Supply-chain tamper in dependencies/dev-tools (manager→write/install→first-run→egress)",
+                            "analytic_id": "AN0021",
+                            "analytic_name": "Analytic 0021",
+                            "analytic_description": "Adversary manipulates dependencies/dev tools used by developers or CI: a package manager (npm/yarn/pnpm, pip/pipenv, nuget/dotnet, chocolatey/winget, maven/gradle) or a compiler/IDE downloads or restores content; files are written under project paths and execution paths (node_modules, packages, .nuget, .gradle, .m2, %AppData%\\npm, %UserProfile%\\.cargo\\bin, temp build dirs). First run of newly written components triggers scripts (preinstall/postinstall), shell/PowerShell spawning, or loader DLLs, followed by network egress to non-approved registries/CDNs."
+                        },
+                        {
+                            "strategy_id": "DET0009",
+                            "strategy_name": "Supply-chain tamper in dependencies/dev-tools (manager→write/install→first-run→egress)",
+                            "analytic_id": "AN0022",
+                            "analytic_name": "Analytic 0022",
+                            "analytic_description": "Developer or CI invokes package managers/compilers (apt/yum + build-essential, npm/yarn/pnpm, pip/pip3, gem, cargo, go, maven/gradle). These write executable or script files into PATH or project dirs and immediately execute embedded lifecycle hooks (preinstall/postinstall, setup.py, npm scripts) that spawn shells or curl/wget, followed by egress to unfamiliar registries or domains."
+                        },
+                        {
+                            "strategy_id": "DET0009",
+                            "strategy_name": "Supply-chain tamper in dependencies/dev-tools (manager→write/install→first-run→egress)",
+                            "analytic_id": "AN0023",
+                            "analytic_name": "Analytic 0023",
+                            "analytic_description": "Developer tools (Homebrew, pip, npm/yarn, Xcode builds) install or update dependencies; new Mach-O or scripts appear under /usr/local, /opt/homebrew, ~/Library/Application Support, project dirs (node_modules/.bin, venv/bin). First run spawns sh/zsh/osascript/curl and new outbound flows; Gatekeeper/AMFI may flag unsigned components."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Compromise Software Supply Chain",
+                    "mitigation": [
+                        {
+                            "id": "M1033",
+                            "name": "Limit Software Installation",
+                            "description": "Where possible, consider requiring developers to pull from internal repositories containing verified and approved packages rather than from external ones.(Citation: Cider Security Top 10 CICD Security Risks)"
+                        },
+                        {
+                            "id": "M1016",
+                            "name": "Vulnerability Scanning",
+                            "description": "Continuous monitoring of vulnerability sources and the use of automatic and manual code review tools should also be implemented as well.(Citation: OWASP Top 10)"
+                        },
+                        {
+                            "id": "M1051",
+                            "name": "Update Software",
+                            "description": "A patch management process should be implemented to check unused dependencies, unmaintained and/or previously vulnerable dependencies, unnecessary features, components, files, and documentation."
+                        },
+                        {
+                            "id": "M1013",
+                            "name": "Application Developer Guidance",
+                            "description": "Application developers should be cautious when selecting third-party libraries to integrate into their application. Additionally, where possible, developers should lock software dependencies to specific versions rather than pulling the latest version on build.(Citation: Cider Security Top 10 CICD Security Risks) GitHub Actions may be pinned to a specific commit hash rather than a tag or branch.(Citation: Unit 42 Palo Alto GitHub Actions Supply Chain Attack 2025) "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0009",
+                            "strategy_name": "Supply-chain tamper in dependencies/dev-tools (manager→write/install→first-run→egress)",
+                            "analytic_id": "AN0021",
+                            "analytic_name": "Analytic 0021",
+                            "analytic_description": "Adversary manipulates dependencies/dev tools used by developers or CI: a package manager (npm/yarn/pnpm, pip/pipenv, nuget/dotnet, chocolatey/winget, maven/gradle) or a compiler/IDE downloads or restores content; files are written under project paths and execution paths (node_modules, packages, .nuget, .gradle, .m2, %AppData%\\npm, %UserProfile%\\.cargo\\bin, temp build dirs). First run of newly written components triggers scripts (preinstall/postinstall), shell/PowerShell spawning, or loader DLLs, followed by network egress to non-approved registries/CDNs."
+                        },
+                        {
+                            "strategy_id": "DET0009",
+                            "strategy_name": "Supply-chain tamper in dependencies/dev-tools (manager→write/install→first-run→egress)",
+                            "analytic_id": "AN0022",
+                            "analytic_name": "Analytic 0022",
+                            "analytic_description": "Developer or CI invokes package managers/compilers (apt/yum + build-essential, npm/yarn/pnpm, pip/pip3, gem, cargo, go, maven/gradle). These write executable or script files into PATH or project dirs and immediately execute embedded lifecycle hooks (preinstall/postinstall, setup.py, npm scripts) that spawn shells or curl/wget, followed by egress to unfamiliar registries or domains."
+                        },
+                        {
+                            "strategy_id": "DET0009",
+                            "strategy_name": "Supply-chain tamper in dependencies/dev-tools (manager→write/install→first-run→egress)",
+                            "analytic_id": "AN0023",
+                            "analytic_name": "Analytic 0023",
+                            "analytic_description": "Developer tools (Homebrew, pip, npm/yarn, Xcode builds) install or update dependencies; new Mach-O or scripts appear under /usr/local, /opt/homebrew, ~/Library/Application Support, project dirs (node_modules/.bin, venv/bin). First run spawns sh/zsh/osascript/curl and new outbound flows; Gatekeeper/AMFI may flag unsigned components."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Trusted Relationship",
+            "mitigation": [
+                {
+                    "id": "M1032",
+                    "name": "Multi-factor Authentication",
+                    "description": "Require MFA for all delegated administrator accounts.(Citation: Microsoft Nobelium Admin Privileges)"
+                },
+                {
+                    "id": "M1018",
+                    "name": "User Account Management",
+                    "description": "Properly manage accounts and permissions used by parties in trusted relationships to minimize potential abuse by the party and if the party is compromised by an adversary. In Office 365 environments, partner relationships and roles can be viewed under the “Partner Relationships” page.(Citation: Office 365 Partner Relationships)\n"
+                },
+                {
+                    "id": "M1030",
+                    "name": "Network Segmentation",
+                    "description": "Network segmentation can be used to isolate infrastructure components that do not require broad network access."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0488",
+                    "strategy_name": "Detect abuse of Trusted Relationships (third-party and delegated admin access)",
+                    "analytic_id": "AN1344",
+                    "analytic_name": "Analytic 1344",
+                    "analytic_description": "Behavioral chain: (1) a login from a third-party account or untrusted source network establishes an interactive/remote session; (2) the session acquires elevated privileges or accesses sensitive resources atypical for that account; (3) subsequent lateral movement or data access occurs from the same session/device. Correlate Windows logon events, token elevation/privileged use, and resource access with third-party context."
+                },
+                {
+                    "strategy_id": "DET0488",
+                    "strategy_name": "Detect abuse of Trusted Relationships (third-party and delegated admin access)",
+                    "analytic_id": "AN1345",
+                    "analytic_name": "Analytic 1345",
+                    "analytic_description": "Behavioral chain: (1) sshd or federated SSO logins from third-party networks or identities; (2) rapid sudo/su privilege elevation; (3) access to sensitive paths or east-west SSH. Correlate auth logs, process execution, and network flows."
+                },
+                {
+                    "strategy_id": "DET0488",
+                    "strategy_name": "Detect abuse of Trusted Relationships (third-party and delegated admin access)",
+                    "analytic_id": "AN1346",
+                    "analytic_name": "Analytic 1346",
+                    "analytic_description": "Behavioral chain: (1) third-party interactive login or mobileconfig-based device enrollment; (2) privilege use or admin group change; (3) lateral movement mounts/ssh. Correlate unified logs and network telemetry."
+                },
+                {
+                    "strategy_id": "DET0488",
+                    "strategy_name": "Detect abuse of Trusted Relationships (third-party and delegated admin access)",
+                    "analytic_id": "AN1347",
+                    "analytic_name": "Analytic 1347",
+                    "analytic_description": "Behavioral chain: (1) delegated admin or external identity establishes session (e.g., partner/reseller DAP, B2B guest, SAML/OAuth trust); (2) role elevation or app consent/permission grant; (3) downstream privileged actions in the tenant. Correlate IdP sign-in, admin/role assignment, and consent/admin-on-behalf events."
+                },
+                {
+                    "strategy_id": "DET0488",
+                    "strategy_name": "Detect abuse of Trusted Relationships (third-party and delegated admin access)",
+                    "analytic_id": "AN1348",
+                    "analytic_name": "Analytic 1348",
+                    "analytic_description": "Behavioral chain: (1) cross-account or third-party principal assumes a role into the tenant/subscription/project; (2) privileged API calls are made in short succession; (3) access originates from unfamiliar networks or geos. Correlate assume-role/federation events with sensitive API usage."
+                },
+                {
+                    "strategy_id": "DET0488",
+                    "strategy_name": "Detect abuse of Trusted Relationships (third-party and delegated admin access)",
+                    "analytic_id": "AN1349",
+                    "analytic_name": "Analytic 1349",
+                    "analytic_description": "Behavioral chain: (1) third-party app or admin connects via OAuth/marketplace install; (2) high-privilege scopes granted; (3) anomalous actions (mass read/exports, admin changes)."
+                },
+                {
+                    "strategy_id": "DET0488",
+                    "strategy_name": "Detect abuse of Trusted Relationships (third-party and delegated admin access)",
+                    "analytic_id": "AN1350",
+                    "analytic_name": "Analytic 1350",
+                    "analytic_description": "Behavioral chain: (1) delegated administration offers/relationships created or modified by partner tenants; (2) mailbox delegation/impersonation enabled; (3) follow-on access from partner IPs."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Valid Accounts",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Default Accounts",
+                    "mitigation": [
+                        {
+                            "id": "M1032",
+                            "name": "Multi-factor Authentication",
+                            "description": "Implement multi-factor authentication (MFA) for default accounts whenever possible to prevent unauthorized access, even if credentials for these accounts are compromised. MFA adds an additional layer of security that requires more than just a username and password, making it significantly harder for adversaries to exploit these accounts for initial access or lateral movement."
+                        },
+                        {
+                            "id": "M1027",
+                            "name": "Password Policies",
+                            "description": "Applications and appliances that utilize default username and password should be changed immediately after the installation, and before deployment to a production environment. (Citation: US-CERT Alert TA13-175A Risks of Default Passwords on the Internet)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0465",
+                            "strategy_name": "Detection of Default Account Abuse Across Platforms",
+                            "analytic_id": "AN1283",
+                            "analytic_name": "Analytic 1283",
+                            "analytic_description": "Detection of default account usage such as Guest or Administrator performing interactive or remote logons on systems outside of installation or maintenance windows."
+                        },
+                        {
+                            "strategy_id": "DET0465",
+                            "strategy_name": "Detection of Default Account Abuse Across Platforms",
+                            "analytic_id": "AN1284",
+                            "analytic_name": "Analytic 1284",
+                            "analytic_description": "Monitoring for SSH logins from default accounts such as 'root', especially when login is via password and not key-based authentication."
+                        },
+                        {
+                            "strategy_id": "DET0465",
+                            "strategy_name": "Detection of Default Account Abuse Across Platforms",
+                            "analytic_id": "AN1285",
+                            "analytic_name": "Analytic 1285",
+                            "analytic_description": "Use of known default service accounts or root-level cloud accounts performing authentication or changes to IAM policy."
+                        },
+                        {
+                            "strategy_id": "DET0465",
+                            "strategy_name": "Detection of Default Account Abuse Across Platforms",
+                            "analytic_id": "AN1286",
+                            "analytic_name": "Analytic 1286",
+                            "analytic_description": "Abuse of system-generated or default privileged accounts such as 'root' or 'vpxuser' logging into ESXi hosts."
+                        },
+                        {
+                            "strategy_id": "DET0465",
+                            "strategy_name": "Detection of Default Account Abuse Across Platforms",
+                            "analytic_id": "AN1287",
+                            "analytic_name": "Analytic 1287",
+                            "analytic_description": "Login activity from default admin credentials (e.g., 'admin', 'cisco') on routers, firewalls, and switches."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Domain Accounts",
+                    "mitigation": [
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Regularly review and manage domain accounts to ensure that only active, necessary accounts exist. Remove or disable inactive and unnecessary accounts to reduce the risk of adversaries abusing these accounts to gain unauthorized access or move laterally within the network."
+                        },
+                        {
+                            "id": "M1032",
+                            "name": "Multi-factor Authentication",
+                            "description": "Integrating multi-factor authentication (MFA) as part of organizational policy can greatly reduce the risk of an adversary gaining control of valid credentials that may be used for additional tactics such as initial access, lateral movement, and collecting information. MFA can also be used to restrict access to cloud resources and APIs."
+                        },
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Audit domain account permission levels routinely to look for situations that could allow an adversary to gain wide access by obtaining credentials of a privileged account. Do not put user or admin domain accounts in the local administrator groups across systems unless they are tightly controlled and use of accounts is segmented, as this is often equivalent to having a local administrator account with the same password on all systems. Follow best practices for design and administration of an enterprise network to limit privileged account use across administrative tiers. Limit credential overlap across systems to prevent access if account credentials are obtained."
+                        },
+                        {
+                            "id": "M1017",
+                            "name": "User Training",
+                            "description": "Applications may send push notifications to verify a login as a form of multi-factor authentication (MFA). Train users to only accept valid push notifications and to report suspicious push notifications."
+                        },
+                        {
+                            "id": "M1027",
+                            "name": "Password Policies",
+                            "description": "Implement and enforce strong password policies for domain accounts to ensure passwords are complex, unique, and regularly rotated. This reduces the likelihood of password guessing, credential stuffing, and other attack methods that rely on weak or static credentials."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0210",
+                            "strategy_name": "Abuse of Domain Accounts",
+                            "analytic_id": "AN0590",
+                            "analytic_name": "Analytic 0590",
+                            "analytic_description": "Detection of suspicious logon behavior using valid domain accounts across multiple hosts, off-hours, or simultaneous sessions from geographically distant locations."
+                        },
+                        {
+                            "strategy_id": "DET0210",
+                            "strategy_name": "Abuse of Domain Accounts",
+                            "analytic_id": "AN0591",
+                            "analytic_name": "Analytic 0591",
+                            "analytic_description": "Use of domain accounts via sssd or winbind for logon activity outside of typical patterns, especially on sensitive systems or with lateral movement tools."
+                        },
+                        {
+                            "strategy_id": "DET0210",
+                            "strategy_name": "Abuse of Domain Accounts",
+                            "analytic_id": "AN0592",
+                            "analytic_name": "Analytic 0592",
+                            "analytic_description": "Domain logins using network accounts or mobile accounts via Open Directory or Active Directory plugins, especially outside business hours or on atypical endpoints."
+                        },
+                        {
+                            "strategy_id": "DET0210",
+                            "strategy_name": "Abuse of Domain Accounts",
+                            "analytic_id": "AN0593",
+                            "analytic_name": "Analytic 0593",
+                            "analytic_description": "Login to vSphere or ESXi hosts using domain accounts, especially those associated with vpxuser or unexpected group memberships."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Local Accounts",
+                    "mitigation": [
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Audit local accounts permission levels routinely to look for situations that could allow an adversary to gain wide access by obtaining credentials of a privileged account. (Citation: TechNet Credential Theft) (Citation: TechNet Least Privilege) Limit the usage of local administrator accounts to be used for day-to-day operations that may expose them to potential adversaries. \n\nFor example, audit the use of service accounts in Kubernetes, and avoid automatically granting them access to the Kubernetes API if this is not required.(Citation: Kubernetes Service Accounts) Implementing LAPS may also help prevent reuse of local administrator credentials across a domain.(Citation: Microsoft Remote Use of Local)"
+                        },
+                        {
+                            "id": "M1032",
+                            "name": "Multi-factor Authentication",
+                            "description": "Enable multi-factor authentication (MFA) for local accounts to add an extra layer of protection against credential theft and misuse. MFA can be implemented using methods like mobile-based authenticators or hardware tokens, even in environments that do not rely on domain controllers or cloud services. This additional security measure can help reduce the risk of adversaries gaining unauthorized access to local systems and resources."
+                        },
+                        {
+                            "id": "M1027",
+                            "name": "Password Policies",
+                            "description": "Ensure that local administrator accounts have complex, unique passwords across all systems on the network."
+                        },
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Enforce user account management practices for local accounts to limit access and remove inactive or unused accounts. By doing so, you reduce the attack surface available to adversaries and prevent unauthorized access to local systems."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0407",
+                            "strategy_name": "Detection of Local Account Abuse for Initial Access and Persistence",
+                            "analytic_id": "AN1137",
+                            "analytic_name": "Analytic 1137",
+                            "analytic_description": "Detects anomalous usage of local accounts to log into a system, especially accounts not typically used interactively or outside business hours."
+                        },
+                        {
+                            "strategy_id": "DET0407",
+                            "strategy_name": "Detection of Local Account Abuse for Initial Access and Persistence",
+                            "analytic_id": "AN1138",
+                            "analytic_name": "Analytic 1138",
+                            "analytic_description": "Detects interactive or service logins from local accounts outside expected operational context or at anomalous times."
+                        },
+                        {
+                            "strategy_id": "DET0407",
+                            "strategy_name": "Detection of Local Account Abuse for Initial Access and Persistence",
+                            "analytic_id": "AN1139",
+                            "analytic_name": "Analytic 1139",
+                            "analytic_description": "Detects abnormal or rare logins via local accounts through system or remote mechanisms such as SSH."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Cloud Accounts",
+                    "mitigation": [
+                        {
+                            "id": "M1027",
+                            "name": "Password Policies",
+                            "description": "Ensure that cloud accounts, particularly privileged accounts, have complex, unique passwords across all systems on the network. Passwords and access keys should be rotated regularly. This limits the amount of time credentials can be used to access resources if a credential is compromised without your knowledge. Cloud service providers may track access key age to help audit and identify keys that may need to be rotated.(Citation: AWS - IAM Console Best Practices)"
+                        },
+                        {
+                            "id": "M1015",
+                            "name": "Active Directory Configuration",
+                            "description": "Disable legacy authentication, which does not support MFA, and require the use of modern authentication protocols instead. "
+                        },
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Review privileged cloud account permission levels routinely to look for those that could allow an adversary to gain wide access, such as Global Administrator and Privileged Role Administrator in Azure AD.(Citation: TechNet Credential Theft)(Citation: TechNet Least Privilege)(Citation: Microsoft Azure security baseline for Azure Active Directory) These reviews should also check if new privileged cloud accounts have been created that were not authorized. For example, in Azure AD environments configure alerts to notify when accounts have gone many days without using privileged roles, as these roles may be able to be removed.(Citation: Microsoft Security Alerts for Azure AD Roles) Consider using temporary, just-in-time (JIT) privileged access to Azure AD resources rather than permanently assigning privileged roles.(Citation: Microsoft Azure security baseline for Azure Active Directory)"
+                        },
+                        {
+                            "id": "M1032",
+                            "name": "Multi-factor Authentication",
+                            "description": "Use multi-factor authentication for cloud accounts, especially privileged accounts. This can be implemented in a variety of forms (e.g. hardware, virtual, SMS), and can also be audited using administrative reporting features.(Citation: AWS - IAM Console Best Practices)"
+                        },
+                        {
+                            "id": "M1036",
+                            "name": "Account Use Policies",
+                            "description": "Use conditional access policies to block logins from non-compliant devices or from outside defined organization IP ranges.(Citation: Microsoft Common Conditional Access Policies)"
+                        },
+                        {
+                            "id": "M1017",
+                            "name": "User Training",
+                            "description": "Applications may send push notifications to verify a login as a form of multi-factor authentication (MFA). Train users to only accept valid push notifications and to report suspicious push notifications."
+                        },
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Periodically review user accounts and remove those that are inactive or unnecessary. Limit the ability for user accounts to create additional accounts."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0546",
+                            "strategy_name": "Detection of Abused or Compromised Cloud Accounts for Access and Persistence",
+                            "analytic_id": "AN1503",
+                            "analytic_name": "Analytic 1503",
+                            "analytic_description": "Detects anomalous authentication activity such as sign-ins from impossible geolocations or legacy protocols from high-privileged accounts."
+                        },
+                        {
+                            "strategy_id": "DET0546",
+                            "strategy_name": "Detection of Abused or Compromised Cloud Accounts for Access and Persistence",
+                            "analytic_id": "AN1504",
+                            "analytic_name": "Analytic 1504",
+                            "analytic_description": "Detects cloud account use for API calls that exceed normal scope, such as IAM changes or access to services never used before."
+                        },
+                        {
+                            "strategy_id": "DET0546",
+                            "strategy_name": "Detection of Abused or Compromised Cloud Accounts for Access and Persistence",
+                            "analytic_id": "AN1505",
+                            "analytic_name": "Analytic 1505",
+                            "analytic_description": "Detects unexpected access or usage of cloud productivity tools (e.g., downloading large numbers of files, creating external shares) by internal users."
+                        },
+                        {
+                            "strategy_id": "DET0546",
+                            "strategy_name": "Detection of Abused or Compromised Cloud Accounts for Access and Persistence",
+                            "analytic_id": "AN1506",
+                            "analytic_name": "Analytic 1506",
+                            "analytic_description": "Detects login and usage patterns deviating from typical Microsoft 365 or Google Workspace user profiles."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Wi-Fi Networks",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": []
+        }
+    ]
+}

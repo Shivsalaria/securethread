@@ -20,7 +20,7 @@ export const AUTH_API_PATH = {
       GET_USERS: '/users',
       GET_USER_BY_ID: '/users/{id}',
       UPDATE_USER: '/users/{id}',
-      DELETE_USER: '/users/{id}',
+      DELETE_USER: '/users/:id/permanent',
     },
     ADMIN: {
       STATS: '/admin/stats',

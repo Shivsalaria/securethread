@@ -28,6 +28,7 @@ export default class AuthAction {
   private twoFactorVerifyApiUri: string;
   private twoFactorDisableApiUri: string;
   private twoFactorRegenerateBackupApiUri: string;
+  private verifyEmailApiUri: string;
 
   constructor() {
     // Initialize API URIs from constants
@@ -43,6 +44,25 @@ export default class AuthAction {
     this.twoFactorVerifyApiUri = AUTH_API_PATH.TWO_FACTOR.VERIFY;
     this.twoFactorDisableApiUri = AUTH_API_PATH.TWO_FACTOR.DISABLE;
     this.twoFactorRegenerateBackupApiUri = AUTH_API_PATH.TWO_FACTOR.REGENERATE_BACKUP;
+    this.verifyEmailApiUri = AUTH_API_PATH.AUTH.VERIFY_EMAIL;
+  }
+
+  /**
+   * Verify email with token (from email link)
+   * POST /api/v1/auth/verify-email/:token - Public, no auth required
+   */
+  public async verifyEmail(token: string) {
+    try {
+      const response = await axios.post(
+        `${API_BASE_URL_AUTH}${this.verifyEmailApiUri}/${token}`,
+        {},
+        { withCredentials: true }
+      );
+      return response;
+    } catch (error) {
+      const err = error as Error;
+      throw err;
+    }
   }
 
   /**
@@ -108,13 +128,13 @@ export default class AuthAction {
 
   /**
    * Reset password with token
-   * Note: Doesn't require authentication, so using axios directly
    */
   public async resetPassword(resetPasswordData: ResetPasswordPayload) {
     try {
+      const { token, newPassword } = resetPasswordData;
       const response = await axios.post(
-        `${API_BASE_URL_AUTH}${this.resetPasswordApiUri}`,
-        resetPasswordData
+        `${API_BASE_URL_AUTH}${this.resetPasswordApiUri}/${token}`,
+        { newPassword }
       );
       return response;
     } catch (error) {

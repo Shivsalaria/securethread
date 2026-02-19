@@ -33,7 +33,7 @@ const Configurations: React.FC<ConfigurationsProps> = ({
   onDelete,
 }) => {
   return (
-    <aside className="w-full rounded-md border border-slate-800 bg-slate-950/80 p-3 shadow-xl shadow-black/40 flex flex-col h-[68vh] overflow-hidden">
+    <aside className="w-full rounded-md border border-slate-800  p-3  shadow-black/40 flex flex-col overflow-hidden">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold tracking-wide text-slate-300 uppercase mb-1 flex items-center gap-2">

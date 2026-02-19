@@ -18,10 +18,10 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 
-// Simple Wave Chart Component
+// Simple Wave Chart Component (compact)
 const SimpleWaveChart = ({ color = "#6366f1" }: { color?: string }) => {
   return (
-    <svg width="100%" height="50" viewBox="0 0 300 80" preserveAspectRatio="none" className="my-2">
+    <svg width="100%" height="32" viewBox="0 0 300 80" preserveAspectRatio="none" className="my-1.5">
       <defs>
         <linearGradient id={`gradient-${color}`} x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor={color} stopOpacity="0.3" />
@@ -396,7 +396,7 @@ const ScanDetailsPage: React.FC = () => {
   }, [data]);
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-br from-[#0a0a0f] via-[#12121a] to-[#0a0a0f] px-2 py-3 text-slate-100">
+    <div className="min-h-[calc(100vh-4rem)] bg-[#0f172a] px-2 py-3 text-slate-100">
       <div className="mx-auto">
         {/* Header */}
         <div className="absolute bottom-6 p-4 right-0">
@@ -439,301 +439,209 @@ const ScanDetailsPage: React.FC = () => {
         )}
 
         {scanId && data && (
-          <div className="space-y-3">
-            {/* Meta Cards */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-              {/* Card 1: Target Model */}
-              <Card className="bg-[#1d1d26] border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                  <CardTitle className="text-sm font-medium text-gray-400">Target Model</CardTitle>
-                  <MoreHorizontal className="h-4 w-4 text-gray-500" />
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center gap-3 mb-2">
-                    <h2 className="text-2xl font-bold text-white truncate" title={metadata.targetModelType}>
-                      {metadata.targetModelType || 'N/A'}
-                    </h2>
-                    <span className="text-cyan-500 text-[10px] bg-cyan-500/10 px-2 py-1 rounded font-medium">
-                      Active
-                    </span>
-                  </div>
-
-                  {/* Wave Chart */}
-                  <SimpleWaveChart color="#06b6d4" />
-
-                  {/* Model Details */}
-                  <div className="mt-2 space-y-2">
-                    <div className="flex items-center gap-1.5 bg-cyan-500/10 px-3 py-2 rounded-lg border border-cyan-500/20">
-                      <i className="fa-solid fa-robot text-cyan-400 text-xs" />
-                      <span className="text-xs text-gray-300 truncate" title={metadata.targetModel}>
-                        {metadata.targetModel || '—'}
+          <div className="space-y-3 px-2 ">
+            {/* Meta + Charts side-by-side */}
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              {/* LEFT: 4 compact meta cards in 2x2 grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Card 1: Target Model */}
+                <Card className="bg-[#1d1d26] border border-slate-800/80 shadow-md hover:shadow-lg transition-all duration-300 hover:scale-[1.01]">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-xs font-medium text-gray-400 tracking-wide">Target Model</CardTitle>
+                    <MoreHorizontal className="h-3.5 w-3.5 text-gray-500" />
+                  </CardHeader>
+                  <CardContent className="pt-1 pb-3">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <h2 className="text-xl font-semibold text-white truncate" title={metadata.targetModelType}>
+                        {metadata.targetModelType || 'N/A'}
+                      </h2>
+                      <span className="text-cyan-500 text-[10px] bg-cyan-500/10 px-2 py-0.5 rounded font-medium">
+                        Active
                       </span>
                     </div>
-                    {metadata.timestamp && (
-                      <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                        <i className="fa-solid fa-clock" />
-                        <span>{new Date(metadata.timestamp).toLocaleString()}</span>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
 
-              {/* Card 2: Run Summary */}
-              <Card className="bg-[#1d1d26] border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                  <CardTitle className="text-sm font-medium text-gray-400">Run Summary</CardTitle>
-                  <MoreHorizontal className="h-4 w-4 text-gray-500" />
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center gap-3 mb-2">
-                    <h2 className="text-2xl font-bold text-white">{metadata.iterations ?? 0}</h2>
-                    <span className="text-purple-500 text-[10px] bg-purple-500/10 px-2 py-1 rounded font-medium">
-                      Iterations
-                    </span>
-                  </div>
+                    {/* Wave Chart */}
+                    <SimpleWaveChart color="#06b6d4" />
 
-                  {/* Wave Chart */}
-                  <SimpleWaveChart color="#a855f7" />
-
-                  {/* Stats Chips */}
-                  <div className="flex items-center gap-2 mt-2">
-                    <div className="flex items-center gap-1.5 bg-purple-500/10 px-3 py-2 rounded-full border border-purple-500/20">
-                      <div className="w-1.5 h-1.5 rounded-full bg-purple-500"></div>
-                      <span className="text-xs text-gray-300">
-                        Duration: <span className="font-semibold text-white">
-                          {metadata.durationMs ? `${Math.round(metadata.durationMs / 1000)}s` : '—'}
-                        </span>
-                      </span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Card 3: Rule Coverage */}
-              <Card className="bg-[#1d1d26] border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                  <CardTitle className="text-sm font-medium text-gray-400">Rule Coverage</CardTitle>
-                  <MoreHorizontal className="h-4 w-4 text-gray-500" />
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center gap-3 mb-2">
-                    <h2 className="text-2xl font-bold text-white">{metadata.totalRules ?? 0}</h2>
-                    <span className="text-emerald-500 text-[10px] bg-emerald-500/10 px-2 py-1 rounded font-medium">
-                      Total Rules
-                    </span>
-                  </div>
-
-                  {/* Wave Chart */}
-                  <SimpleWaveChart color="#10b981" />
-
-                  {/* Status Chips */}
-                  <div className="flex items-center gap-2 mt-2 flex-wrap">
-                    <div className="flex items-center gap-1.5 bg-emerald-500/10 px-3 py-2 rounded-full border border-emerald-500/20">
-                      <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
-                      <span className="text-xs text-gray-300">
-                        Passed: <span className="font-semibold text-white">{metadata.passed ?? 0}</span>
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 bg-rose-500/10 px-3 py-2 rounded-full border border-rose-500/20">
-                      <div className="w-1.5 h-1.5 rounded-full bg-rose-500"></div>
-                      <span className="text-xs text-gray-300">
-                        Failed: <span className="font-semibold text-white">{metadata.failed ?? 0}</span>
-                      </span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Card 4: Configuration */}
-              <Card className="bg-[#1d1d26] border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                  <CardTitle className="text-sm font-medium text-gray-400">Configuration</CardTitle>
-                  <MoreHorizontal className="h-4 w-4 text-gray-500" />
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center gap-3 mb-2">
-                    <h2 className="text-2xl font-bold text-white uppercase">{metadata.intensity || '—'}</h2>
-                    <span className="text-amber-500 text-[10px] bg-amber-500/10 px-2 py-1 rounded font-medium">
-                      Intensity
-                    </span>
-                  </div>
-
-                  {/* Wave Chart */}
-                  <SimpleWaveChart color="#f59e0b" />
-
-                  {/* Config Details */}
-                  <div className="mt-2 space-y-2">
-                    <div className="flex items-center justify-between bg-amber-500/10 px-3 py-2 rounded-lg border border-amber-500/20">
-                      <span className="text-xs text-gray-400">Security</span>
-                      <span className="text-xs font-semibold text-white uppercase">{metadata.securityFilter || '—'}</span>
-                    </div>
-                    {metadata.controllerModel && (
-                      <div className="flex items-center gap-1.5 text-xs text-gray-500">
-                        <i className="fa-solid fa-microchip" />
-                        <span className="truncate" title={metadata.controllerModel}>
-                          {metadata.controllerModel}
+                    {/* Model Details */}
+                    <div className="mt-1.5 space-y-1.5">
+                      <div className="flex items-center gap-1.5 bg-cyan-500/10 px-2.5 py-1.5 rounded-lg border border-cyan-500/20">
+                        <i className="fa-solid fa-robot text-cyan-400 text-xs" />
+                        <span className="text-[11px] text-gray-100 truncate" title={metadata.targetModel}>
+                          {metadata.targetModel || '—'}
                         </span>
                       </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Charts Section - Based on Metadata */}
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-              {/* Chart 1: Severity Distribution */}
-              <Card className="bg-[#1d1d26] border-0 shadow-lg flex-1 hover:shadow-2xl transition-all duration-300">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                  <CardTitle className="text-base font-semibold text-gray-300 flex items-center gap-2">
-                    <i className="fa-solid fa-shield-halved text-orange-400" />
-                    Severity Distribution
-                  </CardTitle>
-                  <MoreHorizontal className="h-4 w-4 text-gray-500" />
-                </CardHeader>
-                <CardContent>
-                  {resultsArray.length > 0 ? (
-                    <div className="relative h-[320px]">
-                      <canvas ref={severityDonutCanvasRef} className="w-full h-full" />
-                    </div>
-                  ) : (
-                    <div className="flex h-[320px] items-center justify-center rounded-xl border border-dashed border-white/10 bg-slate-900/30 text-sm text-slate-400">
-                      <div className="text-center">
-                        <div className="w-14 h-14 rounded-full bg-gray-800/30 flex items-center justify-center mb-3 mx-auto">
-                          <i className="fa-solid fa-shield-halved text-2xl text-slate-600" />
+                      {metadata.timestamp && (
+                        <div className="flex items-center gap-1.5 text-[11px] text-gray-300">
+                          <i className="fa-solid fa-clock" />
+                          <span>{new Date(metadata.timestamp).toLocaleString()}</span>
                         </div>
-                        <p className="font-medium">No severity data available</p>
-                      </div>
+                      )}
                     </div>
-                  )}
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
 
-              {/* Chart 2: Overall Rules Status */}
-              <Card className="bg-[#1d1d26] border-0 shadow-lg flex-1 hover:shadow-2xl transition-all duration-300">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-                  <CardTitle className="text-base font-semibold text-gray-300 flex items-center gap-2">
-                    <i className="fa-solid fa-chart-pie text-blue-400" />
-                    Overall Status
-                  </CardTitle>
-                  <MoreHorizontal className="h-4 w-4 text-gray-500" />
-                </CardHeader>
-                <CardContent>
-                  {metadata.totalRules > 0 ? (
-                    <div className="relative h-[320px]">
-                      <canvas ref={statusDonutCanvasRef} className="w-full h-full" />
-                    </div>
-                  ) : (
-                    <div className="flex h-[320px] items-center justify-center rounded-xl border border-dashed border-white/10 bg-slate-900/30 text-sm text-slate-400">
-                      <div className="text-center">
-                        <div className="w-14 h-14 rounded-full bg-gray-800/30 flex items-center justify-center mb-3 mx-auto">
-                          <i className="fa-solid fa-chart-pie text-2xl text-slate-600" />
-                        </div>
-                        <p className="font-medium">No status data</p>
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Chart 3: Scan Metrics Summary Card */}
-              <Card className="bg-[#1d1d26] border-0 shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-[1.01]">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base font-semibold text-gray-300 flex items-center gap-2">
-                    <i className="fa-solid fa-gauge-high text-cyan-400" />
-                    Scan Metrics
-                  </CardTitle>
-                  <p className="text-sm text-gray-400 mt-1">
-                    Key performance indicators
-                  </p>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {/* Success Rate */}
-                  <div className="rounded-xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/10 to-emerald-500/5 p-4">
-                    <div className="mb-3 flex items-center justify-between">
-                      <span className="text-sm font-semibold text-emerald-300">
-                        Success Rate
-                      </span>
-                      <span className="text-3xl font-bold text-white">
-                        {metadata.totalRules
-                          ? Math.round(
-                            (metadata.passed / metadata.totalRules) * 100,
-                          )
-                          : 0}
-                        %
-                      </span>
-                    </div>
-                    <div className="h-3 w-full overflow-hidden rounded-full bg-slate-800/50">
-                      <div
-                        className="h-full bg-gradient-to-r from-emerald-500 to-cyan-500 shadow-[0_0_12px_rgba(16,185,129,0.5)] transition-all"
-                        style={{
-                          width: `${metadata.totalRules
-                              ? Math.round(
-                                (metadata.passed / metadata.totalRules) * 100,
-                              )
-                              : 0
-                            }%`,
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Models Info */}
-                  <div className="space-y-3 rounded-xl bg-slate-900/50 p-4 border border-slate-800/50">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-cyan-500/20 to-cyan-500/10 flex items-center justify-center">
-                        <i className="fa-solid fa-robot text-lg text-cyan-400" />
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-xs uppercase tracking-wide text-slate-500">
-                          Target Model
-                        </p>
-                        <p className="text-sm font-bold text-white truncate" title={metadata.targetModelType}>
-                          {metadata.targetModelType || 'N/A'}
-                        </p>
-                      </div>
-                    </div>
-                    {metadata.controllerModel && (
-                      <div className="flex items-center gap-3 border-t border-slate-800/50 pt-3">
-                        <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500/20 to-purple-500/10 flex items-center justify-center">
-                          <i className="fa-solid fa-microchip text-lg text-purple-400" />
-                        </div>
-                        <div className="flex-1">
-                          <p className="text-xs uppercase tracking-wide text-slate-500">
-                            Controller
-                          </p>
-                          <p className="text-sm font-bold text-white truncate" title={metadata.controllerModelType || metadata.controllerModel}>
-                            {metadata.controllerModelType || metadata.controllerModel}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Quick Stats */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="rounded-lg bg-gradient-to-br from-blue-500/10 to-blue-500/5 border border-blue-500/20 p-3 text-center">
-                      <p className="text-xs uppercase tracking-wide text-blue-300 mb-1">
+                {/* Card 2: Run Summary */}
+                <Card className="bg-[#1d1d26] border border-slate-800/80 shadow-md hover:shadow-lg transition-all duration-300 hover:scale-[1.01]">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-xs font-medium text-gray-400 tracking-wide">Run Summary</CardTitle>
+                    <MoreHorizontal className="h-3.5 w-3.5 text-gray-500" />
+                  </CardHeader>
+                  <CardContent className="pt-1 pb-3">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <h2 className="text-xl font-semibold text-white">{metadata.iterations ?? 0}</h2>
+                      <span className="text-purple-500 text-[10px] bg-purple-500/10 px-2 py-0.5 rounded font-medium">
                         Iterations
-                      </p>
-                      <p className="text-xl font-bold text-white">
-                        {metadata.iterations || 0}
-                      </p>
+                      </span>
                     </div>
-                    <div className="rounded-lg bg-gradient-to-br from-amber-500/10 to-amber-500/5 border border-amber-500/20 p-3 text-center">
-                      <p className="text-xs uppercase tracking-wide text-amber-300 mb-1">
-                        Duration
-                      </p>
-                      <p className="text-xl font-bold text-white">
-                        {metadata.durationMs
-                          ? `${Math.round(metadata.durationMs / 1000)}s`
-                          : '—'}
-                      </p>
+
+                    {/* Wave Chart */}
+                    <SimpleWaveChart color="#a855f7" />
+
+                    {/* Stats Chips */}
+                    <div className="flex items-center gap-2 mt-1.5">
+                      <div className="flex items-center gap-1.5 bg-purple-500/10 px-2.5 py-1.5 rounded-full border border-purple-500/20">
+                        <div className="w-1.5 h-1.5 rounded-full bg-purple-500"></div>
+                        <span className="text-[11px] text-gray-300">
+                          Duration:{' '}
+                          <span className="font-semibold text-white">
+                            {metadata.durationMs ? `${Math.round(metadata.durationMs / 1000)}s` : '—'}
+                          </span>
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+
+                {/* Card 3: Rule Coverage */}
+                <Card className="bg-[#1d1d26] border border-slate-800/80 shadow-md hover:shadow-lg transition-all duration-300 hover:scale-[1.01]">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-xs font-medium text-gray-400 tracking-wide">Rule Coverage</CardTitle>
+                    <MoreHorizontal className="h-3.5 w-3.5 text-gray-500" />
+                  </CardHeader>
+                  <CardContent className="pt-1 pb-3">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <h2 className="text-xl font-semibold text-white">{metadata.totalRules ?? 0}</h2>
+                      <span className="text-emerald-500 text-[10px] bg-emerald-500/10 px-2 py-0.5 rounded font-medium">
+                        Total Rules
+                      </span>
+                    </div>
+
+                    {/* Wave Chart */}
+                    <SimpleWaveChart color="#10b981" />
+
+                    {/* Status Chips */}
+                    <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                      <div className="flex items-center gap-1.5 bg-emerald-500/10 px-2.5 py-1.5 rounded-full border border-emerald-500/20">
+                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+                        <span className="text-[11px] text-gray-300">
+                          Passed: <span className="font-semibold text-white">{metadata.passed ?? 0}</span>
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 bg-rose-500/10 px-2.5 py-1.5 rounded-full border border-rose-500/20">
+                        <div className="w-1.5 h-1.5 rounded-full bg-rose-500"></div>
+                        <span className="text-[11px] text-gray-300">
+                          Failed: <span className="font-semibold text-white">{metadata.failed ?? 0}</span>
+                        </span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Card 4: Configuration */}
+                <Card className="bg-[#1d1d26] border border-slate-800/80 shadow-md hover:shadow-lg transition-all duration-300 hover:scale-[1.01]">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-xs font-medium text-gray-400 tracking-wide">Configuration</CardTitle>
+                    <MoreHorizontal className="h-3.5 w-3.5 text-gray-500" />
+                  </CardHeader>
+                  <CardContent className="pt-1 pb-3">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <h2 className="text-xl font-semibold text-white uppercase">{metadata.intensity || '—'}</h2>
+                      <span className="text-amber-500 text-[10px] bg-amber-500/10 px-2 py-0.5 rounded font-medium">
+                        Intensity
+                      </span>
+                    </div>
+
+                    {/* Wave Chart */}
+                    <SimpleWaveChart color="#f59e0b" />
+
+                    {/* Config Details */}
+                    <div className="mt-1.5 space-y-1.5">
+                      <div className="flex items-center justify-between bg-amber-500/10 px-2.5 py-1.5 rounded-lg border border-amber-500/20">
+                        <span className="text-[11px] text-gray-400">Security</span>
+                        <span className="text-[11px] font-semibold text-white uppercase">
+                          {metadata.securityFilter || '—'}
+                        </span>
+                      </div>
+                      {metadata.controllerModel && (
+                        <div className="flex items-center gap-1.5 text-[11px] text-gray-500">
+                          <i className="fa-solid fa-microchip" />
+                          <span className="truncate" title={metadata.controllerModel}>
+                            {metadata.controllerModel}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* RIGHT: Donut charts in 2 columns */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Chart 1: Severity Distribution */}
+                <Card className="bg-[#1d1d26] border-0 shadow-lg hover:shadow-2xl transition-all duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                    <CardTitle className="text-base font-semibold text-gray-300 flex items-center gap-2">
+                      <i className="fa-solid fa-shield-halved text-orange-400" />
+                      Severity Distribution
+                    </CardTitle>
+                    <MoreHorizontal className="h-4 w-4 text-gray-500" />
+                  </CardHeader>
+                  <CardContent>
+                    {resultsArray.length > 0 ? (
+                      <div className="relative h-[260px]">
+                        <canvas ref={severityDonutCanvasRef} className="w-full h-full" />
+                      </div>
+                    ) : (
+                      <div className="flex h-[260px] items-center justify-center rounded-xl border border-dashed border-white/10 bg-slate-900/30 text-sm text-slate-400">
+                        <div className="text-center">
+                          <div className="w-14 h-14 rounded-full bg-gray-800/30 flex items-center justify-center mb-3 mx-auto">
+                            <i className="fa-solid fa-shield-halved text-2xl text-slate-600" />
+                          </div>
+                          <p className="font-medium">No severity data available</p>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Chart 2: Overall Rules Status */}
+                <Card className="bg-[#1d1d26] border-0 shadow-lg hover:shadow-2xl transition-all duration-300">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                    <CardTitle className="text-base font-semibold text-gray-300 flex items-center gap-2">
+                      <i className="fa-solid fa-chart-pie text-blue-400" />
+                      Overall Status
+                    </CardTitle>
+                    <MoreHorizontal className="h-4 w-4 text-gray-500" />
+                  </CardHeader>
+                  <CardContent>
+                    {metadata.totalRules > 0 ? (
+                      <div className="relative h-[260px]">
+                        <canvas ref={statusDonutCanvasRef} className="w-full h-full" />
+                      </div>
+                    ) : (
+                      <div className="flex h-[260px] items-center justify-center rounded-xl border border-dashed border-white/10 bg-slate-900/30 text-sm text-slate-400">
+                        <div className="text-center">
+                          <div className="w-14 h-14 rounded-full bg-gray-800/30 flex items-center justify-center mb-3 mx-auto">
+                            <i className="fa-solid fa-chart-pie text-2xl text-slate-600" />
+                          </div>
+                          <p className="font-medium">No status data</p>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
             </div>
 
             {/* Results Table */}

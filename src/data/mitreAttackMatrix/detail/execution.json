@@ -1,0 +1,1433 @@
+{
+    "tactic": "Execution",
+    "sub_tactics": [
+        {
+            "technique_name": "Cloud Administration Command",
+            "mitigation": [
+                {
+                    "id": "M1026",
+                    "name": "Privileged Account Management",
+                    "description": "Limit the number of cloud accounts with permissions to remotely execute commands on virtual machines, and ensure that these are not used for day-to-day operations. In Azure, limit the number of accounts with the roles Azure Virtual Machine Contributer and above, and consider using temporary Just-in-Time (JIT) roles to avoid permanently assigning privileged access to virtual machines.(Citation: Mandiant Azure Run Command 2021) "
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0545",
+                    "strategy_name": "Detection Strategy for Cloud Administration Command",
+                    "analytic_id": "AN1502",
+                    "analytic_name": "Analytic 1502",
+                    "analytic_description": "Monitor for suspicious use of cloud-native administrative command services (e.g., AWS Systems Manager Run Command, Azure RunCommand, GCP OS Config) to execute code inside VMs. Detect anomalies such as commands/scripts executed by unexpected users, execution outside of maintenance windows, or commands initiated by service accounts not normally tied to administration. Correlate cloud control-plane activity logs with host-level execution (process creation, script execution) to validate if commands materialized inside the guest OS."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Command and Scripting Interpreter",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "AppleScript",
+                    "mitigation": [
+                        {
+                            "id": "M1045",
+                            "name": "Code Signing",
+                            "description": "Require that all AppleScript be signed by a trusted developer ID before being executed - this will prevent random AppleScript code from executing.(Citation: applescript signing) This subjects AppleScript code to the same scrutiny as other .app files passing through Gatekeeper."
+                        },
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "Use application control where appropriate."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0414",
+                            "strategy_name": "Detection of AppleScript-Based Execution on macOS",
+                            "analytic_id": "AN1164",
+                            "analytic_name": "Analytic 1164",
+                            "analytic_description": "Detects AppleScript execution via 'osascript', NSAppleScript/OSAScript APIs, and abnormal application control events across user sessions. Focuses on causal chains such as osascript spawning child processes, script-induced keystrokes, or API-backed dialog spoofing."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "AutoHotKey & AutoIT",
+                    "mitigation": [
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "Use application control to prevent execution of `AutoIt3.exe`, `AutoHotkey.exe`, and other related features that may not be required for a given system or network to prevent potential misuse by adversaries."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0332",
+                            "strategy_name": "Detection Strategy for AutoHotKey & AutoIT Abuse",
+                            "analytic_id": "AN0942",
+                            "analytic_name": "Analytic 0942",
+                            "analytic_description": "Detects execution of AutoHotKey or AutoIT interpreters or compiled scripts used for unauthorized automation, command execution, or payload delivery, correlated with anomalous process lineage, command-line arguments, or script creation events."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Cloud API",
+                    "mitigation": [
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "Use application control where appropriate to block use of PowerShell CmdLets or other host based resources to access cloud API resources."
+                        },
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Use of proper Identity and Access Management (IAM) with Role Based Access Control (RBAC) policies to limit actions administrators can perform and provide a history of administrative actions to detect unauthorized use and abuse."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0078",
+                            "strategy_name": "Behavioral Detection of Malicious Cloud API Scripting",
+                            "analytic_id": "AN0215",
+                            "analytic_name": "Analytic 0215",
+                            "analytic_description": "Detects adversarial use of cloud APIs for command execution, resource control, or reconnaissance. Focuses on CLI/SDK/scripting language abuse via stolen credentials or in-browser Cloud Shells. Monitors for anomalous API calls chained with authentication context shifts (e.g., stolen token -> privileged action) and cross-service impacts."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Container CLI/API",
+                    "mitigation": [
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Restrict permissions on API access. RBAC in Kubernetes involve permissions that are additive, meaning there are no explicit \"deny\" rules. These permissions can be defined within a particular namespace or within cluster-scoped resources. Securing the Docker daemon can be done by using SSH or TLS with certificate authorization. Container management tools such as Docker and Podman may offer ways to run containers as rootless, which prevents them from running with privileged permissions."
+                        },
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "Deny scripting where appropriate. Tools such as Python or Go can utilize Kubernetes and Docker within a client library and execute commands within their application."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0083",
+                            "strategy_name": "Container CLI and API Abuse via Docker/Kubernetes (T1059.013)",
+                            "analytic_id": "AN0233",
+                            "analytic_name": "Analytic 0233",
+                            "analytic_description": "Execution of container orchestration commands (e.g., `docker exec`, `kubectl exec`) or API-driven interactions with running containers from unauthorized hosts or non-standard user contexts. Defender sees programmatic or interactive command execution within containers outside expected CI/CD tools or automation frameworks, often followed by file writes, privilege escalation, or lateral discovery."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Hypervisor CLI",
+                    "mitigation": [],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0558",
+                            "strategy_name": "Detection Strategy for ESXi Hypervisor CLI Abuse",
+                            "analytic_id": "AN1537",
+                            "analytic_name": "Analytic 1537",
+                            "analytic_description": "Detects suspicious use of ESXi native CLI tools like esxcli and vim-cmd by unauthorized users or outside expected maintenance windows. Focus is on actions such as stopping VMs, reconfiguring network/firewall settings, and enabling SSH or logging."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "JavaScript",
+                    "mitigation": [
+                        {
+                            "id": "M1040",
+                            "name": "Behavior Prevention on Endpoint",
+                            "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to prevent [JavaScript](https://attack.mitre.org/techniques/T1059/007) scripts from executing potentially malicious downloaded content (Citation: win10_asr)."
+                        },
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "Denylist scripting where appropriate."
+                        },
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "Turn off or restrict access to unneeded scripting components."
+                        },
+                        {
+                            "id": "M1021",
+                            "name": "Restrict Web-Based Content",
+                            "description": "Script blocking extensions can help prevent the execution of JavaScript and HTA files that may commonly be used during the exploitation process. For malicious code served up through ads, adblockers can help prevent that code from executing in the first place."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0264",
+                            "strategy_name": "Cross-Platform Detection of JavaScript Execution Abuse",
+                            "analytic_id": "AN0733",
+                            "analytic_name": "Analytic 0733",
+                            "analytic_description": "Detects JavaScript execution through WSH (wscript.exe, cscript.exe) or HTA (mshta.exe), particularly when spawned from Office macros, web browsers, or abnormal user paths. Correlates script execution with outbound network activity or system modification."
+                        },
+                        {
+                            "strategy_id": "DET0264",
+                            "strategy_name": "Cross-Platform Detection of JavaScript Execution Abuse",
+                            "analytic_id": "AN0734",
+                            "analytic_name": "Analytic 0734",
+                            "analytic_description": "Detects JavaScript for Automation (JXA) via osascript or compiled scripts using OSAKit APIs. Flags execution involving system modification, inter-process scripting, or browser abuse."
+                        },
+                        {
+                            "strategy_id": "DET0264",
+                            "strategy_name": "Cross-Platform Detection of JavaScript Execution Abuse",
+                            "analytic_id": "AN0735",
+                            "analytic_name": "Analytic 0735",
+                            "analytic_description": "Detects Node.js or JavaScript interpreter execution from web shells, cron jobs, or local users. Correlates execution with reverse shell behavior, file modifications, or abnormal outbound connections."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Lua",
+                    "mitigation": [
+                        {
+                            "id": "M1033",
+                            "name": "Limit Software Installation",
+                            "description": "Prevent users from installing Lua where not required."
+                        },
+                        {
+                            "id": "M1047",
+                            "name": "Audit",
+                            "description": "Inventory systems for unauthorized Lua installations."
+                        },
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "Denylist Lua interpreters where appropriate."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0101",
+                            "strategy_name": "Detection Strategy for Lua Scripting Abuse",
+                            "analytic_id": "AN0278",
+                            "analytic_name": "Analytic 0278",
+                            "analytic_description": "Detects execution of Lua interpreters or scripts (.lua), especially when correlated with suspicious parent processes or file drop events, indicating malicious use of embedded scripting."
+                        },
+                        {
+                            "strategy_id": "DET0101",
+                            "strategy_name": "Detection Strategy for Lua Scripting Abuse",
+                            "analytic_id": "AN0279",
+                            "analytic_name": "Analytic 0279",
+                            "analytic_description": "Detects invocation of lua or luajit interpreters by users or services outside of expected packages, chained with script drop or memory artifacts."
+                        },
+                        {
+                            "strategy_id": "DET0101",
+                            "strategy_name": "Detection Strategy for Lua Scripting Abuse",
+                            "analytic_id": "AN0280",
+                            "analytic_name": "Analytic 0280",
+                            "analytic_description": "Detects Lua script execution via native or 3rd party interpreters, chained with unsigned binaries or unexpected parent lineage."
+                        },
+                        {
+                            "strategy_id": "DET0101",
+                            "strategy_name": "Detection Strategy for Lua Scripting Abuse",
+                            "analytic_id": "AN0281",
+                            "analytic_name": "Analytic 0281",
+                            "analytic_description": "Detects embedded Lua interpreter execution or script injection on devices supporting Lua scripting (e.g., routers, firewalls), often seen in modified firmware or abused APIs."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Network Device CLI",
+                    "mitigation": [
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "TACACS+ can keep control over which commands administrators are permitted to use through the configuration of authentication and command authorization. (Citation: Cisco IOS Software Integrity Assurance - TACACS)"
+                        },
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Use of Authentication, Authorization, and Accounting (AAA) systems will limit actions administrators can perform and provide a history of user actions to detect unauthorized use and abuse. TACACS+ can keep control over which commands administrators are permitted to use through the configuration of authentication and command authorization(Citation: Cisco IOS Software Integrity Assurance - AAA) (Citation: Cisco IOS Software Integrity Assurance - TACACS)"
+                        },
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Use of Authentication, Authorization, and Accounting (AAA) systems will limit actions users can perform and provide a history of user actions to detect unauthorized use and abuse. Ensure least privilege principles are applied to user accounts and groups so that only authorized users can perform configuration changes. (Citation: Cisco IOS Software Integrity Assurance - AAA)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0142",
+                            "strategy_name": "Behavioral Detection of CLI Abuse on Network Devices",
+                            "analytic_id": "AN0399",
+                            "analytic_name": "Analytic 0399",
+                            "analytic_description": "Detects unauthorized or anomalous use of command-line interfaces (CLI) on network devices. Focuses on remote access sessions (e.g., SSH/Telnet), privilege escalation within CLI sessions, execution of high-risk commands (e.g., config replace, terminal monitor, no logging), and configuration changes outside of approved windows."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "PowerShell",
+                    "mitigation": [
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "It may be possible to remove PowerShell from systems when not needed, but a review should be performed to assess the impact to an environment, since it could be in use for many legitimate purposes and administrative functions.\n\nDisable/restrict the WinRM Service to help prevent uses of PowerShell for remote execution."
+                        },
+                        {
+                            "id": "M1049",
+                            "name": "Antivirus/Antimalware",
+                            "description": "Anti-virus can be used to automatically quarantine suspicious files. "
+                        },
+                        {
+                            "id": "M1045",
+                            "name": "Code Signing",
+                            "description": "Set PowerShell execution policy to execute only signed scripts."
+                        },
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "When PowerShell is necessary, consider restricting PowerShell execution policy to administrators. Be aware that there are methods of bypassing the PowerShell execution policy, depending on environment configuration.(Citation: Netspi PowerShell Execution Policy Bypass)\n\nPowerShell JEA (Just Enough Administration) may also be used to sandbox administration and limit what commands admins/users can execute through remote PowerShell sessions.(Citation: Microsoft PS JEA)"
+                        },
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "Use application control where appropriate. PowerShell Constrained Language mode can be used to restrict access to sensitive or otherwise dangerous language elements such as those used to execute arbitrary Windows APIs or files (e.g., `Add-Type`).(Citation: Microsoft PowerShell CLM)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0455",
+                            "strategy_name": "Abuse of PowerShell for Arbitrary Execution",
+                            "analytic_id": "AN1252",
+                            "analytic_name": "Analytic 1252",
+                            "analytic_description": "Detects behavioral chains where PowerShell is launched with encoded commands, unusual parent processes, or suspicious modules loaded, potentially followed by network connections or child process spawning. Supports detection of both direct (powershell.exe) and indirect (.NET automation) invocations."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Python",
+                    "mitigation": [
+                        {
+                            "id": "M1047",
+                            "name": "Audit",
+                            "description": "Inventory systems for unauthorized Python installations."
+                        },
+                        {
+                            "id": "M1049",
+                            "name": "Antivirus/Antimalware",
+                            "description": "Anti-virus can be used to automatically quarantine suspicious files. "
+                        },
+                        {
+                            "id": "M1033",
+                            "name": "Limit Software Installation",
+                            "description": "Prevent users from installing Python where not required."
+                        },
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "Denylist Python where not required."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0063",
+                            "strategy_name": "Cross-Platform Behavioral Detection of Python Execution",
+                            "analytic_id": "AN0172",
+                            "analytic_name": "Analytic 0172",
+                            "analytic_description": "Detects Python execution via python.exe or py.exe with anomalous parent lineage (e.g., Office macros, LOLBAS), execution from unusual directories, or chained network/PowerShell/system-level activity."
+                        },
+                        {
+                            "strategy_id": "DET0063",
+                            "strategy_name": "Cross-Platform Behavioral Detection of Python Execution",
+                            "analytic_id": "AN0173",
+                            "analytic_name": "Analytic 0173",
+                            "analytic_description": "Detects native Python or framework-based execution from Terminal, embedded apps, or launchd jobs. Flags network calls, persistence writes, or system enumeration after Python launch."
+                        },
+                        {
+                            "strategy_id": "DET0063",
+                            "strategy_name": "Cross-Platform Behavioral Detection of Python Execution",
+                            "analytic_id": "AN0174",
+                            "analytic_name": "Analytic 0174",
+                            "analytic_description": "Detects Python execution from non-standard user contexts or cron jobs that invoke outbound traffic, access sensitive files, or perform process injection (e.g., ptrace or /proc memory maps)."
+                        },
+                        {
+                            "strategy_id": "DET0063",
+                            "strategy_name": "Cross-Platform Behavioral Detection of Python Execution",
+                            "analytic_id": "AN0175",
+                            "analytic_name": "Analytic 0175",
+                            "analytic_description": "Detects Python script or interpreter execution on ESXi hosts via embedded BusyBox shells, nested installations, or dropped files via SSH or datastore mount. Flags unusual scripting or post-compromise enumeration behavior."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Unix Shell",
+                    "mitigation": [
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "Use application control where appropriate. On ESXi hosts, the `execInstalledOnly` feature prevents binaries from being run unless they have been packaged and signed as part of a vSphere installation bundle (VIB).(Citation: Google Cloud Threat Intelligence ESXi Hardening 2023)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0384",
+                            "strategy_name": "Behavioral Detection of Unix Shell Execution",
+                            "analytic_id": "AN1081",
+                            "analytic_name": "Analytic 1081",
+                            "analytic_description": "Detects bash, sh, zsh, or BusyBox shell execution initiated via remote sessions, unauthorized users, or embedded within secondary script interpreters. Focus is on chained behavior: shell > suspicious commands > network discovery or persistence indicators."
+                        },
+                        {
+                            "strategy_id": "DET0384",
+                            "strategy_name": "Behavioral Detection of Unix Shell Execution",
+                            "analytic_id": "AN1082",
+                            "analytic_name": "Analytic 1082",
+                            "analytic_description": "Identifies use of sh/bash/zsh in suspicious context, such as user scripts launched from non-standard apps (e.g., Preview.app), embedded in LaunchDaemons, or executed outside Terminal.app. Looks for misuse in Automator, LaunchAgents, or NSAppleScript-executed shell."
+                        },
+                        {
+                            "strategy_id": "DET0384",
+                            "strategy_name": "Behavioral Detection of Unix Shell Execution",
+                            "analytic_id": "AN1083",
+                            "analytic_name": "Analytic 1083",
+                            "analytic_description": "Detects BusyBox or Ash shell execution from unauthorized logins or remote connections. Focus is on rare shell invocations from DCUI, SSH sessions, or remote management paths. Also watches for payload droppers or persistence artifacts using shell."
+                        },
+                        {
+                            "strategy_id": "DET0384",
+                            "strategy_name": "Behavioral Detection of Unix Shell Execution",
+                            "analytic_id": "AN1084",
+                            "analytic_name": "Analytic 1084",
+                            "analytic_description": "Detects Unix shell usage on network appliances (e.g., routers, firewalls, embedded Linux) through rare console commands, CLI interfaces, or script injection via exposed APIs or SSH."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Visual Basic",
+                    "mitigation": [
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "Turn off or restrict access to unneeded VB components."
+                        },
+                        {
+                            "id": "M1049",
+                            "name": "Antivirus/Antimalware",
+                            "description": "Anti-virus can be used to automatically quarantine suspicious files. "
+                        },
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "Use application control where appropriate. VBA macros obtained from the Internet, based on the file's Mark of the Web (MOTW) attribute, may be blocked from executing in Office applications (ex: Access, Excel, PowerPoint, Visio, and Word) by default starting in Windows Version 2203.(Citation: Default VBS macros Blocking )"
+                        },
+                        {
+                            "id": "M1040",
+                            "name": "Behavior Prevention on Endpoint",
+                            "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to prevent [Visual Basic](https://attack.mitre.org/techniques/T1059/005) scripts from executing potentially malicious downloaded content (Citation: win10_asr)."
+                        },
+                        {
+                            "id": "M1021",
+                            "name": "Restrict Web-Based Content",
+                            "description": "Script blocking extensions can help prevent the execution of scripts and HTA files that may commonly be used during the exploitation process. For malicious code served up through ads, adblockers can help prevent that code from executing in the first place."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0076",
+                            "strategy_name": "Behavioral Detection of Visual Basic Execution (VBS/VBA/VBScript)",
+                            "analytic_id": "AN0209",
+                            "analytic_name": "Analytic 0209",
+                            "analytic_description": "Detects execution of VB-based scripts or macros (VBS/VBA/VBScript) through cscript.exe/wscript.exe, Office-based process chains, or HTA usage. Focuses on chained behavior: Office or HTML container spawns script host > script host spawns PowerShell, network connections, or process injection."
+                        },
+                        {
+                            "strategy_id": "DET0076",
+                            "strategy_name": "Behavioral Detection of Visual Basic Execution (VBS/VBA/VBScript)",
+                            "analytic_id": "AN0210",
+                            "analytic_name": "Analytic 0210",
+                            "analytic_description": "Detects embedded or emulated VBScript/VBA execution via Wine-based apps, Office for Mac abusing cross-platform .NET features, or macros dropped and invoked via AppleScript or third-party automation tools."
+                        },
+                        {
+                            "strategy_id": "DET0076",
+                            "strategy_name": "Behavioral Detection of Visual Basic Execution (VBS/VBA/VBScript)",
+                            "analytic_id": "AN0211",
+                            "analytic_name": "Analytic 0211",
+                            "analytic_description": "Detects abuse of Mono/.NET Core environments to execute VB-like scripts, often in environments with Office emulation or WINE. Focus is on rare invocations of scripting hosts like mono.exe or .NET shells, often seen in spam filtering or forensic labs with Office support."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Windows Command Shell",
+                    "mitigation": [
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "Use application control where appropriate."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0202",
+                            "strategy_name": "Behavioral Detection of Windows Command Shell Execution",
+                            "analytic_id": "AN0578",
+                            "analytic_name": "Analytic 0578",
+                            "analytic_description": "Detects interactive or scripted abuse of cmd.exe, batch files, or shell invocation chains. Focuses on parent-child relationships (e.g., cmd.exe launched from unusual parents), anomalous command-line parameters, and chaining with discovery, credential access, or lateral movement behaviors."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Container Administration Command",
+            "mitigation": [
+                {
+                    "id": "M1018",
+                    "name": "User Account Management",
+                    "description": "Enforce authentication and role-based access control on the container service to restrict users to the least privileges required.(Citation: Kubernetes Hardening Guide) When using Kubernetes, avoid giving users wildcard permissions or adding users to the `system:masters` group, and use `RoleBindings` rather than `ClusterRoleBindings` to limit user privileges to specific namespaces.(Citation: Kubernetes RBAC)"
+                },
+                {
+                    "id": "M1026",
+                    "name": "Privileged Account Management",
+                    "description": "Ensure containers are not running as root by default. In Kubernetes environments, consider defining Pod Security Standards that prevent pods from running privileged containers and using the `NodeRestriction` admission controller to deny the kublet access to nodes and pods outside of the node it belongs to.(Citation: Kubernetes Hardening Guide) (Citation: Kubernetes Admission Controllers)"
+                },
+                {
+                    "id": "M1042",
+                    "name": "Disable or Remove Feature or Program",
+                    "description": "Remove unnecessary tools and software from containers."
+                },
+                {
+                    "id": "M1035",
+                    "name": "Limit Access to Resource Over Network",
+                    "description": "Limit communications with the container service to managed and secured channels, such as local Unix sockets or remote access via SSH. Require secure port access to communicate with the APIs over TLS by disabling unauthenticated access to the Docker API and Kubernetes API Server.(Citation: Docker Daemon Socket Protect)(Citation: Kubernetes API Control Access) In Kubernetes clusters deployed in cloud environments, use native cloud platform features to restrict the IP ranges that are permitted to access to API server.(Citation: Kubernetes Cloud Native Security) Where possible, consider enabling just-in-time (JIT) access to the Kubernetes API to place additional restrictions on access.(Citation: Microsoft AKS Azure AD 2023)"
+                },
+                {
+                    "id": "M1038",
+                    "name": "Execution Prevention",
+                    "description": "Use read-only containers, read-only file systems, and minimal images when possible to prevent the execution of commands.(Citation: Kubernetes Hardening Guide) Where possible, also consider using application control and software restriction tools (such as those provided by SELinux) to restrict access to files, processes, and system calls in containers.(Citation: Kubernetes Security Context)"
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0065",
+                    "strategy_name": "Detection Strategy for Container Administration Command Abuse",
+                    "analytic_id": "AN0177",
+                    "analytic_name": "Analytic 0177",
+                    "analytic_description": "Defenders may detect abuse of container administration commands by observing anomalous use of management utilities (`docker exec`, `kubectl exec`, or API calls to kubelet) correlated with unexpected process creation inside containers. Behavioral chains include unauthorized API requests followed by command execution within running pods or containers, often originating from unusual user accounts, automation scripts, or IP addresses outside the expected cluster management plane."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Deploy Container",
+            "mitigation": [
+                {
+                    "id": "M1018",
+                    "name": "User Account Management",
+                    "description": "Enforce the principle of least privilege by limiting container dashboard access to only the necessary users. When using Kubernetes, avoid giving users wildcard permissions or adding users to the `system:masters` group, and use `RoleBindings` rather than `ClusterRoleBindings` to limit user privileges to specific namespaces.(Citation: Kubernetes RBAC)"
+                },
+                {
+                    "id": "M1047",
+                    "name": "Audit",
+                    "description": "Scan images before deployment, and block those that are not in compliance with security policies. In Kubernetes environments, the admission controller can be used to validate images after a container deployment request is authenticated but before the container is deployed.(Citation: Kubernetes Hardening Guide)"
+                },
+                {
+                    "id": "M1030",
+                    "name": "Network Segmentation",
+                    "description": "Deny direct remote access to internal systems through the use of network proxies, gateways, and firewalls."
+                },
+                {
+                    "id": "M1035",
+                    "name": "Limit Access to Resource Over Network",
+                    "description": "Limit communications with the container service to managed and secured channels, such as local Unix sockets or remote access via SSH. Require secure port access to communicate with the APIs over TLS by disabling unauthenticated access to the Docker API, Kubernetes API Server, and container orchestration web applications.(Citation: Docker Daemon Socket Protect)(Citation: Kubernetes API Control Access) In Kubernetes clusters deployed in cloud environments, use native cloud platform features to restrict the IP ranges that are permitted to access to API server.(Citation: Kubernetes Cloud Native Security) Where possible, consider enabling just-in-time (JIT) access to the Kubernetes API to place additional restrictions on access.(Citation: Microsoft AKS Azure AD 2023)"
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0249",
+                    "strategy_name": "Behavior-chain detection for T1610 Deploy Container across Docker & Kubernetes control/node planes",
+                    "analytic_id": "AN0693",
+                    "analytic_name": "Analytic 0693",
+                    "analytic_description": "Remote/API driven creation **and** start of a container whose image is not on an allow‑list (or is tagged `latest`), executed by a non-admin principal, and/or started with risky runtime attributes (e.g., `--privileged`, host PID/NET namespaces, sensitive host path mounts, capability adds). Correlates *create* ➜ *start* ➜ first network/process actions from that container within a short time window."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "ESXi Administration Command",
+            "mitigation": [
+                {
+                    "id": "M1018",
+                    "name": "User Account Management",
+                    "description": "Limit the ability to access and export sensitive logs to privileged accounts where possible."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0255",
+                    "strategy_name": "Detection Strategy for Log Enumeration",
+                    "analytic_id": "AN0705",
+                    "analytic_name": "Analytic 0705",
+                    "analytic_description": "Monitor for use of native utilities such as wevtutil.exe or PowerShell cmdlets (Get-WinEvent, Get-EventLog) to enumerate or export logs. Unusual access to security or system event channels, especially by non-administrative users or processes, should be correlated with subsequent file export or network transfer activity."
+                },
+                {
+                    "strategy_id": "DET0255",
+                    "strategy_name": "Detection Strategy for Log Enumeration",
+                    "analytic_id": "AN0706",
+                    "analytic_name": "Analytic 0706",
+                    "analytic_description": "Monitor for suspicious use of commands such as cat, less, grep, or journalctl accessing /var/log/ files. Abnormal enumeration of authentication logs (auth.log, secure) or bulk access to multiple logs in short time windows should be flagged."
+                },
+                {
+                    "strategy_id": "DET0255",
+                    "strategy_name": "Detection Strategy for Log Enumeration",
+                    "analytic_id": "AN0707",
+                    "analytic_name": "Analytic 0707",
+                    "analytic_description": "Detect abnormal access to unified logs via log show or fs_usage targeting system log files. Monitor for execution of shell utilities (cat, grep) against /var/log/system.log and for plist modifications enabling verbose logging."
+                },
+                {
+                    "strategy_id": "DET0255",
+                    "strategy_name": "Detection Strategy for Log Enumeration",
+                    "analytic_id": "AN0708",
+                    "analytic_name": "Analytic 0708",
+                    "analytic_description": "Monitor for cloud API calls that export or collect guest or system logs. Abnormal use of Azure VM Agent’s CollectGuestLogs.exe or AWS CloudWatch GetLogEvents across multiple instances should be correlated with lateral movement or data staging."
+                },
+                {
+                    "strategy_id": "DET0255",
+                    "strategy_name": "Detection Strategy for Log Enumeration",
+                    "analytic_id": "AN0709",
+                    "analytic_name": "Analytic 0709",
+                    "analytic_description": "Monitor ESXi shell or API access to host logs under /var/log/. Abnormal enumeration of vmkernel.log, hostd.log, or vpxa.log by unauthorized accounts should be flagged."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Exploitation for Client Execution",
+            "mitigation": [
+                {
+                    "id": "M1050",
+                    "name": "Exploit Protection",
+                    "description": "Security applications that look for behavior used during exploitation such as Windows Defender Exploit Guard (WDEG) and the Enhanced Mitigation Experience Toolkit (EMET) can be used to mitigate some exploitation behavior. (Citation: TechNet Moving Beyond EMET) Control flow integrity checking is another way to potentially identify and stop a software exploit from occurring. (Citation: Wikipedia Control Flow Integrity) Many of these protections depend on the architecture and target application binary for compatibility."
+                },
+                {
+                    "id": "M1051",
+                    "name": "Update Software",
+                    "description": "Perform regular software updates to mitigate exploitation risk. Keeping software up-to-date with the latest security patches helps prevent adversaries from exploiting known vulnerabilities in client software, reducing the risk of successful attacks."
+                },
+                {
+                    "id": "M1048",
+                    "name": "Application Isolation and Sandboxing",
+                    "description": "Browser sandboxes can be used to mitigate some of the impact of exploitation, but sandbox escapes may still exist. (Citation: Windows Blogs Microsoft Edge Sandbox) (Citation: Ars Technica Pwn2Own 2017 VM Escape)\n\nOther types of virtualization and application microsegmentation may also mitigate the impact of client-side exploitation. Risks of additional exploits and weaknesses in those systems may still exist. (Citation: Ars Technica Pwn2Own 2017 VM Escape)"
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0287",
+                    "strategy_name": "Exploitation for Client Execution – cross-platform behavior chain (browser/Office/3rd-party apps)",
+                    "analytic_id": "AN0797",
+                    "analytic_name": "Analytic 0797",
+                    "analytic_description": "Cause→effect chain: (1) A client app (browser, Office, PDF/Flash/reader) experiences a crash/abnormal exit or loads from an unusual location, then (2) drops or modifies a file in user-writable paths, and/or (3) spawns an unexpected child (e.g., powershell/cmd/mshta/rundll32/wscript/installer), and (4) establishes outbound C2-like connections shortly after. Correlate application logs, file writes, process lineage, and network egress within a short window."
+                },
+                {
+                    "strategy_id": "DET0287",
+                    "strategy_name": "Exploitation for Client Execution – cross-platform behavior chain (browser/Office/3rd-party apps)",
+                    "analytic_id": "AN0798",
+                    "analytic_name": "Analytic 0798",
+                    "analytic_description": "Cause→effect chain: (1) Browser/Office/reader process logs crash/segfault or abnormal sandbox message, (2) new executable/script/write occurs in $HOME (Downloads, ~/.cache, /tmp), (3) unexpected child like curl/wget/bash/python opens network connections soon after."
+                },
+                {
+                    "strategy_id": "DET0287",
+                    "strategy_name": "Exploitation for Client Execution – cross-platform behavior chain (browser/Office/3rd-party apps)",
+                    "analytic_id": "AN0799",
+                    "analytic_name": "Analytic 0799",
+                    "analytic_description": "Cause→effect chain: (1) App crash/abnormal termination in unified logs for Safari/Chrome/Office/Preview, (2) new files/scripts in ~/Library, ~/Downloads, /private/var/folders/*, (3) unexpected child (osascript, zsh, bash, curl) spawned by those apps, (4) new outbound connections."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Input Injection",
+            "mitigation": [],
+            "detection": [
+                {
+                    "strategy_id": "DET0139",
+                    "strategy_name": "Detection of Credential Harvesting via API Hooking",
+                    "analytic_id": "AN0389",
+                    "analytic_name": "Analytic 0389",
+                    "analytic_description": "Detects credential harvesting via userland API hooking (e.g., SetWindowsHookEx, IAT, or inline patching) by correlating memory modifications with hook installation functions and suspicious module loads in credential-sensitive processes like lsass.exe, explorer.exe, or winlogon.exe."
+                },
+                {
+                    "strategy_id": "DET0139",
+                    "strategy_name": "Detection of Credential Harvesting via API Hooking",
+                    "analytic_id": "AN0390",
+                    "analytic_name": "Analytic 0390",
+                    "analytic_description": "Detects credential interception via malicious LD_PRELOAD-based shared libraries loaded into ssh, sudo, or scp processes. Correlates environment variable injection, unexpected library loads, and memory patching behavior."
+                },
+                {
+                    "strategy_id": "DET0139",
+                    "strategy_name": "Detection of Credential Harvesting via API Hooking",
+                    "analytic_id": "AN0391",
+                    "analytic_name": "Analytic 0391",
+                    "analytic_description": "Detects DYLD_INSERT_LIBRARIES abuse to hook credential-sensitive applications by correlating process spawns with unauthorized library injection and monitoring changes to the __TEXT segment (code) of credential handling binaries."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Inter-Process Communication",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Component Object Model",
+                    "mitigation": [
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Modify Registry settings (directly or using Dcomcnfg.exe) in `HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\Classes\\\\AppID\\\\{AppID_GUID}` associated with the process-wide security of individual COM applications.(Citation: Microsoft Process Wide Com Keys)\n\nModify Registry settings (directly or using Dcomcnfg.exe) in `HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\Microsoft\\\\Ole` associated with system-wide security defaults for all COM applications that do no set their own process-wide security.(Citation: Microsoft System Wide Com Keys) (Citation: Microsoft COM ACL)"
+                        },
+                        {
+                            "id": "M1048",
+                            "name": "Application Isolation and Sandboxing",
+                            "description": "Ensure all COM alerts and Protected View are enabled.(Citation: Microsoft Protected View)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0224",
+                            "strategy_name": "Detect Abuse of Component Object Model (T1559.001)",
+                            "analytic_id": "AN0628",
+                            "analytic_name": "Analytic 0628",
+                            "analytic_description": "Detects anomalous use of COM objects for execution, such as Office applications spawning scripting engines, enumeration of COM interfaces via registry queries, or processes loading atypical DLLs through COM activation. Correlates process creation, module loads, and registry queries to flag suspicious COM-based code execution or persistence."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Dynamic Data Exchange",
+                    "mitigation": [
+                        {
+                            "id": "M1040",
+                            "name": "Behavior Prevention on Endpoint",
+                            "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to prevent DDE attacks and spawning of child processes from Office programs.(Citation: Microsoft ASR Nov 2017)(Citation: Enigma Reviving DDE Jan 2018)"
+                        },
+                        {
+                            "id": "M1048",
+                            "name": "Application Isolation and Sandboxing",
+                            "description": "Ensure Protected View is enabled.(Citation: Microsoft Protected View)"
+                        },
+                        {
+                            "id": "M1054",
+                            "name": "Software Configuration",
+                            "description": "Consider disabling embedded files in Office programs, such as OneNote, that do not work with Protected View.(Citation: Enigma Reviving DDE Jan 2018)(Citation: GitHub Disable DDEAUTO Oct 2017)"
+                        },
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "Registry keys specific to Microsoft Office feature control security can be set to disable automatic DDE/OLE execution. (Citation: Microsoft DDE Advisory Nov 2017)(Citation: BleepingComputer DDE Disabled in Word Dec 2017)(Citation: GitHub Disable DDEAUTO Oct 2017) Microsoft also created, and enabled by default, Registry keys to completely disable DDE execution in Word and Excel.(Citation: Microsoft ADV170021 Dec 2017)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0504",
+                            "strategy_name": "Detect Abuse of Dynamic Data Exchange (T1559.002)",
+                            "analytic_id": "AN1393",
+                            "analytic_name": "Analytic 1393",
+                            "analytic_description": "Detects anomalous use of Dynamic Data Exchange (DDE) for code execution, such as Office applications (WINWORD.EXE, EXCEL.EXE) spawning command interpreters, or loading unusual modules through DDEAUTO/DDE formulas. Correlates suspicious parent-child process relationships, registry keys enabling DDE, and module loads inconsistent with normal Office usage."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "XPC Services",
+                    "mitigation": [
+                        {
+                            "id": "M1013",
+                            "name": "Application Developer Guidance",
+                            "description": "Enable the Hardened Runtime capability when developing applications. Do not include the <code>com.apple.security.get-task-allow</code> entitlement with the value set to any variation of true. "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0335",
+                            "strategy_name": "Detect Abuse of XPC Services (T1559.003)",
+                            "analytic_id": "AN0948",
+                            "analytic_name": "Analytic 0948",
+                            "analytic_description": "Detects anomalous use of macOS XPC services for code execution. Monitors for processes invoking privileged XPC daemons with abnormal parameters, unexpected binaries communicating over NSXPCConnection, or helper tools executing code outside of their expected parent process lineage. Correlates process access attempts to system-level daemons, privilege escalations via XPC misconfigurations, and injection of malicious payloads through inter-process communication."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Native API",
+            "mitigation": [
+                {
+                    "id": "M1038",
+                    "name": "Execution Prevention",
+                    "description": "Identify and block potentially malicious software executed that may be executed through this technique by using application control (Citation: Beechey 2010) tools, like Windows Defender Application Control(Citation: Microsoft Windows Defender Application Control), AppLocker, (Citation: Windows Commands JPCERT) (Citation: NSA MS AppLocker) or Software Restriction Policies (Citation: Corio 2008) where appropriate. (Citation: TechNet Applocker vs SRP)"
+                },
+                {
+                    "id": "M1040",
+                    "name": "Behavior Prevention on Endpoint",
+                    "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to prevent Office VBA macros from calling Win32 APIs. (Citation: win10_asr)"
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0529",
+                    "strategy_name": "Behavioral Detection of Native API Invocation via Unusual DLL Loads and Direct Syscalls",
+                    "analytic_id": "AN1465",
+                    "analytic_name": "Analytic 1465",
+                    "analytic_description": "Unusual or suspicious processes loading critical native API DLLs (e.g., ntdll.dll, kernel32.dll) followed by direct syscall behavior, memory manipulation, or hollowing."
+                },
+                {
+                    "strategy_id": "DET0529",
+                    "strategy_name": "Behavioral Detection of Native API Invocation via Unusual DLL Loads and Direct Syscalls",
+                    "analytic_id": "AN1466",
+                    "analytic_name": "Analytic 1466",
+                    "analytic_description": "Userland processes invoking syscall-heavy libraries (libc, glibc) followed by fork, mmap, or ptrace behavior commonly associated with code injection or memory manipulation."
+                },
+                {
+                    "strategy_id": "DET0529",
+                    "strategy_name": "Behavioral Detection of Native API Invocation via Unusual DLL Loads and Direct Syscalls",
+                    "analytic_id": "AN1467",
+                    "analytic_name": "Analytic 1467",
+                    "analytic_description": "Execution of processes that link to CoreServices or Foundation APIs followed by creation of memory regions, code execution, or abnormal library injection."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Poisoned Pipeline Execution",
+            "mitigation": [],
+            "detection": [
+                {
+                    "strategy_id": "DET0897",
+                    "strategy_name": "Detection of Selective Exclusion",
+                    "analytic_id": "AN2030",
+                    "analytic_name": "Analytic 2030",
+                    "analytic_description": "A process with no prior history or outside of known whitelisted tools initiates file or registry modifications to configure exclusion rules for antivirus, backup, or file-handling systems. Or a file system enumeration for specific file names andcritical extensions like .dll, .exe, .sys, or specific directories such as 'Program Files' or security tool paths or system component discovery for the exclusion of the files or components."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Scheduled Task/Job",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "At",
+                    "mitigation": [],
+                    "detection": []
+                },
+                {
+                    "subtechnique_name": "Container Orchestration Job",
+                    "mitigation": [
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Limit privileges of user accounts and remediate privilege escalation vectors so only authorized administrators can create container orchestration jobs."
+                        },
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Ensure containers are not running as root by default. In Kubernetes environments, consider defining Pod Security Standards that prevent pods from running privileged containers.(Citation: Kubernetes Hardening Guide)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0206",
+                            "strategy_name": "Detection of Malicious Kubernetes CronJob Scheduling",
+                            "analytic_id": "AN0582",
+                            "analytic_name": "Analytic 0582",
+                            "analytic_description": "Detects abuse of container orchestration platforms (e.g., Kubernetes) where adversaries create CronJobs to maintain persistence or execute malicious Jobs across the cluster."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Cron",
+                    "mitigation": [
+                        {
+                            "id": "M1047",
+                            "name": "Audit",
+                            "description": "Review changes to the <code>cron</code> schedule. <code>cron</code> execution can be reviewed within the <code>/var/log</code> directory. To validate the location of the <code>cron</code> log file, check the syslog config at <code>/etc/rsyslog.conf</code> or <code>/etc/syslog.conf</code>."
+                        },
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "<code>cron</code> permissions are controlled by <code>/etc/cron.allow and /etc/cron.deny</code>. If there is a <code>cron.allow</code> file, then the user or users that need to use <code>cron</code> will need to be listed in the file. <code>cron.deny</code> is used to explicitly disallow users from using cron. If neither files exist, then only the super user is allowed to run cron."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0290",
+                            "strategy_name": "Cross-Platform Detection of Cron Job Abuse for Persistence and Execution",
+                            "analytic_id": "AN0805",
+                            "analytic_name": "Analytic 0805",
+                            "analytic_description": "Detects creation or modification of crontab entries by non-root users or from abnormal parent processes, followed by the execution of uncommon binaries at scheduled intervals."
+                        },
+                        {
+                            "strategy_id": "DET0290",
+                            "strategy_name": "Cross-Platform Detection of Cron Job Abuse for Persistence and Execution",
+                            "analytic_id": "AN0806",
+                            "analytic_name": "Analytic 0806",
+                            "analytic_description": "Detects crontab job additions or modifications via `crontab` utility or direct edits, especially those created by interactive users executing hidden or renamed scripts."
+                        },
+                        {
+                            "strategy_id": "DET0290",
+                            "strategy_name": "Cross-Platform Detection of Cron Job Abuse for Persistence and Execution",
+                            "analytic_id": "AN0807",
+                            "analytic_name": "Analytic 0807",
+                            "analytic_description": "Detects direct modification of crontab entries in /var/spool/cron/crontabs/root or /etc/rc.local.d/local.sh followed by execution of scripts linked to lateral movement or malware persistence."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Scheduled Task",
+                    "mitigation": [
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Configure the Increase Scheduling Priority option to only allow the Administrators group the rights to schedule a priority process. This can be configured through GPO: Computer Configuration > [Policies] > Windows Settings > Security Settings > Local Policies > User Rights Assignment: Increase scheduling priority. (Citation: TechNet Scheduling Priority)"
+                        },
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Limit privileges of user accounts and remediate Privilege Escalation vectors so only authorized administrators can create scheduled tasks on remote systems. "
+                        },
+                        {
+                            "id": "M1047",
+                            "name": "Audit",
+                            "description": "Toolkits like the PowerSploit framework contain PowerUp modules that can be used to explore systems for permission weaknesses in scheduled tasks that could be used to escalate privileges. (Citation: Powersploit)"
+                        },
+                        {
+                            "id": "M1028",
+                            "name": "Operating System Configuration",
+                            "description": "Configure settings for scheduled tasks to force tasks to run under the context of the authenticated account instead of allowing them to run as SYSTEM. The associated Registry key is located at HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa\\SubmitControl. The setting can be configured through GPO: Computer Configuration > [Policies] > Windows Settings > Security Settings > Local Policies > Security Options: Domain Controller: Allow server operators to schedule tasks, set to disabled. (Citation: TechNet Server Operator Scheduled Task)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0441",
+                            "strategy_name": "Detection of Suspicious Scheduled Task Creation and Execution on Windows",
+                            "analytic_id": "AN1221",
+                            "analytic_name": "Analytic 1221",
+                            "analytic_description": "Detects the creation, modification, or deletion of scheduled tasks through Task Scheduler, WMI, PowerShell, or API-based methods followed by execution from svchost.exe or taskeng.exe. Includes detection of hidden or anomalous scheduled tasks, especially those created under SYSTEM or suspicious user contexts."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Systemd Timers",
+                    "mitigation": [
+                        {
+                            "id": "M1022",
+                            "name": "Restrict File and Directory Permissions",
+                            "description": "Restrict read/write access to systemd <code>.timer</code> unit files to only select privileged users who have a legitimate need to manage system services."
+                        },
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Limit user access to system utilities such as 'systemctl' or 'systemd-run' to users who have a legitimate need."
+                        },
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Limit access to the root account and prevent users from creating and/or modifying systemd timer unit files. "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0231",
+                            "strategy_name": "Behavioral Detection of Systemd Timer Abuse for Scheduled Execution",
+                            "analytic_id": "AN0645",
+                            "analytic_name": "Analytic 0645",
+                            "analytic_description": "Detects adversarial abuse of systemd timers by correlating file creation/modification of .timer and .service units in system directories with the execution of abnormal child processes launched by 'systemd' (PID 1), especially as root."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Serverless Execution",
+            "mitigation": [
+                {
+                    "id": "M1036",
+                    "name": "Account Use Policies",
+                    "description": "Where possible, consider restricting access to and use of serverless functions. For examples, conditional access policies can be applied to users attempting to create workflows in Microsoft Power Automate. Google Apps Scripts that use OAuth can be limited by restricting access to high-risk OAuth scopes.(Citation: Microsoft Developer Support Power Apps Conditional Access)(Citation: Google Workspace Apps Script Restrict OAuth Scopes)"
+                },
+                {
+                    "id": "M1018",
+                    "name": "User Account Management",
+                    "description": "Remove permissions to create, modify, or run serverless resources from users that do not explicitly require them."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0374",
+                    "strategy_name": "Detection Strategy for Serverless Execution (T1648)",
+                    "analytic_id": "AN1053",
+                    "analytic_name": "Analytic 1053",
+                    "analytic_description": "Correlate creation or modification of serverless functions (e.g., AWS Lambda, GCP Cloud Functions, Azure Functions) with anomalous IAM role assignments or permissions escalation events. Detect subsequent executions of newly created functions that perform unexpected actions such as spawning outbound network connections, accessing sensitive resources, or creating additional credentials."
+                },
+                {
+                    "strategy_id": "DET0374",
+                    "strategy_name": "Detection Strategy for Serverless Execution (T1648)",
+                    "analytic_id": "AN1054",
+                    "analytic_name": "Analytic 1054",
+                    "analytic_description": "Monitor for creation of new Power Automate flows or equivalent automation scripts that trigger on user or file events. Detect anomalous actions performed by these automations, such as email forwarding, anonymous link creation, or unexpected API calls to external endpoints."
+                },
+                {
+                    "strategy_id": "DET0374",
+                    "strategy_name": "Detection Strategy for Serverless Execution (T1648)",
+                    "analytic_id": "AN1055",
+                    "analytic_name": "Analytic 1055",
+                    "analytic_description": "Track creation or update of SaaS automation scripts (e.g., Google Workspace Apps Script). Detect when these scripts are bound to user events such as file opens or account modifications, and correlate with subsequent abnormal API calls that exfiltrate or modify user data."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Shared Modules",
+            "mitigation": [
+                {
+                    "id": "M1038",
+                    "name": "Execution Prevention",
+                    "description": "Identify and block potentially malicious software executed through this technique by using application control tools capable of preventing unknown modules from being loaded."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0018",
+                    "strategy_name": "Behavior-chain, platform-aware detection strategy for T1129 Shared Modules",
+                    "analytic_id": "AN0052",
+                    "analytic_name": "Analytic 0052",
+                    "analytic_description": "A process (often LOLBin or user-launched program) loads a DLL from a user-writable/UNC/Temp path or unsigned/invalid signer. Within a short window the DLL is (a) newly written to disk, (b) spawned as follow-on execution (rundll32/regsvr32), or (c) establishes outbound C2."
+                },
+                {
+                    "strategy_id": "DET0018",
+                    "strategy_name": "Behavior-chain, platform-aware detection strategy for T1129 Shared Modules",
+                    "analytic_id": "AN0053",
+                    "analytic_name": "Analytic 0053",
+                    "analytic_description": "A process loads a shared object (.so) via dlopen/LD_PRELOAD/open from non-standard or temporary locations (e.g., /tmp, /dev/shm), especially shortly after that .so is written or fetched, or linked via manipulated environment variables (LD_PRELOAD/LD_LIBRARY_PATH)."
+                },
+                {
+                    "strategy_id": "DET0018",
+                    "strategy_name": "Behavior-chain, platform-aware detection strategy for T1129 Shared Modules",
+                    "analytic_id": "AN0054",
+                    "analytic_name": "Analytic 0054",
+                    "analytic_description": "A process loads a non-system .dylib/.so via dyld (dlopen/dlsym) from user-writable locations (~/Library, /tmp) or after the library was recently created/downloaded, often followed by network egress or persistence."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Software Deployment Tools",
+            "mitigation": [
+                {
+                    "id": "M1018",
+                    "name": "User Account Management",
+                    "description": "Ensure that any accounts used by third-party providers to access these systems are traceable to the third-party and are not used throughout the network or used by other third-party providers in the same environment. Ensure there are regular reviews of accounts provisioned to these systems to verify continued business need, and ensure there is governance to trace de-provisioning of access that is no longer required. Ensure proper system and access isolation for critical network systems through use of account privilege separation."
+                },
+                {
+                    "id": "M1015",
+                    "name": "Active Directory Configuration",
+                    "description": "Ensure proper system and access isolation for critical network systems through use of group policy."
+                },
+                {
+                    "id": "M1051",
+                    "name": "Update Software",
+                    "description": "Patch deployment systems regularly to prevent potential remote access through [Exploitation for Privilege Escalation](https://attack.mitre.org/techniques/T1068)."
+                },
+                {
+                    "id": "M1026",
+                    "name": "Privileged Account Management",
+                    "description": "Grant access to application deployment systems only to a limited number of authorized administrators."
+                },
+                {
+                    "id": "M1027",
+                    "name": "Password Policies",
+                    "description": "Verify that account credentials that may be used to access deployment systems are unique and not used throughout the enterprise network."
+                },
+                {
+                    "id": "M1033",
+                    "name": "Limit Software Installation",
+                    "description": "Restrict the use of third-party software suites installed within an enterprise network. "
+                },
+                {
+                    "id": "M1030",
+                    "name": "Network Segmentation",
+                    "description": "Ensure proper system isolation for critical network systems through use of firewalls."
+                },
+                {
+                    "id": "M1017",
+                    "name": "User Training",
+                    "description": "Have a strict approval policy for use of deployment systems."
+                },
+                {
+                    "id": "M1032",
+                    "name": "Multi-factor Authentication",
+                    "description": "Ensure proper system and access isolation for critical network systems through use of multi-factor authentication."
+                },
+                {
+                    "id": "M1029",
+                    "name": "Remote Data Storage",
+                    "description": "If the application deployment system can be configured to deploy only signed binaries, then ensure that the trusted signing certificates are not co-located with the application deployment system and are instead located on a system that cannot be accessed remotely or to which remote access is tightly controlled."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0223",
+                    "strategy_name": "Detection of Adversary Abuse of Software Deployment Tools",
+                    "analytic_id": "AN0623",
+                    "analytic_name": "Analytic 0623",
+                    "analytic_description": "Detects SCCM, Intune, or remote push execution spawning scripts or binaries from SYSTEM context or unusual consoles (e.g., cmtrace.exe launching PowerShell or cmd.exe)."
+                },
+                {
+                    "strategy_id": "DET0223",
+                    "strategy_name": "Detection of Adversary Abuse of Software Deployment Tools",
+                    "analytic_id": "AN0624",
+                    "analytic_name": "Analytic 0624",
+                    "analytic_description": "Detects remote scripts or binaries deployed via Puppet, Chef, Ansible, or shell scripts from orchestration servers executing outside maintenance windows or in unmanaged nodes."
+                },
+                {
+                    "strategy_id": "DET0223",
+                    "strategy_name": "Detection of Adversary Abuse of Software Deployment Tools",
+                    "analytic_id": "AN0625",
+                    "analytic_name": "Analytic 0625",
+                    "analytic_description": "Detects script or binary execution initiated via JAMF, Munki, or custom MDM agents outside of baseline, or JAMF launching new Terminal or osascript processes from remote command payloads."
+                },
+                {
+                    "strategy_id": "DET0223",
+                    "strategy_name": "Detection of Adversary Abuse of Software Deployment Tools",
+                    "analytic_id": "AN0626",
+                    "analytic_name": "Analytic 0626",
+                    "analytic_description": "Detects cloud-native software deployment or management (e.g., SSM Run Command, Intune) initiating script execution on endpoints outside expected org IDs, admin groups, or maintenance windows."
+                },
+                {
+                    "strategy_id": "DET0223",
+                    "strategy_name": "Detection of Adversary Abuse of Software Deployment Tools",
+                    "analytic_id": "AN0627",
+                    "analytic_name": "Analytic 0627",
+                    "analytic_description": "Detects central router or switch config management tools (e.g., FortiManager, Cisco Prime) triggering device reboots or config pushes using abnormal accounts or IPs."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "System Services",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Launchctl",
+                    "mitigation": [
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Prevent users from installing their own launch agents or launch daemons."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0265",
+                            "strategy_name": "Detection Strategy for System Services: Launchctl",
+                            "analytic_id": "AN0736",
+                            "analytic_name": "Analytic 0736",
+                            "analytic_description": "Abuse of launchctl to execute or manage Launch Agents and Daemons. Defender perspective: correlation of suspicious plist file creation or modification in LaunchAgents/LaunchDaemons directories with subsequent execution of the launchctl command. Abnormal executable paths (e.g., /tmp, /Shared) or launchctl activity followed by network connections are highly suspicious."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Service Execution",
+                    "mitigation": [
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Ensure that permissions disallow services that run at a higher permissions level from being created or interacted with by a user with a lower permission level."
+                        },
+                        {
+                            "id": "M1040",
+                            "name": "Behavior Prevention on Endpoint",
+                            "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to block processes created by [PsExec](https://attack.mitre.org/software/S0029) from running. (Citation: win10_asr)"
+                        },
+                        {
+                            "id": "M1022",
+                            "name": "Restrict File and Directory Permissions",
+                            "description": "Ensure that high permission level service binaries cannot be replaced or modified by users with a lower permission level."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0421",
+                            "strategy_name": "Detection Strategy for System Services Service Execution",
+                            "analytic_id": "AN1185",
+                            "analytic_name": "Analytic 1185",
+                            "analytic_description": "Detection focuses on abnormal service executions initiated via service control manager APIs, sc.exe, net.exe, or PsExec creating temporary services. Defenders observe process creation of services.exe spawning non-standard binaries, registry changes in service keys followed by rapid execution, and network connections originating from processes tied to transient services. Correlation across process lineage, registry activity, and service logs provides strong signals of malicious service execution."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Systemctl",
+                    "mitigation": [
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Limit user access to `systemctl` to only users who have a legitimate need."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0073",
+                            "strategy_name": "Detection Strategy for System Services: Systemctl",
+                            "analytic_id": "AN0200",
+                            "analytic_name": "Analytic 0200",
+                            "analytic_description": "Abuse of systemctl to execute commands or manage systemd services. Defender perspective: correlate suspicious service creation or modification with execution of systemctl subcommands such as start, enable, or status. Detect cases where systemctl is used to load services from unusual locations (e.g., /tmp, /dev/shm) or where new service units are created outside of expected administrative workflows."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "User Execution",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Malicious Copy and Paste",
+                    "mitigation": [
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "Use application control where appropriate. PowerShell Constrained Language mode can be used to restrict access to sensitive or otherwise dangerous language elements such as those used to execute arbitrary Windows APIs or files (e.g., `Add-Type`).(Citation: Microsoft PowerShell CLM)"
+                        },
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "If a link is being requested by a user, network intrusion prevention systems and systems designed to scan and remove malicious downloads can be used to block activity. "
+                        },
+                        {
+                            "id": "M1021",
+                            "name": "Restrict Web-Based Content",
+                            "description": "If a link is being requested by a user, block unknown or unused files in transit by default that should not be downloaded or by policy from suspicious sites as a best practice to prevent some vectors, such as `.scr`, `.exe`, `.pif`, `.cpl`, etc.  "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0340",
+                            "strategy_name": "User Execution – Malicious Copy & Paste (browser/email → shell with obfuscated one-liner) – T1204.004",
+                            "analytic_id": "AN0962",
+                            "analytic_name": "Analytic 0962",
+                            "analytic_description": "A user is socially engineered (web page, email, document) to open Run/PowerShell/CMD and paste an obfuscated one-liner. The chain is: (1) user context active in a browser/email/office app → (2) process creation of a command interpreter with suspicious arguments (base64/Invoke-Expression/web download/pipeline to shell) → (3) optional file drop in %TEMP% or %APPDATA% → (4) outbound network connection to an external domain. Events are correlated within a short window and with consistent user/session."
+                        },
+                        {
+                            "strategy_id": "DET0340",
+                            "strategy_name": "User Execution – Malicious Copy & Paste (browser/email → shell with obfuscated one-liner) – T1204.004",
+                            "analytic_id": "AN0963",
+                            "analytic_name": "Analytic 0963",
+                            "analytic_description": "User pastes a multi-line or one-liner into a terminal (bash/zsh) that downloads/decodes and executes content. Chain: terminal exec of curl/wget/bash/sh with pipe to interpreter or base64-decode → transient file under /tmp|~/.cache → immediate outbound egress."
+                        },
+                        {
+                            "strategy_id": "DET0340",
+                            "strategy_name": "User Execution – Malicious Copy & Paste (browser/email → shell with obfuscated one-liner) – T1204.004",
+                            "analytic_id": "AN0964",
+                            "analytic_name": "Analytic 0964",
+                            "analytic_description": "User pastes an obfuscated command into Terminal.app/iTerm2 that decodes or downloads code and executes. Detects Terminal/iTerm2 spawning bash/zsh/python with suspicious pipeline/base64 patterns followed by file writes in ~/Library or /tmp and outbound network connections."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Malicious File",
+                    "mitigation": [
+                        {
+                            "id": "M1038",
+                            "name": "Execution Prevention",
+                            "description": "Application control may be able to prevent the running of executables masquerading as other files."
+                        },
+                        {
+                            "id": "M1040",
+                            "name": "Behavior Prevention on Endpoint",
+                            "description": "On Windows 10, various Attack Surface Reduction (ASR) rules can be enabled to prevent the execution of potentially malicious executable files (such as those that have been downloaded and executed by Office applications/scripting interpreters/email clients or that do not meet specific prevalence, age, or trusted list criteria). Note: cloud-delivered protection must be enabled for certain rules. (Citation: win10_asr)"
+                        },
+                        {
+                            "id": "M1017",
+                            "name": "User Training",
+                            "description": "Use user training as a way to bring awareness to common phishing and spearphishing techniques and how to raise suspicion for potentially malicious events."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0294",
+                            "strategy_name": "User Execution – Malicious File via download/open → spawn chain (T1204.002)",
+                            "analytic_id": "AN0819",
+                            "analytic_name": "Analytic 0819",
+                            "analytic_description": "User opens a file delivered by email, web, chat, or share. The handler application (Word/PDF reader/archiver) creates a file in user-controlled paths (Downloads, Temp, Desktop) and then spawns a new or unusual child process (e.g., powershell.exe, wscript.exe, cmd.exe, regsvr32.exe, rundll32.exe, msiexec.exe). Optional precursors include FileStreamCreated (URL/UNC) and Office → system32 batch writes."
+                        },
+                        {
+                            "strategy_id": "DET0294",
+                            "strategy_name": "User Execution – Malicious File via download/open → spawn chain (T1204.002)",
+                            "analytic_id": "AN0820",
+                            "analytic_name": "Analytic 0820",
+                            "analytic_description": "User opens a downloaded document/installer leading to EndpointSecurity file create in ~/Downloads or ~/Library paths then an exec of a suspicious utility (osascript, bash/zsh, curl, chmod, open with -a Terminal). Correlates File Creation with subsequent process exec and, optionally, quarantine/LSQuarantine events."
+                        },
+                        {
+                            "strategy_id": "DET0294",
+                            "strategy_name": "User Execution – Malicious File via download/open → spawn chain (T1204.002)",
+                            "analytic_id": "AN0821",
+                            "analytic_name": "Analytic 0821",
+                            "analytic_description": "User or desktop application writes a new file to ~/Downloads, /tmp, or mounted removable media followed by execve of a risky interpreter/loader (bash, sh, python, perl, php, node, curl|wget piping to sh, ld.so, rdesktop, xdg-open - with unusual args). Uses auditd PATH+SYSCALL (open/creat/write/rename) with execve event linking."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Malicious Image",
+                    "mitigation": [
+                        {
+                            "id": "M1045",
+                            "name": "Code Signing",
+                            "description": "Utilize a trust model such as Docker Content Trust with digital signatures to ensure runtime verification of the integrity and publisher of specific image tags.(Citation: Content trust in Docker)(Citation: Content trust in Azure Container Registry)"
+                        },
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network prevention intrusion systems and systems designed to scan and remove malicious downloads can be used to block activity."
+                        },
+                        {
+                            "id": "M1017",
+                            "name": "User Training",
+                            "description": "Train users to be aware of the existence of malicious images and how to avoid deploying instances and containers from them."
+                        },
+                        {
+                            "id": "M1047",
+                            "name": "Audit",
+                            "description": "Audit images deployed within the environment to ensure they do not contain any malicious components."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0248",
+                            "strategy_name": "User Execution – Malicious Image (containers & IaaS) – pull/run → start → anomalous behavior (T1204.003)",
+                            "analytic_id": "AN0691",
+                            "analytic_name": "Analytic 0691",
+                            "analytic_description": "CONTAINERS (Docker/K8s/containerd): A user pulls an untrusted image from a public/unknown registry and then creates/starts a container from that image. Shortly after start, the container spawns unexpected utilities (e.g., curl/wget/bash/python), or makes outbound network connections atypical for the namespace/workload. The analytic correlates Image Creation/Download → Container Creation → Container Start → Command Execution/Network activity within a short window and with a consistent image digest."
+                        },
+                        {
+                            "strategy_id": "DET0248",
+                            "strategy_name": "User Execution – Malicious Image (containers & IaaS) – pull/run → start → anomalous behavior (T1204.003)",
+                            "analytic_id": "AN0692",
+                            "analytic_name": "Analytic 0692",
+                            "analytic_description": "IAAS (Cloud images/VMs): A new VM/instance is launched from a non-approved or newly-seen image (AMI/GCP Image/Azure Image). On first boot, cloud-init/user-data or embedded agents download code, spawn system utilities, or open outbound C2/mining traffic. The analytic correlates Instance/Image Creation → Instance Start → in-guest Process/Command Execution and/or anomalous network traffic."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Malicious Library",
+                    "mitigation": [
+                        {
+                            "id": "M1033",
+                            "name": "Limit Software Installation",
+                            "description": "Where possible, consider requiring developers to pull from internal repositories containing verified and approved packages rather than from external ones. "
+                        },
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "Network prevention intrusion systems and systems designed to scan and remove malicious downloads can be used to block activity. "
+                        },
+                        {
+                            "id": "M1017",
+                            "name": "User Training",
+                            "description": "Train developers to be aware of the existence of malicious libraries and how to avoid installing them. "
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0252",
+                            "strategy_name": "User-Initiated Malicious Library Installation via Package Manager (T1204.005)",
+                            "analytic_id": "AN0698",
+                            "analytic_name": "Analytic 0698",
+                            "analytic_description": "User-initiated installation of Python (pip), NodeJS (npm), or other language libraries, followed by unexpected network connections, credential access, or startup file modifications. Defender sees `pip install` or `npm install` commands run by a non-root user, followed shortly by new `.py`, `.sh`, or `.js` files in hidden directories, or interpreter-based execution during boot/login."
+                        },
+                        {
+                            "strategy_id": "DET0252",
+                            "strategy_name": "User-Initiated Malicious Library Installation via Package Manager (T1204.005)",
+                            "analytic_id": "AN0699",
+                            "analytic_name": "Analytic 0699",
+                            "analytic_description": "Execution of `pip.exe`, `npm.cmd`, or MSI installers within user context, followed by script interpreter startup (e.g., python.exe) or PowerShell with unusual child processes or file writes in `%APPDATA%`, `%TEMP%`, or `%LOCALAPPDATA%`. Defender correlates command-line install tools with Sysmon and Event Logs to trace downstream behavior."
+                        },
+                        {
+                            "strategy_id": "DET0252",
+                            "strategy_name": "User-Initiated Malicious Library Installation via Package Manager (T1204.005)",
+                            "analytic_id": "AN0700",
+                            "analytic_name": "Analytic 0700",
+                            "analytic_description": "Execution of Homebrew, pip3, npm, or manually downloaded PKGs from Terminal or shell, followed by the creation of startup agents, interpreter spawns, or outbound connections to unfamiliar domains. Defender links Terminal commands to plist creation, unsigned binary launches, and `python3` or `node` processes connecting to remote endpoints."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Malicious Link",
+                    "mitigation": [
+                        {
+                            "id": "M1031",
+                            "name": "Network Intrusion Prevention",
+                            "description": "If a link is being visited by a user, network intrusion prevention systems and systems designed to scan and remove malicious downloads can be used to block activity."
+                        },
+                        {
+                            "id": "M1017",
+                            "name": "User Training",
+                            "description": "Use user training as a way to bring awareness to common phishing and spearphishing techniques and how to raise suspicion for potentially malicious events."
+                        },
+                        {
+                            "id": "M1021",
+                            "name": "Restrict Web-Based Content",
+                            "description": "If a link is being visited by a user, block unknown or unused files in transit by default that should not be downloaded or by policy from suspicious sites as a best practice to prevent some vectors, such as .scr, .exe, .pif, .cpl, etc. Some download scanning devices can open and analyze compressed and encrypted formats, such as zip and rar that may be used to conceal malicious files."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0066",
+                            "strategy_name": "User Execution – Malicious Link (click → suspicious egress → download/write → follow-on activity)",
+                            "analytic_id": "AN0178",
+                            "analytic_name": "Analytic 0178",
+                            "analytic_description": "Behavioral chain: (1) a user-facing app (browser/Office/email client) launches a URL or handles a link, then (2) the same process lineage makes an outbound connection to an untrusted domain/IP, (3) a file is downloaded or unpacked to a user-writable location shortly after the click. Optional enrichment: subsequent child execution by LOLBINs."
+                        },
+                        {
+                            "strategy_id": "DET0066",
+                            "strategy_name": "User Execution – Malicious Link (click → suspicious egress → download/write → follow-on activity)",
+                            "analytic_id": "AN0179",
+                            "analytic_name": "Analytic 0179",
+                            "analytic_description": "Behavioral chain: (1) browser/office/GUI mail client opens a URL, (2) outbound connection to untrusted domain, (3) a new file is saved in $HOME/Downloads, /tmp, or cache immediately after."
+                        },
+                        {
+                            "strategy_id": "DET0066",
+                            "strategy_name": "User Execution – Malicious Link (click → suspicious egress → download/write → follow-on activity)",
+                            "analytic_id": "AN0180",
+                            "analytic_name": "Analytic 0180",
+                            "analytic_description": "Behavioral chain: (1) Safari/Chrome/Firefox/Office handles a URL; unified logs show open/click or LSQuarantine assignment, (2) outbound connection to untrusted domain, (3) a new file appears in ~/Downloads or /private/var/folders/* with quarantine flag."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Windows Management Instrumentation",
+            "mitigation": [
+                {
+                    "id": "M1026",
+                    "name": "Privileged Account Management",
+                    "description": "Prevent credential overlap across systems of administrator and privileged accounts. (Citation: FireEye WMI 2015)"
+                },
+                {
+                    "id": "M1040",
+                    "name": "Behavior Prevention on Endpoint",
+                    "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to block processes created by WMI commands from running. Note: many legitimate tools and applications utilize WMI for command execution. (Citation: win10_asr)"
+                },
+                {
+                    "id": "M1018",
+                    "name": "User Account Management",
+                    "description": "By default, only administrators are allowed to connect remotely using WMI. Restrict other users who are allowed to connect, or disallow all users to connect remotely to WMI."
+                },
+                {
+                    "id": "M1038",
+                    "name": "Execution Prevention",
+                    "description": "Use application control configured to block execution of <code>wmic.exe</code> if it is not required for a given system or network to prevent potential misuse by adversaries. For example, in Windows 10 and Windows Server 2016 and above, Windows Defender Application Control (WDAC) policy rules may be applied to block the <code>wmic.exe</code> application and to prevent abuse.(Citation: Microsoft WDAC)"
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0364",
+                    "strategy_name": "Behavioral Detection Strategy for WMI Execution Abuse on Windows",
+                    "analytic_id": "AN1031",
+                    "analytic_name": "Analytic 1031",
+                    "analytic_description": "Detects adversarial abuse of WMI to execute local or remote commands via WMIC, PowerShell, or COM API through a multi-event chain: process creation, command execution, and corresponding network connection if remote."
+                }
+            ],
+            "sub_techniques": []
+        }
+    ]
+}

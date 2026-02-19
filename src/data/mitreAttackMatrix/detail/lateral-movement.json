@@ -1,0 +1,945 @@
+{
+    "tactic": "Lateral Movement",
+    "sub_tactics": [
+        {
+            "technique_name": "Exploitation of Remote Services",
+            "mitigation": [
+                {
+                    "id": "M1042",
+                    "name": "Disable or Remove Feature or Program",
+                    "description": "Minimize available services to only those that are necessary."
+                },
+                {
+                    "id": "M1016",
+                    "name": "Vulnerability Scanning",
+                    "description": "Regularly scan the internal network for available services to identify new and potentially vulnerable services."
+                },
+                {
+                    "id": "M1050",
+                    "name": "Exploit Protection",
+                    "description": "Security applications that look for behavior used during exploitation such as Windows Defender Exploit Guard (WDEG) and the Enhanced Mitigation Experience Toolkit (EMET) can be used to mitigate some exploitation behavior. (Citation: TechNet Moving Beyond EMET) Control flow integrity checking is another way to potentially identify and stop a software exploit from occurring. (Citation: Wikipedia Control Flow Integrity) Many of these protections depend on the architecture and target application binary for compatibility and may not work for all software or services targeted."
+                },
+                {
+                    "id": "M1030",
+                    "name": "Network Segmentation",
+                    "description": "Segment networks and systems appropriately to reduce access to critical systems and services to controlled methods."
+                },
+                {
+                    "id": "M1019",
+                    "name": "Threat Intelligence Program",
+                    "description": "Develop a robust cyber threat intelligence capability to determine what types and levels of threat may use software exploits and 0-days against a particular organization."
+                },
+                {
+                    "id": "M1048",
+                    "name": "Application Isolation and Sandboxing",
+                    "description": "Make it difficult for adversaries to advance their operation through exploitation of undiscovered or unpatched vulnerabilities by using sandboxing. Other types of virtualization and application microsegmentation may also mitigate the impact of some types of exploitation. Risks of additional exploits and weaknesses in these systems may still exist. (Citation: Ars Technica Pwn2Own 2017 VM Escape)"
+                },
+                {
+                    "id": "M1026",
+                    "name": "Privileged Account Management",
+                    "description": "Minimize permissions and access for service accounts to limit impact of exploitation."
+                },
+                {
+                    "id": "M1051",
+                    "name": "Update Software",
+                    "description": "Update software regularly by employing patch management for internal enterprise endpoints and servers."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0118",
+                    "strategy_name": "Exploitation of Remote Services – multi-platform lateral movement detection",
+                    "analytic_id": "AN0327",
+                    "analytic_name": "Analytic 0327",
+                    "analytic_description": "Correlates inbound network access to remote service ports (e.g., SMB/RPC 445/135, RDP 3389, WinRM 5985/5986) with near-time instability in the target service (crash, abnormal restart), suspicious child process creation under the service, and post-access lateral-movement behaviors. The chain indicates likely exploitation rather than normal administration."
+                },
+                {
+                    "strategy_id": "DET0118",
+                    "strategy_name": "Exploitation of Remote Services – multi-platform lateral movement detection",
+                    "analytic_id": "AN0328",
+                    "analytic_name": "Analytic 0328",
+                    "analytic_description": "Links inbound network access to SSHD/SMB/NFS/Databases or custom daemons with subsequent daemon crash/restart, core dump, or spawning of shells/reverse shells from the service context, indicating remote exploitation."
+                },
+                {
+                    "strategy_id": "DET0118",
+                    "strategy_name": "Exploitation of Remote Services – multi-platform lateral movement detection",
+                    "analytic_id": "AN0329",
+                    "analytic_name": "Analytic 0329",
+                    "analytic_description": "Detects exploitation targeting ESXi/vCenter by correlating attempts to reach known exploitable endpoints (OpenSLP 427, CIM 5989, Hostd/Vpxa HTTPS 443, ESXi SOAP) with vmkernel/hostd crashes, unexpected hostd/vpxa restarts, or new reverse/outbound connections from ESXi host/vCenter to internal assets."
+                },
+                {
+                    "strategy_id": "DET0118",
+                    "strategy_name": "Exploitation of Remote Services – multi-platform lateral movement detection",
+                    "analytic_id": "AN0330",
+                    "analytic_name": "Analytic 0330",
+                    "analytic_description": "Ties inbound access to exposed services (ARD/VNC 5900, SSH 22, ScreenSharing, web services) with process crashes in unified logs and abnormal child processes spawned under those services (e.g., bash, curl) to indicate exploitation."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Internal Spearphishing",
+            "mitigation": [],
+            "detection": [
+                {
+                    "strategy_id": "DET0054",
+                    "strategy_name": "Internal Spearphishing via Trusted Accounts",
+                    "analytic_id": "AN0147",
+                    "analytic_name": "Analytic 0147",
+                    "analytic_description": "Sequence of internal email sent from a recently compromised user account (preceded by abnormal logon or device activity), with attachments or links leading to execution or credential harvesting. Defender observes: internal mail delivery to peers with high entropy attachments, followed by click events, process initiation, or credential prompts."
+                },
+                {
+                    "strategy_id": "DET0054",
+                    "strategy_name": "Internal Spearphishing via Trusted Accounts",
+                    "analytic_id": "AN0148",
+                    "analytic_name": "Analytic 0148",
+                    "analytic_description": "Delivery of suspicious internal communication (e.g., Thunderbird, Evolution) using compromised internal accounts. Sequence of: unexpected user activity + mail transfer logs + download or execution of attachments."
+                },
+                {
+                    "strategy_id": "DET0054",
+                    "strategy_name": "Internal Spearphishing via Trusted Accounts",
+                    "analytic_id": "AN0149",
+                    "analytic_name": "Analytic 0149",
+                    "analytic_description": "Abnormal Apple Mail use, including internal email relays followed by file execution or script events (e.g., attachments launched via Preview, terminal triggered from Mail.app)"
+                },
+                {
+                    "strategy_id": "DET0054",
+                    "strategy_name": "Internal Spearphishing via Trusted Accounts",
+                    "analytic_id": "AN0150",
+                    "analytic_name": "Analytic 0150",
+                    "analytic_description": "Internal spearphishing via SaaS applications (e.g., Slack, Teams, Gmail): message sent from compromised user with attachment or URL, followed by click and credential access behavior."
+                },
+                {
+                    "strategy_id": "DET0054",
+                    "strategy_name": "Internal Spearphishing via Trusted Accounts",
+                    "analytic_id": "AN0151",
+                    "analytic_name": "Analytic 0151",
+                    "analytic_description": "Outlook or Word used to forward suspicious internal attachments with macro content. Defender observes attachment forwarding, auto-opening behaviors, or macro prompt interactions."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Lateral Tool Transfer",
+            "mitigation": [
+                {
+                    "id": "M1037",
+                    "name": "Filter Network Traffic",
+                    "description": "Consider using the host firewall to restrict file sharing communications such as SMB. (Citation: Microsoft Preventing SMB)"
+                },
+                {
+                    "id": "M1031",
+                    "name": "Network Intrusion Prevention",
+                    "description": "Network intrusion detection and prevention systems that use network signatures to identify traffic for specific adversary malware or unusual data transfer over known tools and protocols like FTP can be used to mitigate activity at the network level. Signatures are often for unique indicators within protocols and may be based on the specific obfuscation technique used by a particular adversary or tool, and will likely be different across various malware families and versions. (Citation: University of Birmingham C2)"
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0183",
+                    "strategy_name": "Detection Strategy for Lateral Tool Transfer across OS platforms",
+                    "analytic_id": "AN0516",
+                    "analytic_name": "Analytic 0516",
+                    "analytic_description": "Correlate suspicious file transfers over SMB or Admin$ shares with process creation events (e.g., cmd.exe, powershell.exe, certutil.exe) that do not align with normal administrative behavior. Detect remote file writes followed by execution of transferred binaries."
+                },
+                {
+                    "strategy_id": "DET0183",
+                    "strategy_name": "Detection Strategy for Lateral Tool Transfer across OS platforms",
+                    "analytic_id": "AN0517",
+                    "analytic_name": "Analytic 0517",
+                    "analytic_description": "Monitor scp, rsync, curl, sftp, or ftp processes initiating transfers to internal systems combined with file creation events in unusual directories. Correlate transfer activity with subsequent execution of those binaries."
+                },
+                {
+                    "strategy_id": "DET0183",
+                    "strategy_name": "Detection Strategy for Lateral Tool Transfer across OS platforms",
+                    "analytic_id": "AN0518",
+                    "analytic_name": "Analytic 0518",
+                    "analytic_description": "Detect anomalous use of scp, rsync, curl, or third-party sync apps transferring executables into user directories. Correlate new file creation with immediate execution events."
+                },
+                {
+                    "strategy_id": "DET0183",
+                    "strategy_name": "Detection Strategy for Lateral Tool Transfer across OS platforms",
+                    "analytic_id": "AN0519",
+                    "analytic_name": "Analytic 0519",
+                    "analytic_description": "Identify lateral transfer via datastore file uploads or internal scp/ssh sessions that result in new VMX/VMDK or script files. Correlate transfer with VM execution or datastore modification."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Remote Service Session Hijacking",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "SSH Hijacking",
+                    "mitigation": [
+                        {
+                            "id": "M1022",
+                            "name": "Restrict File and Directory Permissions",
+                            "description": "Ensure proper file permissions are set and harden system to prevent root privilege escalation opportunities."
+                        },
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "Ensure that agent forwarding is disabled on systems that do not explicitly require this feature to prevent misuse. (Citation: Symantec SSH and ssh-agent)"
+                        },
+                        {
+                            "id": "M1027",
+                            "name": "Password Policies",
+                            "description": "Ensure SSH key pairs have strong passwords and refrain from using key-store technologies such as ssh-agent unless they are properly protected."
+                        },
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Do not allow remote access via SSH as root or other privileged accounts."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0256",
+                            "strategy_name": "Detection Strategy for SSH Session Hijacking",
+                            "analytic_id": "AN0710",
+                            "analytic_name": "Analytic 0710",
+                            "analytic_description": "Suspicious reuse of SSH agent sockets across multiple users or processes, anomalous access to ~/.ssh/ or /tmp/ssh-* sockets, and abnormal patterns of lateral movement via SSH without new authentication events. Defender view: detect when one process accesses another user's SSH agent or when an existing SSH connection is used to pivot unexpectedly."
+                        },
+                        {
+                            "strategy_id": "DET0256",
+                            "strategy_name": "Detection Strategy for SSH Session Hijacking",
+                            "analytic_id": "AN0711",
+                            "analytic_name": "Analytic 0711",
+                            "analytic_description": "Unusual access to SSH agent sockets in /tmp/ or /private/tmp, process access to another user’s $SSH_AUTH_SOCK, and lateral SSH activity without corresponding login events. Defender view: correlation of socket access with anomalous network flows to internal systems."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "RDP Hijacking",
+                    "mitigation": [
+                        {
+                            "id": "M1035",
+                            "name": "Limit Access to Resource Over Network",
+                            "description": "Use remote desktop gateways."
+                        },
+                        {
+                            "id": "M1030",
+                            "name": "Network Segmentation",
+                            "description": "Enable firewall rules to block RDP traffic between network security zones within a network."
+                        },
+                        {
+                            "id": "M1028",
+                            "name": "Operating System Configuration",
+                            "description": "Change GPOs to define shorter timeouts sessions and maximum amount of time any single session can be active. Change GPOs to specify the maximum amount of time that a disconnected session stays active on the RD session host server.(Citation: Windows RDP Sessions)"
+                        },
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Limit remote user permissions if remote access is necessary."
+                        },
+                        {
+                            "id": "M1047",
+                            "name": "Audit",
+                            "description": "Audit the Remote Desktop Users group membership regularly. Remove unnecessary accounts and groups from Remote Desktop Users groups."
+                        },
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "Disable the RDP service if it is unnecessary."
+                        },
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Consider removing the local Administrators group from the list of groups allowed to log in through RDP."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0588",
+                            "strategy_name": "Detection fo Remote Service Session Hijacking for RDP.",
+                            "analytic_id": "AN1620",
+                            "analytic_name": "Analytic 1620",
+                            "analytic_description": "Detection of suspicious use of `tscon.exe` or equivalent methods to hijack legitimate RDP sessions. Defenders can observe anomalies such as session reassignments without corresponding authentication, processes spawned in the context of hijacked sessions, or unusual RDP network traffic flows that deviate from expected baselines."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Remote Services",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Remote Desktop Protocol",
+                    "mitigation": [
+                        {
+                            "id": "M1047",
+                            "name": "Audit",
+                            "description": "Audit the Remote Desktop Users group membership regularly. Remove unnecessary accounts and groups from Remote Desktop Users groups."
+                        },
+                        {
+                            "id": "M1035",
+                            "name": "Limit Access to Resource Over Network",
+                            "description": "Use remote desktop gateways."
+                        },
+                        {
+                            "id": "M1030",
+                            "name": "Network Segmentation",
+                            "description": "Do not leave RDP accessible from the internet. Enable firewall rules to block RDP traffic between network security zones within a network."
+                        },
+                        {
+                            "id": "M1028",
+                            "name": "Operating System Configuration",
+                            "description": "Change GPOs to define shorter timeouts sessions and maximum amount of time any single session can be active. Change GPOs to specify the maximum amount of time that a disconnected session stays active on the RD session host server.(Citation: Windows RDP Sessions)"
+                        },
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "Disable the RDP service if it is unnecessary."
+                        },
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Limit remote user permissions if remote access is necessary."
+                        },
+                        {
+                            "id": "M1032",
+                            "name": "Multi-factor Authentication",
+                            "description": "Use multi-factor authentication for remote logins.(Citation: Berkley Secure)"
+                        },
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Consider removing the local Administrators group from the list of groups allowed to log in through RDP."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0327",
+                            "strategy_name": "Multi-event Detection Strategy for RDP-Based Remote Logins and Post-Access Activity",
+                            "analytic_id": "AN0931",
+                            "analytic_name": "Analytic 0931",
+                            "analytic_description": "Remote Desktop (RDP) logon by a user followed by unusual process execution, file access, or lateral movement activity within a short timeframe."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "SMB/Windows Admin Shares",
+                    "mitigation": [
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Deny remote use of local admin credentials to log into systems. Do not allow domain user accounts to be in the local Administrators group multiple systems."
+                        },
+                        {
+                            "id": "M1035",
+                            "name": "Limit Access to Resource Over Network",
+                            "description": "Consider disabling Windows administrative shares."
+                        },
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "Consider using the host firewall to restrict file sharing communications such as SMB. (Citation: Microsoft Preventing SMB)"
+                        },
+                        {
+                            "id": "M1027",
+                            "name": "Password Policies",
+                            "description": "Do not reuse local administrator account passwords across systems. Ensure password complexity and uniqueness such that the passwords cannot be cracked or guessed."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0530",
+                            "strategy_name": "Multi-Event Detection for SMB Admin Share Lateral Movement",
+                            "analytic_id": "AN1468",
+                            "analytic_name": "Analytic 1468",
+                            "analytic_description": "An SMB-based remote file share access followed by lateral movement actions such as remote service creation, task scheduling, or suspicious process execution on the target host using ADMIN$ or C$ shares."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Distributed Component Object Model",
+                    "mitigation": [
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "Consider disabling DCOM through Dcomcnfg.exe.(Citation: Microsoft Disable DCOM)"
+                        },
+                        {
+                            "id": "M1048",
+                            "name": "Application Isolation and Sandboxing",
+                            "description": "Ensure all COM alerts and Protected View are enabled.(Citation: Microsoft Protected View)"
+                        },
+                        {
+                            "id": "M1030",
+                            "name": "Network Segmentation",
+                            "description": "Enable Windows firewall, which prevents DCOM instantiation by default."
+                        },
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Modify Registry settings (directly or using Dcomcnfg.exe) in `HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\AppID\\{{AppID_GUID}}` associated with the process-wide security of individual COM applications.(Citation: Microsoft Process Wide Com Keys)\n\nModify Registry settings (directly or using Dcomcnfg.exe) in `HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Ole` associated with system-wide security defaults for all COM applications that do not set their own process-wide security.(Citation: Microsoft System Wide Com Keys) (Citation: Microsoft COM ACL)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0285",
+                            "strategy_name": "Multi-Event Behavioral Detection for DCOM-Based Remote Code Execution",
+                            "analytic_id": "AN0791",
+                            "analytic_name": "Analytic 0791",
+                            "analytic_description": "A remote DCOM invocation by a privileged account using RPC (port 135), followed by abnormal process instantiation or module loading on the remote system indicative of code execution."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "SSH",
+                    "mitigation": [
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "Disable the SSH daemon on systems that do not require it, especially ESXi servers. For macOS, ensure Remote Login is disabled under Sharing Preferences.(Citation: Apple Unified Log Analysis Remote Login and Screen Sharing)"
+                        },
+                        {
+                            "id": "M1032",
+                            "name": "Multi-factor Authentication",
+                            "description": "Require multi-factor authentication for SSH connections wherever possible, such as password protected SSH keys."
+                        },
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Limit which user accounts are allowed to login via SSH."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0596",
+                            "strategy_name": "Behavioral Detection of Remote SSH Logins Followed by Post-Login Execution",
+                            "analytic_id": "AN1638",
+                            "analytic_name": "Analytic 1638",
+                            "analytic_description": "SSH login from a remote system (via sshd), followed by user context execution of suspicious binaries or privilege escalation behavior."
+                        },
+                        {
+                            "strategy_id": "DET0596",
+                            "strategy_name": "Behavioral Detection of Remote SSH Logins Followed by Post-Login Execution",
+                            "analytic_id": "AN1639",
+                            "analytic_name": "Analytic 1639",
+                            "analytic_description": "SSH login detected via Unified Logs, followed by unusual process execution, especially outside normal user behavior patterns."
+                        },
+                        {
+                            "strategy_id": "DET0596",
+                            "strategy_name": "Behavioral Detection of Remote SSH Logins Followed by Post-Login Execution",
+                            "analytic_id": "AN1640",
+                            "analytic_name": "Analytic 1640",
+                            "analytic_description": "SSH login via hostd or `/var/log/auth.log`, followed by CLI access to host shell or file manipulation in restricted areas."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "VNC",
+                    "mitigation": [
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "Uninstall any VNC server software where not required."
+                        },
+                        {
+                            "id": "M1037",
+                            "name": "Filter Network Traffic",
+                            "description": "VNC defaults to TCP ports 5900 for the server, 5800 for browser access, and 5500 for a viewer in listening mode. Filtering or blocking these ports will inhibit VNC traffic utilizing default ports."
+                        },
+                        {
+                            "id": "M1047",
+                            "name": "Audit",
+                            "description": "Inventory workstations for unauthorized VNC server software."
+                        },
+                        {
+                            "id": "M1033",
+                            "name": "Limit Software Installation",
+                            "description": "Restrict software installation to user groups that require it. A VNC server must be manually installed by the user or adversary."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0178",
+                            "strategy_name": "Behavioral Detection of Unauthorized VNC Remote Control Sessions",
+                            "analytic_id": "AN0504",
+                            "analytic_name": "Analytic 0504",
+                            "analytic_description": "Detection of VNC service or executable starting unexpectedly, followed by user session creation and interactive desktop activity (mouse/keyboard simulation)."
+                        },
+                        {
+                            "strategy_id": "DET0178",
+                            "strategy_name": "Behavioral Detection of Unauthorized VNC Remote Control Sessions",
+                            "analytic_id": "AN0505",
+                            "analytic_name": "Analytic 0505",
+                            "analytic_description": "Spawning of VNC-related processes (e.g., `x11vnc`, `vncserver`) coupled with authentication logs and port listening behavior on TCP 5900."
+                        },
+                        {
+                            "strategy_id": "DET0178",
+                            "strategy_name": "Behavioral Detection of Unauthorized VNC Remote Control Sessions",
+                            "analytic_id": "AN0506",
+                            "analytic_name": "Analytic 0506",
+                            "analytic_description": "Detection of VNC-based remote control via `screensharingd` activity in Unified Logs along with concurrent remote login activity or suspicious user interaction."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Windows Remote Management",
+                    "mitigation": [
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "Disable the WinRM service."
+                        },
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "If the service is necessary, lock down critical enclaves with separate WinRM accounts and permissions."
+                        },
+                        {
+                            "id": "M1030",
+                            "name": "Network Segmentation",
+                            "description": "If the service is necessary, lock down critical enclaves with separate WinRM infrastructure and follow WinRM best practices on use of host firewalls to restrict WinRM access to allow communication only to/from specific devices.(Citation: NSA Spotting)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0477",
+                            "strategy_name": "Behavioral Detection of WinRM-Based Remote Access",
+                            "analytic_id": "AN1313",
+                            "analytic_name": "Analytic 1313",
+                            "analytic_description": "Adversaries using WinRM to remotely execute commands, launch child processes, or access WMI. The detection chain includes service use, network activity, remote session logon, and process creation within a short temporal window."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Cloud Services",
+                    "mitigation": [
+                        {
+                            "id": "M1032",
+                            "name": "Multi-factor Authentication",
+                            "description": "Use multi-factor authentication on cloud services whenever possible."
+                        },
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Limit the number of high-privileged domain and cloud accounts, and ensure that these are not used for day-to-day operations. Ensure that on-premises accounts do not have privileged cloud permissions and that isolated, cloud-only accounts are used for managing cloud environments.(Citation: Protecting Microsoft 365 From On-Premises Attacks)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0008",
+                            "strategy_name": "Behavioral Detection of Remote Cloud Logins via Valid Accounts",
+                            "analytic_id": "AN0017",
+                            "analytic_name": "Analytic 0017",
+                            "analytic_description": "Cloud login from atypical geolocation or user-agent string, followed by resource enumeration or infrastructure manipulation using cloud CLI/API"
+                        },
+                        {
+                            "strategy_id": "DET0008",
+                            "strategy_name": "Behavioral Detection of Remote Cloud Logins via Valid Accounts",
+                            "analytic_id": "AN0018",
+                            "analytic_name": "Analytic 0018",
+                            "analytic_description": "Federated login using SSO or OAuth grant to cloud control plane, followed by directory or permissions enumeration"
+                        },
+                        {
+                            "strategy_id": "DET0008",
+                            "strategy_name": "Behavioral Detection of Remote Cloud Logins via Valid Accounts",
+                            "analytic_id": "AN0019",
+                            "analytic_name": "Analytic 0019",
+                            "analytic_description": "Login to M365 or Google Workspace from CLI tools or unexpected source IPs, followed by mailbox or document access"
+                        },
+                        {
+                            "strategy_id": "DET0008",
+                            "strategy_name": "Behavioral Detection of Remote Cloud Logins via Valid Accounts",
+                            "analytic_id": "AN0020",
+                            "analytic_name": "Analytic 0020",
+                            "analytic_description": "Remote access to third-party SaaS with OAuth or API tokens post-initial compromise, followed by sensitive data access or configuration changes"
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Direct Cloud VM Connections",
+                    "mitigation": [
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Limit which users are allowed to access compute infrastructure via cloud native methods."
+                        },
+                        {
+                            "id": "M1042",
+                            "name": "Disable or Remove Feature or Program",
+                            "description": "If direct virtual machine connections are not required for administrative use, disable these connection types where feasible."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0211",
+                            "strategy_name": "Detection of Direct VM Console Access via Cloud-Native Methods",
+                            "analytic_id": "AN0594",
+                            "analytic_name": "Analytic 0594",
+                            "analytic_description": "Direct login to cloud-hosted virtual machines via cloud-native access methods (e.g., EC2 Instance Connect, Azure Serial Console, SSM), followed by command execution or privilege escalation on the VM"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "technique_name": "Replication Through Removable Media",
+            "mitigation": [
+                {
+                    "id": "M1042",
+                    "name": "Disable or Remove Feature or Program",
+                    "description": "Disable Autorun if it is unnecessary. (Citation: Microsoft Disable Autorun) Disallow or restrict removable media at an organizational policy level if it is not required for business operations. (Citation: TechNet Removable Media Control)"
+                },
+                {
+                    "id": "M1034",
+                    "name": "Limit Hardware Installation",
+                    "description": "Limit the use of USB devices and removable media within a network."
+                },
+                {
+                    "id": "M1040",
+                    "name": "Behavior Prevention on Endpoint",
+                    "description": "On Windows 10, enable Attack Surface Reduction (ASR) rules to block unsigned/untrusted executable files (such as .exe, .dll, or .scr) from running from USB removable drives. (Citation: win10_asr)"
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0301",
+                    "strategy_name": "Removable Media Execution Chain Detection via File and Process Activity",
+                    "analytic_id": "AN0841",
+                    "analytic_name": "Analytic 0841",
+                    "analytic_description": "Execution of files originating from removable media after drive mount, with correlation to file write activity, autorun usage, or lateral spread via staged tools."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Software Deployment Tools",
+            "mitigation": [
+                {
+                    "id": "M1018",
+                    "name": "User Account Management",
+                    "description": "Ensure that any accounts used by third-party providers to access these systems are traceable to the third-party and are not used throughout the network or used by other third-party providers in the same environment. Ensure there are regular reviews of accounts provisioned to these systems to verify continued business need, and ensure there is governance to trace de-provisioning of access that is no longer required. Ensure proper system and access isolation for critical network systems through use of account privilege separation."
+                },
+                {
+                    "id": "M1015",
+                    "name": "Active Directory Configuration",
+                    "description": "Ensure proper system and access isolation for critical network systems through use of group policy."
+                },
+                {
+                    "id": "M1051",
+                    "name": "Update Software",
+                    "description": "Patch deployment systems regularly to prevent potential remote access through [Exploitation for Privilege Escalation](https://attack.mitre.org/techniques/T1068)."
+                },
+                {
+                    "id": "M1026",
+                    "name": "Privileged Account Management",
+                    "description": "Grant access to application deployment systems only to a limited number of authorized administrators."
+                },
+                {
+                    "id": "M1027",
+                    "name": "Password Policies",
+                    "description": "Verify that account credentials that may be used to access deployment systems are unique and not used throughout the enterprise network."
+                },
+                {
+                    "id": "M1033",
+                    "name": "Limit Software Installation",
+                    "description": "Restrict the use of third-party software suites installed within an enterprise network. "
+                },
+                {
+                    "id": "M1030",
+                    "name": "Network Segmentation",
+                    "description": "Ensure proper system isolation for critical network systems through use of firewalls."
+                },
+                {
+                    "id": "M1017",
+                    "name": "User Training",
+                    "description": "Have a strict approval policy for use of deployment systems."
+                },
+                {
+                    "id": "M1032",
+                    "name": "Multi-factor Authentication",
+                    "description": "Ensure proper system and access isolation for critical network systems through use of multi-factor authentication."
+                },
+                {
+                    "id": "M1029",
+                    "name": "Remote Data Storage",
+                    "description": "If the application deployment system can be configured to deploy only signed binaries, then ensure that the trusted signing certificates are not co-located with the application deployment system and are instead located on a system that cannot be accessed remotely or to which remote access is tightly controlled."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0223",
+                    "strategy_name": "Detection of Adversary Abuse of Software Deployment Tools",
+                    "analytic_id": "AN0623",
+                    "analytic_name": "Analytic 0623",
+                    "analytic_description": "Detects SCCM, Intune, or remote push execution spawning scripts or binaries from SYSTEM context or unusual consoles (e.g., cmtrace.exe launching PowerShell or cmd.exe)."
+                },
+                {
+                    "strategy_id": "DET0223",
+                    "strategy_name": "Detection of Adversary Abuse of Software Deployment Tools",
+                    "analytic_id": "AN0624",
+                    "analytic_name": "Analytic 0624",
+                    "analytic_description": "Detects remote scripts or binaries deployed via Puppet, Chef, Ansible, or shell scripts from orchestration servers executing outside maintenance windows or in unmanaged nodes."
+                },
+                {
+                    "strategy_id": "DET0223",
+                    "strategy_name": "Detection of Adversary Abuse of Software Deployment Tools",
+                    "analytic_id": "AN0625",
+                    "analytic_name": "Analytic 0625",
+                    "analytic_description": "Detects script or binary execution initiated via JAMF, Munki, or custom MDM agents outside of baseline, or JAMF launching new Terminal or osascript processes from remote command payloads."
+                },
+                {
+                    "strategy_id": "DET0223",
+                    "strategy_name": "Detection of Adversary Abuse of Software Deployment Tools",
+                    "analytic_id": "AN0626",
+                    "analytic_name": "Analytic 0626",
+                    "analytic_description": "Detects cloud-native software deployment or management (e.g., SSM Run Command, Intune) initiating script execution on endpoints outside expected org IDs, admin groups, or maintenance windows."
+                },
+                {
+                    "strategy_id": "DET0223",
+                    "strategy_name": "Detection of Adversary Abuse of Software Deployment Tools",
+                    "analytic_id": "AN0627",
+                    "analytic_name": "Analytic 0627",
+                    "analytic_description": "Detects central router or switch config management tools (e.g., FortiManager, Cisco Prime) triggering device reboots or config pushes using abnormal accounts or IPs."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Taint Shared Content",
+            "mitigation": [
+                {
+                    "id": "M1049",
+                    "name": "Antivirus/Antimalware",
+                    "description": "Anti-virus can be used to automatically quarantine suspicious files.(Citation: Mandiant Cloudy Logs 2023)"
+                },
+                {
+                    "id": "M1038",
+                    "name": "Execution Prevention",
+                    "description": "Identify potentially malicious software that may be used to taint content or may result from it and audit and/or block the unknown programs by using application control (Citation: Beechey 2010) tools, like AppLocker, (Citation: Windows Commands JPCERT) (Citation: NSA MS AppLocker) or Software Restriction Policies (Citation: Corio 2008) where appropriate. (Citation: TechNet Applocker vs SRP)"
+                },
+                {
+                    "id": "M1022",
+                    "name": "Restrict File and Directory Permissions",
+                    "description": "Protect shared folders by minimizing users who have write access."
+                },
+                {
+                    "id": "M1050",
+                    "name": "Exploit Protection",
+                    "description": "Use utilities that detect or mitigate common features used in exploitation, such as the Microsoft Enhanced Mitigation Experience Toolkit (EMET)."
+                }
+            ],
+            "detection": [
+                {
+                    "strategy_id": "DET0471",
+                    "strategy_name": "Detection of Tainted Content Written to Shared Storage",
+                    "analytic_id": "AN1298",
+                    "analytic_name": "Analytic 1298",
+                    "analytic_description": "Detects adversary tampering of shared directories via file drops (e.g., malicious LNK, EXE, VBS) followed by user execution or suspicious network activity."
+                },
+                {
+                    "strategy_id": "DET0471",
+                    "strategy_name": "Detection of Tainted Content Written to Shared Storage",
+                    "analytic_id": "AN1299",
+                    "analytic_name": "Analytic 1299",
+                    "analytic_description": "Detects script or binary modification within shared NFS/SMB directories followed by process execution from those paths."
+                },
+                {
+                    "strategy_id": "DET0471",
+                    "strategy_name": "Detection of Tainted Content Written to Shared Storage",
+                    "analytic_id": "AN1300",
+                    "analytic_name": "Analytic 1300",
+                    "analytic_description": "Detects modification of shared network folders via .app bundles or scripting files with hidden extensions (e.g., double extensions like docx.app)."
+                },
+                {
+                    "strategy_id": "DET0471",
+                    "strategy_name": "Detection of Tainted Content Written to Shared Storage",
+                    "analytic_id": "AN1301",
+                    "analytic_name": "Analytic 1301",
+                    "analytic_description": "Detects upload of malicious or unusual file types into cloud-shared folders, followed by user downloads or interactions."
+                },
+                {
+                    "strategy_id": "DET0471",
+                    "strategy_name": "Detection of Tainted Content Written to Shared Storage",
+                    "analytic_id": "AN1302",
+                    "analytic_name": "Analytic 1302",
+                    "analytic_description": "Detects embedded macros or scripts added to shared documents or use of external references to execute code."
+                }
+            ],
+            "sub_techniques": []
+        },
+        {
+            "technique_name": "Use Alternate Authentication Material",
+            "mitigation": [],
+            "detection": [],
+            "sub_techniques": [
+                {
+                    "subtechnique_name": "Application Access Token",
+                    "mitigation": [
+                        {
+                            "id": "M1036",
+                            "name": "Account Use Policies",
+                            "description": "Where possible, consider restricting the use of access tokens outside of expected contexts. For example, in AWS environments, consider using data perimeters to prevent credential use outside of an expected network.(Citation: AWS Data Perimeters)"
+                        },
+                        {
+                            "id": "M1047",
+                            "name": "Audit",
+                            "description": "Administrators should audit all cloud and container accounts to ensure that they are necessary and that the permissions granted to them are appropriate. Where possible, the ability to request temporary account tokens on behalf of another accounts should be disabled. Additionally, administrators can leverage audit tools to monitor actions that can be conducted as a result of OAuth 2.0 access. For instance, audit reports enable admins to identify privilege escalation actions such as role creations or policy modifications, which could be actions performed after initial access."
+                        },
+                        {
+                            "id": "M1021",
+                            "name": "Restrict Web-Based Content",
+                            "description": "Update corporate policies to restrict what types of third-party applications may be added to any online service or tool that is linked to the company's information, accounts or network (e.g., Google, Microsoft, Dropbox, Basecamp, GitHub). However, rather than providing high-level guidance on this, be extremely specific—include a list of per-approved applications and deny all others not on the list. Administrators may also block end-user consent through administrative portals, such as the Azure Portal, disabling users from authorizing third-party apps through OAuth and forcing administrative consent.(Citation: Microsoft Azure AD Admin Consent)"
+                        },
+                        {
+                            "id": "M1013",
+                            "name": "Application Developer Guidance",
+                            "description": "Consider implementing token binding strategies, such as Azure AD token protection or OAuth Proof of Possession, that cryptographically bind a token to a secret. This may prevent the token from being used without knowledge of the secret or possession of the device the token is tied to.(Citation: Microsoft Token Protection 2023)(Citation: Okta DPoP 2023)"
+                        },
+                        {
+                            "id": "M1041",
+                            "name": "Encrypt Sensitive Information",
+                            "description": "File encryption should be enforced across email communications containing sensitive information that may be obtained through access to email services."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0185",
+                            "strategy_name": "Behavioral Detection Strategy for Use Alternate Authentication Material: Application Access Token (T1550.001)",
+                            "analytic_id": "AN0526",
+                            "analytic_name": "Analytic 0526",
+                            "analytic_description": "Use of AWS STS or GCP IAM APIs to request temporary tokens or federation sessions inconsistent with normal account activity, including from unexpected principals or regions."
+                        },
+                        {
+                            "strategy_id": "DET0185",
+                            "strategy_name": "Behavioral Detection Strategy for Use Alternate Authentication Material: Application Access Token (T1550.001)",
+                            "analytic_id": "AN0527",
+                            "analytic_name": "Analytic 0527",
+                            "analytic_description": "OAuth or SAML access tokens reused across multiple sessions or clients without corresponding MFA or login activity."
+                        },
+                        {
+                            "strategy_id": "DET0185",
+                            "strategy_name": "Behavioral Detection Strategy for Use Alternate Authentication Material: Application Access Token (T1550.001)",
+                            "analytic_id": "AN0528",
+                            "analytic_name": "Analytic 0528",
+                            "analytic_description": "Application access tokens used to call APIs (e.g., Google Workspace, Salesforce) without interactive logins, often with unusual scopes or elevated permissions."
+                        },
+                        {
+                            "strategy_id": "DET0185",
+                            "strategy_name": "Behavioral Detection Strategy for Use Alternate Authentication Material: Application Access Token (T1550.001)",
+                            "analytic_id": "AN0529",
+                            "analytic_name": "Analytic 0529",
+                            "analytic_description": "OAuth token usage for Exchange Online or SharePoint API access without preceding login or from unauthorized clients."
+                        },
+                        {
+                            "strategy_id": "DET0185",
+                            "strategy_name": "Behavioral Detection Strategy for Use Alternate Authentication Material: Application Access Token (T1550.001)",
+                            "analytic_id": "AN0530",
+                            "analytic_name": "Analytic 0530",
+                            "analytic_description": "Compromised service account tokens mounted inside containers and reused for external API calls or lateral movement across services."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Pass the Hash",
+                    "mitigation": [
+                        {
+                            "id": "M1051",
+                            "name": "Update Software",
+                            "description": "Apply patch KB2871997 to Windows 7 and higher systems to limit the default access of accounts in the local administrator group.(Citation: NSA Spotting) "
+                        },
+                        {
+                            "id": "M1052",
+                            "name": "User Account Control",
+                            "description": "Enable pass the hash mitigations to apply UAC restrictions to local accounts on network logon. The associated Registry key is located <code>HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\LocalAccountTokenFilterPolicy</code>.\n\nThrough GPO: Computer Configuration > [Policies] > Administrative Templates > SCM: Pass the Hash Mitigations: Apply UAC restrictions to local accounts on network logons.(Citation: GitHub IAD Secure Host Baseline UAC Filtering)"
+                        },
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Do not allow a domain user to be in the local administrator group on multiple systems."
+                        },
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Limit credential overlap across systems to prevent the damage of credential compromise and reduce the adversary's ability to perform Lateral Movement between systems."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0409",
+                            "strategy_name": "Detection Strategy for T1550.002 - Pass the Hash (Windows)",
+                            "analytic_id": "AN1144",
+                            "analytic_name": "Analytic 1144",
+                            "analytic_description": "Detects anomalous NTLM LogonType 3 authentications that occur without accompanying domain logon events, especially from lateral systems or involving built-in administrative tools. Monitors for mismatches between source user context and system being accessed. Correlates LogonSession creation, NTLM authentications, and process/service initiation to identify suspicious use of stolen password hashes for remote access or service logon without password entry. Detects overpass-the-hash by combining Kerberos ticket issuance with NTLM-based lateral movement."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Pass the Ticket",
+                    "mitigation": [
+                        {
+                            "id": "M1026",
+                            "name": "Privileged Account Management",
+                            "description": "Limit domain admin account permissions to domain controllers and limited servers. Delegate other admin functions to separate accounts.(Citation: ADSecurity AD Kerberos Attacks)"
+                        },
+                        {
+                            "id": "M1027",
+                            "name": "Password Policies",
+                            "description": "Ensure that local administrator accounts have complex, unique passwords."
+                        },
+                        {
+                            "id": "M1018",
+                            "name": "User Account Management",
+                            "description": "Do not allow a user to be a local administrator for multiple systems."
+                        },
+                        {
+                            "id": "M1015",
+                            "name": "Active Directory Configuration",
+                            "description": "To contain the impact of a previously generated golden ticket, reset the built-in KRBTGT account password twice, which will invalidate any existing golden tickets that have been created with the KRBTGT hash and other Kerberos tickets derived from it.(Citation: ADSecurity Kerberos and KRBTGT) For each domain, change the KRBTGT account password once, force replication, and then change the password a second time. Consider rotating the KRBTGT account password every 180 days.(Citation: STIG krbtgt reset)"
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0352",
+                            "strategy_name": "Detection Strategy for T1550.003 - Pass the Ticket (Windows)",
+                            "analytic_id": "AN1000",
+                            "analytic_name": "Analytic 1000",
+                            "analytic_description": "Detects unauthorized Kerberos ticket injection by correlating service ticket (TGS - 4769) requests with absent corresponding account logons (4624) and prior Ticket Granting Ticket (TGT - 4768) activity. Highlights anomalous service ticket generation chains involving unexpected users, hosts, or times, and suspicious injection of tickets via mimikatz-like tooling into LSASS memory. Behavior also includes network lateral movement using Kerberos authentication absent expected interactive logon patterns."
+                        }
+                    ]
+                },
+                {
+                    "subtechnique_name": "Web Session Cookie",
+                    "mitigation": [
+                        {
+                            "id": "M1054",
+                            "name": "Software Configuration",
+                            "description": "Configure browsers or tasks to regularly delete persistent cookies."
+                        }
+                    ],
+                    "detection": [
+                        {
+                            "strategy_id": "DET0074",
+                            "strategy_name": "Detect Use of Stolen Web Session Cookies Across Platforms",
+                            "analytic_id": "AN0201",
+                            "analytic_name": "Analytic 0201",
+                            "analytic_description": "Anomalous access to cloud web applications using session tokens without corresponding MFA/credential validation, often from unusual locations or device fingerprints."
+                        },
+                        {
+                            "strategy_id": "DET0074",
+                            "strategy_name": "Detect Use of Stolen Web Session Cookies Across Platforms",
+                            "analytic_id": "AN0202",
+                            "analytic_name": "Analytic 0202",
+                            "analytic_description": "Session cookie reuse on unmanaged browsers, devices, or client types deviating from user baseline (e.g., switching from Chrome to curl)."
+                        },
+                        {
+                            "strategy_id": "DET0074",
+                            "strategy_name": "Detect Use of Stolen Web Session Cookies Across Platforms",
+                            "analytic_id": "AN0203",
+                            "analytic_name": "Analytic 0203",
+                            "analytic_description": "Web session tokens reused in native Office apps (e.g., Outlook, Teams) without associated token refresh or login behavior on the endpoint."
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

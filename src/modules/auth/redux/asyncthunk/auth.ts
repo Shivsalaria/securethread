@@ -376,6 +376,40 @@ export const resetPassword = createAsyncThunk(
   }
 );
 
+export const verifyEmail = createAsyncThunk(
+  'auth/verifyEmail',
+  async (token: string, { rejectWithValue, fulfillWithValue }) => {
+    try {
+      const response = await authAction.verifyEmail(token);
+      const data = response.data;
+
+      if (data?.success) {
+        toast({
+          title: 'Email verified',
+          description: data?.message ?? 'Email verified successfully. You can now sign in.',
+        });
+        return fulfillWithValue(data);
+      }
+
+      throw new Error(data?.message ?? 'Verification failed');
+    } catch (error: any) {
+      const errorMessage =
+        error?.response?.data?.error?.message ||
+        error?.response?.data?.message ||
+        error?.message ||
+        'Failed to verify email';
+
+      toast({
+        variant: 'destructive',
+        title: 'Verification Failed',
+        description: errorMessage,
+      });
+
+      return rejectWithValue(errorMessage);
+    }
+  }
+);
+
 // ============== 2FA ASYNC THUNKS ==============
 
 export const setup2FA = createAsyncThunk(

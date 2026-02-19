@@ -469,16 +469,16 @@ const AutomatedAIRedTeaming: React.FC = () => {
 
               <div className="mt-4 flex-1 overflow-hidden">
                 {/* Config details tab */}
-                <TabsContent value="config" className="h-full focus-visible:outline-none">
+                <TabsContent value="config" className=" focus-visible:outline-none">
                   <ScrollArea className="h-full pr-3">
                     <div className="pb-4">
                       <div className="grid gap-4 lg:grid-cols-[minmax(0,3.5fr)_minmax(0,2.5fr)] md:grid-cols-2 items-start">
                         {/* Left: configuration form (60%) */}
                         <section>
-                          <div className="space-y-3 rounded-md border border-slate-800 bg-slate-950/70 p-4">
+                          <div className="space-y-3 rounded-md border border-slate-800 p-4">
                             <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-sky-300">
                               <i className="fa-solid fa-folder-gear text-sky-400" />
-                              Configuration Details
+                              Configuration Details  
                             </h2>
                             <form onSubmit={handleConfigSubmit} className="space-y-3">
                               <div className="grid gap-4 md:grid-cols-2">

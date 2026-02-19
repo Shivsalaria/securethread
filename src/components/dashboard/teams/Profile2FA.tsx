@@ -496,7 +496,7 @@ export default function Profile2FA() {
               </div>
             </div>
             <AlertDialogFooter className="gap-2">
-              <AlertDialogCancel type="button" className="h-11 border-2 border-white/20 text-slate-200 hover:bg-slate-800/70 font-semibold">Cancel</AlertDialogCancel>
+              <AlertDialogCancel type="button" className="h-11 bg-red-500 hover:bg-red-600 text-white border-2  font-semibold">Cancel</AlertDialogCancel>
               <Button 
                 type="submit" 
                 disabled={isChangingPassword}
