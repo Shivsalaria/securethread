@@ -108,9 +108,16 @@ class SocketService {
   /**
    * Request available terminal sessions
    */
-  getSessions(): void {
+  // getSessions(): void {
+  //   if (this.socket && this.connected) {
+  //     this.socket.emit('get_sessions');
+  //   } else {
+  //     console.error('Socket not connected');
+  //   }
+  // }
+  getSessions(framework?:string): void {
     if (this.socket && this.connected) {
-      this.socket.emit('get_sessions');
+      this.socket.emit('get_sessions',{ framework: framework || 'mitreAttack' });
     } else {
       console.error('Socket not connected');
     }

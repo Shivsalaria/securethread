@@ -222,34 +222,36 @@ const WebTerminal: React.FC = () => {
     <div className="flex flex-col h-full w-full bg-gradient-to-b from-[#050b18] via-[#040814] to-[#010409] text-slate-100 border border-white/5 rounded-md shadow-[0_30px_120px_rgba(2,6,23,0.75)]">
       {/* Header with title and buttons */}
       <div className="flex flex-col border-b border-white/5 bg-gradient-to-b from-[#060f21]/90 via-[#040a17] to-transparent backdrop-blur">
-        {/* Top action row */}
-        <div className="flex flex-wrap gap-2 px-4 py-3">
-          <Button
-            variant="outline"
-            onClick={handleNewTerminal}
-            className={baseClasses}
-          >
-            <Plus className="inline-block w-4 h-4 mr-1" />
-            New Terminal  
-          </Button>
-          <Button
-            variant="outline"
-            onClick={handleAvailableSession}
-            className={baseClasses}
-          >
-            <List className="inline-block w-4 h-4 mr-1" />
-            Available Sessions
-          </Button>
-          <Button
-            variant="outline"
-            onClick={handleFileSystem}
-            className={baseClasses}
-          >
-            <FolderOpen className="inline-block w-4 h-4 mr-1" />
-            File System
-          </Button>
-          <ActionButtons />
-        </div>
+        {/* Top action row – sirf tab sessions ke data hone par dikhao */}
+        {sessions.length > 0 && (
+          <div className="flex flex-wrap gap-2 px-4 py-3">
+            <Button
+              variant="outline"
+              onClick={handleNewTerminal}
+              className={baseClasses}
+            >
+              <Plus className="inline-block w-4 h-4 mr-1" />
+              New Terminal
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleAvailableSession}
+              className={baseClasses}
+            >
+              <List className="inline-block w-4 h-4 mr-1" />
+              Available Sessions
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleFileSystem}
+              className={baseClasses}
+            >
+              <FolderOpen className="inline-block w-4 h-4 mr-1" />
+              File System
+            </Button>
+            <ActionButtons />
+          </div>
+        )}
 
         {/* Tabs row */}
         <div className="flex items-center bg-[#050b16] px-2 overflow-x-auto scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
@@ -387,7 +389,6 @@ const WebTerminal: React.FC = () => {
         <NewTerminalModal onSubmit={handleCreateTerminal} onCancel={() => setShowNewTerminalModal(false)} />
       )}
 
-      {/* Available Sessions Panel */}
       {showAvailableSessions && (
         <AvailableSession
           open={true}
@@ -395,6 +396,7 @@ const WebTerminal: React.FC = () => {
           onDelete={handleDeleteSession}
           onCancel={() => setShowAvailableSessions(false)}
           connectedSessionIds={connectedSessionIds}
+          currentPath={location?.pathname ? location.pathname.replace(/^\/+/, '') : undefined}
         />
       )}
 
