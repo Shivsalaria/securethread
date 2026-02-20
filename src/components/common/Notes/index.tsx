@@ -15,8 +15,8 @@ import { NoteForm } from './NoteForm.tsx';
 import { NotesList } from './NotesList.tsx';
 import { FindingsList } from './FindingsList.tsx';
 import { Note, CurrentView } from './types.ts';
+// import { extractTitleFromPath, extractAttackProfileFromPath } from '@/utils/findingsUtils';
 import { extractTitleFromPath, extractAttackProfileFromPath, removeFirstSegmentFromPath } from '@/utils/findingsUtils';
-
 interface NotesProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -55,8 +55,12 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
   // Extract title and attackProfile from path
   const extractedTitle = useMemo(() => extractTitleFromPath(currentPathName), [currentPathName]);
   const extractedAttackProfile = useMemo(() => extractAttackProfileFromPath(currentPathName), [currentPathName]);
-  // Format path_name by removing the first segment (e.g., /mitreAttack)
   const formattedPathName = useMemo(() => removeFirstSegmentFromPath(currentPathName), [currentPathName]);
+  // Format path_name by removing the first segment (e.g., /mitreAttack)
+  // const formattedPathName = useMemo(() => {
+  //   const segments = (currentPathName || '').replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+  //   return segments.length > 1 ? segments.slice(1).join('/') : '';
+  // }, [currentPathName]);
 
   const orderedNotes = useMemo(() => [...notes].reverse(), [notes]);
   

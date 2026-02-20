@@ -4,8 +4,8 @@ import { RootState, AppDispatch } from '@/redux/store/store';
 import { getAllFindings, getFindingsByTactic, getFindingsByTechnique, getFindingsBySubTechnique, updateNote } from '@/redux/asyncthunk/notes';
 import { clearFindings } from '@/redux/slices/notesSlice';
 import { useLocation } from 'react-router-dom';
-import { extractAttackProfileFromPath, titleCaseToSnakeCase } from '@/utils/findingsUtils';
 import { attackMatrixData } from '@/data/mitreAttackMatrix';
+import { atlasData } from '@/data/mitreAtlasMatrix';
 import {
   Table,
   TableBody,
@@ -35,7 +35,20 @@ export const FindingsList: React.FC = () => {
   const profiles = useSelector((state: RootState) => state.profile.profiles);
   const profilesArray = Array.isArray(profiles) ? profiles : [];
   const activeProfileDetails = profilesArray.find(profile => profile.name === activeProfile);
+  // Exact path use karo (location.pathname), findingsUtils nahi
   const currentPathName = location.pathname || '/';
+  const pathSegments = currentPathName.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+  const pathRoot = pathSegments[0] || '';
+  // API ke liye attackProfile kebab-case: mitreAtlas -> mitre-atlas, mitreAttack -> mitre-attack
+  const attackProfile = pathRoot
+    ? pathRoot.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()
+    : '';
+
+  // Path ke hisaab se matrix: mitreAtlas -> atlasData, warna -> attackMatrixData
+  const matrixData = useMemo(
+    () => (pathRoot.toLowerCase() === 'mitreatlas' ? atlasData : attackMatrixData),
+    [pathRoot]
+  );
 
   // Sub-profile context (kept in sync with Notes drawer & navbar selector)
   const [selectedSubProfileId, setSelectedSubProfileId] = useState<string>(
@@ -45,26 +58,23 @@ export const FindingsList: React.FC = () => {
     selectedSubProfileId && selectedSubProfileId !== 'null' ? selectedSubProfileId : '';
   const subprofileId = effectiveSubProfileId || undefined;
   
-  // Extract attackProfile from path
-  const extractedAttackProfile = extractAttackProfileFromPath(currentPathName);
-  
   const { findings, loading } = useSelector((state: RootState) => state.notes);
   const findingsList = Array.isArray(findings) ? findings : [];
 
-  // Filtered findings list based on current attackProfile (mitre-attck, mitre-atlas, etc.)
+  // Filtered findings list based on current attackProfile (mitre-attack, mitre-atlas, etc.)
   const [filteredFindingsList, setFilteredFindingsList] = useState<any[]>(findingsList);
 
   useEffect(() => {
-    if (extractedAttackProfile) {
+    if (attackProfile) {
       setFilteredFindingsList(
         findingsList.filter(
-          (finding: any) => finding.attackProfile === extractedAttackProfile
+          (finding: any) => finding.attackProfile === attackProfile
         )
       );
     } else {
       setFilteredFindingsList(findingsList);
     }
-  }, [findingsList, extractedAttackProfile]);
+  }, [findingsList, attackProfile]);
 
   // Filter states
   const [tacticFilter, setTacticFilter] = useState<string>('all');
@@ -74,91 +84,109 @@ export const FindingsList: React.FC = () => {
   // Status update loading state
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
 
-  // Extract tactics, techniques, and sub-techniques from attackMatrixData
+  // Extract tactics, techniques, and sub-techniques from matrixData (path se: attack vs atlas)
   const tactics = useMemo(() => {
-    return attackMatrixData.techniques.map((tactic) => ({
+    const techniques = matrixData?.techniques ?? [];
+    return techniques.map((tactic: any) => ({
       value: tactic.tactic.toLowerCase().replace(/\s+/g, '_'),
       label: tactic.tactic,
-      actualName: tactic.tactic, // Store actual name for path building
+      actualName: tactic.tactic,
     }));
-  }, []);
+  }, [matrixData]);
 
   const techniques = useMemo(() => {
     if (tacticFilter === 'all') return [];
-    const selectedTactic = attackMatrixData.techniques.find(
-      (t) => t.tactic.toLowerCase().replace(/\s+/g, '_') === tacticFilter
+    const techniques = matrixData?.techniques ?? [];
+    const selectedTactic = techniques.find(
+      (t: any) => t.tactic.toLowerCase().replace(/\s+/g, '_') === tacticFilter
     );
     if (!selectedTactic || !Array.isArray(selectedTactic.sub_tactics)) return [];
-    
     return selectedTactic.sub_tactics
       .filter((technique: any) => technique.technique_name)
       .map((technique: any) => ({
         value: technique.techniqueId || technique.technique_name.toLowerCase().replace(/\s+/g, '_'),
         label: technique.technique_name,
-        actualName: technique.technique_name, // Store actual name for path building
+        actualName: technique.technique_name,
         techniqueId: technique.techniqueId,
       }));
-  }, [tacticFilter]);
+  }, [tacticFilter, matrixData]);
 
   const subTechniques = useMemo(() => {
     if (techniqueFilter === 'all' || !techniqueFilter) return [];
     if (tacticFilter === 'all') return [];
-    
-    const selectedTactic = attackMatrixData.techniques.find(
-      (t) => t.tactic.toLowerCase().replace(/\s+/g, '_') === tacticFilter
+    const techniques = matrixData?.techniques ?? [];
+    const selectedTactic = techniques.find(
+      (t: any) => t.tactic.toLowerCase().replace(/\s+/g, '_') === tacticFilter
     );
     if (!selectedTactic || !Array.isArray(selectedTactic.sub_tactics)) return [];
-    
     const selectedTechnique = selectedTactic.sub_tactics.find(
-      (t) => (t.techniqueId || (t.technique_name?.toLowerCase().replace(/\s+/g, '_') || '')) === techniqueFilter
+      (t: any) => (t.techniqueId || (t.technique_name?.toLowerCase().replace(/\s+/g, '_') || '')) === techniqueFilter
     );
     if (!selectedTechnique || !Array.isArray(selectedTechnique.sub_techniques) || selectedTechnique.sub_techniques.length === 0) return [];
-    
     return selectedTechnique.sub_techniques
       .filter((subTechnique: any) => subTechnique.subtechnique_name)
       .map((subTechnique: any) => ({
         value: subTechnique.subtechniqueId || subTechnique.subtechnique_name.toLowerCase().replace(/\s+/g, '_'),
         label: subTechnique.subtechnique_name,
-        actualName: subTechnique.subtechnique_name, // Store actual name for path building
+        actualName: subTechnique.subtechnique_name,
         subtechniqueId: subTechnique.subtechniqueId,
       }));
-  }, [techniqueFilter, tacticFilter]);
+  }, [techniqueFilter, tacticFilter, matrixData]);
 
-  // Build the API path based on selected filters - SIMPLE LOGIC
+  // 1st segment (tactic): camelCase – "Defense Evasion" -> "defenseEvasion"
+  const toCamelCase = (name: string) => {
+    const words = (name || '').trim().replace(/[\s_\-]+/g, ' ').split(' ').filter(Boolean);
+    if (words.length === 0) return '';
+    return words.map((w, i) => (i === 0 ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join('');
+  };
+
+  // Technique / sub-technique: snake_case for API path – "LLM Prompt Self Replication" -> "llm_prompt_self_replication"
+  const toSnakeCase = (name: string) =>
+    (name || '')
+      .trim()
+      .replace(/[\s\-]+/g, ' ')
+      .split(' ')
+      .filter(Boolean)
+      .map((w) => w.toLowerCase())
+      .join('_');
+
+  // Path: tactic camelCase, technique/sub-technique snake_case → defenseEvasion/llm_prompt_self_replication
+  const buildPathFromSegments = (tacticName: string, ...rest: string[]) => {
+    const tacticSeg = toCamelCase(tacticName);
+    const restSegs = rest.map((s) => toSnakeCase(s)).filter(Boolean);
+    return [tacticSeg, ...restSegs].filter(Boolean).join('/');
+  };
+
+  // Build the API path based on selected filters (location-style path, no double slash)
   const buildFilterPath = useCallback(() => {
-    // Sub-technique selected: tactic/technique/subTechnique (e.g., "reconnaissance/active_scanning/scanning_ip_blocks")
     if (subTechniqueFilter !== 'all' && subTechniqueFilter && techniqueFilter !== 'all' && tacticFilter !== 'all') {
       const selectedTactic = tactics.find(t => t.value === tacticFilter);
       const selectedTechnique = techniques.find(t => t.value === techniqueFilter);
       const selectedSubTechnique = subTechniques.find((st: any) => st.value === subTechniqueFilter);
-      
       if (selectedTactic && selectedTechnique && selectedSubTechnique) {
-        const tacticPath = titleCaseToSnakeCase(selectedTactic.actualName);
-        const techniquePath = titleCaseToSnakeCase(selectedTechnique.actualName);
-        const subTechniquePath = titleCaseToSnakeCase(selectedSubTechnique.actualName);
-        return { path: `${tacticPath}/${techniquePath}/${subTechniquePath}`, type: 'subTechnique' };
+        return {
+          path: buildPathFromSegments(selectedTactic.actualName, selectedTechnique.actualName, selectedSubTechnique.actualName),
+          type: 'subTechnique',
+        };
       }
     }
-    // Technique selected: tactic/technique (e.g., "reconnaissance/active_scanning")
-    else if (techniqueFilter !== 'all' && techniqueFilter && tacticFilter !== 'all') {
+    if (techniqueFilter !== 'all' && techniqueFilter && tacticFilter !== 'all') {
       const selectedTactic = tactics.find(t => t.value === tacticFilter);
       const selectedTechnique = techniques.find(t => t.value === techniqueFilter);
-      
       if (selectedTactic && selectedTechnique) {
-        const tacticPath = titleCaseToSnakeCase(selectedTactic.actualName);
-        const techniquePath = titleCaseToSnakeCase(selectedTechnique.actualName);
-        return { path: `${tacticPath}/${techniquePath}`, type: 'technique' };
+        return {
+          path: buildPathFromSegments(selectedTactic.actualName, selectedTechnique.actualName),
+          type: 'technique',
+        };
       }
     }
-    // Tactic selected: tactic (e.g., "reconnaissance")
-    else if (tacticFilter !== 'all' && tacticFilter) {
+    if (tacticFilter !== 'all' && tacticFilter) {
       const selectedTactic = tactics.find(t => t.value === tacticFilter);
       if (selectedTactic) {
-        return { path: titleCaseToSnakeCase(selectedTactic.actualName), type: 'tactic' };
+        const path = buildPathFromSegments(selectedTactic.actualName);
+        return { path: path || 'all', type: 'tactic' };
       }
     }
-    
-    // Default: return 'all' to get all findings
     return { path: 'all', type: 'all' };
   }, [tacticFilter, techniqueFilter, subTechniqueFilter, tactics, techniques, subTechniques]);
 
@@ -188,20 +216,19 @@ export const FindingsList: React.FC = () => {
     };
   }, []);
 
-  // Fetch findings when filters change or on mount - SIMPLE API CALLS
+  // Fetch findings when filters change or on mount
   useEffect(() => {
-    if (!activeProfileDetails?._id || !extractedAttackProfile) return;
+    if (!activeProfileDetails?._id || !attackProfile) return;
 
     const filterResult = buildFilterPath();
     dispatch(clearFindings());
-    
-    // Call appropriate API based on filter type
+
     const baseParams = {
       profileId: activeProfileDetails._id,
       path: filterResult.path,
       page: 1,
       limit: 10,
-      attackProfile: extractedAttackProfile,
+      attackProfile,
       subprofileId,
     };
 
@@ -214,7 +241,7 @@ export const FindingsList: React.FC = () => {
     } else {
       dispatch(getAllFindings(baseParams));
     }
-  }, [dispatch, activeProfileDetails?._id, extractedAttackProfile, buildFilterPath]);
+  }, [dispatch, activeProfileDetails?._id, attackProfile, buildFilterPath]);
 
   // Clear all filters handler
   const handleClearFilters = useCallback(() => {
@@ -366,7 +393,7 @@ export const FindingsList: React.FC = () => {
         description: finding.description || '',
         profileId: activeProfileDetails._id,
         path_name: finding.path_name || filterResult.path,
-        attackProfile: extractedAttackProfile,
+        attackProfile,
         status: newStatus,
         subprofileId,
       })).unwrap();
@@ -383,7 +410,7 @@ export const FindingsList: React.FC = () => {
         path: filterResult.path,
         page: 1,
         limit: 10,
-        attackProfile: extractedAttackProfile,
+        attackProfile,
         subprofileId,
       };
 
