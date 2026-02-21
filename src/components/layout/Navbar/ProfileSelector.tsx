@@ -60,9 +60,9 @@ const ProfileSelector: React.FC<ProfileSelectorProps> = ({ subProfiles: external
 
   useEffect(() => {
     if (subProfiles && subProfiles.length > 0) {
-      console.log('Loaded sub profiles for selector:', subProfiles);
+      // console.log('Loaded sub profiles for selector:', subProfiles);
     } else {
-      console.log('No sub profiles available for current selection.');
+      // console.log('No sub profiles available for current selection.');
     }
   }, [subProfiles]);
 

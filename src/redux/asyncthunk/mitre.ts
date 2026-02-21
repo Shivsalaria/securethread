@@ -45,6 +45,10 @@ export const fetchMitreMatrix = createAsyncThunk(
         normalized.topTimeCoverage = rawData.topTimeCoverage;
       }
 
+      if (rawData && typeof rawData === 'object' && 'timeline' in rawData) {
+        normalized.timeline = rawData.timeline;
+      }  
+
       return normalized;
     } catch (error: any) {
       const message =
