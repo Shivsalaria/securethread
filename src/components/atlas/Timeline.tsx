@@ -74,7 +74,7 @@ export default function Timeline({ data }: { data: TimelineItem[] | null }) {
           <span className="text-sm font-medium tracking-widest uppercase text-zinc-400">Threat Intelligence</span>
         </div>
         <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white mb-1">
-          Attack Timeline
+          ATLAS Timeline
         </h1>
         <p className="text-base text-zinc-400">
           {timelineData.length} events &nbsp;·&nbsp; {formatDate(timelineData[0].date)} — {formatDate(timelineData[timelineData.length - 1].date)}
