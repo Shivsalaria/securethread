@@ -30,7 +30,8 @@ import {
 import { setActiveProfile } from '@/redux/slices/profileSlice';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
-import { Home, GitBranch, ClipboardList, Network } from 'lucide-react';
+import { Home, GitBranch, ClipboardList, Network, Clock } from 'lucide-react';
+import Timeline, { TimelineItem } from '../mitre/Timeline';
 
 // console.log('persistMitreMatrix',persistMitreMatrix);
 
@@ -56,7 +57,7 @@ const MitreHome: React.FC = () => {
   const { dataset, loading, saving, hasUnsavedChanges, error } = useAppSelector(
     (state) => state.mitre,
   );
-  console.log('dataset in MitreHome',dataset);
+
   const {
     profiles: profileList,
     activeProfile,
@@ -230,37 +231,37 @@ const MitreHome: React.FC = () => {
   const handleTechniqueScopeToggle = useCallback(
     async (tacticIndex: number, techniqueIndex: number) => {
       if (!dataset || !currentProfile) return;
-      
+
       const tactic = dataset.techniques[tacticIndex];
       if (!tactic) return;
-      
+
       const technique = tactic.sub_tactics[techniqueIndex];
       if (!technique) return;
-      
+
       const currentInScope = technique.inScope ?? false;
       const techniqueName = technique.technique_name;
-      
+
       // Dispatch the toggle action
       dispatch(toggleMitreTechniqueScope({ tacticIndex, techniqueIndex }));
-      
+
       // Create updated dataset for API call
       const updatedDataset = JSON.parse(JSON.stringify(dataset));
       const updatedTactic = updatedDataset.techniques[tacticIndex];
       const updatedTechnique = updatedTactic.sub_tactics[techniqueIndex];
       const newInScope = !currentInScope;
-      
+
       updatedTechnique.inScope = newInScope;
       updatedTechnique.sub_techniques = (updatedTechnique.sub_techniques ?? []).map((sub: any) => ({
         ...sub,
         inScope: newInScope ? true : (sub.inScope ?? false),
       }));
-      
+
       // Save to API
       try {
         await dispatch(
           persistMitreMatrix({ profileName: currentProfile, dataset: updatedDataset }),
         ).unwrap();
-        
+
         // Show toast only after successful API response (status 200)
         toast({
           title: currentInScope ? 'Removed from Scope' : 'Added to Scope',
@@ -280,39 +281,39 @@ const MitreHome: React.FC = () => {
   const handleSubTechniqueScopeToggle = useCallback(
     async (tacticIndex: number, techniqueIndex: number, subIndex: number) => {
       if (!dataset || !currentProfile) return;
-      
+
       const tactic = dataset.techniques[tacticIndex];
       if (!tactic) return;
-      
+
       const technique = tactic.sub_tactics[techniqueIndex];
       if (!technique || !technique.sub_techniques?.[subIndex]) return;
-      
+
       const subTechnique = technique.sub_techniques[subIndex];
       const currentInScope = subTechnique.inScope ?? false;
       const subTechniqueName = subTechnique.subtechnique_name;
-      
+
       // Dispatch the toggle action
       dispatch(toggleMitreSubTechniqueScope({ tacticIndex, techniqueIndex, subIndex }));
-      
+
       // Create updated dataset for API call
       const updatedDataset = JSON.parse(JSON.stringify(dataset));
       const updatedTactic = updatedDataset.techniques[tacticIndex];
       const updatedTechnique = updatedTactic.sub_tactics[techniqueIndex];
       const updatedSubTechnique = updatedTechnique.sub_techniques[subIndex];
       const newInScope = !currentInScope;
-      
+
       updatedSubTechnique.inScope = newInScope;
-      
+
       // Update parent technique if all sub-techniques are in scope
       const allInScope = updatedTechnique.sub_techniques.every((sub: any) => sub.inScope ?? false);
       updatedTechnique.inScope = allInScope ? true : (updatedTechnique.inScope ?? false);
-      
+
       // Save to API
       try {
         await dispatch(
           persistMitreMatrix({ profileName: currentProfile, dataset: updatedDataset }),
         ).unwrap();
-        
+
         // Show toast only after successful API response (status 200)
         toast({
           title: currentInScope ? 'Removed from Scope' : 'Added to Scope',
@@ -717,7 +718,7 @@ const MitreHome: React.FC = () => {
       <div className="overflow-x-hidden">
         <div className="mb-2">
           <Tabs defaultValue="home" value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid grid-cols-4 h-11 w-full items-center rounded-sm bg-slate-800/50 backdrop-blur-sm p-0 text-slate-400 border border-slate-700/50 shadow-lg">
+            <TabsList className="grid grid-cols-5 h-11 w-full items-center rounded-sm bg-slate-800/50 backdrop-blur-sm p-0 text-slate-400 border border-slate-700/50 shadow-lg">
               <TabsTrigger
                 value="home"
                 className="inline-flex w-full items-center justify-center whitespace-nowrap rounded-sm px-6 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-blue-700 data-[state=active]:text-white data-[state=active]:shadow-md hover:text-slate-200 hover:bg-slate-700/50"
@@ -746,6 +747,15 @@ const MitreHome: React.FC = () => {
                 <Network className="h-4 w-4 mr-2" />
                 Threat Map
               </TabsTrigger>
+
+              <TabsTrigger
+                value="timeline"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-6 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-blue-700 data-[state=active]:text-white data-[state=active]:shadow-md hover:text-slate-200 hover:bg-slate-700/50"
+              >
+                <Clock className="h-4 w-4 mr-2" />
+                Timeline
+              </TabsTrigger>
+
             </TabsList>
 
             <TabsContent value="home" className="mt-2 focus-visible:outline-none focus-visible:ring-0">
@@ -808,6 +818,12 @@ const MitreHome: React.FC = () => {
                   <C2Channel hideSessionTab={true} />
                 </div>
               </div>
+            </TabsContent>
+
+            <TabsContent value="timeline" className="mt-6 focus-visible:outline-none focus-visible:ring-0">
+              <Timeline
+                data={(Array.isArray(dataset?.timeline) ? dataset.timeline : null) as TimelineItem[] | null}
+              />
             </TabsContent>
           </Tabs>
         </div>

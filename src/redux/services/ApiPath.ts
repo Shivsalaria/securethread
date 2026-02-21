@@ -9,11 +9,11 @@ const DEFAULT = 'https://localhost:0000';
 * this function appends `/api/v1` automatically.
 */
 export const getApiBaseUrl = (): string => {
-  console.log('baseUrl', baseUrl);
+  // console.log('baseUrl', baseUrl);
   if (!baseUrl) return DEFAULT;
 
   const clean = baseUrl.trim().replace(/\/api\/v1\/?$/, '').replace(/\/$/, '');
-  console.log('clean', clean);
+  // console.log('clean', clean);
   return `${clean}/api/v1`;
 };
 

@@ -391,7 +391,7 @@ const MitreCharts: React.FC<MitreChartsProps> = ({
   const uncoveredTechniques = Math.max(0, stats.totalTechniques - coveredTechniques);
 
   const topTactics = (dataset as any)?.topTimeCoverage?.data?.topTactics;
-  console.log('topTactics', topTactics);
+  // console.log('topTactics', topTactics);
 
   const periodCompleted = useMemo(
     () =>

@@ -11,13 +11,14 @@ import MitreCharts from './AtlasCharts';
 // import MitreOverallProgress from './MitreOverallProgress';
 import MitreTacticsGrid from './AtlasTacticsGrid';
 import MitreTacticsGridScope from './AtlasTacticsGridScope';
+import Timeline, { TimelineItem } from './Timeline';
 import { AtlasProfile, StatusState, StatusType } from '../atlas/types';
 import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
 import {
   fetchAtlasMatrix,
   persistAtlasMatrix,
 } from '@/redux/asyncthunk/atlas';
-import { Home, GitBranch, ClipboardList } from 'lucide-react';
+import { Home, GitBranch, ClipboardList, Clock } from 'lucide-react';
 import { fetchProfiles as fetchProfilesThunk } from '@/redux/asyncthunk/profile';
 import {
   resetAtlasData,
@@ -56,6 +57,8 @@ const AtlasHome: React.FC = () => {
   const { dataset, loading, saving, hasUnsavedChanges, error } = useAppSelector(
     (state) => state.atlas,
   );
+
+  // console.log('dataset in AtlasHome', dataset);
 
   const {
     profiles: profileList,
@@ -696,7 +699,7 @@ const AtlasHome: React.FC = () => {
       <div className="overflow-x-hidden">
         <div className="mb-2">
           <Tabs defaultValue="home" value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid grid-cols-10 h-11 w-full items-center rounded-sm bg-slate-800/50 backdrop-blur-sm p-0 text-slate-400 border border-slate-700/50 shadow-lg">
+            <TabsList className="grid grid-cols-5 h-11 w-full items-center rounded-sm bg-slate-800/50 backdrop-blur-sm p-0 text-slate-400 border border-slate-700/50 shadow-lg">
               <TabsTrigger
                 value="home"
                 className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-6 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-blue-700 data-[state=active]:text-white data-[state=active]:shadow-md hover:text-slate-200 hover:bg-slate-700/50"
@@ -718,6 +721,15 @@ const AtlasHome: React.FC = () => {
                 <ClipboardList className="h-4 w-4 mr-2" />
                 Project Scope
               </TabsTrigger>
+
+              <TabsTrigger
+                value="timeline"
+                className="inline-flex items-center justify-center whitespace-nowrap rounded-sm px-6 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-blue-700 data-[state=active]:text-white data-[state=active]:shadow-md hover:text-slate-200 hover:bg-slate-700/50"
+              >
+                <Clock className="h-4 w-4 mr-2" />
+               Timeline
+              </TabsTrigger>
+
             </TabsList>
 
             <TabsContent value="home" className="mt-2 focus-visible:outline-none focus-visible:ring-0">
@@ -770,6 +782,12 @@ const AtlasHome: React.FC = () => {
                 onToggleTechniqueExpansion={toggleSubtechExpansion}
                 onToggleTechnique={handleTechniqueScopeToggle}
                 onToggleSubTechnique={handleSubTechniqueScopeToggle}
+              />
+            </TabsContent>
+
+            <TabsContent value="timeline" className="mt-6 focus-visible:outline-none focus-visible:ring-0">
+              <Timeline 
+                data={(Array.isArray(dataset?.timeline) ? dataset.timeline : null) as TimelineItem[] | null}
               />
             </TabsContent>
           </Tabs>

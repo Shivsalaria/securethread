@@ -33,7 +33,7 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
   const [hoveredTactic, setHoveredTactic] = useState<number | null>(null);
   const [hoveredTechnique, setHoveredTechnique] = useState<string | null>(null);
 
-  console.log('data in AtlasTacticsGrid', data);
+  // console.log('data in AtlasTacticsGrid', data);
 
   if (!data) {
     return (
