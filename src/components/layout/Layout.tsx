@@ -87,29 +87,7 @@ const Layout: React.FC<LayoutProps> = ({
     <div className="flex h-screen bg-[#282828] text-slate-100 overflow-hidden">
       <Sidebar isPinned={isSidebarPinned} onLogoutClick={() => setShowLogoutDialog(true)} />
 
-      <div className={`flex-1 flex flex-col overflow-hidden min-h-0 bg-[#282828] relative`}>
-        {/* Left border accent for MITRE routes */}
-        {(isMitreAttackRoute || isMitreAtlasRoute) && (
-          <div 
-            className={`absolute left-0 top-0 bottom-0 w-1 ${
-              isMitreAttackRoute 
-                ? 'bg-gradient-to-b from-[#6366f1] via-[#8b5cf6] to-[#6366f1]' 
-                : 'bg-gradient-to-b from-[#14b8a6] via-[#2dd4bf] to-[#14b8a6]'
-            } z-40`}
-          />
-        )}
-        
-        {/* Top accent bar for MITRE routes */}
-        {(isMitreAttackRoute || isMitreAtlasRoute) && (
-          <div 
-            className={`absolute top-0 left-0 right-0 h-1 ${
-              isMitreAttackRoute 
-                ? 'bg-gradient-to-r from-[#6366f1] via-[#8b5cf6] to-[#6366f1]' 
-                : 'bg-gradient-to-r from-[#14b8a6] via-[#2dd4bf] to-[#14b8a6]'
-            } z-50`}
-          />
-        )}
-        
+      <div className={`flex-1 flex flex-col overflow-hidden min-h-0 bg-[#282828] relative`}>        
         <Topbar
           getLastPathSegment={getLastPathSegment}
           onLogoutClick={() => setShowLogoutDialog(true)}
@@ -146,26 +124,10 @@ const Layout: React.FC<LayoutProps> = ({
             ) : (
               <>
                 <div className="flex-1 min-h-0">
-                  {/* <PanelGroup
-                    direction="horizontal"
-                    className="h-full min-h-0 rounded-sm border border-white/10 bg-[#282828] shadow-2xl shadow-black/40"
-                  > */}
-                    {/* <Panel defaultSize={71} className="h-full"> */}
                       <div className="h-full bg-[#282828]">
                         <WebTerminal />
                       </div>
-                    {/* </Panel> */}
-                    {/* <PanelResizeHandle className="w-1 bg-gradient-to-r from-emerald-500/30 via-cyan-500/30 to-emerald-500/30 hover:from-emerald-400 hover:via-cyan-400 hover:to-emerald-400 transition-all duration-200" />
-                    <Panel defaultSize={29} className="h-full">
-                      <div className="h-full p-1 bg-[#050911]">
-                        <Markdown />
-                      </div>
-                    </Panel> */}
-                  {/* </PanelGroup> */}
                 </div>
-                {/* <div className="w-full mt-2 bg-[#282828] rounded-md border border-white/5 p-2">
-                  {children || <Outlet />}
-                </div> */}
               </>
             )}
           </div>

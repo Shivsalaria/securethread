@@ -13,37 +13,9 @@ import VerifyEmail from '../modules/auth/components/VerifyEmail';
 import HostEndpointDialog from '../components/auth/HostEndpointDialog';
 import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
 import { logoutUser } from '@/modules/auth/redux/asyncthunk/auth';
-
-import PayloadGeneration from '../components/paylaod/PayloadGeneration';
-import CVEExploitsDatabase from '../components/CveExploits/cveExploits';
-import EvasionTechniques from '../components/DefenceEvasion/evasionTechniques';
-import SocialEngineering from '../components/SocialEngineering/SocialEngineering';
-import OSINT from '../components/osint/osint';
-import Persistence from '../components/persistence/persistence';
-import Crypters from '../components/DefenceEvasion/crypters';
-import C2Framework from '../components/c2 Frameworks/c2Framework';
-import Owasp from '../components/Owasp/owasp';
-import SimulationDocs from '../components/Simulation-docs/simulationDocs';
-import Phishing from '../components/InitialAccess/Phishing';
-import WebVulnerabilities from '../components/InitialAccess/Web Vulnerabilities';
-import ApiVulnerabilities from '../components/InitialAccess/API Vulnerabilities';
-import ZeroDay from '../components/InitialAccess/Zero-day Exploitation';
-import VPNCompromise from '../components/InitialAccess/VPN Compromise';
-import RDPExploitation from '../components/InitialAccess/RDP Exploitation';
-import BruteForce from '../components/InitialAccess/BruteForce Attacks';
-import CredentialStuffing from '../components/InitialAccess/Credential Stuffing';
-import HardwareAdditions from '../components/InitialAccess/Hardware Additions';
-import RemovalMedia from '../components/InitialAccess/Removable Media';
-import SupplyChainCompromise from '../components/InitialAccess/Supply Chain Compromise';
-import DefaultCredentials from '../components/InitialAccess/Default Credentials';
-import DomainAccounts from '../components/InitialAccess/Domain Accounts';
-import LocalAccounts from '../components/InitialAccess/Local Accounts';
-import CloudAccountsAccess from '../components/InitialAccess/Cloud Accounts';
-import TrustedRelationship from '../components/InitialAccess/Trusted Relationship';
 import AtlasHome from '../components/atlas/AtlasHome';
 import AutomatedAIRedTeaming from '../components/Airedteaming/AutomatedAIRedTeaming';
 import ScanDetailsPage from '../components/Airedteaming/ScanDetailsPage';
-import CredentialAccess from '../components/credentials Access/credentialAccess';
 import { C2Channel } from '../components/C2Channel/C2Channel';
 import AttackHome from '../components/mitre/MitreHome';
 
@@ -82,34 +54,6 @@ const specialRoutes: Record<string, React.ComponentType<any>> = {
   '/mitreAtlas/atlasHome/atlas-home': AtlasHome,
   '/mitreAtlas/atlasHome/ai-red-teaming': AutomatedAIRedTeaming,
   '/mitreAtlas/atlasHome/ai-red-teaming/scan-details': ScanDetailsPage,
-  '/execution/payload-generation': PayloadGeneration,
-  '/initialAccess/cve-exploits': CVEExploitsDatabase,
-  '/defenseEvasion/evasion-techniques': EvasionTechniques,
-  '/initialAccess/social-engineering': SocialEngineering,
-  '/reconnaissance/osint': OSINT,
-  '/persistence/persistence': Persistence,
-  '/defenseEvasion/payload-encryption': Crypters,
-  '/initialAccess/phishing': Phishing,
-  '/commandAndControl/c2-techniques': C2Framework,
-  '/initialAccess/exploit-public-facing-application/web-vulnerabilities': WebVulnerabilities,
-  '/initialAccess/exploit-public-facing-application/api-vulnerabilities': ApiVulnerabilities,
-  '/initialAccess/exploit-public-facing-application/cve-exploitation': CVEExploitsDatabase,
-  '/initialAccess/exploit-public-facing-application/zero-day-exploitation': ZeroDay,
-  '/initialAccess/external-remote-services/vpn-compromise': VPNCompromise,
-  '/initialAccess/external-remote-services/rdp-exploitation': RDPExploitation,
-  '/initialAccess/external-remote-services/bruteforce-attacks': BruteForce,
-  '/initialAccess/external-remote-services/credential-stuffing': CredentialStuffing,
-  '/initialAccess/hardware-based-attacks/hardware-additions': HardwareAdditions,
-  '/initialAccess/hardware-based-attacks/removable-media': RemovalMedia,
-  '/initialAccess/hardware-based-attacks/supply-chain-compromise': SupplyChainCompromise,
-  '/initialAccess/valid-accounts/default-credentials': DefaultCredentials,
-  '/initialAccess/valid-accounts/domain-accounts': DomainAccounts,
-  '/initialAccess/valid-accounts/local-accounts': LocalAccounts,
-  '/initialAccess/valid-accounts/cloud-accounts': CloudAccountsAccess,
-  '/initialAccess/valid-accounts/trusted-relationship': TrustedRelationship,
-  '/reconnaissance/owasp': Owasp,
-  '/simulationDocs/simulation-docs': SimulationDocs,
-  '/credentialAccess/credential-access': CredentialAccess
 };
 
 /**
