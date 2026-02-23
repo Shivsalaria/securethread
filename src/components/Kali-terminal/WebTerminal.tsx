@@ -8,6 +8,7 @@ import socketService from '../../redux/services/socketService';
 import { Button } from '../ui/button';
 import { ActionButtons } from '../common/ActionButtons';
 import { useLocation } from 'react-router-dom';
+import { APP_VERSION, APP_BRANDING } from '@/constants/app';
 
 // Type definitions
 type ActiveSession = {
@@ -379,6 +380,11 @@ const WebTerminal: React.FC = () => {
           <span>Active: {activeSessionId ? sessions.find(s => s.id === activeSessionId)?.name : 'None'}</span>
         </div>
         <div className="flex items-center gap-4">
+          <span title={APP_BRANDING.madeBy}>
+            {APP_BRANDING.madeBy}
+          </span>
+          <span>·</span>
+          <span>v{APP_VERSION}</span>
           <span>Kali Linux 2026.1</span>
           <span className="text-emerald-400 drop-shadow-[0_0_6px_rgba(16,185,129,0.9)]">●</span>
         </div>

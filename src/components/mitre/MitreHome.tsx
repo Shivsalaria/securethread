@@ -51,7 +51,7 @@ const statusClasses: Record<StatusType, string> = {
   info: 'text-gray-400',
 };
 
-const MitreHome: React.FC = () => {
+const AttackHome: React.FC = () => {
   const dispatch = useAppDispatch();
   const { toast } = useToast();
   const { dataset, loading, saving, hasUnsavedChanges, error } = useAppSelector(
@@ -832,4 +832,4 @@ const MitreHome: React.FC = () => {
   );
 };
 
-export default MitreHome;
+export default AttackHome;

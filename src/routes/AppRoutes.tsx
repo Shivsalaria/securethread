@@ -40,12 +40,12 @@ import DomainAccounts from '../components/InitialAccess/Domain Accounts';
 import LocalAccounts from '../components/InitialAccess/Local Accounts';
 import CloudAccountsAccess from '../components/InitialAccess/Cloud Accounts';
 import TrustedRelationship from '../components/InitialAccess/Trusted Relationship';
-import MitreHome from '../components/mitre/MitreHome';
 import AtlasHome from '../components/atlas/AtlasHome';
 import AutomatedAIRedTeaming from '../components/Airedteaming/AutomatedAIRedTeaming';
 import ScanDetailsPage from '../components/Airedteaming/ScanDetailsPage';
 import CredentialAccess from '../components/credentials Access/credentialAccess';
 import { C2Channel } from '../components/C2Channel/C2Channel';
+import AttackHome from '../components/mitre/MitreHome';
 
 type Profile = {
   id: string;
@@ -78,10 +78,10 @@ interface AppRoutesProps {
 const specialRoutes: Record<string, React.ComponentType<any>> = {
   '/dashboard/dashboard': Dashboard,
   '/dashboard/teams': Teams,
-  '/mitreAttack/mitreHome/mitre-home': MitreHome,
+  '/mitreAttack/attackHome/attack-home': AttackHome,
   '/mitreAtlas/atlasHome/atlas-home': AtlasHome,
-  '/mitreAtlas/atlasHome/automated-ai-red-teaming': AutomatedAIRedTeaming,
-  '/mitreAtlas/atlasHome/automated-ai-red-teaming/scan-details': ScanDetailsPage,
+  '/mitreAtlas/atlasHome/ai-red-teaming': AutomatedAIRedTeaming,
+  '/mitreAtlas/atlasHome/ai-red-teaming/scan-details': ScanDetailsPage,
   '/execution/payload-generation': PayloadGeneration,
   '/initialAccess/cve-exploits': CVEExploitsDatabase,
   '/defenseEvasion/evasion-techniques': EvasionTechniques,
@@ -232,12 +232,12 @@ const AppRoutes = ({
         <Route path="/profile" element={<Profile />} />
         
         {/* Special routes with custom components */}
-        <Route path="/mitreAttack/mitreHome/mitre-home" element={getRouteComponent('/mitreAttack/mitreHome/mitre-home')} />
+        <Route path="/mitreAttack/attackHome/attack-home" element={getRouteComponent('/mitreAttack/attackHome/attack-home')} />
         <Route path="/mitreAtlas/atlasHome/atlas-home" element={getRouteComponent('/mitreAtlas/atlasHome/atlas-home')} />
-        <Route path="/mitreAtlas/atlasHome/automated-ai-red-teaming" element={getRouteComponent('/mitreAtlas/atlasHome/automated-ai-red-teaming')} />
-        <Route path="/mitreAtlas/atlasHome/automated-ai-red-teaming/scan-details" element={getRouteComponent('/mitreAtlas/atlasHome/automated-ai-red-teaming/scan-details')} />
+        <Route path="/mitreAtlas/atlasHome/ai-red-teaming" element={getRouteComponent('/mitreAtlas/atlasHome/ai-red-teaming')} />
+        <Route path="/mitreAtlas/atlasHome/ai-red-teaming/scan-details" element={getRouteComponent('/mitreAtlas/atlasHome/ai-red-teaming/scan-details')} />
         {/* Legacy route redirect for backward compatibility */}
-        <Route path="/mitreHome/mitre-home" element={<Navigate to="/mitreAttack/mitreHome/mitre-home" replace />} />
+        <Route path="/attackHome/attack-home" element={<Navigate to="/mitreAttack/attackHome/attack-home" replace />} />
         <Route path="/reconnaissance/recon" element={<Dashboard />} />
         <Route path="/execution/payload-generation" element={getRouteComponent('/execution/payload-generation')} />
         <Route path="/initialAccess/cve-exploits" element={getRouteComponent('/initialAccess/cve-exploits')} />

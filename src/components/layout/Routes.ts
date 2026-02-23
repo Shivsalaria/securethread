@@ -252,13 +252,13 @@ const buildMitreCategories = (): Category[] => {
   });
 };
 
-const mitreHomeCategory: Category = {
-  id: "mitreHome",
-  title: "MITRE HOME",
+const attackHomeCategory: Category = {
+  id: "attackHome",
+  title: "ATT&CK HOME",
   icon: faHome,
   techniques: [
     {
-      name: "MITRE Home",
+      name: "ATTACK Home",
       icon: faHome,
       subtechniques: []
     }
@@ -298,14 +298,14 @@ const atlasHomeCategory: Category = {
       subtechniques: []
     },
     {
-      name: "Automated AI Red Teaming",
+      name: "Ai Red Teaming",
       icon: faUserNinja,
       subtechniques: []
     }
   ]
 };
 
-const dynamicMitreCategories: Category[] = [mitreHomeCategory, ...buildMitreCategories()];
+const dynamicMitreCategories: Category[] = [attackHomeCategory, ...buildMitreCategories()];
 const dynamicAtlasCategories: Category[] = [atlasHomeCategory, ...buildAtlasCategories()];
 
 export const frameworkData: Category[] = [
@@ -329,17 +329,17 @@ export const frameworkData: Category[] = [
   },
   {
     id: "mitreAtlas",
-    title: "MITRE ATLAS",
+    title: "ATLAS",
     icon: faSitemap,
     techniques: [],
     categories: dynamicAtlasCategories
   },
   {
     id: "mitreAttack",
-    title: "MITRE ATT&CK",
+    title: "ATT&CK",
     icon: faBug,
     techniques: [],
     categories: dynamicMitreCategories
   },
-    ]
+  ]
 

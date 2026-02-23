@@ -118,7 +118,87 @@
   border: 1px solid rgba(148, 163, 184, 0.2) !important;
 }
 
-/* Xterm: hide scrollbars for a clean CLI look */
+/* Attack Plan Drawer: dark markdown content – high contrast */
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown {
+  background-color: transparent !important;
+  color: #cbd5e1 !important;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown h1,
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown h2,
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown h3,
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown h4,
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown h5,
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown h6 {
+  color: #e2e8f0 !important;
+  font-weight: 600;
+  margin-top: 1em;
+  margin-bottom: 0.5em;
+}
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown p {
+  color: #cbd5e1 !important;
+  margin-bottom: 0.75em;
+}
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown ul,
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown ol {
+  color: #cbd5e1 !important;
+  padding-left: 1.5em;
+}
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown li {
+  margin-bottom: 0.35em;
+}
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown code {
+  background-color: rgba(30, 41, 59, 0.9) !important;
+  color: #94a3b8 !important;
+  padding: 0.2em 0.4em;
+  border-radius: 0.25rem;
+  font-size: 0.875em;
+}
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown pre {
+  background-color: #0f172a !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  border-radius: 0.375rem;
+  padding: 0.75rem 1rem;
+}
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown pre code {
+  background-color: transparent !important;
+  color: #e2e8f0 !important;
+  padding: 0;
+}
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown blockquote {
+  border-left: 4px solid rgba(52, 211, 153, 0.6) !important;
+  color: #94a3b8 !important;
+  padding-left: 1rem;
+  margin: 0.75em 0;
+}
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown a {
+  color: #67e8f9 !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown a:hover {
+  color: #a5f3fc !important;
+}
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown strong {
+  color: #f1f5f9 !important;
+  font-weight: 600;
+}
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown hr {
+  border-color: rgba(148, 163, 184, 0.3) !important;
+  margin: 1em 0;
+}
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown table th,
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown table td {
+  border-color: rgba(148, 163, 184, 0.25) !important;
+  color: #cbd5e1 !important;
+  padding: 0.5rem 0.75rem;
+}
+.attack-plan-markdown[data-color-mode='dark'] .wmde-markdown table th {
+  background-color: rgba(30, 41, 59, 0.6) !important;
+  color: #e2e8f0 !important;
+}
 .xterm-viewport {
   scrollbar-width: none; 
   -ms-overflow-style: none; 

@@ -340,6 +340,13 @@ const getPathRoot = (path: string | undefined): string | null => {
 const PATH_MITRE_ATTACK = 'mitreAttack';
 const PATH_MITRE_ATLAS = 'mitreAtlas';
 
+/** Path root → tab display name (Attack / Atlas) */
+const getPathRootDisplayName = (root: string): string => {
+  if (root === PATH_MITRE_ATTACK) return 'Attack';
+  if (root === PATH_MITRE_ATLAS) return 'Atlas';
+  return root;
+};
+
 type AvailableSessionProps = {
   open: boolean;
   onConnect: (sessionId: string) => void;
@@ -541,18 +548,18 @@ const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, on
                     value={PATH_MITRE_ATTACK}
                     className="data-[state=active]:bg-gray-700 data-[state=active]:text-gray-100 text-gray-400"
                   >
-                    Mitre Attack {mitreAttackSessions.length > 0 && `(${mitreAttackSessions.length})`}
+                    {getPathRootDisplayName(PATH_MITRE_ATTACK)} {mitreAttackSessions.length > 0 && `(${mitreAttackSessions.length})`}
                   </TabsTrigger>
                   <TabsTrigger
                     value={PATH_MITRE_ATLAS}
                     className="data-[state=active]:bg-gray-700 data-[state=active]:text-gray-100 text-gray-400"
                   >
-                    Mitre Atlas {mitreAtlasSessions.length > 0 && `(${mitreAtlasSessions.length})`}
+                    {getPathRootDisplayName(PATH_MITRE_ATLAS)} {mitreAtlasSessions.length > 0 && `(${mitreAtlasSessions.length})`}
                   </TabsTrigger>
                 </TabsList>
                 <TabsContent value={PATH_MITRE_ATTACK} className="mt-0 focus-visible:outline-none">
                   {mitreAttackSessions.length === 0 ? (
-                    <div className="py-8 text-center text-gray-400">No sessions for Mitre Attack</div>
+                    <div className="py-8 text-center text-gray-400">No sessions for ATT&CK</div>
                   ) : (
                     <ScrollArea className="h-[320px] w-full rounded-md border border-gray-700/50 pr-2 [&>[data-radix-scroll-area-viewport]]:rounded-md">
                       {renderSessionList(mitreAttackSessions)}
@@ -561,7 +568,7 @@ const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, on
                 </TabsContent>
                 <TabsContent value={PATH_MITRE_ATLAS} className="mt-0 focus-visible:outline-none">
                   {mitreAtlasSessions.length === 0 ? (
-                    <div className="py-8 text-center text-gray-400">No sessions for Mitre Atlas</div>
+                    <div className="py-8 text-center text-gray-400">No sessions for ATLAS</div>
                   ) : (
                     <ScrollArea className="h-[320px] w-full rounded-md border border-gray-700/50 pr-2 [&>[data-radix-scroll-area-viewport]]:rounded-md">
                       {renderSessionList(mitreAtlasSessions)}
@@ -589,7 +596,7 @@ const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, on
       
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <DialogContent className="max-w-[350px] sm:max-w-[350px] bg-gray-900 border-gray-700 text-gray-100">
+        <DialogContent className="max-w-[450px] bg-gray-900 border-gray-700 text-gray-100">
           <DialogHeader>
             <DialogTitle className="text-gray-100 text-xl font-semibold">Delete Session</DialogTitle>
             <DialogDescription className="text-center text-gray-400">

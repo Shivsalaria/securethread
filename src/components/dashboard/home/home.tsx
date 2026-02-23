@@ -7,6 +7,7 @@ import RecentActivityCard from "./RecentActivityCard"
 import FrameworkComparisonCard from "./FrameworkComparisonCard"
 // import CoverageStatsCard from "./CoverageStatsCard"
 import { mockDashboardData } from "./data"
+// import { APP_VERSION, APP_BRANDING } from "@/constants/app"
 // import AnalyticsAction from "@/redux/actions/Analytics"
 
 interface DashboardData {
@@ -68,6 +69,16 @@ export default function Dashboard() {
         {/* <CoverageStatsCard data={data} /> */}
 
       </div>
+
+      {/* App branding footer – visible to users */}
+      {/* <footer className="mt-6 mb-4 flex flex-col items-center justify-center text-center text-slate-500">
+        <p className="text-sm">
+          {APP_BRANDING.madeBy}
+        </p>
+        <p className="text-xs mt-0.5 font-medium text-slate-600">
+          {APP_BRANDING.version(APP_VERSION)}
+        </p>
+      </footer> */}
     </div>
   )
 }

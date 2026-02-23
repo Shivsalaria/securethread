@@ -217,12 +217,12 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogoutClick, isSi
   };
 
   return (
-    <header className="h-16 bg-[#1d1d26] border-b border-white/10 flex items-center justify-between px-6 text-slate-100 shadow-lg shadow-black/50">
-      <div className="flex items-center gap-4">
+    <header className="h-16 bg-[#1d1d26] border-b border-white/10 flex items-center justify-between px-3 text-slate-100 shadow-lg shadow-black/50">
+      <div className="flex items-center ">
         {/* Sidebar Toggle Button */}
         <button
           onClick={() => setIsSidebarPinned(!isSidebarPinned)}
-          className={`w-8 h-8 flex items-center justify-center rounded-lg border transition-all duration-200
+          className={`w-8 h-8 flex items-center justify-center rounded-md border transition-all duration-200
             ${isSidebarPinned
               ? 'bg-indigo-600 border-indigo-500 text-white shadow-[0_0_10px_rgba(99,102,241,0.3)]'
               : 'bg-[#1e293b] border-slate-700 text-slate-400 hover:bg-slate-700 hover:text-white'
@@ -234,7 +234,7 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogoutClick, isSi
 
         <Badge
           variant="outline"
-          className="border-white/5 bg-[#1e293b]/80 text-slate-100 text-md shadow-sm shadow-black/30 rounded-sm"
+          className="border-white/5 ml-4 bg-[#1e293b]/80 text-slate-100 text-md shadow-sm shadow-black/30 rounded-sm"
         >
           <FontAwesomeIcon
             icon={getIconForPath(location.pathname) || faChartLine}
@@ -281,7 +281,7 @@ const Topbar: React.FC<TopbarProps> = ({ getLastPathSegment, onLogoutClick, isSi
             <Button
               variant="ghost"
               size="icon"
-              className="h-9 w-9 rounded-full border border-white/10 bg-[#1e293b] p-0 text-slate-100 hover:bg-[#1e293b]/70"
+              className="h-9 w-9 rounded-md border border-white/10 bg-[#1e293b] p-0 text-slate-100 hover:bg-[#1e293b]/70"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1e293b]/70 text-sm font-medium text-white">
                 {userName ? userName.trim()[0]?.toUpperCase() : 'U'}

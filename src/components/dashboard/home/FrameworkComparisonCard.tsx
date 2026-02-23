@@ -86,7 +86,7 @@ export default function FrameworkComparisonCard({ data }: FrameworkComparisonCar
       },
       series: [
         {
-          name: 'MITRE ATT&CK',
+          name: 'ATT&CK',
           type: 'bar',
           data: attackData,
           barWidth: '35%',
@@ -107,7 +107,7 @@ export default function FrameworkComparisonCard({ data }: FrameworkComparisonCar
           }
         },
         {
-          name: 'MITRE ATLAS',
+          name: 'ATLAS',
           type: 'bar',
           data: atlasData,
           barWidth: '35%',
@@ -158,7 +158,7 @@ export default function FrameworkComparisonCard({ data }: FrameworkComparisonCar
         }
       },
       legend: {
-        data: ['MITRE ATT&CK', 'MITRE ATLAS'],
+        data: ['ATT&CK', 'ATLAS'],
         textStyle: { 
           color: '#9ca3af',
           fontSize: 11,

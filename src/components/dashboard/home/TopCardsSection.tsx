@@ -176,7 +176,7 @@ export default function TopCardsSection({ data }: TopCardsSectionProps) {
         {/* MITRE ATT&CK Coverage */}
         <Card className="bg-[#1d1d26] border-0 shadow-lg flex-1">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-gray-400">MITRE ATT&CK Coverage</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-400">SATLAS ATT&CK Coverage</CardTitle>
             <span className="text-xs text-gray-500">Total: <span className="text-gray-300">{attackCoverage?.totalFindings || 0}</span></span>
           </CardHeader>
           <CardContent>
