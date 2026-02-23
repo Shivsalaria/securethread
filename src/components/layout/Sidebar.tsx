@@ -43,9 +43,15 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
   const [activeCategory, setActiveCategory] = useState<string>('');
   // Internal hover state only
   const [isPanelHovered, setIsPanelHovered] = useState(false);
-
   // State for accordion items in the panel
   const [expandedItems, setExpandedItems] = useState<ExpandedStates>({});
+
+  // When user unpins, collapse sidebar immediately (don't wait for mouse leave)
+  useEffect(() => {
+    if (!isPinned) {
+      setIsPanelHovered(false);
+    }
+  }, [isPinned]);
 
   // Determine active category based on current path
   useEffect(() => {
@@ -152,8 +158,8 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
         if (firstSubCat.techniques && firstSubCat.techniques.length > 0) {
           const firstTech = firstSubCat.techniques[0];
           // Special handling for home pages
-          if (firstSubCat.id === 'mitreHome' && firstTech.name === 'MITRE Home') {
-            navigate(`/${categoryId}/${firstSubCat.id}/mitre-home`);
+          if (firstSubCat.id === 'attackHome' && firstTech.name === 'Attack Home') {
+            navigate(`/${categoryId}/${firstSubCat.id}/attack-home`);
           } else if (firstSubCat.id === 'atlasHome' && firstTech.name === 'ATLAS Home') {
             navigate(`/${categoryId}/${firstSubCat.id}/atlas-home`);
           } else {
@@ -267,7 +273,7 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
           {/* Panel Header */}
           <div className="p-2 flex flex-col justify-center px-6  border-slate-700/50 flex-shrink-0 bg-slate-800/20">
             <span className="text-xs font-bold text-indigo-400 tracking-wider uppercase mb-1">
-              {currentCategoryData?.title ? 'Menu' : 'RTF'}
+              {currentCategoryData?.title ? 'Menu' : 'SATLAS'}
             </span>
             <h2 className="text-xl font-bold text-white tracking-tight truncate">
               {currentCategoryData?.title || 'Select Category'}
@@ -316,8 +322,8 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
                                 // Helper path builder - prefix with parent category ID to avoid conflicts
                                 const buildTechPath = () => {
                                   // Special handling for home pages
-                                  if (subCat.id === 'mitreHome' && tech.name === 'MITRE Home') {
-                                    return `/${activeCategory}/${subCat.id}/mitre-home`;
+                                  if (subCat.id === 'attackHome' && tech.name === 'Attack Home') {
+                                    return `/${activeCategory}/${subCat.id}/attack-home`;
                                   } else if (subCat.id === 'atlasHome' && tech.name === 'ATLAS Home') {
                                     return `/${activeCategory}/${subCat.id}/atlas-home`;
                                   } else {

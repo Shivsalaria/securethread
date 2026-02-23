@@ -33,8 +33,6 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
   const [hoveredTactic, setHoveredTactic] = useState<number | null>(null);
   const [hoveredTechnique, setHoveredTechnique] = useState<string | null>(null);
 
-  // console.log('data in AtlasTacticsGrid', data);
-
   if (!data) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-200px)]">
@@ -216,7 +214,6 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
                               {/* Glow effect on hover */}
                               <div className={cn(
                                 "absolute -inset-0.5 rounded-sm transition-all duration-300 opacity-0",
-                                "group-hover/tech:opacity-100",
                                 isRecentTechniqueUpdate 
                                   ? "bg-gradient-to-r from-blue-500 to-purple-500" 
                                   : "bg-gradient-to-r from-emerald-500 to-cyan-500"
@@ -267,7 +264,7 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
                                   {/* Glassmorphic tooltip */}
                                   <div className="relative group/tooltip">
                                     {/* Glow effect */}
-                                    <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-blue-500 rounded-md blur-xs opacity-50"></div>
+                                    <div className="absolute -inset-0.5 rounded-md blur-xs opacity-50"></div>
                                     
                                     <div className="relative bg-slate-900/95 backdrop-blur-xl rounded-md border border-purple-500/30 shadow-2xl shadow-purple-500/20 overflow-hidden">
                                       {/* Header */}

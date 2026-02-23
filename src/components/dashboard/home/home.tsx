@@ -7,7 +7,9 @@ import RecentActivityCard from "./RecentActivityCard"
 import FrameworkComparisonCard from "./FrameworkComparisonCard"
 // import CoverageStatsCard from "./CoverageStatsCard"
 import { mockDashboardData } from "./data"
+import { APP_VERSION, APP_BRANDING } from "@/constants/app"
 // import AnalyticsAction from "@/redux/actions/Analytics"
+
 
 interface DashboardData {
   totalFindings: any;
@@ -32,7 +34,7 @@ export default function Dashboard() {
 
       {/* Top Section Layout: 4 Columns */}
       <div className="grid grid-cols-1 xl:grid-cols-4 gap-2 mb-2">
-        
+
         {/* First 4 Cards Section (2 columns with stacked cards each) */}
         <TopCardsSection data={data} />
 
@@ -68,6 +70,13 @@ export default function Dashboard() {
         {/* <CoverageStatsCard data={data} /> */}
 
       </div>
+
+      {/* App branding footer – visible to users */}
+      <footer className="mt-6 mb-4 flex flex-col items-center justify-center text-center text-slate-500">
+        <p className="text-sm">
+          {APP_BRANDING.madeBy}  {APP_BRANDING.version(APP_VERSION)}
+        </p>
+      </footer>
     </div>
   )
 }

@@ -209,7 +209,7 @@ const Scans: React.FC<ScansProps> = ({
                         size="icon"
                         onClick={() =>
                           navigate(
-                            `/mitreAtlas/atlasHome/automated-ai-red-teaming/scan-details?scanId=${scan._id}`,
+                            `/mitreAtlas/atlasHome/ai-red-teaming/scan-details?scanId=${scan._id}`,
                           )
                         }
                         className="h-10 w-10 border-slate-700 bg-slate-900 text-sky-300 "

@@ -83,8 +83,8 @@ export const ProfileDialog: React.FC<ProfileDialogProps> = ({
   return (
     <Dialog open={showProfileDialog} onOpenChange={setShowProfileDialog}>
       <DialogTrigger asChild>
-        <Button className="group flex items-center gap-2 rounded-sm border border-white/5 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500/20 hover:text-blue-300">
-          New Profile
+        <Button className="group flex items-center border border-white/10 bg-[#1e293b]/90 pt-3 pb-2.5  text-sm font-semibold text-slate-100 hover:bg-[#1e293b] hover:border-emerald-500/30 hover:text-emerald-300 tracking-wide transition-colors duration-200">
+          Create Profile
         </Button>
       </DialogTrigger>
       <DialogContent className=" border-2 border-emerald-500/20 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 backdrop-blur-xl shadow-2xl shadow-emerald-500/10 dark:border-emerald-500/30">
