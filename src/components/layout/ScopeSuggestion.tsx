@@ -150,8 +150,8 @@ const ScopeSuggestion: React.FC<ScopeSuggestionProps> = ({ profileName }) => {
   if (scopeSuggestionState.data) {
     const data: ScopeSuggestionResponsePayload = scopeSuggestionState.data;
     return (
-      <div className="flex h-full flex-col text-slate-100">
-        <div className="mb-4 rounded-2xl border border-emerald-400/40 bg-gradient-to-r from-[#05122d] via-[#030a18] to-[#010409] p-4 shadow-xl shadow-emerald-500/30">
+      <div className="flex h-full flex-col bg-[#020617] text-slate-100">
+        <div className="mb-4 rounded-2xl border border-emerald-400/40 bg-slate-900/70 p-4 shadow-lg shadow-black/40">
           <div className="mb-1 flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500/20">
               <FontAwesomeIcon icon={faCheckCircle} className="text-emerald-300" />
@@ -168,17 +168,17 @@ const ScopeSuggestion: React.FC<ScopeSuggestionProps> = ({ profileName }) => {
         </div>
 
         {data.summary && (
-          <div className="mb-4 rounded-md border border-blue-100 bg-blue-50/80 p-4 shadow-sm">
+          <div className="mb-4 rounded-md border border-emerald-500/40 bg-slate-900/80 p-4 shadow-sm">
             <div className="mb-2 flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-100">
-                <FontAwesomeIcon icon={faInfoCircle} className="text-blue-700 text-xs" />
+              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-800">
+                <FontAwesomeIcon icon={faInfoCircle} className="text-blue-300 text-xs" />
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-blue-800">Executive Summary</p>
-                <p className="text-xs text-blue-700">High‑level overview of suggested focus areas.</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-200">Executive Summary</p>
+                <p className="text-xs text-slate-400">High‑level overview of suggested focus areas.</p>
               </div>
             </div>
-            <p className="text-sm leading-relaxed text-blue-900">{data.summary}</p>
+            <p className="text-sm leading-relaxed text-slate-200">{data.summary}</p>
           </div>
         )}
 
@@ -191,7 +191,7 @@ const ScopeSuggestion: React.FC<ScopeSuggestionProps> = ({ profileName }) => {
           </div>
         </div>
 
-        <ScrollArea className="flex-1 rounded-sm border border-slate-100 bg-slate-50/40 p-3">
+        <ScrollArea className="flex-1 rounded-md border border-slate-800 bg-[#020617] p-3">
           <div className="space-y-3 pr-2">
             {data.suggestedTechniques.map((technique, index) => renderTechniqueCard(technique, index))}
           </div>
@@ -201,8 +201,8 @@ const ScopeSuggestion: React.FC<ScopeSuggestionProps> = ({ profileName }) => {
   }
 
   return (
-    <div className="flex h-full flex-col text-slate-100">
-      <div className="mb-4 rounded-md border border-white/10 bg-gradient-to-br from-[#05122d] via-[#030a18] to-[#010409] p-4 shadow-xl shadow-black/60">
+    <div className="flex h-full flex-col bg-[#020617] text-slate-100">
+      <div className="mb-4 rounded-md border border-emerald-500/40 bg-[#020617] p-4 shadow-xl shadow-emerald-900/40">
         <div className="mb-1 flex items-center justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
@@ -229,7 +229,7 @@ const ScopeSuggestion: React.FC<ScopeSuggestionProps> = ({ profileName }) => {
         </div>
       )}
 
-      <ScrollArea className="flex-1 rounded-sm border border-white/10 bg-[#020617] p-4">
+      <ScrollArea className="flex-1 rounded-md border border-slate-800 bg-[#020617] p-4">
         <div className="space-y-6">
           <div>
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
@@ -240,7 +240,7 @@ const ScopeSuggestion: React.FC<ScopeSuggestionProps> = ({ profileName }) => {
               critical flows, and environment details if relevant.
             </p>
             <Textarea
-              className="min-h-[120px] w-full rounded-sm border border-white/10 bg-[#020c1c] p-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/60 focus:bg-[#030816] focus:ring-2 focus:ring-emerald-500/20"
+              className="min-h-[120px] w-full rounded-sm border border-slate-700 bg-[#020617] p-3 text-sm text-slate-100 placeholder:text-slate-500"
               placeholder="Example: Public-facing REST API for our payments gateway, built with Node.js and Express..."
               value={targetDescription}
               onChange={(e) => setTargetDescription(e.target.value)}
@@ -255,7 +255,7 @@ const ScopeSuggestion: React.FC<ScopeSuggestionProps> = ({ profileName }) => {
               Helps us align tactics and techniques with the right threat model.
             </p>
             <Select value={targetType} onValueChange={setTargetType}>
-              <SelectTrigger className="w-full rounded-sm border-white/10 bg-[#020c1c] text-sm text-slate-100 focus:border-emerald-400/60 focus:ring-2 focus:ring-emerald-500/20">
+              <SelectTrigger className="w-full rounded-sm border border-slate-700/60 bg-[#020617] text-sm text-slate-100 focus:border-emerald-400/80 focus:ring-2 focus:ring-emerald-500/40">
                 <SelectValue placeholder="Select target type" />
               </SelectTrigger>
               <SelectContent>
@@ -285,7 +285,7 @@ const ScopeSuggestion: React.FC<ScopeSuggestionProps> = ({ profileName }) => {
               {engagementGoals.map((goal, index) => (
                 <div key={index} className="flex gap-2">
                   <Textarea
-                    className="flex-1 rounded-sm border border-white/10 bg-[#020c1c] p-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/60 focus:bg-[#030816] focus:ring-2 focus:ring-emerald-500/20"
+                    className="flex-1 rounded-sm border border-slate-700 bg-[#020617] p-2.5 text-sm text-slate-100 placeholder:text-slate-500"
                     placeholder={`Goal ${index + 1} (e.g. identify high-impact auth bypass paths, validate lateral movement paths...)`}
                     value={goal}
                     onChange={(e) => handleGoalChange(index, e.target.value)}
@@ -308,7 +308,7 @@ const ScopeSuggestion: React.FC<ScopeSuggestionProps> = ({ profileName }) => {
                 variant="outline"
                 size="sm"
                 onClick={addGoalField}
-                className="mt-1 w-full rounded-sm border-dashed border-slate-600/70 bg-slate-900/40 text-xs font-medium text-slate-200 hover:border-emerald-400/60 hover:bg-emerald-500/10"
+                className="mt-1 w-full rounded-sm border-dashed border-slate-600/70 bg-slate-900/40 text-xs font-medium text-slate-200 hover:border-emerald-400/60 hover:bg-slate-800 hover:text-white"
               >
                 + Add another goal
               </Button>
@@ -323,7 +323,7 @@ const ScopeSuggestion: React.FC<ScopeSuggestionProps> = ({ profileName }) => {
               Mention timelines, in‑scope / out‑of‑scope areas, tooling restrictions, or business sensitivities.
             </p>
             <Textarea
-              className="min-h-[90px] w-full rounded-sm border border-white/10 bg-[#020c1c] p-3 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-400/60 focus:bg-[#030816] focus:ring-2 focus:ring-emerald-500/20"
+              className="min-h-[90px] w-full rounded-sm border border-slate-700  bg-[#020617] p-3 text-sm text-slate-100 placeholder:text-slate-500"
               placeholder="Example: No production data exfiltration, avoid DoS-style techniques, read-only impact preferred..."
               value={constraints}
               onChange={(e) => setConstraints(e.target.value)}
@@ -334,22 +334,41 @@ const ScopeSuggestion: React.FC<ScopeSuggestionProps> = ({ profileName }) => {
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-300">
               Auto Apply
             </label>
-            <div className="flex items-start gap-2 rounded-sm border border-white/10 bg-[#020617]/80 px-3 py-2.5">
-              <Checkbox
-                id="auto-apply"
-                checked={autoApply}
-                onCheckedChange={(checked) => setAutoApply(checked === true)}
-              />
-              <div className="space-y-0.5">
-                <label
-                  htmlFor="auto-apply"
-                  className="cursor-pointer text-xs font-medium text-slate-100"
-                >
-                  Automatically apply suggested scope
-                </label>
-                <p className="text-[11px] text-slate-400">
-                  When enabled, approved suggestions will be pushed directly into your active scope.
-                </p>
+            <div className="flex items-start gap-3 rounded-md border border-emerald-500/60 bg-gradient-to-r from-emerald-900/70 via-slate-900/80 to-slate-900 px-3 py-2.5 shadow-md shadow-emerald-900/40">
+              <div className="flex flex-col items-center pt-0.5">
+                <Checkbox
+                  id="auto-apply"
+                  checked={autoApply}
+                  onCheckedChange={(checked) => setAutoApply(checked === true)}
+                  className="h-5 w-5 rounded-md border-emerald-300 bg-slate-950 text-emerald-500 shadow-sm ring-2 ring-emerald-500/40 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-100 data-[state=checked]:ring-emerald-400/70"
+                />
+                <span className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-emerald-200">
+                  Enable
+                </span>
+              </div>
+              <div className="flex items-start gap-2">
+                <div className="mt-0.5 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/25">
+                  <FontAwesomeIcon icon={faWandMagicSparkles} className="text-[12px] text-emerald-200" />
+                </div>
+                <div className="space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label
+                      htmlFor="auto-apply"
+                      className="cursor-pointer text-xs font-semibold text-slate-50"
+                    >
+                      Automatically apply suggested scope
+                    </label>
+                    <span className="rounded-full bg-emerald-500/25 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-100">
+                      Recommended
+                    </span>
+                    <span className="rounded-full bg-slate-800/80 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-emerald-200">
+                      {autoApply ? 'Currently On' : 'Tap to turn On'}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-300">
+                    When enabled, approved suggestions will be pushed directly into your active scope.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -358,7 +377,7 @@ const ScopeSuggestion: React.FC<ScopeSuggestionProps> = ({ profileName }) => {
             <Button
               onClick={handleSubmit}
               disabled={!profileName || !targetDescription.trim() || scopeSuggestionState.loading}
-              className="flex w-full items-center justify-center gap-2 rounded-sm bg-gradient-to-r from-emerald-500 via-cyan-500 to-indigo-500 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/30 transition hover:scale-[1.01] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-sm bg-emerald-500 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/40 transition hover:bg-emerald-600 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
             >
               <FontAwesomeIcon icon={faWandMagicSparkles} className="text-xs" />
               {scopeSuggestionState.loading ? 'Generating Scope Suggestions...' : 'Generate Scope Suggestions'}

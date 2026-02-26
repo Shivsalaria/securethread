@@ -5,6 +5,7 @@ import { fetchAdminStats, fetchOrganization } from '@/modules/auth/redux/asyncth
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { SystemLogs } from './SystemLogs';
 import {
   Users,
   UserCheck,
@@ -177,104 +178,129 @@ export const RTFDashboard: React.FC<RTFDashboardProps> = () => {
 
         {/* Quick Actions Tabs */}
         {isAdmin && (
-        <Card className="border border-slate-700/70 shadow-xl hover:shadow-2xl transition-all duration-300 bg-[#1d1d26] backdrop-blur-sm">
-          <CardHeader className="border-b border-slate-700/70 bg-slate-900/60 pb-4 md:pb-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-lg md:text-xl font-bold text-slate-50">Quick Actions</CardTitle>
-                <CardDescription className="text-xs md:text-sm mt-1 text-slate-300">Access key features and management tools</CardDescription>
+          <Card className="border border-slate-700/70 shadow-xl hover:shadow-2xl transition-all duration-300 bg-[#1d1d26] backdrop-blur-sm">
+            <CardHeader className="border-b border-slate-700/70 bg-slate-900/60 pb-4 md:pb-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="text-lg md:text-xl font-bold text-slate-50">Quick Actions</CardTitle>
+                  <CardDescription className="text-xs md:text-sm mt-1 text-slate-300">Access key features and management tools</CardDescription>
+                </div>
               </div>
-            </div>
-          </CardHeader>
-          <CardContent className="p-4 md:p-6">
-            <Tabs value={activeQuickAction} onValueChange={setActiveQuickAction} className="w-full">
-              <TabsList className={`grid w-full ${isMember ? 'grid-cols-1' : isAdmin ? 'grid-cols-3' : 'grid-cols-1'} bg-slate-800/70 border border-slate-700/70 p-1 rounded-lg mb-4 md:mb-6`}>
-                {isAdmin && (
+            </CardHeader>
+            <CardContent className="p-4 md:p-6">
+              <Tabs value={activeQuickAction} onValueChange={setActiveQuickAction} className="w-full">
+                <TabsList className={`grid w-full ${isMember ? 'grid-cols-1' : isAdmin ? 'grid-cols-4' : 'grid-cols-1'} bg-slate-800/70 border border-slate-700/70 p-1 rounded-lg mb-4 md:mb-6`}>
+                  {isAdmin && (
+                    <TabsTrigger
+                      value="users"
+                      className="data-[state=active]:bg-green-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg text-slate-300 rounded-md transition-all hover:text-slate-100 py-2 text-xs md:text-sm font-medium"
+                    >
+                      <div className="flex items-center gap-1.5 md:gap-2">
+                        <UserCog className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                        <span className="hidden sm:inline">Users</span>
+                      </div>
+                    </TabsTrigger>
+                  )}
+                  {isAdmin && (
+                    <TabsTrigger
+                      value="license"
+                      className="data-[state=active]:bg-purple-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg text-slate-300 rounded-md transition-all hover:text-slate-100 py-2 text-xs md:text-sm font-medium"
+                    >
+                      <div className="flex items-center gap-1.5 md:gap-2">
+                        <Download className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                        <span className="hidden sm:inline">License</span>
+                      </div>
+                    </TabsTrigger>
+                  )}
                   <TabsTrigger
-                    value="users"
-                    className="data-[state=active]:bg-green-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg text-slate-300 rounded-md transition-all hover:text-slate-100 py-2 text-xs md:text-sm font-medium"
+                    value="audit"
+                    className="data-[state=active]:bg-amber-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg text-slate-300 rounded-md transition-all hover:text-slate-100 py-2 text-xs md:text-sm font-medium"
                   >
                     <div className="flex items-center gap-1.5 md:gap-2">
-                      <UserCog className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                      <span className="hidden sm:inline">Users</span>
+                      <FileText className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                      <span className="hidden sm:inline"> Audit Logs</span>
                     </div>
                   </TabsTrigger>
-                )}
-                {isAdmin && (
                   <TabsTrigger
-                    value="license"
-                    className="data-[state=active]:bg-purple-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg text-slate-300 rounded-md transition-all hover:text-slate-100 py-2 text-xs md:text-sm font-medium"
+                    value="system"
+                    className="data-[state=active]:bg-amber-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg text-slate-300 rounded-md transition-all hover:text-slate-100 py-2 text-xs md:text-sm font-medium"
                   >
                     <div className="flex items-center gap-1.5 md:gap-2">
-                      <Download className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                      <span className="hidden sm:inline">License</span>
+                      <FileText className="w-3.5 h-3.5 md:w-4 md:h-4" />
+                      <span className="hidden sm:inline">System Logs</span>
                     </div>
                   </TabsTrigger>
-                )}
-                <TabsTrigger
-                  value="audit"
-                  className="data-[state=active]:bg-amber-600/80 data-[state=active]:text-white data-[state=active]:shadow-lg text-slate-300 rounded-md transition-all hover:text-slate-100 py-2 text-xs md:text-sm font-medium"
-                >
-                  <div className="flex items-center gap-1.5 md:gap-2">
-                    <FileText className="w-3.5 h-3.5 md:w-4 md:h-4" />
-                    <span className="hidden sm:inline">Audit Logs</span>
-                  </div>
-                </TabsTrigger>
-              </TabsList>
+                </TabsList>
 
-              {isAdmin && (
-                <TabsContent value="users" className="mt-0">
-                  <div className=" rounded-lg bg-slate-900/30 border border-slate-700/50">
-                    <style>{`
+                {isAdmin && (
+                  <TabsContent value="users" className="mt-0">
+                    <div className=" rounded-lg bg-slate-900/30 border border-slate-700/50">
+                      <style>{`
                       .quick-action-content > div:first-child {
                         background: transparent !important;
                         min-height: 0 !important;
                         padding: 1rem !important;
                       }
                     `}</style>
-                    <div className="quick-action-content">
-                      <UsersManagement />
+                      <div className="quick-action-content">
+                        <UsersManagement />
+                      </div>
                     </div>
-                  </div>
-                </TabsContent>
-              )}
+                  </TabsContent>
+                )}
 
-              {isAdmin && (
-                <TabsContent value="license" className="mt-0">
-                  <div className=" rounded-lg bg-slate-900/30 border border-slate-700/50">
-                    <style>{`
+                {isAdmin && (
+                  <TabsContent value="license" className="mt-0">
+                    <div className=" rounded-lg bg-slate-900/30 border border-slate-700/50">
+                      <style>{`
                       .quick-action-content > div:first-child {
                         background: transparent !important;
                         min-height: 0 !important;
                         padding: 1rem !important;
                       }
                     `}</style>
-                    <div className="quick-action-content">
-                      <LicenseInfo />
+                      <div className="quick-action-content">
+                        <LicenseInfo />
+                      </div>
                     </div>
-                  </div>
-                </TabsContent>
-              )}
+                  </TabsContent>
+                )}
 
-              {isAdmin && (
-                <TabsContent value="audit" className="mt-0">
-                  <div className=" rounded-lg bg-slate-900/30 border border-slate-700/50">
-                    <style>{`
+                {isAdmin && (
+                  <TabsContent value="audit" className="mt-0">
+                    <div className=" rounded-lg bg-slate-900/30 border border-slate-700/50">
+                      <style>{`
                     .quick-action-content > div:first-child {
                       background: transparent !important;
                       min-height: 0 !important;
                       padding: 1rem !important;
                     }
                   `}</style>
-                    <div className="quick-action-content">
-                      <AuditLogs />
+                      <div className="quick-action-content">
+                        <AuditLogs />
+                      </div>
                     </div>
-                  </div>
-                </TabsContent>
-              )}
-            </Tabs>
-          </CardContent>
-        </Card>
+                  </TabsContent>
+                )}
+                {isAdmin && (
+                  <TabsContent value="system" className="mt-0">
+                    <div className=" rounded-lg bg-slate-900/30 border border-slate-700/50">
+                      <style>{`
+                      .quick-action-content > div:first-child {
+                        background: transparent !important;
+                        min-height: 0 !important;
+                        padding: 1rem !important;
+                      }
+                    `}</style>
+                      <div className="quick-action-content">
+                        <SystemLogs />
+                      </div>
+                    </div>
+                  </TabsContent>
+                )}
+              </Tabs>
+            </CardContent>
+          </Card>
         )}
       </div>
     </div>

@@ -23,7 +23,10 @@ import {
   getOrganizationFailure,
   getLicenseStart,
   getLicenseSuccess,
-  getLicenseFailure
+  getLicenseFailure,
+  getSystemLogsStart,
+  getSystemLogsSuccess,
+  getSystemLogsFailure
 } from '../adminSlice';
 
 const adminAction = new AdminAction();
@@ -248,4 +251,26 @@ export const fetchLicense = createAsyncThunk(
   }
 );
 
+// Fetch system logs
+export const fetchSystemLogs = createAsyncThunk(
+  'admin/getSystemLogs',
+  async (_, { rejectWithValue, fulfillWithValue, dispatch }) => {
+    try {
+      dispatch(getSystemLogsStart());
+      const response = await adminAction.getSystemLogs();
+      const logs = response.data?.data?.logs || [];
+      const pagination = response.data?.data?.pagination;
 
+      dispatch(getSystemLogsSuccess({ logs, pagination }));
+      return fulfillWithValue({ logs, pagination });
+    } catch (error: any) {
+      const errorMessage =
+        error?.response?.data?.error?.message ||
+        error?.message ||
+        'Failed to fetch system logs';
+
+      dispatch(getSystemLogsFailure(errorMessage));
+      return rejectWithValue(errorMessage);
+    }
+  }
+);

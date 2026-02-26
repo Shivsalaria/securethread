@@ -384,7 +384,7 @@ const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, on
 
       // Server framework se segregate karta hai – dono frameworks ke sessions lene ke liye dono call karo
       const handleAvailableSessions = (payload: Session[] | { framework?: string; sessions?: Session[] }) => {
-        console.log('[AvailableSession] sessions received:', payload);
+        // console.log('[AvailableSession] sessions received:', payload);
         let list: Session[] = [];
         let frameworkHint: string | undefined;
         if (Array.isArray(payload)) {

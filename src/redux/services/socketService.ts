@@ -1,5 +1,7 @@
 import io from 'socket.io-client';
 import { getApiBaseUrl } from '../services/ApiPath';
+import { store } from '@/redux/store/store';
+import type { RootState } from '@/redux/store/store';
 
 class SocketService {
   socket: any;
@@ -12,6 +14,17 @@ class SocketService {
     this.connected = false;
     this.lastConnectSessionId = null;
     this.lastConnectAt = 0;
+  }
+
+  /**
+   * Get existing socket or create a new one.
+   * Always returns a socket instance (Socket.IO will buffer events until connected).
+   */
+  private getOrCreateSocket(): any {
+    if (!this.socket) {
+      this.connect();
+    }
+    return this.socket;
   }
 
   /**
@@ -55,27 +68,24 @@ class SocketService {
    * @param path - Optional top-level path (e.g. "mitreAttack")
    */
   createTerminal(name: string, path?: string): void {
-    if (this.socket && this.connected) {
-      const trimmedName = name.trim();
+    const socket = this.getOrCreateSocket();
+    const trimmedName = name.trim();
 
-      if (path) {
-        console.log('[SocketService] Creating terminal with payload:', {
-          name: trimmedName,
-          path,
-        });
-      } else {
-        console.log('[SocketService] Creating terminal with payload:', {
-          name: trimmedName,
-        });
-      }
-
-      this.socket.emit('create_terminal', {
+    if (path) {
+      console.log('[SocketService] Creating terminal with payload:', {
         name: trimmedName,
-        ...(path ? { path } : {}),
+        path,
       });
     } else {
-      console.error('Socket not connected');
+      console.log('[SocketService] Creating terminal with payload:', {
+        name: trimmedName,
+      });
     }
+
+    socket.emit('create_terminal', {
+      name: trimmedName,
+      ...(path ? { path } : {}),
+    });
   }
 
   /**
@@ -84,11 +94,38 @@ class SocketService {
    * @param data - User input data
    */
   sendInput(sessionId: string, data: string): void {
-    if (this.socket && this.connected) {
-      this.socket.emit('terminal_input', { sessionId, data });
-    } else {
-      console.error('Socket not connected');
-    }
+    const socket = this.getOrCreateSocket();
+
+    const state = store.getState() as RootState;
+    const { user } = state.auth;
+
+    const profile =
+      typeof window !== 'undefined'
+        ? localStorage.getItem('selectedProfileId') || ''
+        : '';
+
+    const clientPath =
+      typeof window !== 'undefined'
+        ? window.location.pathname.replace(/^\/+/, '')
+        : '';
+
+    const username = user
+      ? [user.firstName, user.lastName].filter(Boolean).join(' ')
+      : '';
+
+    const metadata = {
+      profile,
+      clientPath,
+      username,
+    };
+    
+    console.log('[SocketService] terminal_input payload:', {
+      sessionId,
+      data,
+      metadata,
+    });
+
+    socket.emit('terminal_input', { sessionId, data, metadata });
   }
 
   /**
@@ -98,11 +135,8 @@ class SocketService {
    * @param rows - Number of rows
    */
   resizeTerminal(sessionId: string, cols: number, rows: number): void {
-    if (this.socket && this.connected) {
-      this.socket.emit('resize_terminal', { sessionId, cols, rows });
-    } else {
-      console.error('Socket not connected');
-    }
+    const socket = this.getOrCreateSocket();
+    socket.emit('resize_terminal', { sessionId, cols, rows });
   }
 
   /**
@@ -116,11 +150,8 @@ class SocketService {
   //   }
   // }
   getSessions(framework?:string): void {
-    if (this.socket && this.connected) {
-      this.socket.emit('get_sessions',{ framework: framework || 'mitreAttack' });
-    } else {
-      console.error('Socket not connected');
-    }
+    const socket = this.getOrCreateSocket();
+    socket.emit('get_sessions',{ framework: framework || 'mitreAttack' });
   }
 
   /**
@@ -128,23 +159,20 @@ class SocketService {
    * @param sessionId - Terminal session ID
    */
   connectToSession(sessionId: string): void {
-    if (this.socket && this.connected) {
-      const now = Date.now();
-      const isDuplicate =
-        this.lastConnectSessionId === sessionId &&
-        this.lastConnectAt !== undefined &&
-        now - (this.lastConnectAt || 0) < 1500; // 1.5s debounce window
+    const socket = this.getOrCreateSocket();
+    const now = Date.now();
+    const isDuplicate =
+      this.lastConnectSessionId === sessionId &&
+      this.lastConnectAt !== undefined &&
+      now - (this.lastConnectAt || 0) < 1500; // 1.5s debounce window
 
-      if (isDuplicate) {
-        return;
-      }
-
-      this.lastConnectSessionId = sessionId;
-      this.lastConnectAt = now;
-      this.socket.emit('connect_session', { sessionId });
-    } else {
-      console.error('Socket not connected');
+    if (isDuplicate) {
+      return;
     }
+
+    this.lastConnectSessionId = sessionId;
+    this.lastConnectAt = now;
+    socket.emit('connect_session', { sessionId });
   }
 
   /**
@@ -152,11 +180,8 @@ class SocketService {
    * @param sessionId - Terminal session ID to delete
    */
   deleteSession(sessionId: string): void {
-    if (this.socket && this.connected) {
-      this.socket.emit('delete_session', { sessionId });
-    } else {
-      console.error('Socket not connected');
-    }
+    const socket = this.getOrCreateSocket();
+    socket.emit('delete_session', { sessionId });
   }
 
   /**
@@ -164,11 +189,8 @@ class SocketService {
    * @param dirPath - Directory path to list (default: home directory)
    */
   listDirectory(dirPath: string = '~/'): void {
-    if (this.socket && this.connected) {
-      this.socket.emit('list_directory', { dirPath });
-    } else {
-      console.error('Socket not connected');
-    }
+    const socket = this.getOrCreateSocket();
+    socket.emit('list_directory', { dirPath });
   }
 
   /**
@@ -176,11 +198,8 @@ class SocketService {
    * @param filePath - Path to the file
    */
   getFileDetails(filePath: string): void {
-    if (this.socket && this.connected) {
-      this.socket.emit('get_file_details', { filePath });
-    } else {
-      console.error('Socket not connected');
-    }
+    const socket = this.getOrCreateSocket();
+    socket.emit('get_file_details', { filePath });
   }
 
   /**

@@ -16,7 +16,7 @@ export default class AdminAction {
   private deleteUserApiUri: string;
   private getOrganizationApiUri: string;
   private getLicenseApiUri: string;
-
+  private getSystemLogsApiUri: string;
   constructor() {
     // Initialize API URIs from constants
     this.getAdminStatsApiUri = AUTH_API_PATH.ADMIN.STATS;
@@ -27,6 +27,7 @@ export default class AdminAction {
     this.deleteUserApiUri = AUTH_API_PATH.USER.DELETE_USER;
     this.getOrganizationApiUri = AUTH_API_PATH.ORGANIZATION.GET_MY_ORG;
     this.getLicenseApiUri = AUTH_API_PATH.LICENSE.GET_MY_LICENSE;
+    this.getSystemLogsApiUri = AUTH_API_PATH.SYSTEM.GET_SYSTEM_LOGS;
   }
 
   /**
@@ -140,5 +141,17 @@ export default class AdminAction {
     }
   }
 
+  /**
+   * Get system logs
+   */
+  public async getSystemLogs() {
+    try {
+      const response = await apiClient.get(this.getSystemLogsApiUri);
+      return response;
+    } catch (error) {
+      const err = error as Error;
+      throw err;
+    }
+  }
 }
 

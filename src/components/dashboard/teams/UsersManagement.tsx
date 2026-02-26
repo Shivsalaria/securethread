@@ -191,21 +191,11 @@ export const UsersManagement: React.FC<UsersManagementProps> = () => {
 
   return (
     <div className="w-full bg-transparent">
-      <div className="w-full mx-auto p-2 md:p-4 space-y-4">
+      <div className="w-full mx-auto p-2 md:p-4 space-y-2">
         {/* Header */}
         <div className="relative">
           <div className="relative flex flex-col md:flex-row md:justify-between md:items-center gap-4">
             <div>
-              <div className="flex items-center gap-3 mb-2">
-                <div className="p-2 bg-gradient-to-br from-green-500 to-green-600 rounded-lg shadow-lg shadow-green-500/30">
-                  <Plus className="w-4 h-4 md:w-5 md:h-5 text-white" />
-                </div>
-                {users.length > 0 && (
-                  <Badge className="bg-green-500/30 text-green-300 border-green-500/50 px-2 py-1 text-xs font-semibold">
-                    {users.filter(u => onlineUsers.has(u.id)).length} Online
-                  </Badge>
-                )}
-              </div>
               <h1 className="text-xl md:text-2xl font-bold text-slate-50 tracking-tight">
                 User Management
               </h1>

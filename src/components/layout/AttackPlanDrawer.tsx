@@ -164,9 +164,9 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
         <DrawerTrigger asChild>
           <Button
             variant="ghost"
-            className="relative group flex items-center gap-2 rounded-md border border-white/10 bg-[#1e293b]/90 px-4 pt-3 pb-2.5 pr-11 text-sm font-semibold text-slate-100 hover:bg-[#1e293b] hover:border-emerald-500/30 hover:text-emerald-300 uppercase tracking-wide transition-colors duration-200"
+            className="relative group flex items-center gap-2 rounded-md border border-white/10 bg-[#1e293b]/90 px-4 pt-3 pb-2.5 pr-11 text-sm font-semibold text-slate-100 hover:bg-[#1e293b] hover:border-emerald-500/30 hover:text-emerald-300 tracking-wide transition-colors duration-200"
           >
-            <span className="absolute -top-1.5 right-1.5 rounded px-1.5 py-0.5 bg-gradient-to-r from-emerald-500 to-cyan-500 text-[9px] font-bold text-white shadow-[0_0_10px_rgba(16,185,129,0.5)] border border-white/20">
+            <span className="absolute -top-3 right-0 rounded px-2 py-0.5 text-[9px] font-bold text-white shadow-[0_0_10px_rgba(16,185,129,0.5)]">
               Beta
             </span>
             <FontAwesomeIcon

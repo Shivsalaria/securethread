@@ -7,6 +7,7 @@ import type {
   Pagination,
   Organization,
   License,
+  SystemLog,
 } from './types/Admin';
 
 const initialState: AdminState = {
@@ -14,6 +15,8 @@ const initialState: AdminState = {
   users: [],
   auditLogs: [],
   auditLogsPagination: null,
+  systemLogs: [],
+  systemLogsPagination: null,
   organization: null,
   license: null,
   dockerCompose: null,
@@ -104,6 +107,25 @@ const adminSlice = createSlice({
       state.error = action.payload;
     },
 
+    // System Logs
+    getSystemLogsStart(state) {
+      state.loading = true;
+      state.error = null;
+    },
+    getSystemLogsSuccess(
+      state,
+      action: PayloadAction<{ logs: SystemLog[]; pagination: Pagination | null }>
+    ) {
+      state.systemLogs = action.payload.logs;
+      state.systemLogsPagination = action.payload.pagination ?? null;
+      state.loading = false;
+      state.error = null;
+    },
+    getSystemLogsFailure(state, action: PayloadAction<string>) {
+      state.loading = false;
+      state.error = action.payload;
+    },
+
     // Organization
     getOrganizationStart(state) {
       state.loading = true;
@@ -141,6 +163,8 @@ const adminSlice = createSlice({
       state.users = [];
       state.auditLogs = [];
       state.auditLogsPagination = null;
+      state.systemLogs = [];
+      state.systemLogsPagination = null;
       state.organization = null;
       state.license = null;
       state.dockerCompose = null;
@@ -166,6 +190,9 @@ export const {
   getAuditLogsStart,
   getAuditLogsSuccess,
   getAuditLogsFailure,
+  getSystemLogsStart,
+  getSystemLogsSuccess,
+  getSystemLogsFailure,
   getOrganizationStart,
   getOrganizationSuccess,
   getOrganizationFailure,

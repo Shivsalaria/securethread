@@ -42,7 +42,6 @@ interface HostEndpointDialogProps {
 export default function HostEndpointDialog({ open, onVerified }: HostEndpointDialogProps) {
   const dispatch = useDispatch<AppDispatch>();
   const { user } = useSelector((state: RootState) => state.auth);
-
   const [hostEndpointInput, setHostEndpointInput] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
