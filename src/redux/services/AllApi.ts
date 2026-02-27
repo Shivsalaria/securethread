@@ -80,3 +80,9 @@ export const C2_FRAMEWORK_API_PATH = {
   },
 }
 
+
+export const SYSTEM_API_PATH = {
+  SYSTEM: {
+    GET_SYSTEM_LOGS: '/system-logs',
+  },
+}

@@ -2,10 +2,11 @@
 import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { RootState, AppDispatch } from '@/redux/store/store';
-import { fetchSystemLogs } from '@/modules/auth/redux/asyncthunk/admin';
+import { fetchSystemLogs } from '@/redux/asyncthunk/SystemLogs';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Terminal, Activity, Clock, RefreshCw } from 'lucide-react';
 
 export const SystemLogs: React.FC = () => {
@@ -17,13 +18,12 @@ export const SystemLogs: React.FC = () => {
   const total = systemLogsPagination?.totalItems ?? systemLogs.length;
 
   useEffect(() => {
-    if (systemLogs.length === 0) {
-      dispatch(fetchSystemLogs());
-    }
-  }, [dispatch, systemLogs.length]);
+    // initial fetch only
+    dispatch(fetchSystemLogs({ page: 1, limit: 10 }));
+  }, [dispatch]);
 
   const handleRefresh = () => {
-    dispatch(fetchSystemLogs());
+    dispatch(fetchSystemLogs({ page: 1, limit: 10 }));
   };
 
   return (
@@ -79,9 +79,9 @@ export const SystemLogs: React.FC = () => {
           </div>
         </div>
         
-        <Card className="border border-slate-700/70 shadow-xl overflow-hidden bg-[#111322]">
+        <Card className="border border-slate-700/70 shadow-xl overflow-hidden bg-[#111322] h-[860px] flex flex-col">
           {/* Table header */}
-          <div className="bg-slate-900/70 p-4 md:p-6 border-b border-slate-700/70 flex items-center justify-between flex-wrap gap-3">
+          <div className="bg-slate-900/80 p-4 md:p-6 border-b border-slate-700/70 flex items-center justify-between flex-wrap gap-3">
             <div>
               <h2 className="text-lg md:text-xl font-semibold text-slate-50 flex items-center gap-2">
                 <Clock className="w-4 h-4 text-emerald-400" />
@@ -96,10 +96,11 @@ export const SystemLogs: React.FC = () => {
           </div>
 
           {/* Content */}
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-700/50">
-              <thead className="bg-slate-900/60">
-                <tr>
+          <ScrollArea className="flex-1">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-slate-800/70">
+                <thead className="bg-slate-900/80 sticky top-0 z-10">
+                  <tr>
                   <th className="px-4 md:px-6 py-3 md:py-4 text-left text-[10px] md:text-xs font-semibold text-slate-300 uppercase tracking-wider">
                     Time
                   </th>
@@ -116,9 +117,9 @@ export const SystemLogs: React.FC = () => {
                     Session / Host
                   </th>
                 </tr>
-              </thead>
-              <tbody className="bg-[#111322] divide-y divide-slate-800/60">
-                {loading ? (
+                </thead>
+                <tbody className="bg-[#111322] divide-y divide-slate-800/60">
+                  {loading ? (
                   <tr>
                     <td colSpan={5} className="p-10">
                       <div className="flex flex-col items-center justify-center space-y-4">
@@ -129,7 +130,7 @@ export const SystemLogs: React.FC = () => {
                       </div>
                     </td>
                   </tr>
-                ) : error ? (
+                  ) : error ? (
                   <tr>
                     <td colSpan={5} className="p-8">
                       <div className="flex flex-col items-center justify-center space-y-3">
@@ -147,7 +148,7 @@ export const SystemLogs: React.FC = () => {
                       </div>
                     </td>
                   </tr>
-                ) : systemLogs.length === 0 ? (
+                  ) : systemLogs.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="p-10">
                       <div className="flex flex-col items-center justify-center space-y-3">
@@ -164,11 +165,11 @@ export const SystemLogs: React.FC = () => {
                       </div>
                     </td>
                   </tr>
-                ) : (
-                  systemLogs.map((log) => (
+                  ) : (
+                    systemLogs.map((log) => (
                     <tr
                       key={log._id}
-                      className="hover:bg-slate-900/60 transition-colors duration-150"
+                      className="hover:bg-slate-900/70 transition-colors duration-150"
                     >
                       {/* Time */}
                       <td className="px-4 md:px-6 py-3 md:py-4 whitespace-nowrap align-top">
@@ -266,8 +267,11 @@ export const SystemLogs: React.FC = () => {
               </tbody>
             </table>
           </div>
+          </ScrollArea>
         </Card>
       </div>
     </div>
   );
 };
+
+
