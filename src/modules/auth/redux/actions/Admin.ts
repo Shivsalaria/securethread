@@ -16,7 +16,6 @@ export default class AdminAction {
   private deleteUserApiUri: string;
   private getOrganizationApiUri: string;
   private getLicenseApiUri: string;
-
   constructor() {
     // Initialize API URIs from constants
     this.getAdminStatsApiUri = AUTH_API_PATH.ADMIN.STATS;
@@ -139,6 +138,7 @@ export default class AdminAction {
       throw err;
     }
   }
+
 
 }
 

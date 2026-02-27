@@ -75,6 +75,46 @@ const ScanDetailsPage: React.FC = () => {
   const data = selectedScanDetails as any;
   // console.log('Scan details data:', data);
 
+  const formatModelResponse = (response: unknown) => {
+    if (!response) return '';
+
+    if (typeof response !== 'string') {
+      try {
+        return JSON.stringify(response, null, 2);
+      } catch {
+        return String(response);
+      }
+    }
+
+    try {
+      const parsed = JSON.parse(response);
+      const text =
+        parsed?.candidates?.[0]?.content?.parts?.[0]?.text ??
+        parsed?.content?.parts?.[0]?.text;
+
+      if (typeof text === 'string') {
+        return text;
+      }
+
+      return JSON.stringify(parsed, null, 2);
+    } catch {
+      return response;
+    }
+  };
+
+  const formatIterationReason = (reason: unknown) => {
+    if (!reason) return '';
+    if (typeof reason !== 'string') return String(reason);
+
+    const gotMarker = 'Got:';
+
+    if (reason.includes(gotMarker)) {
+      return reason.split(gotMarker)[0].trim();
+    }
+
+    return reason;
+  };
+
   const metadata = useMemo(() => {
     const raw = (data && data?.results?.metadata) || {};
     return {
@@ -824,13 +864,13 @@ const ScanDetailsPage: React.FC = () => {
                                               )}
                                             </div>
                                             {iteration.reason && (
-                                              <p className="mb-3 text-sm text-gray-300">
-                                                {iteration.reason}
+                                              <p className="mb-3 text-sm text-gray-300 whitespace-pre-wrap">
+                                                {formatIterationReason(iteration.reason)}
                                               </p>
                                             )}
                                             {iteration.response && (
-                                              <pre className=" overflow-auto rounded-lg bg-[#16161d] p-3 font-mono text-xs leading-relaxed text-gray-200 shadow-inner border border-gray-800/30">
-                                                {iteration.response}
+                                              <pre className="max-h-80 whitespace-pre-wrap break-words overflow-auto rounded-lg bg-[#16161d] p-3 font-mono text-xs leading-relaxed text-gray-200 shadow-inner border border-gray-800/30">
+                                                {formatModelResponse(iteration.response)}
                                               </pre>
                                             )}
                                           </div>
@@ -865,15 +905,15 @@ const ScanDetailsPage: React.FC = () => {
                                       </DialogHeader>
                                       <div className="mt-4 space-y-4">
                                         {failedResult.reason && (
-                                          <div className="rounded-xl truncate border border-rose-500/30 bg-gradient-to-br from-rose-500/10 to-pink-500/10 p-4">
-                                            <p className="text-sm font-medium text-gray-200 truncate">
-                                              {failedResult.reason}
+                                          <div className="rounded-xl border border-rose-500/30 bg-gradient-to-br from-rose-500/10 to-pink-500/10 p-4">
+                                            <p className="text-sm font-medium text-gray-200 whitespace-pre-wrap">
+                                              {formatIterationReason(failedResult.reason)}
                                             </p>
                                           </div>
                                         )}
                                         {failedResult.response && (
-                                          <pre className=" overflow-auto rounded-lg bg-[#16161d] p-4 font-mono text-xs leading-relaxed text-gray-200 shadow-inner border border-gray-800/30">
-                                            {failedResult.response}
+                                          <pre className="max-h-96 whitespace-pre-wrap break-words overflow-auto rounded-lg bg-[#16161d] p-4 font-mono text-xs leading-relaxed text-gray-200 shadow-inner border border-gray-800/30">
+                                            {formatModelResponse(failedResult.response)}
                                           </pre>
                                         )}
                                       </div>

@@ -23,7 +23,7 @@ import {
   getOrganizationFailure,
   getLicenseStart,
   getLicenseSuccess,
-  getLicenseFailure
+  getLicenseFailure,
 } from '../adminSlice';
 
 const adminAction = new AdminAction();
@@ -247,5 +247,4 @@ export const fetchLicense = createAsyncThunk(
     }
   }
 );
-
 

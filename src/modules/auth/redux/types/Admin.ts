@@ -20,6 +20,27 @@ export interface AuditLog {
   metadata?: Record<string, any>;
 }
 
+// System Log Profile
+export interface SystemLogProfile {
+  _id: string;
+  name: string;
+  target?: string;
+}
+
+// System Log
+export interface SystemLog {
+  _id: string;
+  cmd: string;
+  tool: string;
+  sessionId: string;
+  sessionName: string;
+  profile?: SystemLogProfile | null;
+  clientPath?: string;
+  systemIp?: string;
+  username?: string | null;
+  executedAt: string;
+}
+
 // Pagination
 export interface Pagination {
   page: number;
@@ -71,6 +92,8 @@ export interface AdminState {
   users: AuthUser[];
   auditLogs: AuditLog[];
   auditLogsPagination: Pagination | null;
+  systemLogs: SystemLog[];
+  systemLogsPagination: Pagination | null;
   organization: Organization | null;
   license: License | null;
   dockerCompose: string | null;

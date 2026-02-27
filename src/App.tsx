@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from '@/redux/store/hooks';
 import { restoreSession } from '@/modules/auth/redux/authSlice';
 import { fetchUserProfile, healthCheck } from '@/modules/auth/redux/asyncthunk/auth';
 import { setApiBaseUrl } from '@/redux/services/ApiPath';
+import authSocketService from '@/modules/auth/services/socketService';
 
 type Profile = {
   id: string;
@@ -21,8 +22,7 @@ type NewProfileType = {
 
 const App = () => {
   const dispatch = useAppDispatch();
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
-  
+  const { isAuthenticated, user, token } = useAppSelector((state) => state.auth);
   const [activeProfile, setActiveProfile] = useState<string | null>(null);
   const [profiles] = useState<Profile[]>([]);
   const [showProfileDialog, setShowProfileDialog] = useState(false);
@@ -51,6 +51,20 @@ const App = () => {
       }
     }
   }, [dispatch]);
+
+  // Global auth socket connection (user presence, etc.)
+  useEffect(() => {
+    if (
+      isAuthenticated &&
+      token &&
+      user &&
+      (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN')
+    ) {
+      authSocketService.connect(token);
+    } else {
+      authSocketService.disconnect();
+    }
+  }, [isAuthenticated, token, user]);
 
   const onAddProfile = () => {
     const newId = String(profiles.length + 1);

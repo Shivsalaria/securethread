@@ -50,7 +50,7 @@ export interface RedteamingHttpConfig {
   };
 }
 
-export type RedteamingScanStatus = 'queued' | 'running' | 'completed' | 'failed';
+export type RedteamingScanStatus = 'queued' | 'running' | 'completed' ;
 
 export interface RedteamingScanProgress {
   current: number;

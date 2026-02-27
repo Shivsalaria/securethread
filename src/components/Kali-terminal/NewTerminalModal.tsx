@@ -7,11 +7,16 @@ import { Input } from '../ui/input';
 type NewTerminalModalProps = {
   onSubmit: (name: string) => void;
   onCancel: () => void;
+  defaultName?: string;
 };
 
-const NewTerminalModal: React.FC<NewTerminalModalProps> = ({ onSubmit, onCancel }) => {
-  // State for terminal name input
-  const [terminalName, setTerminalName] = useState<string>('');
+const NewTerminalModal: React.FC<NewTerminalModalProps> = ({
+  onSubmit,
+  onCancel,
+  defaultName,
+}) => {
+  // State for terminal name input (pre-filled from defaultName but still editable)
+  const [terminalName, setTerminalName] = useState<string>(defaultName || '');
 
   // Handle form submission
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>): void => {

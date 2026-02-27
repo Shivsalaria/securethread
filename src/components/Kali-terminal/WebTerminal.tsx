@@ -38,6 +38,19 @@ type SocketErrorEvent = {
   message: string;
 };
 
+// Derive a human-readable terminal name from the current path.
+// Example: "/mitreAtlas/reconnaissance/active-scanning" -> "active scanning"
+const deriveDefaultTerminalName = (pathname?: string | null): string => {
+  if (!pathname) return '';
+  const cleaned = pathname.replace(/^\/+/, '');
+  if (!cleaned) return '';
+  const segments = cleaned.split('/');
+  const last = segments[segments.length - 1];
+  if (!last) return '';
+  const decoded = decodeURIComponent(last);
+  return decoded.replace(/[-_]+/g, ' ');
+};
+
 const WebTerminal: React.FC = () => {
   const location = useLocation();
   // Track all opened sessions for tabs
@@ -392,7 +405,11 @@ const WebTerminal: React.FC = () => {
 
       {/* New Terminal Modal */}
       {showNewTerminalModal && (
-        <NewTerminalModal onSubmit={handleCreateTerminal} onCancel={() => setShowNewTerminalModal(false)} />
+        <NewTerminalModal
+          onSubmit={handleCreateTerminal}
+          onCancel={() => setShowNewTerminalModal(false)}
+          defaultName={deriveDefaultTerminalName(location?.pathname)}
+        />
       )}
 
       {showAvailableSessions && (
