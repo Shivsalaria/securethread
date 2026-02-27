@@ -27,6 +27,8 @@ import {
   toggleAtlasTechnique,
   toggleAtlasTechniqueScope,
   toggleAtlasSubTechniqueScope,
+  updateAtlasTechniqueNote,
+  updateAtlasSubTechniqueNote,
 } from '@/redux/slices/AtlasSlice';
 import { setActiveProfile } from '@/redux/slices/profileSlice';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -327,6 +329,62 @@ const AtlasHome: React.FC = () => {
           description: 'Failed to save scope changes',
           variant: 'destructive',
         });
+      }
+    },
+    [dispatch, dataset, currentProfile, toast],
+  );
+
+  const handleTechniqueScopeNoteUpdate = useCallback(
+    async (tacticIndex: number, techniqueIndex: number, note: string) => {
+      if (!dataset?.mitreData || !currentProfile) return;
+
+      // Update Redux immediately so UI reflects the change
+      dispatch(updateAtlasTechniqueNote({ tacticIndex, techniqueIndex, note }));
+
+      // Build a full updated mitreData with the note applied
+      const updatedMitreData = JSON.parse(JSON.stringify(dataset.mitreData)) as MitreDataset;
+      const tactic = updatedMitreData.techniques[tacticIndex];
+      if (!tactic) return;
+      const technique = tactic.sub_tactics[techniqueIndex];
+      if (!technique) return;
+      technique.note = note;
+
+      try {
+        await dispatch(
+          persistAtlasMatrix({ profileName: currentProfile, dataset: updatedMitreData }),
+        ).unwrap();
+        toast({ title: 'Note saved', description: 'Technique note has been saved.' });
+      } catch {
+        toast({ title: 'Save failed', description: 'Failed to save note.', variant: 'destructive' });
+      }
+    },
+    [dispatch, dataset, currentProfile, toast],
+  );
+
+  const handleSubTechniqueScopeNoteUpdate = useCallback(
+    async (tacticIndex: number, techniqueIndex: number, subIndex: number, note: string) => {
+      if (!dataset?.mitreData || !currentProfile) return;
+
+      // Update Redux immediately so UI reflects the change
+      dispatch(updateAtlasSubTechniqueNote({ tacticIndex, techniqueIndex, subIndex, note }));
+
+      // Build a full updated mitreData with the sub-technique note applied
+      const updatedMitreData = JSON.parse(JSON.stringify(dataset.mitreData)) as MitreDataset;
+      const tactic = updatedMitreData.techniques[tacticIndex];
+      if (!tactic) return;
+      const technique = tactic.sub_tactics[techniqueIndex];
+      if (!technique) return;
+      const sub = technique.sub_techniques?.[subIndex];
+      if (!sub) return;
+      sub.note = note;
+
+      try {
+        await dispatch(
+          persistAtlasMatrix({ profileName: currentProfile, dataset: updatedMitreData }),
+        ).unwrap();
+        toast({ title: 'Note saved', description: 'Sub-technique note has been saved.' });
+      } catch {
+        toast({ title: 'Save failed', description: 'Failed to save note.', variant: 'destructive' });
       }
     },
     [dispatch, dataset, currentProfile, toast],
@@ -782,6 +840,8 @@ const AtlasHome: React.FC = () => {
                 onToggleTechniqueExpansion={toggleSubtechExpansion}
                 onToggleTechnique={handleTechniqueScopeToggle}
                 onToggleSubTechnique={handleSubTechniqueScopeToggle}
+                onUpdateTechniqueNote={handleTechniqueScopeNoteUpdate}
+                onUpdateSubTechniqueNote={handleSubTechniqueScopeNoteUpdate}
               />
             </TabsContent>
 

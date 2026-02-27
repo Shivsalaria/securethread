@@ -26,6 +26,8 @@ import {
   toggleMitreTechnique,
   toggleMitreTechniqueScope,
   toggleMitreSubTechniqueScope,
+  updateMitreTechniqueNote,
+  updateMitreSubTechniqueNote,
 } from '@/redux/slices/MitreSlice';
 import { setActiveProfile } from '@/redux/slices/profileSlice';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -325,6 +327,58 @@ const AttackHome: React.FC = () => {
           description: 'Failed to save scope changes',
           variant: 'destructive',
         });
+      }
+    },
+    [dispatch, dataset, currentProfile, toast],
+  );
+
+  const handleTechniqueScopeNoteUpdate = useCallback(
+    async (tacticIndex: number, techniqueIndex: number, note: string) => {
+      if (!dataset || !currentProfile) return;
+
+      dispatch(updateMitreTechniqueNote({ tacticIndex, techniqueIndex, note }));
+
+      const updatedDataset = JSON.parse(JSON.stringify(dataset)) as typeof dataset;
+      const tactic = updatedDataset.techniques[tacticIndex];
+      if (!tactic) return;
+      const technique = tactic.sub_tactics[techniqueIndex];
+      if (!technique) return;
+      technique.note = note;
+
+      try {
+        await dispatch(
+          persistMitreMatrix({ profileName: currentProfile, dataset: updatedDataset }),
+        ).unwrap();
+        toast({ title: 'Note saved', description: 'Technique note has been saved.' });
+      } catch {
+        toast({ title: 'Save failed', description: 'Failed to save note.', variant: 'destructive' });
+      }
+    },
+    [dispatch, dataset, currentProfile, toast],
+  );
+
+  const handleSubTechniqueScopeNoteUpdate = useCallback(
+    async (tacticIndex: number, techniqueIndex: number, subIndex: number, note: string) => {
+      if (!dataset || !currentProfile) return;
+
+      dispatch(updateMitreSubTechniqueNote({ tacticIndex, techniqueIndex, subIndex, note }));
+
+      const updatedDataset = JSON.parse(JSON.stringify(dataset)) as typeof dataset;
+      const tactic = updatedDataset.techniques[tacticIndex];
+      if (!tactic) return;
+      const technique = tactic.sub_tactics[techniqueIndex];
+      if (!technique) return;
+      const sub = technique.sub_techniques?.[subIndex];
+      if (!sub) return;
+      sub.note = note;
+
+      try {
+        await dispatch(
+          persistMitreMatrix({ profileName: currentProfile, dataset: updatedDataset }),
+        ).unwrap();
+        toast({ title: 'Note saved', description: 'Sub-technique note has been saved.' });
+      } catch {
+        toast({ title: 'Save failed', description: 'Failed to save note.', variant: 'destructive' });
       }
     },
     [dispatch, dataset, currentProfile, toast],
@@ -808,6 +862,8 @@ const AttackHome: React.FC = () => {
                 onToggleTechniqueExpansion={toggleSubtechExpansion}
                 onToggleTechnique={handleTechniqueScopeToggle}
                 onToggleSubTechnique={handleSubTechniqueScopeToggle}
+                onUpdateTechniqueNote={handleTechniqueScopeNoteUpdate}
+                onUpdateSubTechniqueNote={handleSubTechniqueScopeNoteUpdate}
               />
             </TabsContent>
 

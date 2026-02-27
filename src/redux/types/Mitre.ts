@@ -5,6 +5,7 @@ export interface MitreSubTechnique {
   subtechniqueId: string;
   state: boolean;
   inScope?: boolean;
+  note?: string;
 }
 
 export interface MitreTechnique {
@@ -14,6 +15,7 @@ export interface MitreTechnique {
   state: boolean;
   inScope?: boolean;
   progress?: number;
+  note?: string;
 }
 
 export interface MitreTactic {

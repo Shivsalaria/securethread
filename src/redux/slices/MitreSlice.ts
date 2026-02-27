@@ -26,6 +26,16 @@ interface ToggleSubTechniqueScopePayload extends ToggleTechniqueScopePayload {
   subIndex: number;
 }
 
+interface UpdateTechniqueNotePayload {
+  tacticIndex: number;
+  techniqueIndex: number;
+  note: string;
+}
+
+interface UpdateSubTechniqueNotePayload extends UpdateTechniqueNotePayload {
+  subIndex: number;
+}
+
 export interface MitreState {
   dataset: MitreDataset | null;
   originalDataset: MitreDataset | null;
@@ -178,6 +188,37 @@ const mitreSlice = createSlice({
       state.dataset = dataset;
       state.hasUnsavedChanges = true;
     },
+    updateMitreTechniqueNote(state, action: PayloadAction<UpdateTechniqueNotePayload>) {
+      if (!state.dataset) return;
+      const dataset = deepClone(state.dataset);
+      const { tacticIndex, techniqueIndex, note } = action.payload;
+      const tactic = dataset.techniques[tacticIndex];
+      if (!tactic) return;
+      const technique = tactic.sub_tactics[techniqueIndex];
+      if (!technique) return;
+      technique.note = note;
+      tactic.sub_tactics[techniqueIndex] = updateTechniqueProgress(technique);
+      dataset.techniques[tacticIndex] = updateTacticProgress(tactic);
+      state.dataset = dataset;
+      state.hasUnsavedChanges = true;
+    },
+    updateMitreSubTechniqueNote(state, action: PayloadAction<UpdateSubTechniqueNotePayload>) {
+      if (!state.dataset) return;
+      const dataset = deepClone(state.dataset);
+      const { tacticIndex, techniqueIndex, subIndex, note } = action.payload;
+      const tactic = dataset.techniques[tacticIndex];
+      if (!tactic) return;
+      const technique = tactic.sub_tactics[techniqueIndex];
+      if (!technique || !technique.sub_techniques?.length) return;
+      const sub = technique.sub_techniques[subIndex];
+      if (!sub) return;
+      sub.note = note;
+      technique.sub_techniques[subIndex] = sub;
+      tactic.sub_tactics[techniqueIndex] = updateTechniqueProgress(technique);
+      dataset.techniques[tacticIndex] = updateTacticProgress(tactic);
+      state.dataset = dataset;
+      state.hasUnsavedChanges = true;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -223,6 +264,8 @@ export const {
   toggleMitreSubTechnique,
   toggleMitreTechniqueScope,
   toggleMitreSubTechniqueScope,
+  updateMitreTechniqueNote,
+  updateMitreSubTechniqueNote,
 } = mitreSlice.actions;
 
 export default mitreSlice.reducer;
