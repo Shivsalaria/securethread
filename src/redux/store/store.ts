@@ -13,6 +13,7 @@ import scopeSuggestionReducer from '../slices/scopeSuggestionSlice';
 import c2FrameworkReducer from '../slices/c2FrameworkSlice';
 import authReducer from '@/modules/auth/redux/authSlice';
 import adminReducer from '@/modules/auth/redux/adminSlice';
+import chatReducer from '@/modules/auth/redux/chatSlice';
 
 export const store = configureStore({
   reducer: {
@@ -30,6 +31,7 @@ export const store = configureStore({
     c2Framework: c2FrameworkReducer,
     auth: authReducer,
     admin: adminReducer,
+    chat: chatReducer,
   },
 });
 

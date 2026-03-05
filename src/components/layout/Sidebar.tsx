@@ -14,6 +14,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { frameworkData } from '../layout/Routes';
 import logo from '../../assets/Sandbox-logo-2.png';
+import { useAppSelector } from '@/redux/store/hooks';
 
 // Initialize FontAwesome library
 library.add(
@@ -38,6 +39,7 @@ interface SidebarProps {
 const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const chatUnread = useAppSelector((state) => state.chat.unreadCount);
 
   // State for the layout
   const [activeCategory, setActiveCategory] = useState<string>('');
@@ -218,6 +220,13 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
                       }`}
                   >
                     <FontAwesomeIcon icon={cat.icon} size="lg" className="transition-transform group-hover:scale-110" />
+
+                    {/* Unread badge for Chat */}
+                    {cat.id === 'chat' && chatUnread > 0 && (
+                      <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center px-1 leading-none shadow-lg shadow-red-900/40 ring-2 ring-[#1d1d26]">
+                        {chatUnread > 99 ? '99+' : chatUnread}
+                      </span>
+                    )}
 
                     {/* Active Bar Indicator */}
                     {isActive && (

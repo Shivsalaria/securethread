@@ -41,7 +41,8 @@ import {
   faUnlock,
   faUserCog,
   faSyringe,
-  faSitemap
+  faSitemap,
+  faComments
 } from '@fortawesome/free-solid-svg-icons';
 import attackMatrixData from '@/data/mitreAttackMatrix';
 import atlasData from '@/data/mitreAtlasMatrix';
@@ -123,6 +124,7 @@ const tacticIconMap: Record<string, any> = {
 const nameIconOverrides: Record<string, any> = {
   Dashboard: faChartLine,
   Teams: faUsers,
+  Chat: faComments,
   OSINT: faEye,
   'Active Scanning': faSearch,
   Phishing: faFileAlt,
@@ -309,8 +311,7 @@ const dynamicMitreCategories: Category[] = [attackHomeCategory, ...buildMitreCat
 const dynamicAtlasCategories: Category[] = [atlasHomeCategory, ...buildAtlasCategories()];
 
 export const frameworkData: Category[] = [
-
-  { 
+  {
     id: "dashboard",
     title: "DASHBOARD",
     icon: faChartLine,
@@ -327,6 +328,7 @@ export const frameworkData: Category[] = [
       }
     ]
   },
+
   {
     id: "mitreAtlas",
     title: "ATLAS",
@@ -341,5 +343,17 @@ export const frameworkData: Category[] = [
     techniques: [],
     categories: dynamicMitreCategories
   },
-  ]
+  {
+    id: "chat",
+    title: "CHAT",
+    icon: faComments,
+    techniques: [
+      {
+        name: "Chat",
+        icon: faComments,
+        subtechniques: []
+      }
+    ]
+  },
+]
 

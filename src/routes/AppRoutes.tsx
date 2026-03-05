@@ -18,6 +18,7 @@ import AutomatedAIRedTeaming from '../components/Airedteaming/AutomatedAIRedTeam
 import ScanDetailsPage from '../components/Airedteaming/ScanDetailsPage';
 import { C2Channel } from '../components/C2Channel/C2Channel';
 import AttackHome from '../components/mitre/MitreHome';
+import ChatPage from '../components/chat/ChatPage';
 
 type Profile = {
   id: string;
@@ -54,6 +55,7 @@ const specialRoutes: Record<string, React.ComponentType<any>> = {
   '/mitreAtlas/atlasHome/atlas-home': AtlasHome,
   '/mitreAtlas/atlasHome/ai-red-teaming': AutomatedAIRedTeaming,
   '/mitreAtlas/atlasHome/ai-red-teaming/scan-details': ScanDetailsPage,
+  '/chat/chat': ChatPage,
 };
 
 /**

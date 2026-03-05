@@ -3,7 +3,6 @@ import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import LogoutDialog from './LogoutDialog';
-// import { PanelGroup, Panel, PanelResizeHandle } from 'react-resizable-panels';
 import WebTerminal from '../Kali-terminal/WebTerminal';
 import { getLastPathSegment } from '../common/markdown';
 import { ScrollArea } from '../ui/scroll-area';
@@ -41,6 +40,8 @@ const Layout: React.FC<LayoutProps> = ({
   
   // Check if route is profile
   const isProfileRoute = location.pathname === '/profile';
+  // Chat routes should behave like dashboard-style pages (no terminal)
+  const isChatRoute = location.pathname.startsWith('/chat/');
   
   // Check if route is Command and Control (these use C2Channel layout - full page, no terminal)
   // Check for both /commandAndControl/ and /mitreAttack/commandAndControl/ paths
@@ -97,7 +98,7 @@ const Layout: React.FC<LayoutProps> = ({
 
         <main className={`flex-1 min-h-0 relative flex flex-col overflow-hidden ${isCommandAndControlRoute ? '' : 'p-0'} ${getBackgroundAccent()}`}>
           <div className="flex flex-col flex-1 min-h-0 w-full">
-            {isDashboardRoute || isProfileRoute || isMitreHomeRoute || isCommandAndControlRoute ? (
+            {isDashboardRoute || isProfileRoute || isMitreHomeRoute || isCommandAndControlRoute || isChatRoute ? (
               isCommandAndControlRoute ? (
                 <div className="w-full flex-1 min-h-0 overflow-hidden">
                   {children || <Outlet />}
