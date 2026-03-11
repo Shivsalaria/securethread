@@ -85,20 +85,6 @@ export default function Footer() {
               <span className="text-gray-500">All systems operational</span>
             </div>
 
-            {/* Sandbox Security link */}
-            <div className="flex items-center gap-1.5 text-xs text-gray-600 hover:text-gray-400 transition-colors">
-              <span>Made with ❤️ by</span>
-              <a
-                href="https://sandboxsecurity.ae"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#00d4ff] hover:underline flex items-center gap-1"
-              >
-                Sandbox Security
-                <ExternalLink className="w-2.5 h-2.5" />
-              </a>
-            </div>
-
             {/* Social links */}
             <div className="flex items-center gap-3">
               {[

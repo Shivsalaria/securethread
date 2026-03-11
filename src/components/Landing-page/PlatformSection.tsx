@@ -84,6 +84,10 @@ const tabs = [
 export default function PlatformSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0); // 0 → tabs.length (continuous)
+  const [tabProgress, setTabProgress] = useState(0);       // 0 → 1 within current tab
+  const [contentVisible, setContentVisible] = useState(true);
+  const prevIndexRef = useRef(0);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -93,17 +97,39 @@ export default function PlatformSection() {
       if (sectionScrollHeight <= 0) return;
       const scrolled = Math.max(0, -rect.top);
       const p = Math.min(1, scrolled / sectionScrollHeight);
-      const newIdx = Math.min(tabs.length - 1, Math.floor(p * tabs.length));
+      const continuous = p * tabs.length;
+      const newIdx = Math.min(tabs.length - 1, Math.floor(continuous));
+      setScrollProgress(continuous);
+      setTabProgress(continuous - Math.floor(continuous));
       setActiveIndex(newIdx);
     };
-
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Fade-out → fade-in on tab change
+  useEffect(() => {
+    if (prevIndexRef.current === activeIndex) return;
+    prevIndexRef.current = activeIndex;
+    setContentVisible(false);
+    const t = setTimeout(() => setContentVisible(true), 180);
+    return () => clearTimeout(t);
+  }, [activeIndex]);
+
+  const handleTabClick = (i: number) => {
+    if (!sectionRef.current) return;
+    const sectionTop = sectionRef.current.offsetTop;
+    const sectionHeight = sectionRef.current.offsetHeight - window.innerHeight;
+    const targetScroll = sectionTop + (i / tabs.length) * sectionHeight + 1;
+    window.scrollTo({ top: targetScroll, behavior: "smooth" });
+  };
+
   const tab = tabs[activeIndex];
   const TabIcon = tab.icon;
+
+  // Screenshot subtle parallax — moves up slightly as you scroll through the tab
+  const parallaxY = tabProgress * -18;
 
   return (
     <>
@@ -113,221 +139,248 @@ export default function PlatformSection() {
         style={{ height: `${tabs.length * 100}vh` }}
         id="platform"
       >
-        <div className="sticky top-0 h-screen overflow-hidden flex flex-col">
+        <div className="sticky top-0 h-screen overflow-hidden">
           {/* Backgrounds */}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#07101a] to-[#050a0f]" />
-          <div className="absolute inset-0 cyber-grid-bg opacity-30" />
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#00d4ff]/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#050a0f] via-[#060d16] to-[#050a0f]" />
+          <div className="absolute inset-0 cyber-grid-bg opacity-[0.15]" />
 
-          <div className="relative flex-1 flex flex-col max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 gap-6 min-h-0">
+          {/* ── Scroll progress bar ── */}
+          <div className="absolute top-0 left-0 right-0 h-[2px] bg-white/[0.04] z-20">
+            <div
+              className="h-full rounded-full"
+              style={{
+                width: `${(scrollProgress / tabs.length) * 100}%`,
+                background: `linear-gradient(90deg, ${tab.color}, ${tab.color}99)`,
+                boxShadow: `0 0 8px ${tab.color}80`,
+                transition: "width 0.08s linear, background 0.5s ease, box-shadow 0.5s ease",
+              }}
+            />
+          </div>
 
-            {/* Header */}
-            <div className="text-center space-y-3 shrink-0">
+          {/* Dynamic color glow — follows active tab color */}
+          <div
+            className="absolute -right-32 top-1/2 w-[600px] h-[600px] rounded-full blur-[140px] opacity-[0.12] -translate-y-1/2 pointer-events-none"
+            style={{
+              background: tab.color,
+              transition: "background 0.6s ease",
+            }}
+          />
+          <div
+            className="absolute -left-32 bottom-0 w-[400px] h-[400px] rounded-full blur-[120px] opacity-[0.07] pointer-events-none"
+            style={{
+              background: tab.color,
+              transition: "background 0.6s ease",
+            }}
+          />
+
+          <div className="relative h-full flex flex-col max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-10 pb-8 gap-6">
+
+            {/* ── Header ── */}
+            <div className="text-center space-y-4 shrink-0">
               <div className="flex justify-center">
                 <span className="section-badge">
                   <Terminal className="w-3 h-3" />
                   The Platform
                 </span>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-200">
+              <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight leading-tight text-white">
                 One Platform for Every{" "}
                 <span className="text-gradient-cyan">Red Team Operation</span>
               </h2>
-              <p className="text-sm text-gray-500 max-w-lg mx-auto">
+              <p className="text-base text-gray-500 max-w-xl mx-auto">
                 From ATT&CK coverage tracking to automated AI adversarial scanning —
                 RTF consolidates your entire red team workflow.
               </p>
             </div>
 
-            {/* Main Content */}
-            <div className="flex-1 grid lg:grid-cols-[320px_1fr] gap-8 min-h-0">
-
-              {/* Left: Tab List */}
-              <div className="hidden lg:flex flex-col justify-center gap-1.5">
-                {tabs.map((t, i) => {
-                  const Icon = t.icon;
-                  const isActive = i === activeIndex;
-                  const isDone = i < activeIndex;
-
-                  return (
-                    <div
-                      key={t.id}
-                      className="flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all duration-400 relative overflow-hidden"
-                      style={{
-                        background: isActive ? `${t.color}07` : "transparent",
-                        borderLeft: `3px solid ${isActive ? t.color : "transparent"}`,
-                      }}
-                    >
-                      <div
-                        className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-all duration-300"
-                        style={{
-                          background: isActive
-                            ? `${t.color}18`
-                            : isDone
-                            ? `${t.color}08`
-                            : "rgba(255,255,255,0.03)",
-                          border: `1px solid ${
-                            isActive
-                              ? `${t.color}35`
-                              : isDone
-                              ? `${t.color}18`
-                              : "rgba(255,255,255,0.07)"
-                          }`,
-                          boxShadow: isActive ? `0 0 12px ${t.color}20` : "none",
-                        }}
-                      >
-                        <Icon
-                          className="w-4 h-4 transition-all duration-300"
-                          style={{
-                            color: isActive ? t.color : isDone ? `${t.color}55` : "#374151",
-                          }}
-                        />
-                      </div>
-
-                      <div>
-                        <div
-                          className="text-[10px] font-mono font-bold mb-0.5 transition-colors duration-300"
-                          style={{ color: isActive ? t.color : "#2d3748" }}
-                        >
-                          TAB {t.step}
-                        </div>
-                        <div
-                          className="text-sm font-medium leading-tight transition-colors duration-300"
-                          style={{
-                            color: isActive ? "#fff" : isDone ? "#6b7280" : "#374151",
-                          }}
-                        >
-                          {t.label}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Right: Detail Panel */}
-              <div
-                key={activeIndex}
-                className="how-content-enter flex flex-col justify-center relative overflow-hidden"
-              >
-                {/* Large tab number watermark */}
-                <div
-                  className="absolute -top-6 -right-2 text-[140px] font-bold font-mono leading-none select-none pointer-events-none"
-                  style={{ color: `${tab.color}07` }}
-                >
-                  {tab.step}
-                </div>
-
-                <div className="relative grid lg:grid-cols-[1fr_1.4fr] gap-6 items-center">
-
-                  {/* Left: Text content */}
-                  <div className="space-y-4">
-                    {/* Tab header */}
-                    <div className="flex items-center gap-3">
-                      <div
-                        className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
-                        style={{
-                          background: `${tab.color}15`,
-                          border: `1px solid ${tab.color}30`,
-                          boxShadow: `0 0 20px ${tab.color}18`,
-                        }}
-                      >
-                        <TabIcon className="w-6 h-6" style={{ color: tab.color }} />
-                      </div>
-                      <div>
-                        <span
-                          className="text-xs font-mono font-bold tracking-widest"
-                          style={{ color: tab.color }}
-                        >
-                          TAB {tab.step} / {String(tabs.length).padStart(2, "0")}
-                        </span>
-                        <h3 className="text-xl font-bold text-white leading-tight">
-                          {tab.title}
-                        </h3>
-                      </div>
-                    </div>
-
-                    {/* Description */}
-                    <p className="text-gray-400 leading-relaxed text-sm">
-                      {tab.description}
-                    </p>
-
-                    {/* Detail hint */}
-                    <div
-                      className="flex items-center gap-2.5 px-4 py-3 rounded-xl"
-                      style={{
-                        background: `${tab.color}08`,
-                        border: `1px solid ${tab.color}18`,
-                      }}
-                    >
-                      <ArrowRight
-                        className="w-4 h-4 shrink-0"
-                        style={{ color: tab.color }}
-                      />
-                      <span className="text-gray-400 text-xs">{tab.detail}</span>
-                    </div>
-                  </div>
-
-                  {/* Right: Screenshot Frame — large & fully visible */}
-                  <div
-                    className="rounded-xl overflow-hidden shadow-[0_0_60px_rgba(0,0,0,0.6)]"
+            {/* ── Horizontal Tab Pills ── */}
+            <div className="flex items-center justify-center gap-2 shrink-0 flex-wrap">
+              {tabs.map((t, i) => {
+                const Icon = t.icon;
+                const isActive = i === activeIndex;
+                return (
+                  <button
+                    key={t.id}
+                    onClick={() => handleTabClick(i)}
+                    className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 cursor-pointer"
                     style={{
-                      border: `1px solid ${tab.color}25`,
-                      boxShadow: `0 0 60px rgba(0,0,0,0.6), 0 0 30px ${tab.color}10`,
+                      background: isActive ? `${t.color}18` : "rgba(255,255,255,0.04)",
+                      border: `1px solid ${isActive ? t.color + "45" : "rgba(255,255,255,0.08)"}`,
+                      color: isActive ? t.color : "#6b7280",
+                      boxShadow: isActive ? `0 0 24px ${t.color}25` : "none",
                     }}
                   >
-                    {/* Browser chrome */}
-                    <div
-                      className="flex items-center gap-2.5 px-3 py-2.5 border-b"
-                      style={{ background: "#0c1520", borderColor: `${tab.color}15` }}
-                    >
-                      <div className="flex gap-1.5 shrink-0">
-                        <div className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
-                        <div className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
-                        <div className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
-                      </div>
-                      <div className="flex-1 bg-white/[0.06] rounded px-2.5 py-1 text-[10px] font-mono text-gray-500 flex items-center gap-1.5 min-w-0">
-                        <div
-                          className="w-1.5 h-1.5 rounded-full shrink-0 animate-pulse"
-                          style={{ background: tab.color }}
-                        />
-                        <span className="truncate">app.satlas.io / {tab.id}</span>
-                      </div>
-                      <span
-                        className="text-[10px] font-mono font-bold shrink-0"
-                        style={{ color: tab.color }}
-                      >
-                        LIVE
-                      </span>
-                    </div>
+                    <Icon className="w-3.5 h-3.5" />
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
 
-                    {/* Screenshot — full width, no height cap */}
-                    <div className="relative bg-[#080d12] overflow-hidden">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={tab.screenshot}
-                        alt={tab.screenshotAlt}
-                        className="w-full h-auto object-cover object-top block"
-                      />
-                      <div
-                        className="absolute bottom-0 left-0 right-0 h-8 pointer-events-none"
-                        style={{ background: `linear-gradient(to top, #080d12, transparent)` }}
-                      />
-                    </div>
+            {/* ── Main content — text left, huge screenshot right ── */}
+            <div
+              className="flex-1 grid lg:grid-cols-[380px_1fr] gap-8 items-stretch min-h-0"
+              style={{
+                opacity: contentVisible ? 1 : 0,
+                transform: contentVisible ? "translateY(0px)" : "translateY(16px)",
+                transition: "opacity 0.35s ease, transform 0.35s ease",
+              }}
+            >
+              {/* Left: Text content */}
+              <div className="hidden lg:flex flex-col justify-center space-y-6">
+
+                {/* Icon + label */}
+                <div className="flex items-center gap-4">
+                  <div
+                    className="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0"
+                    style={{
+                      background: `${tab.color}15`,
+                      border: `1px solid ${tab.color}35`,
+                      boxShadow: `0 0 32px ${tab.color}25`,
+                    }}
+                  >
+                    <TabIcon className="w-8 h-8" style={{ color: tab.color }} />
                   </div>
+                  <div>
+                    <span
+                      className="text-xs font-mono font-bold tracking-[0.18em] uppercase block mb-1"
+                      style={{ color: tab.color }}
+                    >
+                      {tab.step} / {String(tabs.length).padStart(2, "0")}
+                    </span>
+                    <h3 className="text-3xl font-bold text-white leading-tight">
+                      {tab.title}
+                    </h3>
+                  </div>
+                </div>
 
+                {/* Description */}
+                <p className="text-gray-400 leading-relaxed text-[0.95rem]">
+                  {tab.description}
+                </p>
+
+                {/* Detail hint */}
+                <div
+                  className="flex items-start gap-3 px-4 py-3.5 rounded-xl"
+                  style={{
+                    background: `${tab.color}08`,
+                    border: `1px solid ${tab.color}20`,
+                  }}
+                >
+                  <ArrowRight
+                    className="w-4 h-4 mt-0.5 shrink-0"
+                    style={{ color: tab.color }}
+                  />
+                  <span className="text-gray-400 text-sm leading-relaxed">{tab.detail}</span>
+                </div>
+
+                {/* Progress dots with live fill */}
+                <div className="flex items-center gap-2 pt-1">
+                  {tabs.map((t, i) => {
+                    const isActive = i === activeIndex;
+                    const isDone = i < activeIndex;
+                    return (
+                      <button
+                        key={i}
+                        onClick={() => handleTabClick(i)}
+                        className="rounded-full cursor-pointer overflow-hidden relative"
+                        style={{
+                          width: isActive ? "36px" : "7px",
+                          height: "7px",
+                          background: isDone ? `${t.color}60` : "rgba(255,255,255,0.12)",
+                          transition: "width 0.35s ease, background 0.4s ease",
+                        }}
+                      >
+                        {isActive && (
+                          <div
+                            className="absolute inset-y-0 left-0 rounded-full"
+                            style={{
+                              width: `${tabProgress * 100}%`,
+                              background: tab.color,
+                              transition: "width 0.08s linear",
+                            }}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right: Large Screenshot */}
+              <div
+                className="rounded-2xl overflow-hidden flex flex-col h-[500px]"
+                style={{
+                  border: `1px solid ${tab.color}28`,
+                  boxShadow: `0 0 100px rgba(0,0,0,0.7), 0 0 50px ${tab.color}14`,
+                  background: "#080d12",
+                }}
+              >
+                {/* Browser chrome */}
+                <div
+                  className="flex items-center gap-3 px-4 py-3 border-b shrink-0"
+                  style={{ background: "#0c1520", borderColor: `${tab.color}18` }}
+                >
+                  <div className="flex gap-1.5 shrink-0">
+                    <div className="w-3 h-3 rounded-full bg-[#ff5f57]" />
+                    <div className="w-3 h-3 rounded-full bg-[#febc2e]" />
+                    <div className="w-3 h-3 rounded-full bg-[#28c840]" />
+                  </div>
+                  <div className="flex-1 bg-white/[0.05] rounded-md px-3 py-1.5 text-[11px] font-mono text-gray-500 flex items-center gap-2 min-w-0">
+                    <div
+                      className="w-2 h-2 rounded-full shrink-0 animate-pulse"
+                      style={{ background: tab.color }}
+                    />
+                    <span className="truncate">app.satlas.io / {tab.id}</span>
+                  </div>
+                  <span
+                    className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-md shrink-0"
+                    style={{
+                      color: tab.color,
+                      background: `${tab.color}18`,
+                      border: `1px solid ${tab.color}35`,
+                    }}
+                  >
+                    LIVE
+                  </span>
+                </div>
+
+                {/* Screenshot — fills all remaining height + parallax */}
+                <div className="relative flex-1 overflow-hidden min-h-0">
+                  <img
+                    src={tab.screenshot}
+                    alt={tab.screenshotAlt}
+                    className="w-full h-full object-fit object-top block"
+                    style={{
+                      transform: `translateY(${parallaxY}px) scale(1.04)`,
+                      transition: "transform 0.1s linear",
+                      transformOrigin: "top center",
+                    }}
+                  />
+                  {/* Bottom fade */}
+                  <div
+                    className="absolute bottom-0 left-0 right-0 h-20 pointer-events-none"
+                    style={{ background: "linear-gradient(to top, #080d12, transparent)" }}
+                  />
                 </div>
               </div>
             </div>
+
           </div>
         </div>
       </div>
 
-      {/* CTA — appears after scrolling through all tabs */}
-      <div className="relative bg-gradient-to-b from-[#07101a] to-[#050a0f] py-20">
+      {/* ── CTA after all tabs ── */}
+      <div className="relative bg-gradient-to-b from-[#07101a] to-[#050a0f] py-28">
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#00d4ff]/20 to-transparent" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <Button variant="glow-purple" className="gap-2">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+          <h3 className="text-3xl sm:text-4xl font-bold text-white">
+            Ready to explore the platform?
+          </h3>
+          <p className="text-gray-500 text-base">
+            Everything you need for a complete red team engagement — in one place.
+          </p>
+          <Button variant="glow-purple" size="lg" className="gap-2 h-12 px-8 text-base">
             <Play className="w-5 h-5" />
             Launch the Platform
             <ArrowRight className="w-4 h-4" />

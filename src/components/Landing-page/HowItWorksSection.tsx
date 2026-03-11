@@ -96,6 +96,10 @@ const steps = [
 export default function HowItWorksSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [tabProgress, setTabProgress] = useState(0);
+  const [contentVisible, setContentVisible] = useState(true);
+  const prevIndexRef = useRef(0);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -105,17 +109,38 @@ export default function HowItWorksSection() {
       if (sectionScrollHeight <= 0) return;
       const scrolled = Math.max(0, -rect.top);
       const p = Math.min(1, scrolled / sectionScrollHeight);
-      const newIdx = Math.min(steps.length - 1, Math.floor(p * steps.length));
+      const continuous = p * steps.length;
+      const newIdx = Math.min(steps.length - 1, Math.floor(continuous));
+      setScrollProgress(continuous);
+      setTabProgress(continuous - Math.floor(continuous));
       setActiveIndex(newIdx);
     };
-
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Fade-out → fade-in on step change
+  useEffect(() => {
+    if (prevIndexRef.current === activeIndex) return;
+    prevIndexRef.current = activeIndex;
+    setContentVisible(false);
+    const t = setTimeout(() => setContentVisible(true), 180);
+    return () => clearTimeout(t);
+  }, [activeIndex]);
+
+  const handleStepClick = (i: number) => {
+    if (!sectionRef.current) return;
+    const sectionTop = sectionRef.current.offsetTop;
+    const sectionHeight = sectionRef.current.offsetHeight - window.innerHeight;
+    const targetScroll = sectionTop + (i / steps.length) * sectionHeight + 1;
+    window.scrollTo({ top: targetScroll, behavior: "smooth" });
+  };
+
   const step = steps[activeIndex];
   const StepIcon = step.icon;
+
+  const parallaxY = tabProgress * -18;
 
   return (
     <>
@@ -125,250 +150,300 @@ export default function HowItWorksSection() {
         style={{ height: `${steps.length * 100}vh` }}
         id="how-it-works"
       >
-        <div className="sticky top-0 h-screen overflow-hidden flex flex-col">
+        <div className="sticky top-0 h-screen overflow-hidden">
           {/* Backgrounds */}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#050a0f] to-[#07101a]" />
-          <div className="absolute inset-0 cyber-grid-bg opacity-20" />
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#00ff9d]/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#050a0f] via-[#060d16] to-[#050a0f]" />
+          <div className="absolute inset-0 cyber-grid-bg opacity-[0.15]" />
 
-          <div className="relative flex-1 flex flex-col max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 gap-6 min-h-0">
+          {/* Scroll progress bar */}
+          <div className="absolute top-0 left-0 right-0 h-[2px] bg-white/[0.04] z-20">
+            <div
+              className="h-full rounded-full"
+              style={{
+                width: `${(scrollProgress / steps.length) * 100}%`,
+                background: `linear-gradient(90deg, ${step.color}, ${step.color}99)`,
+                boxShadow: `0 0 8px ${step.color}80`,
+                transition: "width 0.08s linear, background 0.5s ease, box-shadow 0.5s ease",
+              }}
+            />
+          </div>
+
+          {/* Dynamic color glow */}
+          <div
+            className="absolute -right-32 top-1/2 w-[600px] h-[600px] rounded-full blur-[140px] opacity-[0.12] -translate-y-1/2 pointer-events-none"
+            style={{
+              background: step.color,
+              transition: "background 0.6s ease",
+            }}
+          />
+          <div
+            className="absolute -left-32 bottom-0 w-[400px] h-[400px] rounded-full blur-[120px] opacity-[0.07] pointer-events-none"
+            style={{
+              background: step.color,
+              transition: "background 0.6s ease",
+            }}
+          />
+
+          <div className="relative h-full flex flex-col max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-10 pb-8 gap-6">
 
             {/* Header */}
-            <div className="text-center space-y-3 shrink-0">
+            <div className="text-center space-y-4 shrink-0">
               <div className="flex justify-center">
                 <span className="section-badge">
                   <Map className="w-3 h-3" />
                   How It Works
                 </span>
               </div>
-              <h2 className="text-3xl text-gray-200 sm:text-4xl font-bold tracking-tight">
+              <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight leading-tight text-white">
                 From Profile Creation to{" "}
                 <span className="text-gradient-cyan">Final Report</span>
-                <br className="hidden sm:block" />
-                {" "}in One Platform
               </h2>
-              <p className="text-sm text-gray-400 max-w-lg mx-auto">
+              <p className="text-base text-gray-500 max-w-xl mx-auto">
                 Satlas structures your entire red team engagement lifecycle — from initial
                 scoping to coverage tracking, attack execution, and documented findings.
               </p>
             </div>
 
-            {/* Main Content */}
-            <div className="flex-1 grid lg:grid-cols-[320px_1fr] gap-8 min-h-0">
-
-              {/* Left: Steps List */}
-              <div className="hidden lg:flex flex-col justify-center gap-1.5">
-                {steps.map((s, i) => {
-                  const Icon = s.icon;
-                  const isActive = i === activeIndex;
-                  const isDone = i < activeIndex;
-
-                  return (
-                    <div
-                      key={s.step}
-                      className="flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all duration-400 relative overflow-hidden"
-                      style={{
-                        background: isActive ? `${s.color}07` : "transparent",
-                        borderLeft: `3px solid ${isActive ? s.color : "transparent"}`,
-                      }}
-                    >
-                      {/* Icon */}
-                      <div
-                        className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-all duration-300"
-                        style={{
-                          background: isActive
-                            ? `${s.color}18`
-                            : isDone
-                            ? `${s.color}08`
-                            : "rgba(255,255,255,0.03)",
-                          border: `1px solid ${
-                            isActive
-                              ? `${s.color}35`
-                              : isDone
-                              ? `${s.color}18`
-                              : "rgba(255,255,255,0.07)"
-                          }`,
-                          boxShadow: isActive ? `0 0 12px ${s.color}20` : "none",
-                        }}
-                      >
-                        <Icon
-                          className="w-4 h-4 transition-all duration-300"
-                          style={{
-                            color: isActive ? s.color : isDone ? `${s.color}55` : "#374151",
-                          }}
-                        />
-                      </div>
-
-                      {/* Text */}
-                      <div>
-                        <div
-                          className="text-[10px] font-mono font-bold mb-0.5 transition-colors duration-300"
-                          style={{ color: isActive ? s.color : "#2d3748" }}
-                        >
-                          STEP {s.step}
-                        </div>
-                        <div
-                          className="text-sm font-medium leading-tight transition-colors duration-300"
-                          style={{
-                            color: isActive ? "#fff" : isDone ? "#6b7280" : "#374151",
-                          }}
-                        >
-                          {s.title}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Right: Detail Panel */}
-              <div
-                key={activeIndex}
-                className="how-content-enter flex flex-col justify-center relative overflow-hidden"
-              >
-                {/* Large step number watermark */}
-                <div
-                  className="absolute -top-6 -right-2 text-[140px] font-bold font-mono leading-none select-none pointer-events-none"
-                  style={{ color: `${step.color}07` }}
-                >
-                  {step.step}
-                </div>
-
-                <div className="relative space-y-5">
-                  {/* Step header */}
-                  <div className="flex items-center gap-4">
-                    <div
-                      className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0"
-                      style={{
-                        background: `${step.color}15`,
-                        border: `1px solid ${step.color}30`,
-                        boxShadow: `0 0 24px ${step.color}18`,
-                      }}
-                    >
-                      <StepIcon className="w-7 h-7" style={{ color: step.color }} />
-                    </div>
-                    <div>
-                      <span
-                        className="text-xs font-mono font-bold tracking-widest"
-                        style={{ color: step.color }}
-                      >
-                        STEP {step.step} / 06
-                      </span>
-                      <h3 className="text-2xl font-bold text-white leading-tight">
-                        {step.title}
-                      </h3>
-                    </div>
-                  </div>
-
-                  {/* Description */}
-                  <p className="text-gray-400 leading-relaxed text-sm">
-                    {step.description}
-                  </p>
-
-                  {/* Detail hint */}
-                  <div
-                    className="flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm"
+            {/* Horizontal Step Pills */}
+            <div className="flex items-center justify-center gap-2 shrink-0 flex-wrap">
+              {steps.map((s, i) => {
+                const Icon = s.icon;
+                const isActive = i === activeIndex;
+                return (
+                  <button
+                    key={s.step}
+                    onClick={() => handleStepClick(i)}
+                    className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 cursor-pointer"
                     style={{
-                      background: `${step.color}08`,
-                      border: `1px solid ${step.color}18`,
+                      background: isActive ? `${s.color}18` : "rgba(255,255,255,0.04)",
+                      border: `1px solid ${isActive ? s.color + "45" : "rgba(255,255,255,0.08)"}`,
+                      color: isActive ? s.color : "#6b7280",
+                      boxShadow: isActive ? `0 0 24px ${s.color}25` : "none",
                     }}
                   >
-                    <ArrowRight
-                      className="w-4 h-4 shrink-0"
-                      style={{ color: step.color }}
-                    />
-                    <span className="text-gray-400 text-xs">{step.detail}</span>
-                  </div>
+                    <Icon className="w-3.5 h-3.5" />
+                    Step {s.step}
+                  </button>
+                );
+              })}
+            </div>
 
-                  {/* Screenshot or Terminal */}
-                  {step.screenshot ? (
-                    <div
-                      className="rounded-xl overflow-hidden shadow-[0_0_40px_rgba(0,0,0,0.5)]"
-                      style={{ border: `1px solid ${step.color}20` }}
+            {/* Main content — text left, screenshot/terminal right */}
+            <div
+              className="flex-1 grid lg:grid-cols-[380px_1fr] gap-8 items-stretch min-h-0"
+              style={{
+                opacity: contentVisible ? 1 : 0,
+                transform: contentVisible ? "translateY(0px)" : "translateY(16px)",
+                transition: "opacity 0.35s ease, transform 0.35s ease",
+              }}
+            >
+              {/* Left: Text content */}
+              <div className="hidden lg:flex flex-col justify-center space-y-6">
+
+                {/* Icon + label */}
+                <div className="flex items-center gap-4">
+                  <div
+                    className="w-16 h-16 rounded-2xl flex items-center justify-center shrink-0"
+                    style={{
+                      background: `${step.color}15`,
+                      border: `1px solid ${step.color}35`,
+                      boxShadow: `0 0 32px ${step.color}25`,
+                    }}
+                  >
+                    <StepIcon className="w-8 h-8" style={{ color: step.color }} />
+                  </div>
+                  <div>
+                    <span
+                      className="text-xs font-mono font-bold tracking-[0.18em] uppercase block mb-1"
+                      style={{ color: step.color }}
                     >
-                      {/* Browser chrome */}
-                      <div
-                        className="flex items-center gap-2.5 px-3 py-2.5 border-b"
-                        style={{ background: "#0c1520", borderColor: `${step.color}15` }}
+                      {step.step} / {String(steps.length).padStart(2, "0")}
+                    </span>
+                    <h3 className="text-3xl font-bold text-white leading-tight">
+                      {step.title}
+                    </h3>
+                  </div>
+                </div>
+
+                {/* Description */}
+                <p className="text-gray-400 leading-relaxed text-[0.95rem]">
+                  {step.description}
+                </p>
+
+                {/* Detail hint */}
+                <div
+                  className="flex items-start gap-3 px-4 py-3.5 rounded-xl"
+                  style={{
+                    background: `${step.color}08`,
+                    border: `1px solid ${step.color}20`,
+                  }}
+                >
+                  <ArrowRight
+                    className="w-4 h-4 mt-0.5 shrink-0"
+                    style={{ color: step.color }}
+                  />
+                  <span className="text-gray-400 text-sm leading-relaxed">{step.detail}</span>
+                </div>
+
+                {/* Progress dots with live fill */}
+                <div className="flex items-center gap-2 pt-1">
+                  {steps.map((s, i) => {
+                    const isActive = i === activeIndex;
+                    const isDone = i < activeIndex;
+                    return (
+                      <button
+                        key={i}
+                        onClick={() => handleStepClick(i)}
+                        className="rounded-full cursor-pointer overflow-hidden relative"
+                        style={{
+                          width: isActive ? "36px" : "7px",
+                          height: "7px",
+                          background: isDone ? `${s.color}60` : "rgba(255,255,255,0.12)",
+                          transition: "width 0.35s ease, background 0.4s ease",
+                        }}
                       >
-                        <div className="flex gap-1.5 shrink-0">
-                          <div className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
-                          <div className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
-                          <div className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
-                        </div>
-                        <div className="flex-1 bg-white/[0.05] rounded px-2.5 py-1 text-[10px] font-mono text-gray-500 flex items-center gap-1.5 min-w-0">
+                        {isActive && (
                           <div
-                            className="w-1.5 h-1.5 rounded-full shrink-0 animate-pulse"
-                            style={{ background: step.color }}
+                            className="absolute inset-y-0 left-0 rounded-full"
+                            style={{
+                              width: `${tabProgress * 100}%`,
+                              background: step.color,
+                              transition: "width 0.08s linear",
+                            }}
                           />
-                          <span className="truncate">app.satlas.io — step {step.step}</span>
-                        </div>
-                        <span className="text-[10px] font-mono shrink-0" style={{ color: step.color }}>
-                          LIVE
-                        </span>
-                      </div>
-                      {/* Screenshot */}
-                      <div className="relative bg-[#080d12] overflow-hidden">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={step.screenshot}
-                          alt={step.screenshotAlt}
-                          className="w-full object-cover object-top"
-                          style={{ maxHeight: "220px" }}
-                        />
-                        <div
-                          className="absolute bottom-0 left-0 right-0 h-10 pointer-events-none"
-                          style={{ background: "linear-gradient(to top, #080d12, transparent)" }}
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="terminal-window">
-                      <div className="terminal-header">
-                        <div className="terminal-dot bg-[#ff5f57]" />
-                        <div className="terminal-dot bg-[#febc2e]" />
-                        <div className="terminal-dot bg-[#28c840]" />
-                        <span className="ml-3 text-xs font-mono text-gray-600">
-                          satlas — step {step.step}
-                        </span>
-                        <div className="ml-auto flex items-center gap-2">
-                          <div
-                            className="w-2 h-2 rounded-full animate-pulse"
-                            style={{ background: step.color }}
-                          />
-                          <span className="text-[10px] font-mono" style={{ color: step.color }}>
-                            RUNNING
-                          </span>
-                        </div>
-                      </div>
-                      <div className="p-5 font-mono text-sm space-y-2">
-                        <div style={{ color: step.color }}>{step.terminalCmd}</div>
-                        <div
-                          style={{
-                            color: step.terminalOut.startsWith("[!") ? "#ef4444" : "#00ff9d",
-                          }}
-                        >
-                          {step.terminalOut}
-                        </div>
-                        <div className="flex items-center mt-2">
-                          <span className="text-gray-600 text-xs">satlas@redteam:~$ </span>
-                          <span className="inline-block w-2 h-3.5 bg-[#00d4ff] ml-0.5 animate-terminal-blink" />
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
+
+              {/* Right: Screenshot or Terminal */}
+              <div
+                className="rounded-2xl overflow-hidden flex flex-col h-[500px]"
+                style={{
+                  border: `1px solid ${step.color}28`,
+                  boxShadow: `0 0 100px rgba(0,0,0,0.7), 0 0 50px ${step.color}14`,
+                  background: "#080d12",
+                }}
+              >
+                {step.screenshot ? (
+                  <>
+                    {/* Browser chrome */}
+                    <div
+                      className="flex items-center gap-3 px-4 py-3 border-b shrink-0"
+                      style={{ background: "#0c1520", borderColor: `${step.color}18` }}
+                    >
+                      <div className="flex gap-1.5 shrink-0">
+                        <div className="w-3 h-3 rounded-full bg-[#ff5f57]" />
+                        <div className="w-3 h-3 rounded-full bg-[#febc2e]" />
+                        <div className="w-3 h-3 rounded-full bg-[#28c840]" />
+                      </div>
+                      <div className="flex-1 bg-white/[0.05] rounded-md px-3 py-1.5 text-[11px] font-mono text-gray-500 flex items-center gap-2 min-w-0">
+                        <div
+                          className="w-2 h-2 rounded-full shrink-0 animate-pulse"
+                          style={{ background: step.color }}
+                        />
+                        <span className="truncate">app.satlas.io — step {step.step}</span>
+                      </div>
+                      <span
+                        className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-md shrink-0"
+                        style={{
+                          color: step.color,
+                          background: `${step.color}18`,
+                          border: `1px solid ${step.color}35`,
+                        }}
+                      >
+                        LIVE
+                      </span>
+                    </div>
+
+                    {/* Screenshot with parallax */}
+                    <div className="relative flex-1 overflow-hidden min-h-0">
+                      <img
+                        src={step.screenshot}
+                        alt={step.screenshotAlt}
+                        className="w-full h-full object-cover object-top block"
+                        style={{
+                          transform: `translateY(${parallaxY}px) scale(1.04)`,
+                          transition: "transform 0.1s linear",
+                          transformOrigin: "top center",
+                        }}
+                      />
+                      <div
+                        className="absolute bottom-0 left-0 right-0 h-20 pointer-events-none"
+                        style={{ background: "linear-gradient(to top, #080d12, transparent)" }}
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    {/* Terminal chrome */}
+                    <div
+                      className="flex items-center gap-3 px-4 py-3 border-b shrink-0"
+                      style={{ background: "#0c1520", borderColor: `${step.color}18` }}
+                    >
+                      <div className="flex gap-1.5 shrink-0">
+                        <div className="w-3 h-3 rounded-full bg-[#ff5f57]" />
+                        <div className="w-3 h-3 rounded-full bg-[#febc2e]" />
+                        <div className="w-3 h-3 rounded-full bg-[#28c840]" />
+                      </div>
+                      <span className="ml-1 text-xs font-mono text-gray-500">
+                        satlas — step {step.step}
+                      </span>
+                      <div className="ml-auto flex items-center gap-2">
+                        <div
+                          className="w-2 h-2 rounded-full animate-pulse"
+                          style={{ background: step.color }}
+                        />
+                        <span
+                          className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-md"
+                          style={{
+                            color: step.color,
+                            background: `${step.color}18`,
+                            border: `1px solid ${step.color}35`,
+                          }}
+                        >
+                          RUNNING
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Terminal body */}
+                    <div className="flex-1 p-6 font-mono text-sm space-y-3 flex flex-col justify-center">
+                      <div style={{ color: step.color }}>{step.terminalCmd}</div>
+                      <div
+                        style={{
+                          color: step.terminalOut.startsWith("[!") ? "#ef4444" : "#00ff9d",
+                        }}
+                      >
+                        {step.terminalOut}
+                      </div>
+                      <div className="flex items-center mt-2">
+                        <span className="text-gray-600 text-xs">satlas@redteam:~$ </span>
+                        <span className="inline-block w-2 h-3.5 bg-[#00d4ff] ml-0.5 animate-terminal-blink" />
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
+
           </div>
         </div>
       </div>
 
-      {/* CTA — appears after scrolling through all steps */}
-      <div className="relative bg-gradient-to-b from-[#07101a] to-[#050a0f] py-20">
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#00ff9d]/20 to-transparent" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <Button variant="glow-purple" className="gap-2">
+      {/* CTA after all steps */}
+      <div className="relative bg-gradient-to-b from-[#07101a] to-[#050a0f] py-28">
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#00d4ff]/20 to-transparent" />
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+          <h3 className="text-3xl sm:text-4xl font-bold text-white">
+            Ready to run your first engagement?
+          </h3>
+          <p className="text-gray-500 text-base">
+            Six steps from scoping to final report — structured, traceable, and fully in-browser.
+          </p>
+          <Button variant="glow-purple" size="lg" className="gap-2 h-12 px-8 text-base">
             <Rocket className="w-5 h-5" />
             Start Your First Engagement
             <ArrowRight className="w-4 h-4" />
