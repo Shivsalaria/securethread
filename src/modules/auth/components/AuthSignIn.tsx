@@ -148,6 +148,7 @@ const AuthSignIn: React.FC<AuthSignInProps> = ({ onSuccess }) => {
       </div>
 
       {/* Logo in Top Left Corner */}
+      <Link to="/">
       <div className="absolute top-6 left-6 z-50">
         <img
           src={sandboxLogo}
@@ -155,6 +156,7 @@ const AuthSignIn: React.FC<AuthSignInProps> = ({ onSuccess }) => {
           className="h-16 w-auto"
         />
       </div>
+      </Link>
 
       <div
         className={`relative w-full max-w-6xl  transition-all duration-700 ${bootSequence ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'

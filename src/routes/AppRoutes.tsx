@@ -19,6 +19,7 @@ import ScanDetailsPage from '../components/Airedteaming/ScanDetailsPage';
 import { C2Channel } from '../components/C2Channel/C2Channel';
 import AttackHome from '../components/mitre/MitreHome';
 import ChatPage from '../components/chat/ChatPage';
+import HomePage from '../components/Landing-page/HomePage';
 
 type Profile = {
   id: string;
@@ -120,7 +121,7 @@ const AppRoutes = ({
       return <Navigate to="/signin" replace />;
     }
     const verifyEmailToken = new URLSearchParams(location.search).get('verify-email');
-    if (verifyEmailToken && (location.pathname === '/' || location.pathname === '/signin')) {
+    if (verifyEmailToken && (location.pathname === '/signin')) {
       return (
         <Navigate
           to={`/verify-email?verify-email=${encodeURIComponent(verifyEmailToken)}`}
@@ -131,16 +132,17 @@ const AppRoutes = ({
     
     return (
       <Routes>
-        <Route path="/" element={<SignIn />} />
+        <Route path="/" element={<HomePage />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/reset-password/:token" element={<ResetPassword />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
-        <Route path="*" element={<Navigate to="/signin" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     );
   }
+
 
   // If authenticated and on public route, redirect to dashboard
   if (isPublicRoute) {
