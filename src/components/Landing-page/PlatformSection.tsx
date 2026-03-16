@@ -1,31 +1,34 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Terminal,
   Cpu,
   ShieldCheck,
   Play,
-  Network,
   Brain,
   BarChart3,
   ArrowRight,
+  Map,
+  MessageSquare,
+  Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const tabs = [
   {
-    id: "attack",
+    id: "dashboard",
     step: "01",
-    label: "ATT&CK",
-    icon: ShieldCheck,
-    color: "#00d4ff",
-    title: "ATT&CK Matrix",
+    label: "Dashboard",
+    icon: BarChart3,
+    color: "#f59e0b",
+    title: "Analytics Dashboard & Admin",
     description:
-      "Full interactive ATT&CK matrix with all 14 tactics and 193+ techniques. Mark techniques as in-scope or completed, add per-technique notes, track coverage progress, and view your attack timeline. All state is persisted per engagement profile.",
-    detail: "14 tactics · 193+ techniques · per-profile persistence via REST API",
-    screenshot: "/screenshots/attack-dashboard.png",
-    screenshotAlt: "ATT&CK Dashboard",
+      "Comprehensive analytics dashboard showing total findings, tool usage charts, ATT&CK + ATLAS completion comparison, top tactics coverage, and recent activity — all per engagement profile. Full admin panel with user management, license tracking, audit logs, and Docker Compose deployment.",
+    detail: "Per-profile analytics · admin panel · license tracking · audit logs",
+    screenshot: "/screenshots/dashboard.png",
+    screenshotAlt: "Analytics Dashboard Overview",
   },
   {
     id: "atlas",
@@ -41,8 +44,21 @@ const tabs = [
     screenshotAlt: "ATLAS Dashboard",
   },
   {
-    id: "airedteam",
+    id: "attack",
     step: "03",
+    label: "ATT&CK",
+    icon: ShieldCheck,
+    color: "#00d4ff",
+    title: "ATT&CK Matrix",
+    description:
+      "Full interactive ATT&CK matrix with all 14 tactics and 193+ techniques. Mark techniques as in-scope or completed, add per-technique notes, track coverage progress, and view your attack timeline. All state is persisted per engagement profile.",
+    detail: "14 tactics · 193+ techniques · per-profile persistence via REST API",
+    screenshot: "/screenshots/attack-dashboard.png",
+    screenshotAlt: "ATT&CK Dashboard",
+  },
+  {
+    id: "airedteam",
+    step: "04",
     label: "AI Red Teaming",
     icon: Cpu,
     color: "#ef4444",
@@ -50,16 +66,16 @@ const tabs = [
     description:
       "Automated adversarial scanning against 20+ LLM providers including OpenAI, Anthropic, Google Gemini, Azure OpenAI, AWS Bedrock, Groq, Ollama (local), and custom HTTP endpoints. Configure intensity, security level, and run concurrent scans with real-time status.",
     detail: "20+ LLM providers · Fast / Medium / Advanced intensity modes",
-    screenshot: "/screenshots/kali-terminal-1.png",
+    screenshot: "/screenshots/automated-redteam.png",
     screenshotAlt: "Kali Terminal — AI Red Teaming Session",
   },
   {
     id: "c2",
-    step: "04",
-    label: "C2 Channel",
-    icon: Network,
+    step: "05",
+    label: "C2 framework",
+    icon: Map,
     color: "#00ff9d",
-    title: "C2 Channel + Kali Terminal",
+    title: "C2 framework + Kali Terminal",
     description:
       "Visual Command & Control infrastructure management powered by React Flow. Create C2 frameworks, configure nodes and origins, visualize topology, and view statistics — all alongside a fully embedded Kali Linux web terminal for live command execution.",
     detail: "React Flow topology · xterm.js Kali terminal · multi-session management",
@@ -67,18 +83,31 @@ const tabs = [
     screenshotAlt: "C2 Framework Infrastructure Graph",
   },
   {
-    id: "dashboard",
-    step: "05",
-    label: "Dashboard",
-    icon: BarChart3,
-    color: "#f59e0b",
-    title: "Analytics Dashboard & Admin",
+    id: "chatroom",
+    step: "06",
+    label: "Chatroom",
+    icon: MessageSquare,
+    color: "#00d4ff",
+    title: "Team Chatroom",
     description:
-      "Comprehensive analytics dashboard showing total findings, tool usage charts, ATT&CK + ATLAS completion comparison, top tactics coverage, and recent activity — all per engagement profile. Full admin panel with user management, license tracking, audit logs, and Docker Compose deployment.",
-    detail: "Per-profile analytics · admin panel · license tracking · audit logs",
-    screenshot: "/screenshots/dashboard.png",
-    screenshotAlt: "Analytics Dashboard Overview",
+      "Real-time encrypted team chat with file attachments, emoji picker, presence indicators, and message deletion. Coordinate live operations without leaving the platform.",
+    detail: "E2E encrypted messaging · file attachments · emoji picker · presence indicators",
+    screenshot: "/screenshots/team-chatroom.png",
+    screenshotAlt: "Team Chatroom",
   },
+  {
+    id: "teams",
+    step: "07",
+    label: "Teams",
+    icon: Users,
+    color: "#00d4ff",
+    title: "Teams Management",
+    description:
+      "Create and manage teams with role-based access control (RBAC). Invite team members, manage permissions, and track team activity. Add team members to engagements, and manage their permissions.",
+    detail: "RBAC · team management · team activity tracking",
+    screenshot: "/screenshots/team.png",
+    screenshotAlt: "Teams Management",
+  }
 ];
 
 export default function PlatformSection() {
@@ -189,7 +218,7 @@ export default function PlatformSection() {
               </h2>
               <p className="text-base text-gray-500 max-w-xl mx-auto">
                 From ATT&CK coverage tracking to automated AI adversarial scanning —
-                RTF consolidates your entire red team workflow.
+                SATLAS consolidates your entire red team workflow.
               </p>
             </div>
 
@@ -307,61 +336,135 @@ export default function PlatformSection() {
                 </div>
               </div>
 
-              {/* Right: Large Screenshot */}
+              {/* Right: Large Screenshot — terminal frame */}
               <div
                 className="rounded-2xl overflow-hidden flex flex-col h-[500px]"
                 style={{
                   border: `1px solid ${tab.color}28`,
-                  boxShadow: `0 0 100px rgba(0,0,0,0.7), 0 0 50px ${tab.color}14`,
-                  background: "#080d12",
+                  boxShadow: `0 0 120px rgba(0,0,0,0.7), 0 0 60px ${tab.color}14`,
+                  background: "#070c12",
                 }}
               >
-                {/* Browser chrome */}
+                {/* Terminal chrome bar */}
                 <div
-                  className="flex items-center gap-3 px-4 py-3 border-b shrink-0"
-                  style={{ background: "#0c1520", borderColor: `${tab.color}18` }}
+                  className="flex items-center gap-3 px-5 py-3.5 border-b border-white/[0.05] shrink-0"
+                  style={{ background: "#0b1219" }}
                 >
-                  <div className="flex gap-1.5 shrink-0">
+                  <div className="flex gap-2 shrink-0">
                     <div className="w-3 h-3 rounded-full bg-[#ff5f57]" />
                     <div className="w-3 h-3 rounded-full bg-[#febc2e]" />
                     <div className="w-3 h-3 rounded-full bg-[#28c840]" />
                   </div>
-                  <div className="flex-1 bg-white/[0.05] rounded-md px-3 py-1.5 text-[11px] font-mono text-gray-500 flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-2 flex-1 min-w-0 bg-white/[0.04] rounded-md px-3 py-1.5">
+                    <Terminal className="w-3 h-3 shrink-0" style={{ color: tab.color }} />
+                    <span className="text-[11px] font-mono text-gray-500 truncate">
+                      satlas.sandboxsecurity.io / {tab.id}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <div
-                      className="w-2 h-2 rounded-full shrink-0 animate-pulse"
+                      className="w-2 h-2 rounded-full animate-pulse"
                       style={{ background: tab.color }}
                     />
-                    <span className="truncate">app.satlas.io / {tab.id}</span>
+                    <span
+                      className="text-[10px] font-mono font-bold px-2 py-0.5 rounded"
+                      style={{
+                        color: tab.color,
+                        border: `1px solid ${tab.color}40`,
+                        background: `${tab.color}12`,
+                      }}
+                    >
+                      LIVE
+                    </span>
                   </div>
-                  <span
-                    className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-md shrink-0"
-                    style={{
-                      color: tab.color,
-                      background: `${tab.color}18`,
-                      border: `1px solid ${tab.color}35`,
-                    }}
-                  >
-                    LIVE
-                  </span>
                 </div>
 
-                {/* Screenshot — fills all remaining height + parallax */}
-                <div className="relative flex-1 overflow-hidden min-h-0">
+                {/* Screenshot body — fills all remaining height + parallax + overlays */}
+                <div className="relative flex-1 overflow-hidden min-h-0" style={{ background: "#070c12" }}>
                   <img
                     src={tab.screenshot}
                     alt={tab.screenshotAlt}
-                    className="w-full h-full object-fit object-top block"
+                    className="w-full h-full object-cover object-top block"
                     style={{
                       transform: `translateY(${parallaxY}px) scale(1.04)`,
                       transition: "transform 0.1s linear",
                       transformOrigin: "top center",
                     }}
                   />
-                  {/* Bottom fade */}
+
+                  {/* Scan line overlay */}
                   <div
-                    className="absolute bottom-0 left-0 right-0 h-20 pointer-events-none"
-                    style={{ background: "linear-gradient(to top, #080d12, transparent)" }}
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      background: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px)",
+                    }}
                   />
+
+                  {/* Top gradient */}
+                  <div
+                    className="absolute top-0 inset-x-0 h-10 pointer-events-none"
+                    style={{ background: "linear-gradient(to bottom, #070c12, transparent)" }}
+                  />
+                  {/* Bottom gradient */}
+                  <div
+                    className="absolute bottom-0 inset-x-0 h-20 pointer-events-none"
+                    style={{ background: "linear-gradient(to top, #070c12, transparent)" }}
+                  />
+
+                  {/* Step badge top-right */}
+                  <div className="absolute top-3 right-3">
+                    <span
+                      className="text-[9px] font-mono font-bold backdrop-blur-sm px-2 py-0.5 rounded"
+                      style={{
+                        color: tab.color,
+                        border: `1px solid ${tab.color}35`,
+                        background: `${tab.color}12`,
+                      }}
+                    >
+                      {tab.step} / {String(tabs.length).padStart(2, "0")}
+                    </span>
+                  </div>
+
+                  {/* Label bottom-left */}
+                  <div className="absolute bottom-4 left-4 flex items-center gap-2">
+                    <div
+                      className="w-1.5 h-1.5 rounded-full animate-pulse"
+                      style={{ background: tab.color }}
+                    />
+                    <span className="text-[10px] font-mono" style={{ color: tab.color }}>
+                      {tab.title}
+                    </span>
+                  </div>
+
+                  {/* Tab progress dots bottom-right */}
+                  <div className="absolute bottom-4 right-4 flex items-center gap-1.5">
+                    {tabs.map((_, i) => (
+                      <div
+                        key={i}
+                        className="rounded-full transition-all duration-300"
+                        style={{
+                          width: i === activeIndex ? "16px" : "5px",
+                          height: "5px",
+                          background: i === activeIndex ? tab.color : "rgba(255,255,255,0.18)",
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Footer strip */}
+                <div
+                  className="px-5 py-2.5 border-t border-white/[0.04] flex items-center justify-between shrink-0"
+                  style={{ background: "#0b1219" }}
+                >
+                  <div className="flex items-center gap-4 text-[10px] font-mono text-gray-600">
+                    <span style={{ color: tab.color }}>● {tab.label.toUpperCase()}</span>
+                    <span>{tab.detail.split("·")[0].trim()}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <BarChart3 className="w-3 h-3 text-[#7c3aed]" />
+                    <span className="text-[10px] font-mono text-[#7c3aed]">Analytics</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -373,19 +476,21 @@ export default function PlatformSection() {
       {/* ── CTA after all tabs ── */}
       <div className="relative bg-gradient-to-b from-[#07101a] to-[#050a0f] py-28">
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#00d4ff]/20 to-transparent" />
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <h3 className="text-3xl sm:text-4xl font-bold text-white">
-            Ready to explore the platform?
-          </h3>
-          <p className="text-gray-500 text-base">
-            Everything you need for a complete red team engagement — in one place.
-          </p>
-          <Button variant="glow-purple" size="lg" className="gap-2 h-12 px-8 text-base">
-            <Play className="w-5 h-5" />
-            Launch the Platform
-            <ArrowRight className="w-4 h-4" />
-          </Button>
-        </div>
+        <Link to="/signin" className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <h3 className="text-3xl sm:text-4xl font-bold text-white">
+              Ready to explore the platform?
+            </h3>
+            <p className="text-gray-500 text-base">
+              Everything you need for a complete red team engagement — in one place.
+            </p>
+            <Button variant="glow-purple" size="lg" className="gap-2 h-12 px-8 text-base">
+              <Play className="w-5 h-5" />
+              Launch the Platform
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </div>
+        </Link>
       </div>
     </>
   );

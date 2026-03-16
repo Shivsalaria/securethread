@@ -181,19 +181,20 @@ const AuthSignIn: React.FC<AuthSignInProps> = ({ onSuccess }) => {
                 <div>
                   <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/70 border border-blue-500/40 text-[11px] font-medium text-sky-200 mb-6">
                     <span className="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Real-time offensive security platform
+                    Red Teaming AI Systems
                   </div>
 
                   <h2 className="text-3xl lg:text-4xl font-semibold tracking-tight text-white mb-2">
-                    Welcome to{' '}
+                  Welcome to{' '}
                     <span className="bg-gradient-to-r from-sky-400 to-blue-300 bg-clip-text text-transparent">
-                     Satlas
+                      Satlas
                     </span>{' '}
                     Framework
                   </h2>
                   <p className="text-slate-300/90 text-sm lg:text-base max-w-md">
-                    Next-generation AI-powered red teaming suite for continuous penetration testing,
-                    exploit automation, and real-time attack surface monitoring.
+                    Purpose-built for offensive security teams targeting LLMs, AI agents, and
+                    autonomous pipelines. Break AI models in controlled environments before
+                    real attackers exploit them in production.
                   </p>
                 </div>
 
@@ -205,10 +206,11 @@ const AuthSignIn: React.FC<AuthSignInProps> = ({ onSuccess }) => {
                       </div>
                       <div>
                         <p className="text-sm font-medium text-slate-50">
-                          Advanced vulnerability detection
+                          LLM & Agent Attack Simulation
                         </p>
                         <p className="text-xs text-slate-300/80">
-                          Correlate findings across infrastructure, applications, and cloud assets.
+                          Execute prompt injection, jailbreaks, and adversarial inputs against
+                          AI models, LLM pipelines, and autonomous agents.
                         </p>
                       </div>
                     </div>
@@ -219,10 +221,11 @@ const AuthSignIn: React.FC<AuthSignInProps> = ({ onSuccess }) => {
                       </div>
                       <div>
                         <p className="text-sm font-medium text-slate-50">
-                          Real-time network analysis
+                          AI Attack Surface Mapping
                         </p>
                         <p className="text-xs text-slate-300/80">
-                          Visualize live attack paths and lateral movement in your environment.
+                          Discover exposed model endpoints, data pipelines, and AI infrastructure
+                          across your entire environment.
                         </p>
                       </div>
                     </div>
@@ -233,10 +236,11 @@ const AuthSignIn: React.FC<AuthSignInProps> = ({ onSuccess }) => {
                       </div>
                       <div>
                         <p className="text-sm font-medium text-slate-50">
-                          Automated exploit testing
+                          Automated AI Exploit Chains
                         </p>
                         <p className="text-xs text-slate-300/80">
-                          Safely emulate advanced adversaries with AI-assisted exploit chains.
+                          Chain adversarial techniques against LLMs, vision models, and AI agents
+                          with structured Att&ck and ATLAS-aligned attack playbooks.
                         </p>
                       </div>
                     </div>
@@ -247,20 +251,26 @@ const AuthSignIn: React.FC<AuthSignInProps> = ({ onSuccess }) => {
                       type="button"
                       className="inline-flex items-center px-3.5 py-2 rounded-full text-[11px] font-medium bg-sky-500/90 text-slate-950 shadow-lg shadow-sky-500/40"
                     >
-                      AI powered
+                      AI Red Teaming
                     </button>
                     <button
                       type="button"
                       className="inline-flex items-center px-3.5 py-2 rounded-full text-[11px] font-medium border border-sky-400/50 text-sky-200 bg-slate-950/40"
                     >
-                      Advanced security
+                      LLM Security
+                    </button>
+                    <button
+                      type="button"
+                      className="inline-flex items-center px-3.5 py-2 rounded-full text-[11px] font-medium border border-sky-400/50 text-sky-200 bg-slate-950/40"
+                    >
+                      Att&ck and ATLAS
                     </button>
                   </div>
                 </div>
 
                 <p className="mt-6 text-[11px] text-slate-400">
-                  Designed for red teams, blue teams, and security researchers to collaborate on a
-                  single offensive security canvas.
+                  Built for red teams that target AI systems — test LLMs, agents, and ML
+                  pipelines using structured attack frameworks before adversaries exploit them.
                 </p>
               </div>
             </div>

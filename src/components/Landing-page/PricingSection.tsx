@@ -42,8 +42,8 @@ const enterpriseFeatures = [
   "ATT&CK matrix — 14 tactics, 193+ techniques",
   "ATLAS AI/ML adversarial framework",
   "Automated AI Red Teaming — 20+ LLM providers",
-  "C2 Infrastructure graph (React Flow topology)",
-  "Embedded Kali Linux web terminal (xterm.js)",
+  "C2 Framework (Nodes-based)",
+  "Embedded Kali Linux web terminal",
   "Unlimited engagement profiles",
   "Unlimited team members",
   "Role-based access (MEMBER / ADMIN / SUPER_ADMIN)",
@@ -62,7 +62,7 @@ const compareRows = [
   { feature: "ATLAS AI Framework", icon: Shield, value: true },
   { feature: "Kali Linux Web Terminal", icon: Shield, value: true },
   { feature: "Automated AI Red Teaming (20+ LLMs)", icon: Zap, value: true },
-  { feature: "C2 Infrastructure Graph", icon: Network, value: true },
+  { feature: "C2 Framework (Nodes-based)", icon: Network, value: true },
   { feature: "Engagement Profiles", icon: FileText, value: "Unlimited" },
   { feature: "Team Members", icon: Users, value: "Unlimited" },
   { feature: "Real-Time Team Chat", icon: MessageSquare, value: true },
@@ -77,7 +77,7 @@ const compareRows = [
   { feature: "Dedicated Support", icon: Building2, value: true },
 ];
 
-export default function PricingSection() {
+export default function PricingSection({ onDemoOpen }: { onDemoOpen: () => void }) {
   const { ref, inView } = useInView();
 
   return (
@@ -186,12 +186,13 @@ export default function PricingSection() {
                       background: "linear-gradient(135deg, #7c3aed, #6d28d9)",
                       boxShadow: "0 0 20px rgba(124,58,237,0.3)",
                     }}
+                    onClick={onDemoOpen}
                   >
                     <Building2 className="w-4 h-4" />
                     Request Enterprise Demo
                     <ChevronRight className="w-4 h-4" />
                   </Button>
-                  <Button variant="outline" size="lg" className="w-full gap-2">
+                  <Button onClick={onDemoOpen} variant="outline" size="lg" className="w-full gap-2">
                     <ArrowRight className="w-4 h-4" />
                     Contact Sales
                   </Button>
@@ -284,7 +285,7 @@ export default function PricingSection() {
                 <div className="text-sm font-semibold text-white">Ready to deploy Satlas?</div>
                 <div className="text-xs text-gray-500 mt-0.5">Contact us for a custom quote and onboarding.</div>
               </div>
-              <Button size="sm" className="gap-2 shrink-0" style={{ background: "rgba(124,58,237,0.8)" }}>
+              <Button onClick={onDemoOpen} size="sm" className="gap-2 shrink-0" style={{ background: "rgba(124,58,237,0.8)" }}>
                 <Building2 className="w-3.5 h-3.5" />
                 Get Enterprise Access
                 <ChevronRight className="w-3.5 h-3.5" />

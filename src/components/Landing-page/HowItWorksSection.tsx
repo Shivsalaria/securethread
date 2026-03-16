@@ -16,73 +16,73 @@ const steps = [
   {
     step: "01",
     icon: Rocket,
-    color: "#00d4ff",
-    title: "Create an Engagement Profile",
+    color: "#7c3aed",
+    title: "Create an AI Engagement Profile",
     description:
-      "Start by creating an Engagement Profile with your target name, description, and sub-profiles. Set up your team and configure your self-hosted backend endpoint. Satlas organizes every engagement as a separate, isolated profile.",
-    detail: "Supports multiple concurrent engagement profiles per team",
-    terminalCmd: "$ satlas profile create --name 'APT29-Sim' --target 'Acme Corp'",
-    terminalOut: "✓ Profile created | Sub-profiles: 3 | Team: 5 operators",
-    screenshot: null,
-    screenshotAlt: "",
+      "Start by creating an Engagement Profile for your AI target — LLM API, chatbot, computer vision system, or ML pipeline. Configure sub-profiles, assign your team, and SATLAS auto-assigns both ATT&CK and ATLAS navigators to every profile instantly.",
+    detail: "Automatic dual-navigator assignment — ATT&CK and ATLAS — on every profile",
+    terminalCmd: "$ satlas profile create --name 'GPT4-Adversarial' --target 'OpenAI API'",
+    terminalOut: "✓ Profile created | ATLAS navigator assigned | ATT&CK navigator assigned",
+    screenshot: "/screenshots/profile-creation.png",
+    screenshotAlt: "AI Engagement Profile",
   },
   {
     step: "02",
-    icon: Map,
-    color: "#7c3aed",
-    title: "Map ATT&CK & ATLAS",
+    icon: Brain,
+    color: "#ef4444",
+    title: "Scope ATLAS AI Tactics & TTPs",
     description:
-      "Open the interactive ATT&CK matrix and mark techniques in-scope. Add notes per technique, set coverage goals, and use the AI Attack Plan generator to get technique recommendations. For AI targets, activate ATLAS.",
-    detail: "14 ATT&CK tactics + ATLAS AI framework with full subtechnique detail",
-    terminalCmd: "$ satlas attack map --tactic 'initial-access' --scope all",
-    terminalOut: "✓ 9 techniques in scope | AI plan generated",
-    screenshot: "/screenshots/attack-dashboard.png",
-    screenshotAlt: "ATT&CK Dashboard",
+      "Open the ATLAS navigator and scope your target's AI attack surface. AI automatically picks the right TTPs for your target — ML Model Access, AI Attack Staging, Prompt Injection, Training Data Extraction — so you don't have to guess.",
+    detail: "AI-Guided Precision Scoping — AI selects the right ATLAS TTPs for your AI target",
+    terminalCmd: "$ satlas atlas scope --tactic 'ml-attack-staging' --provider openai",
+    terminalOut: "✓ 9 ATLAS techniques in scope | AI plan generated | Kill chain ready",
+    screenshot: "/screenshots/atlas-dashboard.png",
+    screenshotAlt: "ATLAS AI Navigator",
   },
   {
     step: "03",
-    icon: Terminal,
-    color: "#00ff9d",
-    title: "Execute via Kali Terminal + C2",
+    icon: Map,
+    color: "#00d4ff",
+    title: "Generate AI Attack Plan",
     description:
-      "Open the embedded Kali web terminal to run attack commands directly from your browser. Manage C2 infrastructure in the visual React Flow graph — configure nodes, set origins, and monitor topology without switching tools.",
-    detail: "xterm.js terminal + React Flow C2 topology, all in-browser",
-    terminalCmd: "$ satlas terminal --session kali-0x9f | c2 nodes --list",
-    terminalOut: "✓ Terminal live | C2 nodes: 3 active, 1 origin",
-    screenshot: "/screenshots/kali-terminal-2.png",
-    screenshotAlt: "Kali Linux Terminal — Live Session",
+      "SATLAS AI generates a fully structured, step-by-step adversarial engagement strategy tailored to your scoped ATLAS TTPs and AI target profile. Output delivered in clean, team-ready markdown. Post-generation refinement to match your team's preference.",
+    detail: "Plan tailored to your scoped TTPs — natively compatible with ATLAS navigator",
+    terminalCmd: "$ satlas plan generate --profile GPT4-Adversarial --framework atlas",
+    terminalOut: "✓ Attack plan generated — 12 steps | Markdown exported | Navigator synced",
+    screenshot: "/screenshots/attack-plan.png",
+    screenshotAlt: "AI Attack Plan",
   },
   {
     step: "04",
-    icon: Brain,
-    color: "#ef4444",
-    title: "Run Automated AI Red Teaming",
+    icon: Terminal,
+    color: "#00ff9d",
+    title: "Execute via Browser Terminal + 400+ Scripts",
     description:
-      "For AI/LLM targets, launch Automated AI Red Teaming scans from the ATLAS module. Select your LLM provider, configure scan intensity and security level, and watch findings populate in real-time with auto-refresh every 5 seconds.",
-    detail: "Supports 20+ providers: OpenAI, Anthropic, Google, Ollama, and more",
-    terminalCmd: "$ satlas atlas scan --provider anthropic --model claude-3 --intensity advanced",
-    terminalOut: "[!] CRITICAL: Prompt injection vector confirmed",
-    screenshot: "/screenshots/atlas-dashboard.png",
-    screenshotAlt: "ATLAS AI Dashboard",
+      "Open the embedded Kali web terminal — no SSH, no VPN, no setup. Run 400+ pre-built ATLAS TTP scripts directly from the browser. AI recommends the right tool tied to your active ATLAS technique, factoring in your command history.",
+    detail: "400+ pre-built ATLAS scripts — fully functional browser terminal, pre-loaded tools",
+    terminalCmd: "$ satlas atlas run --technique AML.T0054 --provider anthropic --intensity advanced",
+    terminalOut: "[!] CRITICAL: Prompt injection vector confirmed — safety bypass achieved",
+    screenshot: "/screenshots/kali-terminal-2.png",
+    screenshotAlt: "Red Team Lab — Browser Terminal",
   },
   {
     step: "05",
     icon: FileText,
     color: "#f59e0b",
-    title: "Document Findings per Technique",
+    title: "Kill Chain Visualization & Report",
     description:
-      "For every technique, create structured findings with title, description, status, and file attachments. Evidence is tied directly to the specific tactic/technique/subtechnique path for clean, traceable reporting.",
-    detail: "Findings grouped by attack path, filterable by tactic/technique",
-    terminalCmd: "$ satlas findings add --technique T1566.001 --severity critical",
-    terminalOut: "✓ Finding #47 saved — T1566.001 Spearphishing Attachment",
-    screenshot: null,
-    screenshotAlt: "",
+      "Watch your AI attack kill chain build itself in real time — auto-updating as techniques are completed. Review ATLAS coverage, engagement timeline, operator activity, and AI tool usage trends. Export comprehensive reports with mitigation and detection guidance per finding.",
+    detail: "Auto-generated kill chain + full ATLAS coverage report with defensive guidance",
+    terminalCmd: "$ satlas report --profile GPT4-Adversarial --format pdf --framework atlas",
+    terminalOut: "✓ Report generated — 23 AI findings | 73% ATLAS coverage | Mitigations mapped",
+    screenshot: "/screenshots/atlas-timeline.png",
+    screenshotAlt: "Kill Chain & Analytics Dashboard",
   },
   {
     step: "06",
     icon: BarChart3,
     color: "#00d4ff",
-    title: "Analyze Dashboard & Report",
+    title: "Analytics Dashboard & Admin",
     description:
       "Review your engagement analytics dashboard — ATT&CK vs ATLAS comparison, top tactics, completion timeline, and tool usage charts. Export comprehensive reports with all findings, techniques, and remediation guidance.",
     detail: "Auto-generated report with full technique coverage map",
@@ -93,7 +93,7 @@ const steps = [
   },
 ];
 
-export default function HowItWorksSection() {
+export default function HowItWorksSection({ onDemoOpen }: { onDemoOpen: () => void }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -195,12 +195,12 @@ export default function HowItWorksSection() {
                 </span>
               </div>
               <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight leading-tight text-white">
-                From Profile Creation to{" "}
-                <span className="text-gradient-cyan">Final Report</span>
+                How SATLAS Red Teams{" "}
+                <span className="text-gradient-cyan">AI Systems</span>
               </h2>
               <p className="text-base text-gray-500 max-w-xl mx-auto">
-                Satlas structures your entire red team engagement lifecycle — from initial
-                scoping to coverage tracking, attack execution, and documented findings.
+                From AI target profiling to ATLAS-mapped findings — SATLAS structures
+                your entire adversarial AI engagement lifecycle in six structured steps.
               </p>
             </div>
 
@@ -318,101 +318,127 @@ export default function HowItWorksSection() {
                 </div>
               </div>
 
-              {/* Right: Screenshot or Terminal */}
+              {/* Right: Screenshot or Terminal — unified terminal frame */}
               <div
                 className="rounded-2xl overflow-hidden flex flex-col h-[500px]"
                 style={{
                   border: `1px solid ${step.color}28`,
-                  boxShadow: `0 0 100px rgba(0,0,0,0.7), 0 0 50px ${step.color}14`,
-                  background: "#080d12",
+                  boxShadow: `0 0 120px rgba(0,0,0,0.7), 0 0 60px ${step.color}14`,
+                  background: "#070c12",
                 }}
               >
-                {step.screenshot ? (
-                  <>
-                    {/* Browser chrome */}
+                {/* Terminal chrome bar — same for both screenshot & text */}
+                <div
+                  className="flex items-center gap-3 px-5 py-3.5 border-b border-white/[0.05] shrink-0"
+                  style={{ background: "#0b1219" }}
+                >
+                  <div className="flex gap-2 shrink-0">
+                    <div className="w-3 h-3 rounded-full bg-[#ff5f57]" />
+                    <div className="w-3 h-3 rounded-full bg-[#febc2e]" />
+                    <div className="w-3 h-3 rounded-full bg-[#28c840]" />
+                  </div>
+                  <div className="flex items-center gap-2 flex-1 min-w-0 bg-white/[0.04] rounded-md px-3 py-1.5">
+                    <Terminal className="w-3 h-3 shrink-0" style={{ color: step.color }} />
+                    <span className="text-[11px] font-mono text-gray-500 truncate">
+                      satlas@redteam — step {step.step} / {String(steps.length).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <div
-                      className="flex items-center gap-3 px-4 py-3 border-b shrink-0"
-                      style={{ background: "#0c1520", borderColor: `${step.color}18` }}
+                      className="w-2 h-2 rounded-full animate-pulse"
+                      style={{ background: step.color }}
+                    />
+                    <span
+                      className="text-[10px] font-mono font-bold px-2 py-0.5 rounded"
+                      style={{
+                        color: step.color,
+                        border: `1px solid ${step.color}40`,
+                        background: `${step.color}12`,
+                      }}
                     >
-                      <div className="flex gap-1.5 shrink-0">
-                        <div className="w-3 h-3 rounded-full bg-[#ff5f57]" />
-                        <div className="w-3 h-3 rounded-full bg-[#febc2e]" />
-                        <div className="w-3 h-3 rounded-full bg-[#28c840]" />
-                      </div>
-                      <div className="flex-1 bg-white/[0.05] rounded-md px-3 py-1.5 text-[11px] font-mono text-gray-500 flex items-center gap-2 min-w-0">
-                        <div
-                          className="w-2 h-2 rounded-full shrink-0 animate-pulse"
-                          style={{ background: step.color }}
-                        />
-                        <span className="truncate">app.satlas.io — step {step.step}</span>
-                      </div>
+                      {step.screenshot ? "LIVE" : "RUNNING"}
+                    </span>
+                  </div>
+                </div>
+
+                {step.screenshot ? (
+                  /* Screenshot body with all overlays */
+                  <div className="relative flex-1 overflow-hidden min-h-0" style={{ background: "#070c12" }}>
+                    <img
+                      src={step.screenshot}
+                      alt={step.screenshotAlt}
+                      className="w-full h-full object-cover object-top block"
+                      style={{
+                        transform: `translateY(${parallaxY}px) scale(1.04)`,
+                        transition: "transform 0.1s linear",
+                        transformOrigin: "top center",
+                      }}
+                    />
+
+                    {/* Scan line overlay */}
+                    <div
+                      className="absolute inset-0 pointer-events-none"
+                      style={{
+                        background: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px)",
+                      }}
+                    />
+                    {/* Top gradient */}
+                    <div
+                      className="absolute top-0 inset-x-0 h-10 pointer-events-none"
+                      style={{ background: "linear-gradient(to bottom, #070c12, transparent)" }}
+                    />
+                    {/* Bottom gradient */}
+                    <div
+                      className="absolute bottom-0 inset-x-0 h-20 pointer-events-none"
+                      style={{ background: "linear-gradient(to top, #070c12, transparent)" }}
+                    />
+
+                    {/* Step badge top-right */}
+                    <div className="absolute top-3 right-3">
                       <span
-                        className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-md shrink-0"
+                        className="text-[9px] font-mono font-bold backdrop-blur-sm px-2 py-0.5 rounded"
                         style={{
                           color: step.color,
-                          background: `${step.color}18`,
                           border: `1px solid ${step.color}35`,
+                          background: `${step.color}12`,
                         }}
                       >
-                        LIVE
+                        {step.step} / {String(steps.length).padStart(2, "0")}
                       </span>
                     </div>
 
-                    {/* Screenshot with parallax */}
-                    <div className="relative flex-1 overflow-hidden min-h-0">
-                      <img
-                        src={step.screenshot}
-                        alt={step.screenshotAlt}
-                        className="w-full h-full object-cover object-top block"
-                        style={{
-                          transform: `translateY(${parallaxY}px) scale(1.04)`,
-                          transition: "transform 0.1s linear",
-                          transformOrigin: "top center",
-                        }}
-                      />
-                      <div
-                        className="absolute bottom-0 left-0 right-0 h-20 pointer-events-none"
-                        style={{ background: "linear-gradient(to top, #080d12, transparent)" }}
-                      />
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    {/* Terminal chrome */}
-                    <div
-                      className="flex items-center gap-3 px-4 py-3 border-b shrink-0"
-                      style={{ background: "#0c1520", borderColor: `${step.color}18` }}
-                    >
-                      <div className="flex gap-1.5 shrink-0">
-                        <div className="w-3 h-3 rounded-full bg-[#ff5f57]" />
-                        <div className="w-3 h-3 rounded-full bg-[#febc2e]" />
-                        <div className="w-3 h-3 rounded-full bg-[#28c840]" />
-                      </div>
-                      <span className="ml-1 text-xs font-mono text-gray-500">
-                        satlas — step {step.step}
+                    {/* Label bottom-left */}
+                    <div className="absolute bottom-4 left-4 flex items-center gap-2">
+                      <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: step.color }} />
+                      <span className="text-[10px] font-mono" style={{ color: step.color }}>
+                        {step.screenshotAlt}
                       </span>
-                      <div className="ml-auto flex items-center gap-2">
+                    </div>
+
+                    {/* Progress dots bottom-right */}
+                    <div className="absolute bottom-4 right-4 flex items-center gap-1.5">
+                      {steps.map((_, i) => (
                         <div
-                          className="w-2 h-2 rounded-full animate-pulse"
-                          style={{ background: step.color }}
-                        />
-                        <span
-                          className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-md"
+                          key={i}
+                          className="rounded-full transition-all duration-300"
                           style={{
-                            color: step.color,
-                            background: `${step.color}18`,
-                            border: `1px solid ${step.color}35`,
+                            width: i === activeIndex ? "16px" : "5px",
+                            height: "5px",
+                            background: i === activeIndex ? step.color : "rgba(255,255,255,0.18)",
                           }}
-                        >
-                          RUNNING
-                        </span>
-                      </div>
+                        />
+                      ))}
                     </div>
-
-                    {/* Terminal body */}
-                    <div className="flex-1 p-6 font-mono text-sm space-y-3 flex flex-col justify-center">
-                      <div style={{ color: step.color }}>{step.terminalCmd}</div>
+                  </div>
+                ) : (
+                  /* Terminal text body */
+                  <div className="relative flex-1 overflow-hidden min-h-0" style={{ background: "#070c12" }}>
+                    <div className="flex-1 p-6 font-mono text-sm space-y-3 flex flex-col justify-center h-full">
+                      <div className="text-xs leading-relaxed" style={{ color: step.color }}>
+                        {step.terminalCmd}
+                      </div>
                       <div
+                        className="text-xs leading-relaxed"
                         style={{
                           color: step.terminalOut.startsWith("[!") ? "#ef4444" : "#00ff9d",
                         }}
@@ -424,8 +450,52 @@ export default function HowItWorksSection() {
                         <span className="inline-block w-2 h-3.5 bg-[#00d4ff] ml-0.5 animate-terminal-blink" />
                       </div>
                     </div>
-                  </>
+
+                    {/* Step badge top-right */}
+                    <div className="absolute top-3 right-3">
+                      <span
+                        className="text-[9px] font-mono font-bold px-2 py-0.5 rounded"
+                        style={{
+                          color: step.color,
+                          border: `1px solid ${step.color}35`,
+                          background: `${step.color}12`,
+                        }}
+                      >
+                        {step.step} / {String(steps.length).padStart(2, "0")}
+                      </span>
+                    </div>
+
+                    {/* Progress dots bottom-right */}
+                    <div className="absolute bottom-4 right-4 flex items-center gap-1.5">
+                      {steps.map((_, i) => (
+                        <div
+                          key={i}
+                          className="rounded-full transition-all duration-300"
+                          style={{
+                            width: i === activeIndex ? "16px" : "5px",
+                            height: "5px",
+                            background: i === activeIndex ? step.color : "rgba(255,255,255,0.18)",
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
                 )}
+
+                {/* Footer strip */}
+                <div
+                  className="px-5 py-2.5 border-t border-white/[0.04] flex items-center justify-between shrink-0"
+                  style={{ background: "#0b1219" }}
+                >
+                  <div className="flex items-center gap-4 text-[10px] font-mono text-gray-600">
+                    <span style={{ color: step.color }}>● SATLAS ACTIVE</span>
+                    <span className="truncate max-w-[200px]">{step.detail.split("—")[0].trim()}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <BarChart3 className="w-3 h-3 text-[#7c3aed]" />
+                    <span className="text-[10px] font-mono text-[#7c3aed]">Live</span>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -438,14 +508,14 @@ export default function HowItWorksSection() {
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#00d4ff]/20 to-transparent" />
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
           <h3 className="text-3xl sm:text-4xl font-bold text-white">
-            Ready to run your first engagement?
+            Ready to start your first AI red team engagement?
           </h3>
           <p className="text-gray-500 text-base">
-            Six steps from scoping to final report — structured, traceable, and fully in-browser.
+            Six ATLAS-structured steps — from AI target scoping to kill chain visualization and final report.
           </p>
-          <Button variant="glow-purple" size="lg" className="gap-2 h-12 px-8 text-base">
+          <Button onClick={onDemoOpen} variant="glow-purple" size="lg" className="gap-2 h-12 px-8 text-base">
             <Rocket className="w-5 h-5" />
-            Start Your First Engagement
+            Start Your First AI Red Team Engagement
             <ArrowRight className="w-4 h-4" />
           </Button>
         </div>

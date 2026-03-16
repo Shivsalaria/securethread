@@ -38,31 +38,13 @@ function useInView(threshold = 0.1) {
 
 const features = [
   {
-    icon: Map,
-    color: "#00d4ff",
-    category: "Core",
-    title: "Interactive  ATT&CK Matrix",
-    description:
-      "Full 14-tactic, 193+ technique interactive matrix. Mark techniques as in-scope or completed, add notes per technique, view progress bars and donut charts, and maintain a per-profile completion timeline.",
-    highlight: true,
-  },
-  {
-    icon: Terminal,
-    color: "#00ff9d",
-    category: "Core",
-    title: "Embedded Kali Linux Terminal",
-    description:
-      "A full xterm.js Kali web terminal built directly into the platform. Run commands, manage multiple sessions, browse the filesystem, and execute attack tools — without switching windows or opening SSH.",
-    highlight: true,
-  },
-  {
     icon: Brain,
     color: "#7c3aed",
     category: "AI/ML",
-    title: " ATLAS AI Framework",
+    title: "ATLAS AI Framework",
     description:
-      "Dedicated  ATLAS matrix for AI/ML adversarial techniques. Coverage tracking for AI Model Access, AI Attack Staging, and more — same structured interface as ATT&CK.",
-    highlight: false,
+      "Dedicated ATLAS matrix for AI/ML adversarial techniques — the only officially recognized framework for AI threat modeling. Coverage tracking across all 11 AI tactics: ML Model Access, AI Attack Staging, Execution, and more.",
+    highlight: true,
   },
   {
     icon: Swords,
@@ -70,79 +52,97 @@ const features = [
     category: "AI Security",
     title: "Automated AI Red Teaming",
     description:
-      "Automated adversarial scanning against 20+ LLM providers — OpenAI, Anthropic, Google, Ollama, Azure, AWS Bedrock, Groq, HuggingFace, and custom HTTP. Multi-intensity scan modes with real-time status.",
+      "400+ pre-built ATLAS TTP scripts for automated adversarial probing of AI and ML model APIs. Detects prompt injection, jailbreaking, safety bypass, system prompt leakage, and training data extraction across 20+ LLM providers.",
+    highlight: true,
+  },
+  {
+    icon: Map,
+    color: "#00d4ff",
+    category: "Core",
+    title: "Interactive ATT&CK Matrix",
+    description:
+      "Full 14-tactic, 193+ technique interactive matrix. Mark techniques as in-scope or completed, add notes per technique, view progress bars and donut charts, and maintain a per-profile completion timeline.",
+    highlight: false,
+  },
+  {
+    icon: Terminal,
+    color: "#00ff9d",
+    category: "Core",
+    title: "Browser-Based Red Team Lab",
+    description:
+      "Fully functional browser-based terminal — no SSH, no VPN, no setup. Pre-loaded with industry-standard red team tools. Multi-session support with persistent session storage, history maintained and recoverable across engagements.",
     highlight: false,
   },
   {
     icon: Network,
     color: "#f59e0b",
-    category: "Infrastructure",
-    title: "C2 Infrastructure Graph",
+    category: "Core",
+    title: "C2 Framework (Nodes-based)",
     description:
-      "Visual React Flow network graph for Command & Control infrastructure. Create frameworks, configure C2 nodes and origins, visualize topology, and view framework statistics — all in a real-time graph.",
-    highlight: false,
+      "Visual hierarchical mapping of full C2 framework. Track team servers, listeners, redirectors, and relay nodes in one view. Monitor active beacon and implant connections during live operations.",
+    highlight: true,
   },
   {
     icon: GitBranch,
     color: "#00d4ff",
     category: "Planning",
-    title: "AI-Powered Attack Planning",
+    title: "AI-Generated Attack Plans",
     description:
-      "AI generates and refines attack plans based on  ATT&CK and ATLAS frameworks. Get tool suggestions per technique, refine plans iteratively, and view suggestion history per engagement.",
+      "AI generates a fully structured, step-by-step engagement strategy tailored to your scoped ATLAS TTPs. Output in clean team-ready markdown, compatible with both ATT&CK and ATLAS navigators. Post-generation refinement supported.",
     highlight: false,
   },
   {
     icon: MessageSquare,
     color: "#00ff9d",
     category: "Collaboration",
-    title: "Real-Time Team Chat",
+    title: "Encrypted Operator Comms",
     description:
-      "Socket.io-powered team chat with file attachments, emoji picker, online/offline presence, typing indicators, unread badges, and message deletion. Coordinate attacks within the platform.",
+      "Dedicated team chat room per organization — fully isolated. End-to-end encrypted messaging for maximum operational security. Secure file sharing directly within the engagement workspace, keeping sensitive comms off external channels.",
     highlight: false,
   },
   {
     icon: FileText,
     color: "#7c3aed",
     category: "Documentation",
-    title: "Per-Technique Findings",
+    title: "Intelligence-Ready Findings",
     description:
-      "Create, edit, and track notes and findings tied to specific  techniques. Attach evidence files, set status (in-progress, complete), and paginate findings by tactic or attack path.",
+      "Structured finding creation for every engagement observation — directly linked to ATT&CK or ATLAS technique IDs. Supports successful exploits, partial results, and passive observations. Keeps navigator coverage automatically in sync.",
     highlight: false,
   },
   {
     icon: BarChart3,
     color: "#f59e0b",
     category: "Analytics",
-    title: "Engagement Dashboard",
+    title: "Kill Chain & Timeline Dashboard",
     description:
-      "Per-profile analytics: total findings, top tools used,  ATT&CK vs ATLAS coverage comparison, top tactics, recent activity timeline, and finding coverage charts powered by ECharts.",
+      "Auto-updating kill chain visualization driven by completed findings. Chronological TTP tracking with timestamps, durations, and progress. Tracks engagement velocity and provides leadership-ready progress visibility without manual reporting.",
     highlight: false,
   },
   {
     icon: Users,
     color: "#ef4444",
     category: "Admin",
-    title: "User & License Management",
+    title: "Precision Org Control",
     description:
-      "Role-based access (MEMBER / ADMIN / SUPER_ADMIN), user CRUD, license seat tracking with progress bars, expiration dates, feature flags, and Docker Compose deployment config export.",
+      "Role-based user provisioning with ADMIN and MEMBER access tiers. Live seat capacity monitoring, license lifecycle management with expiry visibility, and immutable audit logs capturing every login, action, and session.",
     highlight: false,
   },
   {
     icon: Lock,
     color: "#00d4ff",
     category: "Security",
-    title: "2FA & Audit Logs",
+    title: "Zero-Trust Operator Access",
     description:
-      "Full TOTP 2FA setup with QR code, backup codes, and regeneration. Paginated audit logs of all user actions with timestamp, action, status, and IP address. System logs for ops visibility.",
+      "AI-verified identity with credential-based secure onboarding. TOTP-driven two-factor authentication for elite account protection. First-login enforcement with mandatory password hardening. Admin-controlled access provisioning.",
     highlight: false,
   },
   {
     icon: Globe,
     color: "#00ff9d",
     category: "Deployment",
-    title: "Self-Hosted Backend",
+    title: "Local Control & Secure Deployment",
     description:
-      "Each organization deploys their own RTF backend. Users configure a custom host endpoint — the platform connects dynamically, enabling fully isolated, private red team environments.",
+      "Maintain full control with local or on-prem deployments, reducing testing complexity while ensuring data privacy and compliance. Easily integrates with existing CI/CD and testing pipelines. Each org deploys their own isolated backend.",
     highlight: false,
   },
 ];
@@ -173,14 +173,14 @@ export default function FeaturesSection() {
           <h2
             className={`text-4xl text-gray-200 sm:text-5xl font-bold tracking-tight transition-all duration-500 delay-100 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
           >
-            Everything Your Red Team{" "}
-            <span className="text-gradient-cyan">Needs in One Place</span>
+            Purpose-Built to{" "}
+            <span className="text-gradient-cyan">Attack AI Systems</span>
           </h2>
           <p
             className={`text-lg text-gray-400 max-w-2xl mx-auto transition-all duration-500 delay-200 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
           >
-            RTF replaces a stack of scattered tools with a single, structured platform —
-            from  framework coverage to AI adversarial scanning, C2 management, and team collaboration.
+            SATLAS is the only platform that combines ATLAS-structured AI red teaming with
+            automated adversarial scanning, C2 visualization, and full engagement management — all in one place.
           </p>
         </div>
 

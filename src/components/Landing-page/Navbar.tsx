@@ -22,10 +22,15 @@ type DemoForm = {
   message: string;
 };
 
-export default function Navbar() {
+export default function Navbar({
+  demoOpen,
+  setDemoOpen,
+}: {
+  demoOpen: boolean;
+  setDemoOpen: (val: boolean) => void;
+}) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [demoOpen, setDemoOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState<DemoForm>({ name: "", email: "", company: "", message: "" });
 

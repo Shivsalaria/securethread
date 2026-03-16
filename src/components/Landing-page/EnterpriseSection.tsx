@@ -9,10 +9,10 @@ import {
   Key,
   BarChart3,
   ChevronRight,
-  Zap,
-  Lock,
+    Lock,
   Network,
   Server,
+  CalendarDays,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -55,7 +55,7 @@ const enterpriseFeatures = [
     color: "#00ff9d",
     title: "Encrypted Team Chat",
     description:
-      "Socket.io-powered real-time chat with file attachments, emoji picker, presence indicators, and message deletion. Coordinate live operations without leaving the platform.",
+      "Real-time encrypted team chat with file attachments, emoji picker, presence indicators, and message deletion. Coordinate live operations without leaving the platform.",
   },
   {
     icon: FileText,
@@ -81,7 +81,7 @@ const enterpriseFeatures = [
   {
     icon: Network,
     color: "#7c3aed",
-    title: "C2 Infrastructure Management",
+    title: "C2 Framework Management",
     description:
       "Create and manage multiple C2 frameworks with visual topology graphs. Configure nodes, set origins, view framework statistics — all isolated per engagement profile.",
   },
@@ -95,7 +95,7 @@ const enterpriseFeatures = [
 ];
 
 
-export default function EnterpriseSection() {
+export default function EnterpriseSection({ onDemoOpen }: { onDemoOpen: () => void }) {
   const { ref, inView } = useInView();
 
   return (
@@ -174,15 +174,11 @@ export default function EnterpriseSection() {
 
         {/* CTA */}
         <div className={`mt-8 text-center flex flex-wrap gap-4 justify-center transition-all duration-500 delay-500 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"}`}>
-          <Button size="lg" variant="glow-purple" className="gap-2">
-            <Building2 className="w-4 h-4" />
+          <Button size="lg" variant="glow-purple" className="gap-2" onClick={onDemoOpen}>
+            <CalendarDays className="w-4 h-4" />
             Request Enterprise Demo
             <ChevronRight className="w-4 h-4" />
-          </Button>
-          <Button variant="outline" size="lg" className="gap-2">
-            <Zap className="w-4 h-4" />
-            View Full Pricing
-          </Button>
+          </Button>  
         </div>
       </div>
     </section>

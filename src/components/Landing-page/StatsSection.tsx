@@ -32,21 +32,21 @@ function useInView(threshold = 0.1) {
 }
 
 const stats = [
-  { value: "14", label: "ATT&CK Tactics", color: "#00d4ff" },
-  { value: "193+", label: "ATT&CK Techniques", color: "#7c3aed" },
-  { value: "20+", label: "AI LLM Providers", color: "#ef4444" },
-  { value: "38+", label: "ATLAS Techniques", color: "#00ff9d" },
+  { value: "11", label: "ATLAS AI Tactics", color: "#7c3aed" },
+  { value: "400+", label: "AI Attack Scripts", color: "#ef4444" },
+  { value: "20+", label: "LLM Providers Tested", color: "#00d4ff" },
+  { value: "65%+", label: "AI Risk Mitigated", color: "#00ff9d" },
 ];
 
 const modules = [
+  { icon: Brain, label: "ATLAS AI", color: "#7c3aed", desc: "AI/ML adversarial framework" },
+  { icon: Shield, label: "AI Red Teaming", color: "#ef4444", desc: "400+ ATLAS TTP scripts" },
   { icon: Map, label: "ATT&CK", color: "#00d4ff", desc: "14 tactics interactive matrix" },
-  { icon: Brain, label: "ATLAS", color: "#7c3aed", desc: "AI/ML adversarial framework" },
-  { icon: Terminal, label: "Kali Terminal", color: "#00ff9d", desc: "Browser-based xterm.js" },
-  { icon: Network, label: "C2 Channel", color: "#f59e0b", desc: "React Flow topology graph" },
-  { icon: Shield, label: "AI Red Teaming", color: "#ef4444", desc: "20+ LLM provider scans" },
-  { icon: MessageSquare, label: "Team Chat", color: "#00d4ff", desc: "Socket.io real-time chat" },
-  { icon: BarChart3, label: "Analytics", color: "#7c3aed", desc: "ECharts coverage dashboard" },
-  { icon: Users, label: "Admin Panel", color: "#00ff9d", desc: "Users, licenses, audit logs" },
+  { icon: Terminal, label: "Kali Terminal", color: "#00ff9d", desc: "Browser-based terminal" },
+  { icon: Network, label: "C2 Framework", color: "#f59e0b", desc: "Nodes-based C2 framework" },
+  { icon: MessageSquare, label: "Team Chat", color: "#00d4ff", desc: "E2E encrypted operator comms" },
+  { icon: BarChart3, label: "Analytics", color: "#7c3aed", desc: "Kill chain & coverage dashboard" },
+  { icon: Users, label: "Admin Panel", color: "#00ff9d", desc: "RBAC, licenses, audit logs" },
 ];
 
 export default function StatsSection() {
@@ -91,7 +91,7 @@ export default function StatsSection() {
         >
           <div className="text-center mb-8">
             <p className="text-xs text-gray-600 font-mono uppercase tracking-widest">
-              All Modules Included in RTF
+              All Modules Included in SATLAS — AI-First Red Team Platform
             </p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">

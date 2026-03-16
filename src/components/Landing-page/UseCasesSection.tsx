@@ -10,6 +10,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
 function useInView(threshold = 0.1) {
   const ref = useRef<HTMLDivElement>(null);
@@ -41,7 +42,7 @@ const useCases = [
     benefits: [
       "Full ATT&CK coverage tracking (14 tactics, 193+ techniques)",
       "Embedded Kali Linux web terminal — no SSH needed",
-      "Visual C2 infrastructure graph with node management",
+      "Visual C2 framework with node management",
       "Per-technique notes, findings, and evidence attachments",
       "AI-generated attack plans per tactic/technique",
       "Completion timeline and coverage analytics dashboard",
@@ -259,7 +260,7 @@ export default function UseCasesSection() {
                     boxShadow: `0 0 20px ${uc.color}30`,
                   }}
                 >
-                  Start
+                  <Link to="/signin"><Button>Start</Button></Link>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </Button>
               </div>

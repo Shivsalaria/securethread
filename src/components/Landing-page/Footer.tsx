@@ -167,8 +167,8 @@ export default function Footer() {
           </div>
 
           {/* Terminal tagline */}
-          <div className="font-mono text-xs text-gray-700">
-            <span className="text-[#00d4ff]">$</span> satlas --version 0.1 --made-with-love
+          <div className="font-mono text-xs text-gray-500">
+            <span className="text-[#00d4ff]">satlas.sandboxsecurity.ae</span> satlas --version 0.1
           </div>
         </div>
       </div>
