@@ -25,8 +25,8 @@ const tabs = [
     color: "#f59e0b",
     title: "Analytics Dashboard & Admin",
     description:
-      "Comprehensive analytics dashboard showing total findings, tool usage charts, ATT&CK + ATLAS completion comparison, top tactics coverage, and recent activity — all per engagement profile. Full admin panel with user management, license tracking, audit logs, and Docker Compose deployment.",
-    detail: "Per-profile analytics · admin panel · license tracking · audit logs",
+      "Comprehensive analytics dashboard showing total findings, tool usage charts, ATT&CK + ATLAS completion comparison, top tactics coverage, and recent activity all per engagement profile. Full admin panel with user management, license tracking, audit logs, and Docker Compose deployment.",
+    detail: "Per profile analytics · admin panel · license tracking · audit logs",
     screenshot: "/screenshots/dashboard.png",
     screenshotAlt: "Analytics Dashboard Overview",
   },
@@ -38,8 +38,8 @@ const tabs = [
     color: "#7c3aed",
     title: "ATLAS AI Framework",
     description:
-      "Dedicated ATLAS matrix for AI/ML adversarial security. Test AI systems using the officially recognized framework covering AI Model Access, AI Attack Staging, and more. Same interactive coverage tracking as ATT&CK, purpose-built for AI targets.",
-    detail: "Full ATLAS tactic matrix · side-by-side ATT&CK + ATLAS comparison",
+      "Dedicated ATLAS matrix for AI/ML adversarial security. Test AI systems using the officially recognized framework covering AI Model Access, AI Attack Staging, and more. Same interactive coverage tracking as ATT&CK, purpose built for AI targets.",
+    detail: "Full ATLAS tactic matrix · side by side ATT&CK + ATLAS comparison",
     screenshot: "/screenshots/atlas-dashboard.png",
     screenshotAlt: "ATLAS Dashboard",
   },
@@ -52,7 +52,7 @@ const tabs = [
     title: "ATT&CK Matrix",
     description:
       "Full interactive ATT&CK matrix with all 14 tactics and 193+ techniques. Mark techniques as in-scope or completed, add per-technique notes, track coverage progress, and view your attack timeline. All state is persisted per engagement profile.",
-    detail: "14 tactics · 193+ techniques · per-profile persistence via REST API",
+    detail: "14 tactics · 193+ techniques · per engagement profile persistence via REST API",
     screenshot: "/screenshots/attack-dashboard.png",
     screenshotAlt: "ATT&CK Dashboard",
   },
@@ -67,7 +67,7 @@ const tabs = [
       "Automated adversarial scanning against 20+ LLM providers including OpenAI, Anthropic, Google Gemini, Azure OpenAI, AWS Bedrock, Groq, Ollama (local), and custom HTTP endpoints. Configure intensity, security level, and run concurrent scans with real-time status.",
     detail: "20+ LLM providers · Fast / Medium / Advanced intensity modes",
     screenshot: "/screenshots/automated-redteam.png",
-    screenshotAlt: "Kali Terminal — AI Red Teaming Session",
+    screenshotAlt: "Kali Terminal AI Red Teaming Session",
   },
   {
     id: "c2",
@@ -77,8 +77,8 @@ const tabs = [
     color: "#00ff9d",
     title: "C2 framework + Kali Terminal",
     description:
-      "Visual Command & Control infrastructure management powered by React Flow. Create C2 frameworks, configure nodes and origins, visualize topology, and view statistics — all alongside a fully embedded Kali Linux web terminal for live command execution.",
-    detail: "React Flow topology · xterm.js Kali terminal · multi-session management",
+      "Visual Command & Control infrastructure management powered by React Flow. Create C2 frameworks, configure nodes and origins, visualize topology, and view statistics  all alongside a fully embedded Kali Linux web terminal for live command execution.",
+    detail: "React Flow topology · xterm.js Kali terminal · multi session management",
     screenshot: "/screenshots/c2-framework.png",
     screenshotAlt: "C2 Framework Infrastructure Graph",
   },
@@ -103,7 +103,7 @@ const tabs = [
     color: "#00d4ff",
     title: "Teams Management",
     description:
-      "Create and manage teams with role-based access control (RBAC). Invite team members, manage permissions, and track team activity. Add team members to engagements, and manage their permissions.",
+      "Create and manage teams with role based access control (RBAC). Invite team members, manage permissions, and track team activity. Add team members to engagements, and manage their permissions.",
     detail: "RBAC · team management · team activity tracking",
     screenshot: "/screenshots/team.png",
     screenshotAlt: "Teams Management",
@@ -217,7 +217,7 @@ export default function PlatformSection() {
                 <span className="text-gradient-cyan">Red Team Operation</span>
               </h2>
               <p className="text-base text-gray-500 max-w-xl mx-auto">
-                From ATT&CK coverage tracking to automated AI adversarial scanning —
+                From ATT&CK coverage tracking to automated AI adversarial scanning to C2 framework visualization,
                 SATLAS consolidates your entire red team workflow.
               </p>
             </div>

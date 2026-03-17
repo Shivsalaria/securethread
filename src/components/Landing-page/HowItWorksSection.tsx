@@ -17,10 +17,10 @@ const steps = [
     step: "01",
     icon: Rocket,
     color: "#7c3aed",
-    title: "Create an AI Engagement Profile",
+    title: "Create an AI Red Team Engagement Profile",
     description:
-      "Start by creating an Engagement Profile for your AI target — LLM API, chatbot, computer vision system, or ML pipeline. Configure sub-profiles, assign your team, and SATLAS auto-assigns both ATT&CK and ATLAS navigators to every profile instantly.",
-    detail: "Automatic dual-navigator assignment — ATT&CK and ATLAS — on every profile",
+      "Start by creating an Engagement Profile for your AI target LLM API, chatbot, computer vision system, or ML pipeline. Configure sub-profiles, assign your team, and SATLAS auto-assigns both ATT&CK and ATLAS navigators to every profile instantly.",
+    detail: "Automatic dual-navigator assignment ATT&CK and ATLAS on every profile",
     terminalCmd: "$ satlas profile create --name 'GPT4-Adversarial' --target 'OpenAI API'",
     terminalOut: "✓ Profile created | ATLAS navigator assigned | ATT&CK navigator assigned",
     screenshot: "/screenshots/profile-creation.png",
@@ -32,8 +32,8 @@ const steps = [
     color: "#ef4444",
     title: "Scope ATLAS AI Tactics & TTPs",
     description:
-      "Open the ATLAS navigator and scope your target's AI attack surface. AI automatically picks the right TTPs for your target — ML Model Access, AI Attack Staging, Prompt Injection, Training Data Extraction — so you don't have to guess.",
-    detail: "AI-Guided Precision Scoping — AI selects the right ATLAS TTPs for your AI target",
+      "Open the ATLAS navigator and scope your target's AI attack surface. AI automatically picks the right TTPs for your target ML Model Access, AI Attack Staging, Prompt Injection, Training Data Extraction so you don't have to guess.",
+    detail: "AI-Guided Precision Scoping AI selects the right ATLAS TTPs for your AI target",
     terminalCmd: "$ satlas atlas scope --tactic 'ml-attack-staging' --provider openai",
     terminalOut: "✓ 9 ATLAS techniques in scope | AI plan generated | Kill chain ready",
     screenshot: "/screenshots/atlas-dashboard.png",
@@ -46,7 +46,7 @@ const steps = [
     title: "Generate AI Attack Plan",
     description:
       "SATLAS AI generates a fully structured, step-by-step adversarial engagement strategy tailored to your scoped ATLAS TTPs and AI target profile. Output delivered in clean, team-ready markdown. Post-generation refinement to match your team's preference.",
-    detail: "Plan tailored to your scoped TTPs — natively compatible with ATLAS navigator",
+    detail: "Plan tailored to your scoped TTPs natively compatible with ATLAS navigator",
     terminalCmd: "$ satlas plan generate --profile GPT4-Adversarial --framework atlas",
     terminalOut: "✓ Attack plan generated — 12 steps | Markdown exported | Navigator synced",
     screenshot: "/screenshots/attack-plan.png",
@@ -58,12 +58,12 @@ const steps = [
     color: "#00ff9d",
     title: "Execute via Browser Terminal + 400+ Scripts",
     description:
-      "Open the embedded Kali web terminal — no SSH, no VPN, no setup. Run 400+ pre-built ATLAS TTP scripts directly from the browser. AI recommends the right tool tied to your active ATLAS technique, factoring in your command history.",
-    detail: "400+ pre-built ATLAS scripts — fully functional browser terminal, pre-loaded tools",
+      "Open the embedded Kali web terminal  no SSH, no VPN, no setup. Run 400+ pre-built ATLAS TTP scripts directly from the browser. AI recommends the right tool tied to your active ATLAS technique, factoring in your command history.",
+    detail: "400+ pre-built ATLAS scripts fully functional browser terminal, pre-loaded tools",
     terminalCmd: "$ satlas atlas run --technique AML.T0054 --provider anthropic --intensity advanced",
-    terminalOut: "[!] CRITICAL: Prompt injection vector confirmed — safety bypass achieved",
+    terminalOut: "[!] CRITICAL: Prompt injection vector confirmed safety bypass achieved",
     screenshot: "/screenshots/kali-terminal-2.png",
-    screenshotAlt: "Red Team Lab — Browser Terminal",
+    screenshotAlt: "Red Team Lab Browser Terminal",
   },
   {
     step: "05",
@@ -71,7 +71,7 @@ const steps = [
     color: "#f59e0b",
     title: "Kill Chain Visualization & Report",
     description:
-      "Watch your AI attack kill chain build itself in real time — auto-updating as techniques are completed. Review ATLAS coverage, engagement timeline, operator activity, and AI tool usage trends. Export comprehensive reports with mitigation and detection guidance per finding.",
+      "Watch your AI attack kill chain build itself in real time auto-updating as techniques are completed. Review ATLAS coverage, engagement timeline, operator activity, and AI tool usage trends. Export comprehensive reports with mitigation and detection guidance per finding.",
     detail: "Auto-generated kill chain + full ATLAS coverage report with defensive guidance",
     terminalCmd: "$ satlas report --profile GPT4-Adversarial --format pdf --framework atlas",
     terminalOut: "✓ Report generated — 23 AI findings | 73% ATLAS coverage | Mitigations mapped",
@@ -84,7 +84,7 @@ const steps = [
     color: "#00d4ff",
     title: "Analytics Dashboard & Admin",
     description:
-      "Review your engagement analytics dashboard — ATT&CK vs ATLAS comparison, top tactics, completion timeline, and tool usage charts. Export comprehensive reports with all findings, techniques, and remediation guidance.",
+      "Review your engagement analytics dashboard  ATT&CK vs ATLAS comparison, top tactics, completion timeline, and tool usage charts. Export comprehensive reports with all findings, techniques, and remediation guidance.",
     detail: "Auto-generated report with full technique coverage map",
     terminalCmd: "$ satlas report --profile APT29-Sim --format pdf --framework both",
     terminalOut: "✓ Report generated — 47 findings, 42% ATT&CK coverage",
@@ -195,12 +195,12 @@ export default function HowItWorksSection({ onDemoOpen }: { onDemoOpen: () => vo
                 </span>
               </div>
               <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold tracking-tight leading-tight text-white">
-                How SATLAS Red Teams{" "}
-                <span className="text-gradient-cyan">AI Systems</span>
+                How SATLAS AI Red Teams{" "}
+                <span className="text-gradient-cyan">AI Targets</span>
               </h2>
               <p className="text-base text-gray-500 max-w-xl mx-auto">
-                From AI target profiling to ATLAS-mapped findings — SATLAS structures
-                your entire adversarial AI engagement lifecycle in six structured steps.
+                From AI target profiling to ATLAS mapped findings SATLAS structures
+                your entire adversarial AI red team engagement lifecycle in six structured steps.
               </p>
             </div>
 
@@ -340,7 +340,7 @@ export default function HowItWorksSection({ onDemoOpen }: { onDemoOpen: () => vo
                   <div className="flex items-center gap-2 flex-1 min-w-0 bg-white/[0.04] rounded-md px-3 py-1.5">
                     <Terminal className="w-3 h-3 shrink-0" style={{ color: step.color }} />
                     <span className="text-[11px] font-mono text-gray-500 truncate">
-                      satlas@redteam — step {step.step} / {String(steps.length).padStart(2, "0")}
+                      satlas@sandboxsecurity.ai — step {step.step} / {String(steps.length).padStart(2, "0")}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
@@ -446,7 +446,7 @@ export default function HowItWorksSection({ onDemoOpen }: { onDemoOpen: () => vo
                         {step.terminalOut}
                       </div>
                       <div className="flex items-center mt-2">
-                        <span className="text-gray-600 text-xs">satlas@redteam:~$ </span>
+                        <span className="text-gray-600 text-xs">satlas@sandboxsecurity.ai:~$ </span>
                         <span className="inline-block w-2 h-3.5 bg-[#00d4ff] ml-0.5 animate-terminal-blink" />
                       </div>
                     </div>
@@ -511,7 +511,7 @@ export default function HowItWorksSection({ onDemoOpen }: { onDemoOpen: () => vo
             Ready to start your first AI red team engagement?
           </h3>
           <p className="text-gray-500 text-base">
-            Six ATLAS-structured steps — from AI target scoping to kill chain visualization and final report.
+            Six ATLAS-structured steps  from AI target scoping to kill chain visualization and final report.
           </p>
           <Button onClick={onDemoOpen} variant="glow-purple" size="lg" className="gap-2 h-12 px-8 text-base">
             <Rocket className="w-5 h-5" />

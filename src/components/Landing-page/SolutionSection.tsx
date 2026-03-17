@@ -33,37 +33,37 @@ const atlasPillars = [
   {
     icon: Brain,
     color: "#7c3aed",
-    title: "ATLAS AI Framework",
+    title: "ATLAS AI Red Team Platform",
     description:
-      "Dedicated  ATLAS matrix for AI/ML adversarial attacks. Coverage tracking for all AI tactics — from ML Model Access to AI Attack Staging — with the same structured interface as ATT&CK.",
+      "Dedicated  ATLAS matrix for AI/ML adversarial attacks. Coverage tracking for all AI tactics from ML Model Access to AI Attack Staging with the same structured interface as ATT&CK.",
   },
   {
     icon: Swords,
     color: "#ef4444",
-    title: "400+ AI Attack Scripts",
+    title: "400+ ATLAS TTP Scripts",
     description:
-      "Pre-built testing scripts covering every ATLAS TTP. Detects prompt injection, jailbreaking, safety bypass, system prompt leakage, and training data extraction — one click execution.",
+      "Pre-built testing scripts covering every ATLAS TTP. Detects prompt injection, jailbreaking, safety bypass, system prompt leakage, and training data extraction one click execution.",
   },
   {
     icon: GitBranch,
     color: "#00d4ff",
     title: "AI-Generated Attack Plans",
     description:
-      "AI generates a fully structured, step-by-step engagement strategy tailored to your ATLAS TTPs. Output delivered in clean markdown, compatible with both ATT&CK and ATLAS navigators.",
+      "AI generates a fully structured, step-by-step engagement strategy tailored to your ATLAS TTPs. Output delivered in clean markdown compatible with both ATT&CK and ATLAS navigators.",
   },
   {
     icon: Activity,
     color: "#00ff9d",
     title: "Live Kill Chain Visualization",
     description:
-      "Graphical kill chain visualization tied to ATLAS engagement scope. Auto-syncs with findings the moment a technique is completed — watch your AI attack narrative build in real time.",
+      "Graphical kill chain visualization tied to ATLAS engagement scope. Auto-syncs with findings the moment a technique is completed watch your AI attack narrative build in real time.",
   },
   {
     icon: FileSearch,
     color: "#f59e0b",
     title: "Per-Technique Playbooks",
     description:
-      "Living playbooks for every ATLAS technique. Default SATLAS instructions pre-loaded, fully editable by operators — transforms static techniques into dynamic, team-aware engagement guides.",
+      "Living playbooks for every ATLAS technique. Default SATLAS instructions pre-loaded, fully editable by operators transforms static techniques into dynamic, team-aware engagement guides.",
   },
   {
     icon: Lightbulb,
@@ -113,7 +113,7 @@ export default function SolutionSection() {
 
               <h2 className={`text-4xl sm:text-5xl font-bold tracking-tight transition-all duration-500 delay-100 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
                 <span className="text-[#7c3aed]">SATLAS</span>
-                <span className="text-white"> — We Red Team</span>
+                <span className="text-white"> We Red Team</span>
                 <br />
                 <span className="text-white">the </span>
                 <span className="text-gradient-cyan">AI Itself.</span>
@@ -124,7 +124,7 @@ export default function SolutionSection() {
                 purpose-built adversarial AI testing framework. While traditional red teams attack
                 networks and endpoints, we attack{" "}
                 <span className="text-white font-medium">AI models, LLM APIs, chatbots, computer
-                vision systems, and ML inference pipelines</span> — using structured  ATLAS
+                vision systems, and ML inference pipelines</span> using structured  ATLAS
                 techniques to surface risks invisible to conventional security tools.
               </p>
 
@@ -132,7 +132,7 @@ export default function SolutionSection() {
               <div className={`space-y-1.5 transition-all duration-500 delay-300 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
                 <div className="text-xs text-gray-600 font-mono uppercase tracking-wider mb-3 flex items-center gap-2">
                   <Brain className="w-3 h-3 text-[#7c3aed]" />
-                   ATLAS — 11 AI/ML Adversarial Tactics
+                   ATLAS — 11 TTPs AI Red Team Tactics
                 </div>
                 {atlasTactics.map((tactic, i) => (
                   <div
@@ -174,11 +174,11 @@ export default function SolutionSection() {
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-[#7c3aed]/20 bg-[#7c3aed]/05">
                     <Swords className="w-3.5 h-3.5 text-[#ef4444]" />
-                    <span className="text-xs text-gray-500">400+ ATLAS attack scripts</span>
+                    <span className="text-xs text-gray-500">400+ ATLAS TTP scripts</span>
                   </div>
                   <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-[#00d4ff]/20 bg-[#00d4ff]/05">
                     <Zap className="w-3.5 h-3.5 text-[#00d4ff]" />
-                    <span className="text-xs text-gray-500">20+ LLM providers supported</span>
+                    <span className="text-xs text-gray-500">20+ LLM Providers Supported</span>
                   </div>
                 </div>
               </div>

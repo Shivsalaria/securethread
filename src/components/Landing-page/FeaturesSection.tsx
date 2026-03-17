@@ -43,7 +43,7 @@ const features = [
     category: "AI/ML",
     title: "ATLAS AI Framework",
     description:
-      "Dedicated ATLAS matrix for AI/ML adversarial techniques — the only officially recognized framework for AI threat modeling. Coverage tracking across all 11 AI tactics: ML Model Access, AI Attack Staging, Execution, and more.",
+      "Dedicated ATLAS matrix for AI/ML adversarial techniques the only officially recognized framework for AI threat modeling. Coverage tracking across all 11 AI tactics: ML Model Access, AI Attack Staging, Execution, and more.",
     highlight: true,
   },
   {
@@ -59,25 +59,25 @@ const features = [
     icon: Map,
     color: "#00d4ff",
     category: "Core",
-    title: "Interactive ATT&CK Matrix",
+    title: "Interactive ATLAS TTP Matrix",
     description:
-      "Full 14-tactic, 193+ technique interactive matrix. Mark techniques as in-scope or completed, add notes per technique, view progress bars and donut charts, and maintain a per-profile completion timeline.",
+      "Full 14 tactics, 193+ techniques interactive matrix. Mark techniques as in scope or completed, add notes per technique, view progress bars and donut charts, and maintain a per engagement profile completion timeline.",
     highlight: false,
   },
   {
     icon: Terminal,
     color: "#00ff9d",
     category: "Core",
-    title: "Browser-Based Red Team Lab",
+    title: "Browser Based Red Team Lab",
     description:
-      "Fully functional browser-based terminal — no SSH, no VPN, no setup. Pre-loaded with industry-standard red team tools. Multi-session support with persistent session storage, history maintained and recoverable across engagements.",
+      "Fully functional browser based terminal no SSH, no VPN, no setup. Pre loaded with industry standard red team tools. Multi session support with persistent session storage, history maintained and recoverable across engagements.",
     highlight: false,
   },
   {
     icon: Network,
     color: "#f59e0b",
     category: "Core",
-    title: "C2 Framework (Nodes-based)",
+    title: "C2 Framework (Nodes Based)",
     description:
       "Visual hierarchical mapping of full C2 framework. Track team servers, listeners, redirectors, and relay nodes in one view. Monitor active beacon and implant connections during live operations.",
     highlight: true,
@@ -86,9 +86,9 @@ const features = [
     icon: GitBranch,
     color: "#00d4ff",
     category: "Planning",
-    title: "AI-Generated Attack Plans",
+    title: "AI Generated Attack Plans",
     description:
-      "AI generates a fully structured, step-by-step engagement strategy tailored to your scoped ATLAS TTPs. Output in clean team-ready markdown, compatible with both ATT&CK and ATLAS navigators. Post-generation refinement supported.",
+      "AI generates a fully structured, step by step engagement strategy tailored to your scoped ATLAS TTPs. Output in clean team ready markdown, compatible with both ATT&CK and ATLAS navigators. Post-generation refinement supported.",
     highlight: false,
   },
   {
@@ -97,32 +97,32 @@ const features = [
     category: "Collaboration",
     title: "Encrypted Operator Comms",
     description:
-      "Dedicated team chat room per organization — fully isolated. End-to-end encrypted messaging for maximum operational security. Secure file sharing directly within the engagement workspace, keeping sensitive comms off external channels.",
+      "Dedicated team chat room per organization fully isolated. End to end encrypted messaging for maximum operational security. Secure file sharing directly within the engagement workspace, keeping sensitive comms off external channels.",
     highlight: false,
   },
   {
     icon: FileText,
     color: "#7c3aed",
     category: "Documentation",
-    title: "Intelligence-Ready Findings",
+    title: "Intelligence Ready Findings",
     description:
-      "Structured finding creation for every engagement observation — directly linked to ATT&CK or ATLAS technique IDs. Supports successful exploits, partial results, and passive observations. Keeps navigator coverage automatically in sync.",
+      "Structured finding creation for every engagement observation directly linked to ATT&CK or ATLAS technique IDs. Supports successful exploits, partial results, and passive observations. Keeps navigator coverage automatically in sync.",
     highlight: false,
   },
   {
     icon: BarChart3,
     color: "#f59e0b",
     category: "Analytics",
-    title: "Kill Chain & Timeline Dashboard",
+    title: "Kill Chain & Engagement Timeline Dashboard",
     description:
-      "Auto-updating kill chain visualization driven by completed findings. Chronological TTP tracking with timestamps, durations, and progress. Tracks engagement velocity and provides leadership-ready progress visibility without manual reporting.",
+      "Auto-updating kill chain visualization driven by completed findings. Chronological TTP tracking with timestamps, durations, and progress. Tracks engagement velocity and provides leadership ready progress visibility without manual reporting.",
     highlight: false,
   },
   {
     icon: Users,
     color: "#ef4444",
     category: "Admin",
-    title: "Precision Org Control",
+    title: "Precision Organization Control",
     description:
       "Role-based user provisioning with ADMIN and MEMBER access tiers. Live seat capacity monitoring, license lifecycle management with expiry visibility, and immutable audit logs capturing every login, action, and session.",
     highlight: false,
@@ -131,18 +131,18 @@ const features = [
     icon: Lock,
     color: "#00d4ff",
     category: "Security",
-    title: "Zero-Trust Operator Access",
+    title: "Zero Trust Operator Access",
     description:
-      "AI-verified identity with credential-based secure onboarding. TOTP-driven two-factor authentication for elite account protection. First-login enforcement with mandatory password hardening. Admin-controlled access provisioning.",
+      "AI-verified identity with credential based secure onboarding. TOTP driven two-factor authentication for elite account protection. First login enforcement with mandatory password hardening. Admin controlled access provisioning.",
     highlight: false,
   },
   {
     icon: Globe,
     color: "#00ff9d",
     category: "Deployment",
-    title: "Local Control & Secure Deployment",
+    title: "Local Control & Secure On Prem Deployment",
     description:
-      "Maintain full control with local or on-prem deployments, reducing testing complexity while ensuring data privacy and compliance. Easily integrates with existing CI/CD and testing pipelines. Each org deploys their own isolated backend.",
+      "Maintain full control with local or on prem deployments, reducing testing complexity while ensuring data privacy and compliance. Easily integrates with existing CI/CD and testing pipelines. Each org deploys their own isolated backend.",
     highlight: false,
   },
 ];
@@ -173,14 +173,14 @@ export default function FeaturesSection() {
           <h2
             className={`text-4xl text-gray-200 sm:text-5xl font-bold tracking-tight transition-all duration-500 delay-100 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
           >
-            Purpose-Built to{" "}
-            <span className="text-gradient-cyan">Attack AI Systems</span>
+            Purpose Built to{" "}
+            <span className="text-gradient-cyan">AI Red Team</span>
           </h2>
           <p
             className={`text-lg text-gray-400 max-w-2xl mx-auto transition-all duration-500 delay-200 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
           >
             SATLAS is the only platform that combines ATLAS-structured AI red teaming with
-            automated adversarial scanning, C2 visualization, and full engagement management — all in one place.
+            automated adversarial scanning, C2 framework visualization, and full engagement management all in one place.
           </p>
         </div>
 

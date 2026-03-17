@@ -109,16 +109,16 @@ export default function PricingSection({ onDemoOpen }: { onDemoOpen: () => void 
           </div>
 
           <h2 className={`text-4xl text-gray-200 sm:text-5xl font-bold tracking-tight transition-all duration-500 delay-100 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
-            Enterprise Plan —{" "}
+            Enterprise Plan{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#7c3aed] to-[#00d4ff]">
               Self-Hosted
             </span>
           </h2>
 
           <p className={`text-lg text-gray-400 max-w-2xl mx-auto transition-all duration-500 delay-200 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
-            Satlas Framework is available exclusively as an{" "}
+            SATLAS Framework is available exclusively as an{" "}
             <span className="text-white font-medium">Enterprise, on-premises deployment</span>.
-            Your data never leaves your infrastructure — fully self-hosted within your environment.
+            Your data never leaves your infrastructure fully self-hosted within your environment.
           </p>
         </div>
 
@@ -159,7 +159,7 @@ export default function PricingSection({ onDemoOpen }: { onDemoOpen: () => void 
                 </div>
 
                 <p className="text-gray-400 text-sm leading-relaxed mb-8">
-                  For security operations centers needing a fully self-hosted, on-premises red team platform
+                  For security operations centers needing a fully self-hosted, on-premises AI red team platform
                   with complete data isolation, compliance controls, and unlimited team scale.
                 </p>
 
@@ -170,10 +170,10 @@ export default function PricingSection({ onDemoOpen }: { onDemoOpen: () => void 
                 >
                   <Server className="w-4 h-4 text-[#00ff9d] shrink-0 mt-0.5" />
                   <div>
-                    <div className="text-xs font-bold text-[#00ff9d] mb-1">On-Premises Deployment</div>
+                    <div className="text-xs font-bold text-[#00ff9d] mb-1">On Premises Deployment</div>
                     <div className="text-xs text-gray-500 leading-relaxed">
                       Deploy within your own infrastructure via Docker Compose.
-                      Zero data leaves your environment — fully air-gapped compatible.
+                      Zero data leaves your environment fully air-gapped compatible.
                     </div>
                   </div>
                 </div>
@@ -200,7 +200,7 @@ export default function PricingSection({ onDemoOpen }: { onDemoOpen: () => void 
 
                 <div className="mt-6 flex flex-col gap-2 text-xs text-gray-600">
                   <span className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-[#00ff9d]" /> No vendor lock-in</span>
-                  <span className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-[#00ff9d]" /> Air-gapped deployment supported</span>
+                  <span className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-[#00ff9d]" /> Air Gapped Deployment Supported</span>
                   <span className="flex items-center gap-2"><CheckCircle2 className="w-3.5 h-3.5 text-[#00ff9d]" /> Dedicated onboarding & support</span>
                 </div>
               </div>

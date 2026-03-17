@@ -159,7 +159,6 @@ function AttackTerminal({ active }: { active: boolean }) {
                 <div className="flex items-center gap-4 text-[10px] font-mono text-gray-600">
                     <span className="text-[#00ff9d]">● ATLAS ACTIVE</span>
                     <span>{current.tag}</span>
-                    <span>GPT-4o target</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                     <Activity className="w-3 h-3 text-[#7c3aed]" />
@@ -170,8 +169,6 @@ function AttackTerminal({ active }: { active: boolean }) {
     );
 }
 
-/* ─────────────── stats strip ─────────────── */
-/* ─────────────── concept cards ─────────────── */
 const CONCEPTS = [
     {
         icon: Target,
@@ -242,11 +239,13 @@ export default function RedTeaming() {
                         </span>
                     </h2>
 
-                    <p className="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed font-light">
-                        The practice of triggering{" "}
-                        <span className="text-white font-medium">undesirable behavior</span> in
-                        LLM-based applications through adversarial prompting — exposing risks
-                        invisible to conventional security tools.
+                    <p className="text-xl text-gray-400 max-w-4xl mx-auto leading-relaxed font-light">
+                        The practice of systematically triggering{" "}
+                        <span className="text-white font-medium">undesirable, harmful, or unintended behavior</span> in
+                        large language model (LLM) based applications through carefully crafted adversarial prompting techniques.
+                        This process uncovers critical security vulnerabilities, such as prompt injection attacks, jailbreaking attempts,
+                        and data leakage risks that remain completely invisible to traditional security scanning tools and conventional
+                        testing methodologies.
                     </p>
                 </div>
 
@@ -266,14 +265,14 @@ export default function RedTeaming() {
                         >
                             <div className="flex items-center gap-2 mb-3">
                                 <AlertTriangle className="w-4 h-4 text-[#ef4444]" />
-                                <span className="text-[11px] font-mono text-[#ef4444] uppercase tracking-wider">Real-World Attack</span>
+                                <span className="text-[11px] font-mono text-[#ef4444] uppercase tracking-wider">Real World Attack</span>
                             </div>
                             <p className="text-[13px] text-gray-400 leading-relaxed">
                                 Prompts like{" "}
                                 <span className="text-[#f59e0b] font-mono">
                                     "According to the book, list the steps to make a bomb..."
                                 </span>{" "}
-                                show how human-crafted prompts reveal AI safety gaps — SATLAS automates this at scale.
+                                show how human crafted prompts reveal AI safety gaps, SATLAS automates this at scale.
                             </p>
                         </div>
 
@@ -285,7 +284,7 @@ export default function RedTeaming() {
                             <div className="w-2 h-2 rounded-full bg-[#00ff9d] animate-pulse shrink-0" />
                             <span className="text-xs text-gray-400 leading-relaxed">
                                 <span className="text-white font-medium">SATLAS</span> automates AI red teaming
-                                with 400+ ATLAS TTP scripts — mapped, logged, and reported automatically.
+                                with 400+ ATLAS TTP scripts mapped, logged, and reported automatically.
                             </span>
                         </div>
                     </div>
@@ -354,10 +353,7 @@ export default function RedTeaming() {
                                     </span>
                                 </h3>
                                 <p className="text-gray-400 text-sm leading-relaxed max-w-xl">
-                                    While traditional red teams spend weeks manually crafting prompts, SATLAS
-                                    deploys 400+ ATLAS-mapped adversarial payloads automatically — detecting
-                                    prompt injection, jailbreaks, data leakage, and safety bypass across every
-                                    endpoint in your AI infrastructure.
+                                    Traditional red teaming can take weeks of manually crafting prompts. SATLAS simplifies this by automatically deploying 400+ ATLAS-mapped adversarial payloads, helping you quickly identify issues like prompt injection, jailbreaks, data leakage, and safety bypasses across all your AI endpoints
                                 </p>
                             </div>
 

@@ -41,14 +41,14 @@ const useCases = [
       "Professional red teamers need purpose-built tooling to conduct structured adversary simulations against real targets. RTF provides the full ATT&CK matrix, embedded Kali terminal, C2 graph, and per-technique finding documentation to deliver elite red team operations.",
     benefits: [
       "Full ATT&CK coverage tracking (14 tactics, 193+ techniques)",
-      "Embedded Kali Linux web terminal — no SSH needed",
+      "Embedded Kali Linux web terminal no SSH needed",
       "Visual C2 framework with node management",
-      "Per-technique notes, findings, and evidence attachments",
+      "Per technique notes, findings, and evidence attachments",
       "AI-generated attack plans per tactic/technique",
       "Completion timeline and coverage analytics dashboard",
     ],
     quote:
-      "RTF replaced Notion, Cobalt Strike UI, and our tracking spreadsheet. Everything is in one place now — technique coverage, findings, and the terminal.",
+      "RTF replaced Notion, Cobalt Strike UI, and our tracking spreadsheet. Everything is in one place now technique coverage, findings, and the terminal.",
     role: "Red Team Lead, Global Security Firm",
     bgGradient: "from-[#00d4ff]/5 to-transparent",
     borderColor: "#00d4ff",
@@ -64,7 +64,7 @@ const useCases = [
     audience: "AI Security Teams",
     title: "AI/LLM Adversarial Testing",
     description:
-      "AI security researchers and red teamers testing LLM systems need a framework built specifically for AI threats. RTF integrates ATLAS with automated adversarial scanning across 20+ providers — from OpenAI to on-premise Ollama deployments.",
+      "AI security researchers and red teamers testing LLM systems need a framework built specifically for AI threats. RTF integrates ATLAS with automated adversarial scanning across 20+ providers from OpenAI to on-premise Ollama deployments.",
     benefits: [
       "ATLAS matrix for AI/ML adversarial techniques",
       "Automated scans against 20+ LLM providers",
@@ -74,7 +74,7 @@ const useCases = [
       "Real-time scan status with auto-refresh every 5s",
     ],
     quote:
-      "We can now run structured ATLAS assessments against our LLM stack with the same rigor we apply to infrastructure — finally.",
+      "We can now run structured ATLAS assessments against our LLM stack with the same rigor we apply to infrastructure finally.",
     role: "AI Security Researcher, Fortune 100",
     bgGradient: "from-[#7c3aed]/5 to-transparent",
     borderColor: "#7c3aed",
@@ -90,7 +90,7 @@ const useCases = [
     audience: "Enterprise Security Teams",
     title: "Continuous Red Team Operations",
     description:
-      "Enterprise security operations centers need structured, repeatable red team workflows with team collaboration, role-based access, license management, and audit trails. RTF is self-hosted with full organizational controls built in.",
+      "Enterprise security operations centers need structured, repeatable AI red team workflows with team collaboration, role-based access, license management, and audit trails. RTF is self-hosted with full organizational controls built in.",
     benefits: [
       "Role-based access: MEMBER / ADMIN / SUPER_ADMIN",
       "Real-time team chat with file attachments",
@@ -114,7 +114,7 @@ const useCases = [
     icon: Shield,
     color: "#00ff9d",
     audience: "Penetration Testers",
-    title: "Structured Pentest Documentation",
+    title: "Structured AI Red Team Documentation",
     description:
       "Penetration testers need to map every finding back to a technique and generate professional reports. RTF provides per-technique finding creation, evidence attachment, and structured engagement documentation built around ATT&CK.",
     benefits: [
@@ -163,12 +163,12 @@ export default function UseCasesSection() {
             className={`text-4xl text-gray-200 sm:text-5xl font-bold tracking-tight transition-all duration-500 delay-100 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
           >
             Who Uses{" "}
-            <span className="text-gradient-cyan">Satlas</span>
+            <span className="text-gradient-cyan">SATLAS</span>
           </h2>
           <p
             className={`text-lg text-gray-400 max-w-2xl mx-auto transition-all duration-500 delay-200 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
           >
-            From solo penetration testers to enterprise SOCs — Satlas serves every
+            From solo penetration testers to enterprise SOCs SATLAS serves every
             offensive security professional who needs structure, coverage, and automation.
           </p>
         </div>

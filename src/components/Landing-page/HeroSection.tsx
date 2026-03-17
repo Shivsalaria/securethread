@@ -27,7 +27,7 @@ function PlatformPreview() {
         </div>
         <div className="flex-1 mx-3 bg-white/[0.06] rounded-md px-3 py-1.5 text-[11px] font-mono text-gray-500 flex items-center gap-2 min-w-0">
           <div className="w-2 h-2 rounded-full bg-[#00ff9d] shrink-0" />
-          <span className="truncate">app.satlas.io — Satlas Framework</span>
+          <span className="truncate">satlas.sandboxsecurity.ae Satlas Framework</span>
         </div>
         <div className="shrink-0 flex items-center gap-1.5">
           <div className="w-2 h-2 rounded-full bg-[#00d4ff] animate-pulse" />
@@ -76,8 +76,8 @@ export default function HeroSection() {
             {/* Badge */}
             <div className="flex items-center gap-3">
               <span className="section-badge">
-                <Shield className="w-3 h-3" />
-                Red Team Operations Platform
+                <Brain className="w-3 h-3" />
+                AI Red Teaming Platform
               </span>
               <Badge variant="default" className="animate-pulse">
                 v0.1 Beta
@@ -86,32 +86,26 @@ export default function HeroSection() {
 
             {/* Headline */}
             <div className="space-y-3">
-              <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black leading-[1.05] tracking-tight">
-                <span className="text-white">Plan.</span>
-                <span className="text-white"> Execute.</span>
-                <br />
-                <span className="text-gradient-cyan glow-text-cyan">Red Team.</span>
-                <br />
-                <span className="text-white/60">Report.</span>
+              <h1 className="text-5xl sm:text-6xl lg:text-5xl font-black leading-[1.05] tracking-tight">
+                <span className="text-gradient-cyan glow-text-cyan"> Red Teaming Ai</span><br/>
+                  <span className="text-white">Adversary Simulation </span> 
               </h1>
             </div>
 
             {/* Subheadline */}
             <p className="text-lg text-gray-400 leading-relaxed max-w-lg">
-              <span className="text-white font-medium">Satlas</span> is the complete Red Team Operations Platform by{" "}
-              <span className="text-[#00d4ff] font-medium">Sandbox Security</span>.{" "}
-              Covering{" "}
-              <span className="text-white font-medium"> ATT&CK</span>,{" "}
-              <span className="text-white font-medium">ATLAS</span>, automated AI red teaming,
-              C2 visualization, and a built-in Kali terminal — all in one platform.
+              <span className="text-white font-medium">Satlas</span> is the first AI red teaming platform by{" "}
+              <span className="text-[#00d4ff] font-medium">Sandbox Security</span>, built to simulate real-world attacks on
+              <span className="text-white font-medium"> AI and machine learning</span> model pipelines. It covers everything from
+              AI model reconnaissance to data exfiltration, model inversion, and adversarial probing, mapped to 122{" "}
+              <span className="text-[#00d4ff] font-medium">ATLAS</span> techniques, with the help of AI Red Team we can detect and mitigate risks and vulnerabilities.
             </p>
 
             {/* Stats */}
             <div className="flex items-center gap-8 py-2">
               {[
-                { value: "14", label: "ATT&CK Tactics" },
-                { value: "20+", label: "AI LLM Providers" },
-                { value: "193+", label: "Techniques Mapped" },
+                { value: "20+", label: "AI/LLM Providers" },
+                { value: "50+", label: "ATLAS Techniques" },
               ].map((stat) => (
                 <div key={stat.label} className="space-y-1">
                   <div className="text-2xl font-bold text-gradient-cyan">
@@ -125,10 +119,10 @@ export default function HeroSection() {
             {/* Module pills */}
             <div className="flex flex-wrap gap-2">
               {[
-                { label: " ATT&CK", color: "#00d4ff", icon: Shield },
                 { label: "ATLAS", color: "#7c3aed", icon: Brain },
-                { label: "C2 Channel", color: "#00ff9d", icon: Network },
-                { label: "Kali Terminal", color: "#f59e0b", icon: Terminal },
+                { label: "Prompt Injection", color: "#00d4ff", icon: Zap },
+                { label: "Jailbreak Engine", color: "#00ff9d", icon: Shield },
+                { label: "Adversarial Probing", color: "#f59e0b", icon: Network },
               ].map(({ label, color, icon: Icon }) => (
                 <span
                   key={label}
@@ -176,7 +170,7 @@ export default function HeroSection() {
               </div>
               <div className="text-sm text-gray-500">
                 Trusted by{" "}
-                <span className="text-white">500+ red team operators</span>
+                <span className="text-white">50+ AI security researchers</span>
               </div>
             </div>
           </div>
@@ -189,12 +183,12 @@ export default function HeroSection() {
           >
             <div className="relative">
               <div className="absolute -top-4 -right-4 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[rgba(0,255,157,0.1)] border border-[rgba(0,255,157,0.2)] text-[#00ff9d] text-xs font-mono animate-float">
-                <Zap className="w-3 h-3" />
-                ATT&CK Matrix Active
+                <Brain className="w-3 h-3" />
+                AI Red Team Active
               </div>
               <div className="absolute -bottom-4 -left-4 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-[rgba(239,68,68,0.1)] border border-[rgba(239,68,68,0.2)] text-red-400 text-xs font-mono animate-float animate-delay-300">
-                <Shield className="w-3 h-3" />
-                12 Findings Tracked
+                <Zap className="w-3 h-3" />
+                8 Jailbreaks Detected
               </div>
 
               <PlatformPreview />

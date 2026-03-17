@@ -85,7 +85,7 @@ const FAILURES = [
         icon: Lock,
         color: "#f59e0b",
         title: "Pen Testers Lack AI Expertise",
-        body: "Most red teamers are trained in network and web exploitation — not adversarial machine learning. ATLAS TTPs require a completely different skill set.",
+        body: "Most red teamers are trained in network and web exploitation not adversarial machine learning. ATLAS TTPs require a completely different skill set.",
     },
     {
         icon: ShieldAlert,
@@ -97,7 +97,7 @@ const FAILURES = [
         icon: TrendingUp,
         color: "#00d4ff",
         title: "Attack Surface Grows Daily",
-        body: "Every new LLM endpoint, AI agent, or RAG pipeline your org deploys expands the attack surface — faster than any human team can manually test.",
+        body: "Every new LLM endpoint, AI agent, or RAG pipeline your org deploys expands the attack surface faster than any human team can manually test.",
     },
 ];
 
@@ -267,7 +267,7 @@ export default function WhyRedTeam() {
                         <div className="w-1 h-8 rounded-full bg-gradient-to-b from-[#f59e0b] to-[#ef4444]" />
                         <div>
                             <div className="text-xs font-mono text-[#f59e0b] uppercase tracking-wider mb-0.5">The Problem</div>
-                            <h3 className="text-xl font-bold text-white">Why Traditional Security Misses AI Threats</h3>
+                            <h3 className="text-xl font-bold text-white">Why Traditional Security Misses AI Red Team Threats</h3>
                         </div>
                     </div>
 
@@ -325,10 +325,10 @@ export default function WhyRedTeam() {
                             <div className="space-y-2.5">
                                 {[
                                     "LLM endpoints deployed with zero adversarial testing",
-                                    "Jailbreaks found by attackers — not your team",
+                                    "Jailbreaks found by attackers not your team",
                                     "System prompts leaked, exposing business logic",
                                     "AI agents hijacked via indirect prompt injection",
-                                    "No ATLAS coverage — attack surface unknown",
+                                    "No ATLAS coverage attack surface unknown",
                                     "Compliance gaps: EU AI Act, NIST AI RMF exposure",
                                 ].map((item) => (
                                     <div key={item} className="flex items-start gap-2.5">
@@ -418,8 +418,8 @@ export default function WhyRedTeam() {
                             <div className="pt-2 border-t border-white/[0.06]">
                                 <p className="text-sm text-gray-400 leading-relaxed max-w-4xl">
                                     <span className="text-white font-medium">AI Red Teaming is no longer optional.</span>{" "}
-                                    With AI systems embedded in every layer of modern enterprise infrastructure — from customer
-                                    service chatbots to core decision-making engines — organizations must proactively test
+                                    With AI systems embedded in every layer of modern enterprise infrastructure, from customer
+                                    service chatbots to core decision-making engines, organizations must proactively test
                                     these systems against real adversarial techniques. SATLAS provides the only purpose-built
                                     platform that maps AI attacks to{" "}
                                     <span className="text-[#a78bfa] font-medium">ATLAS</span>, automates adversarial probing,

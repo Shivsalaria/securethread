@@ -41,7 +41,7 @@ const enterpriseFeatures = [
     color: "#00d4ff",
     title: "Self-Hosted Deployment",
     description:
-      "Deploy your own RTF backend within your infrastructure. Each organization runs an isolated instance — your data never leaves your environment. Configure via Docker Compose, downloadable from the admin panel.",
+      "Deploy your own RTF backend within your infrastructure. Each organization runs an isolated instance  your data never leaves your environment. Configure via Docker Compose, downloadable from the admin panel.",
   },
   {
     icon: Users,
@@ -62,35 +62,35 @@ const enterpriseFeatures = [
     color: "#ef4444",
     title: "Audit Logs",
     description:
-      "Paginated audit trail of all user and platform actions — timestamp, action description, success/fail status, and IP address. Essential for compliance and post-operation review.",
+      "Paginated audit trail of all user and platform actions timestamped, action description, success/fail status, and IP address. Essential for compliance and post-operation review.",
   },
   {
     icon: Key,
     color: "#f59e0b",
     title: "License & Seat Management",
     description:
-      "Track license key, seat usage vs. total with a live progress bar, expiration dates, and feature flags — all from the admin panel. Export Docker Compose config for deployment.",
+      "Track license key, seat usage vs. total with a live progress bar, expiration dates, and feature flags all from the admin panel. Export Docker Compose config for deployment.",
   },
   {
     icon: Lock,
     color: "#00d4ff",
     title: "Two-Factor Authentication",
     description:
-      "Per-user TOTP 2FA with QR code setup, backup codes, code regeneration, and disable flows. Admins can view 2FA adoption across the organization in the Teams dashboard.",
+      "Per user TOTP 2FA with QR code setup, backup codes, code regeneration, and disable flows. Admins can view 2FA adoption across the organization in the Teams dashboard.",
   },
   {
     icon: Network,
     color: "#7c3aed",
     title: "C2 Framework Management",
     description:
-      "Create and manage multiple C2 frameworks with visual topology graphs. Configure nodes, set origins, view framework statistics — all isolated per engagement profile.",
+      "Create and manage multiple C2 frameworks with visual topology graphs. Configure nodes, set origins, view framework statistics all isolated per engagement profile.",
   },
   {
     icon: BarChart3,
     color: "#00ff9d",
-    title: "Executive Analytics Dashboard",
+    title: "Engagement Analytics Dashboard",
     description:
-      "Per-profile analytics with ATT&CK vs ATLAS coverage comparison, top tactics, completion timelines, recent activity, and finding distribution charts via ECharts.",
+      "Per engagement profile analytics with ATT&CK vs ATLAS coverage comparison, top tactics, completion timelines, recent activity, and finding distribution charts via ECharts.",
   },
 ];
 
@@ -127,15 +127,15 @@ export default function EnterpriseSection({ onDemoOpen }: { onDemoOpen: () => vo
           <h2
             className={`text-4xl text-gray-200 sm:text-5xl font-bold tracking-tight transition-all duration-500 delay-100 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
           >
-            Built for Red Team{" "}
+            Built for AI Red Team{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#7c3aed] to-[#00d4ff]">
               Operations at Scale
             </span>
           </h2>
-          <p
+          <p  
             className={`text-lg text-gray-400 max-w-2xl mx-auto transition-all duration-500 delay-200 ${inView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
           >
-            RTF Enterprise gives security operations centers the controls, compliance features,
+            SATLAS Enterprise gives security operations centers the controls, compliance features,
             and self-hosted deployment model to run structured red team operations at any scale.
           </p>
         </div>

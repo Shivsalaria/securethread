@@ -74,15 +74,15 @@ export default function Footer() {
             </a>
 
             <p className="text-sm text-gray-500 leading-relaxed max-w-xs">
-              The complete Red Team Operations Platform — covering  ATT&CK,
-              ATLAS, automated AI red teaming, C2 visualization, and a
-              built-in Kali terminal.
+              The complete Red Team Operations Platform covering ATT&CK,
+              ATLAS, automated AI red teaming, C2 framework visualization, and a
+              built-in Kali Linux web terminal.
             </p>
 
             {/* Status badge */}
             <div className="flex items-center gap-2 text-xs">
               <div className="w-2 h-2 rounded-full bg-[#00ff9d] animate-pulse" />
-              <span className="text-gray-500">All systems operational</span>
+              <span className="text-gray-500">All systems operational and ready for AI red teaming</span>
             </div>
 
             {/* Social links */}
@@ -168,7 +168,7 @@ export default function Footer() {
 
           {/* Terminal tagline */}
           <div className="font-mono text-xs text-gray-500">
-            <span className="text-[#00d4ff]">satlas.sandboxsecurity.ae</span> satlas --version 0.1
+            <span className="text-[#00d4ff]">satlas.sandboxsecurity.ae</span> satlas version 0.1
           </div>
         </div>
       </div>
