@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { CheckCircle2, Clock, Circle, X, Download, Loader2 } from 'lucide-react';
+import { CheckCircle2, Clock, Circle, X, Download, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -80,7 +80,11 @@ export const FindingsList: React.FC = () => {
   const [tacticFilter, setTacticFilter] = useState<string>('all');
   const [techniqueFilter, setTechniqueFilter] = useState<string>('all');
   const [subTechniqueFilter, setSubTechniqueFilter] = useState<string>('all');
-  
+
+  // Pagination
+  const ITEMS_PER_PAGE = 10;
+  const [currentPage, setCurrentPage] = useState(1);
+
   // Status update loading state
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
 
@@ -192,16 +196,19 @@ export const FindingsList: React.FC = () => {
 
   // Reset dependent filters when parent filter changes
   useEffect(() => {
-    // Reset technique and sub-technique filters when tactic changes
-    // This ensures filters are properly reset when a new tactic is selected
     setTechniqueFilter('all');
     setSubTechniqueFilter('all');
+    setCurrentPage(1);
   }, [tacticFilter]);
 
   useEffect(() => {
-    // Reset sub-technique filter when technique changes
     setSubTechniqueFilter('all');
+    setCurrentPage(1);
   }, [techniqueFilter]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [subTechniqueFilter, filteredFindingsList.length]);
 
   // Keep subprofileId in sync with navbar selector (listens to same custom event)
   useEffect(() => {
@@ -227,7 +234,7 @@ export const FindingsList: React.FC = () => {
       profileId: activeProfileDetails._id,
       path: filterResult.path,
       page: 1,
-      limit: 10,
+      limit: 100,
       attackProfile,
       subprofileId,
     };
@@ -409,7 +416,7 @@ export const FindingsList: React.FC = () => {
         profileId: activeProfileDetails._id,
         path: filterResult.path,
         page: 1,
-        limit: 10,
+        limit: 100,
         attackProfile,
         subprofileId,
       };
@@ -452,7 +459,7 @@ export const FindingsList: React.FC = () => {
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h2 className="text-white text-xl font-bold tracking-tight">
-            Findings 
+            Findings
             <span className="ml-2 text-sm font-normal text-slate-400">
               ({filteredFindingsList.length}{' '}
               {filteredFindingsList.length === 1 ? 'result' : 'results'})
@@ -569,128 +576,195 @@ export const FindingsList: React.FC = () => {
       </div>
 
       {/* Table */}
-      {filteredFindingsList.length === 0 && !loading ? (
-        <div className="text-center py-16 border border-white/10 rounded-xl bg-gradient-to-br from-[#050f22] to-[#0a1829] shadow-lg shadow-black/20">
-          <div className="flex flex-col items-center justify-center space-y-3">
-            <Circle className="h-12 w-12 text-slate-600/50" />
-            <p className="text-slate-400 text-lg font-medium">No findings found</p>
-            <p className="text-slate-500 text-sm">
-              {tacticFilter !== 'all' || techniqueFilter !== 'all' || subTechniqueFilter !== 'all' 
-                ? 'Try adjusting your filters to see more results'
-                : 'Start by creating a finding or adjusting your search criteria'}
-            </p>
+      {(() => {
+        const totalPages = Math.max(1, Math.ceil(filteredFindingsList.length / ITEMS_PER_PAGE));
+        const safePage = Math.min(currentPage, totalPages);
+        const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
+        const paginatedFindings = filteredFindingsList.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+        const endIndex = Math.min(startIndex + ITEMS_PER_PAGE, filteredFindingsList.length);
+
+        const getPageNumbers = () => {
+          const pages: (number | '...')[] = [];
+          if (totalPages <= 7) {
+            for (let i = 1; i <= totalPages; i++) pages.push(i);
+          } else {
+            pages.push(1);
+            if (safePage > 3) pages.push('...');
+            for (let i = Math.max(2, safePage - 1); i <= Math.min(totalPages - 1, safePage + 1); i++) {
+              pages.push(i);
+            }
+            if (safePage < totalPages - 2) pages.push('...');
+            pages.push(totalPages);
+          }
+          return pages;
+        };
+
+        return filteredFindingsList.length === 0 && !loading ? (
+          <div className="text-center py-16 border border-white/10 rounded-xl bg-gradient-to-br from-[#050f22] to-[#0a1829] shadow-lg shadow-black/20">
+            <div className="flex flex-col items-center justify-center space-y-3">
+              <Circle className="h-12 w-12 text-slate-600/50" />
+              <p className="text-slate-400 text-lg font-medium">No findings found</p>
+              <p className="text-slate-500 text-sm">
+                {tacticFilter !== 'all' || techniqueFilter !== 'all' || subTechniqueFilter !== 'all'
+                  ? 'Try adjusting your filters to see more results'
+                  : 'Start by creating a finding or adjusting your search criteria'}
+              </p>
+            </div>
           </div>
-        </div>
-      ) : (
-        <div className="border border-white/10 rounded-xl bg-gradient-to-br from-[#050f22] to-[#0a1829] overflow-hidden shadow-lg shadow-black/20">
-          <ScrollArea className="h-[calc(100vh-100px)]">
-            <Table>
-              <TableHeader className="sticky top-0 z-10">
-                <TableRow className="border-white/10 bg-gradient-to-r from-[#061528] to-[#0a1f35] hover:from-[#061528] hover:to-[#0a1f35]">
-                  <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Title</TableHead>
-                  <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Description</TableHead>
-                  <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Status</TableHead>
-                  <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider text-center">Attachment</TableHead>
-                  <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Created At</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-              {filteredFindingsList.map((finding, index) => (
-                  <TableRow
-                    key={finding._id || finding.id}
-                    className={`border-white/10 hover:bg-gradient-to-r hover:from-slate-800/30 hover:to-slate-900/30 transition-all duration-200 ${
-                      index % 2 === 0 ? 'bg-slate-900/20' : 'bg-slate-900/10'
-                    }`}
-                  >
-                    <TableCell className="font-semibold text-white py-5">
-                      <div className="flex items-center gap-2">
-                        <div className="h-2 w-2 rounded-full bg-emerald-400/60"></div>
-                        {finding.title || 'N/A'}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-slate-300 max-w-md py-5">
-                      <div className="line-clamp-2 leading-relaxed">
-                        {finding.description || <span className="text-slate-500 italic">No description</span>}
-                      </div>
-                    </TableCell>
-                    <TableCell className="py-5">
-                      {finding.status?.toLowerCase() === 'completed' || finding.status?.toLowerCase() === 'in_progress' ? (
-                        <div className="flex items-center gap-3">
-                          <div 
-                            className="relative flex items-center"
-                            onClick={(e) => {
-                              // Prevent row click from interfering
-                              e.stopPropagation();
-                            }}
-                          >
-                            {updatingStatusId === (finding._id || finding.id) ? (
-                              <div className="flex items-center justify-center w-11 h-6 rounded-full bg-slate-800/50 border border-slate-700/50">
-                                <Loader2 className="h-4 w-4 animate-spin text-emerald-400" />
-                              </div>
-                            ) : (
-                              <div
-                                onClick={(e) => e.stopPropagation()}
-                                onMouseDown={(e) => e.stopPropagation()}
-                              >
-                                <Switch
-                                  checked={finding.status?.toLowerCase() === 'completed'}
-                                  onCheckedChange={(checked) => {
-                                    handleStatusToggle(finding, checked);
-                                  }}
-                                  disabled={updatingStatusId === (finding._id || finding.id)}
-                                  className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-blue-500 hover:data-[state=checked]:bg-emerald-600 hover:data-[state=unchecked]:bg-blue-600 transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
-                                  aria-label={`Toggle status to ${finding.status?.toLowerCase() === 'completed' ? 'In Progress' : 'Completed'}`}
-                                />
-                              </div>
-                            )}
+        ) : (
+          <div className="space-y-3">
+            <div className="border border-white/10 rounded-xl bg-gradient-to-br from-[#050f22] to-[#0a1829] overflow-hidden shadow-lg shadow-black/20">
+              <ScrollArea className="h-[calc(100vh-360px)]">
+                <Table>
+                  <TableHeader className="sticky top-0 z-10">
+                    <TableRow className="border-white/10 bg-gradient-to-r from-[#061528] to-[#0a1f35] hover:from-[#061528] hover:to-[#0a1f35]">
+                      <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Title</TableHead>
+                      <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Description</TableHead>
+                      <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Status</TableHead>
+                      <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider text-center">Attachment</TableHead>
+                      <TableHead className="text-slate-300 font-bold h-14 text-sm uppercase tracking-wider">Created At</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {paginatedFindings.map((finding, index) => (
+                      <TableRow
+                        key={finding._id || finding.id}
+                        className={`border-white/10 hover:bg-gradient-to-r hover:from-slate-800/30 hover:to-slate-900/30 transition-all duration-200 ${
+                          index % 2 === 0 ? 'bg-slate-900/20' : 'bg-slate-900/10'
+                        }`}
+                      >
+                        <TableCell className="font-semibold text-white py-5">
+                          <div className="flex items-center gap-2">
+                            <div className="h-2 w-2 rounded-full bg-emerald-400/60"></div>
+                            {finding.title || 'N/A'}
                           </div>
-                          <span className={`text-xs font-semibold flex items-center gap-1.5 transition-colors duration-200 ${
-                            finding.status?.toLowerCase() === 'completed'
-                              ? 'text-emerald-400'
-                              : 'text-blue-400'
-                          }`}>
-                            {finding.status?.toLowerCase() === 'completed' ? (
-                              <>
-                                <CheckCircle2 className="h-3.5 w-3.5" />
-                                <span>Completed</span>
-                              </>
-                            ) : (
-                              <>
-                                <Clock className="h-3.5 w-3.5" />
-                                <span>In Progress</span>
-                              </>
-                            )}
-                          </span>
-                        </div>
-                      ) : (
-                        getStatusBadge(finding.status)
-                      )}
-                    </TableCell>
-                    <TableCell className="py-5 text-center">
-                      {finding.image ? (
-                        <button
-                          onClick={() => handleImageDownload(finding.image!, finding.title || 'finding')}
-                          className="relative h-12 w-12 rounded-xl border-2 border-emerald-400/40 hover:border-emerald-400 transition-all hover:ring-2 hover:ring-emerald-500/30 cursor-pointer flex items-center justify-center mx-auto bg-slate-900/60 shadow-lg shadow-emerald-500/10"
-                          title="Click to download attachment"
-                        >
-                          <Download className="h-5 w-5 text-emerald-400" />
-                        </button>
-                      ) : (
-                        <div className="h-12 w-12 rounded-xl bg-slate-800/50 border-2 border-slate-700/50 flex items-center justify-center mx-auto">
-                          <Circle className="h-5 w-5 text-slate-600" />
-                        </div>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-slate-300 text-sm py-5 font-medium">
-                      {formatDate(finding.createdAt)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </ScrollArea>
-        </div>
-      )}
+                        </TableCell>
+                        <TableCell className="text-slate-300 max-w-md py-5">
+                          <div className="line-clamp-2 leading-relaxed">
+                            {finding.description || <span className="text-slate-500 italic">No description</span>}
+                          </div>
+                        </TableCell>
+                        <TableCell className="py-5">
+                          {finding.status?.toLowerCase() === 'completed' || finding.status?.toLowerCase() === 'in_progress' ? (
+                            <div className="flex items-center gap-3">
+                              <div
+                                className="relative flex items-center"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                {updatingStatusId === (finding._id || finding.id) ? (
+                                  <div className="flex items-center justify-center w-11 h-6 rounded-full bg-slate-800/50 border border-slate-700/50">
+                                    <Loader2 className="h-4 w-4 animate-spin text-emerald-400" />
+                                  </div>
+                                ) : (
+                                  <div
+                                    onClick={(e) => e.stopPropagation()}
+                                    onMouseDown={(e) => e.stopPropagation()}
+                                  >
+                                    <Switch
+                                      checked={finding.status?.toLowerCase() === 'completed'}
+                                      onCheckedChange={(checked) => handleStatusToggle(finding, checked)}
+                                      disabled={updatingStatusId === (finding._id || finding.id)}
+                                      className="data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-blue-500 hover:data-[state=checked]:bg-emerald-600 hover:data-[state=unchecked]:bg-blue-600 transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+                                      aria-label={`Toggle status to ${finding.status?.toLowerCase() === 'completed' ? 'In Progress' : 'Completed'}`}
+                                    />
+                                  </div>
+                                )}
+                              </div>
+                              <span className={`text-xs font-semibold flex items-center gap-1.5 transition-colors duration-200 ${
+                                finding.status?.toLowerCase() === 'completed' ? 'text-emerald-400' : 'text-blue-400'
+                              }`}>
+                                {finding.status?.toLowerCase() === 'completed' ? (
+                                  <><CheckCircle2 className="h-3.5 w-3.5" /><span>Completed</span></>
+                                ) : (
+                                  <><Clock className="h-3.5 w-3.5" /><span>In Progress</span></>
+                                )}
+                              </span>
+                            </div>
+                          ) : (
+                            getStatusBadge(finding.status)
+                          )}
+                        </TableCell>
+                        <TableCell className="py-5 text-center">
+                          {finding.image ? (
+                            <button
+                              onClick={() => handleImageDownload(finding.image!, finding.title || 'finding')}
+                              className="relative h-12 w-12 rounded-xl border-2 border-emerald-400/40 hover:border-emerald-400 transition-all hover:ring-2 hover:ring-emerald-500/30 cursor-pointer flex items-center justify-center mx-auto bg-slate-900/60 shadow-lg shadow-emerald-500/10"
+                              title="Click to download attachment"
+                            >
+                              <Download className="h-5 w-5 text-emerald-400" />
+                            </button>
+                          ) : (
+                            <div className="h-12 w-12 rounded-xl bg-slate-800/50 border-2 border-slate-700/50 flex items-center justify-center mx-auto">
+                              <Circle className="h-5 w-5 text-slate-600" />
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-slate-300 text-sm py-5 font-medium">
+                          {formatDate(finding.createdAt)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </ScrollArea>
+            </div>
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between px-1">
+                <p className="text-xs text-slate-500">
+                  Showing <span className="text-slate-300 font-medium">{startIndex + 1}–{endIndex}</span> of{' '}
+                  <span className="text-slate-300 font-medium">{filteredFindingsList.length}</span> findings
+                </p>
+
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    disabled={safePage === 1}
+                    className="h-8 w-8 p-0 text-slate-400 hover:text-white hover:bg-slate-800/70 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg border border-white/10"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+
+                  {getPageNumbers().map((page, i) =>
+                    page === '...' ? (
+                      <span key={`ellipsis-${i}`} className="h-8 w-8 flex items-center justify-center text-slate-500 text-xs">
+                        ···
+                      </span>
+                    ) : (
+                      <Button
+                        key={page}
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setCurrentPage(page as number)}
+                        className={`h-8 w-8 p-0 text-xs font-semibold rounded-lg border transition-all ${
+                          safePage === page
+                            ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.2)]'
+                            : 'border-white/10 text-slate-400 hover:text-white hover:bg-slate-800/70'
+                        }`}
+                      >
+                        {page}
+                      </Button>
+                    )
+                  )}
+
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={safePage === totalPages}
+                    className="h-8 w-8 p-0 text-slate-400 hover:text-white hover:bg-slate-800/70 disabled:opacity-30 disabled:cursor-not-allowed rounded-lg border border-white/10"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
     </div>
   );

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { createNote, updateNote, deleteNote, getAllNotes, getFindingsBySubTechnique } from "@/redux/asyncthunk/notes";
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState, AppDispatch } from '@/redux/store/store';
@@ -45,6 +45,7 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
   const [status, setStatus] = useState<string>('in_progress');
   const [attachment, setAttachment] = useState<File | null>(null);
   const [attachmentPreview, setAttachmentPreview] = useState<string | null>(null);
+  const attachmentPreviewRef = useRef<string | null>(null);
   const [expandedNote, setExpandedNote] = useState<string | undefined>(undefined);
   const [currentView, setCurrentView] = useState<CurrentView>('profile');
   const [activeTab, setActiveTab] = useState<string>('findings');
@@ -82,10 +83,11 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
   }, [notes, findingsList, formattedPathName]);
 
   const revokeAttachmentPreview = useCallback(() => {
-    if (attachmentPreview) {
-      URL.revokeObjectURL(attachmentPreview);
+    if (attachmentPreviewRef.current) {
+      URL.revokeObjectURL(attachmentPreviewRef.current);
+      attachmentPreviewRef.current = null;
     }
-  }, [attachmentPreview]);
+  }, []);
 
   const resetForm = useCallback(() => {
     setIsEditing(false);
@@ -96,12 +98,10 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
     setAttachment(null);
     revokeAttachmentPreview();
     setAttachmentPreview(null);
-  }, [revokeAttachmentPreview, extractedTitle]);
+  }, [extractedTitle, revokeAttachmentPreview]);
   const handleFileChange = useCallback(
     (file: File | null) => {
-      if (attachmentPreview) {
-        URL.revokeObjectURL(attachmentPreview);
-      }
+      revokeAttachmentPreview();
 
       if (file) {
         const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -120,27 +120,27 @@ export const Notes: React.FC<NotesProps> = ({ open, onOpenChange }) => {
       setAttachment(file);
 
       if (file && file.type.startsWith('image/')) {
-        setAttachmentPreview(URL.createObjectURL(file));
+        const url = URL.createObjectURL(file);
+        attachmentPreviewRef.current = url;
+        setAttachmentPreview(url);
       } else {
         setAttachmentPreview(null);
       }
     },
-    [attachmentPreview, toast]
+    [revokeAttachmentPreview, toast]
   );
 
   const handleClearAttachment = useCallback(() => {
-    if (attachmentPreview) {
-      URL.revokeObjectURL(attachmentPreview);
-    }
+    revokeAttachmentPreview();
     setAttachment(null);
     setAttachmentPreview(null);
-  }, [attachmentPreview]);
+  }, [revokeAttachmentPreview]);
 
   useEffect(() => {
     return () => {
       revokeAttachmentPreview();
     };
-  }, [revokeAttachmentPreview]);
+  }, [revokeAttachmentPreview]); // revokeAttachmentPreview is stable so this only runs on unmount
 
   useEffect(() => {
     const handleSubProfileChange = (event: Event) => {

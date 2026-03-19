@@ -141,7 +141,7 @@ export const NoteForm: React.FC<NoteFormProps> = ({
                         ref={fileInputRef}
                         id="note-attachment"
                         type="file"
-                        accept="image/*,.pdf,.txt,.log,.json,.csv"
+                        accept="image/*,.png,.jpg,.jpeg,.gif,.webp,.bmp,.svg,.tiff,.ico,.pdf,.txt,.log,.json,.csv"
                         onChange={(e) => onFileChange(e.target.files && e.target.files[0] ? e.target.files[0] : null)}
                         className="hidden"
                       />
