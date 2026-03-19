@@ -6,6 +6,14 @@ import AvailableSession from './AvailableSession';
 import FileSystem from './FileSystem';
 import socketService from '../../redux/services/socketService';
 import { Button } from '../ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../ui/dialog';
 import { ActionButtons } from '../common/ActionButtons';
 import { useLocation } from 'react-router-dom';
 import { APP_VERSION, APP_BRANDING } from '@/constants/app';
@@ -64,6 +72,9 @@ const WebTerminal: React.FC = () => {
   const [showNewTerminalModal, setShowNewTerminalModal] = useState<boolean>(false);
   const [showAvailableSessions, setShowAvailableSessions] = useState<boolean>(false);
   const [showFileSystem, setShowFileSystem] = useState<boolean>(false);
+  const [closeActionDrawersSignal, setCloseActionDrawersSignal] = useState(0);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState<boolean>(false);
+  const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
 
   // Connect to socket server when component mounts
   useEffect(() => {
@@ -225,10 +236,37 @@ const WebTerminal: React.FC = () => {
     socketService.deleteSession(sessionId);
   }, []);
 
+  const handleRequestDeleteSession = useCallback((sessionId: string): void => {
+    setSessionToDelete(sessionId);
+    setDeleteDialogOpen(true);
+  }, []);
+
+  const handleConfirmDeleteSession = useCallback((): void => {
+    if (!sessionToDelete) return;
+    handleDeleteSession(sessionToDelete);
+    setSessionToDelete(null);
+    setDeleteDialogOpen(false);
+  }, [handleDeleteSession, sessionToDelete]);
+
+  const handleCancelDeleteSession = useCallback((): void => {
+    setSessionToDelete(null);
+    setDeleteDialogOpen(false);
+  }, []);
+
   // Handler for File System button
   const handleFileSystem = useCallback((): void => {
-    setShowFileSystem(!showFileSystem);
-  }, [showFileSystem]);
+    setShowFileSystem((prev) => {
+      const next = !prev;
+      if (next) {
+        setCloseActionDrawersSignal((sig) => sig + 1);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleAnyActionDrawerOpen = useCallback((): void => {
+    setShowFileSystem(false);
+  }, []);
 
   const baseClasses = "group flex items-center gap-2 rounded-sm border border-white/5 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500/20 hover:text-blue-300";
 
@@ -237,16 +275,16 @@ const WebTerminal: React.FC = () => {
       {/* Header with title and buttons */}
       <div className="flex flex-col border-b border-white/5 bg-gradient-to-b from-[#060f21]/90 via-[#040a17] to-transparent backdrop-blur">
         {/* Top action row – sirf tab sessions ke data hone par dikhao */}
-        {sessions.length > 0 && (
-          <div className="flex flex-wrap gap-2 px-4 py-3">
-            <Button
-              variant="outline"
-              onClick={handleNewTerminal}
-              className={baseClasses}
-            >
-              <Plus className="inline-block w-4 h-4 mr-1" />
-              New Terminal
-            </Button>
+        <div className="flex flex-wrap gap-2 px-4 py-3">
+          <Button
+            variant="outline"
+            onClick={handleNewTerminal}
+            className={baseClasses}
+          >
+            <Plus className="inline-block w-4 h-4 mr-1" />
+            New Terminal
+          </Button>
+          {connectedSessionIds.size > 0 && (
             <Button
               variant="outline"
               onClick={handleAvailableSession}
@@ -255,6 +293,8 @@ const WebTerminal: React.FC = () => {
               <List className="inline-block w-4 h-4 mr-1" />
               Available Sessions
             </Button>
+          )}
+          {connectedSessionIds.size > 0 && (
             <Button
               variant="outline"
               onClick={handleFileSystem}
@@ -263,9 +303,13 @@ const WebTerminal: React.FC = () => {
               <FolderOpen className="inline-block w-4 h-4 mr-1" />
               File System
             </Button>
-            <ActionButtons />
-          </div>
-        )}
+          )}
+          <ActionButtons
+            terminalConnected={connectedSessionIds.size > 0}
+            closeAllSignal={closeActionDrawersSignal}
+            onAnyDrawerOpen={handleAnyActionDrawerOpen}
+          />
+        </div>
 
         {/* Tabs row */}
         <div className="flex items-center bg-[#050b16] px-2 overflow-x-auto scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
@@ -309,7 +353,7 @@ const WebTerminal: React.FC = () => {
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      handleDeleteSession(s.id);
+                      handleRequestDeleteSession(s.id);
                     }}
                     className={`
                       ml-1 p-0.5 rounded hover:bg-red-600/20 
@@ -409,6 +453,7 @@ const WebTerminal: React.FC = () => {
           onSubmit={handleCreateTerminal}
           onCancel={() => setShowNewTerminalModal(false)}
           defaultName={deriveDefaultTerminalName(location?.pathname)}
+          existingSessionNames={sessions.map((session) => session.name)}
         />
       )}
 
@@ -422,6 +467,36 @@ const WebTerminal: React.FC = () => {
           currentPath={location?.pathname ? location.pathname.replace(/^\/+/, '') : undefined}
         />
       )}
+
+      {/* Delete Confirmation Dialog (for tab close action) */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent className="max-w-[450px] bg-gray-900 border-gray-700 text-gray-100">
+          <DialogHeader>
+            <DialogTitle className="text-gray-100 text-xl font-semibold">Delete Session</DialogTitle>
+            <DialogDescription className="text-center text-gray-400">
+              Are you sure you want to delete this session?
+              <br />
+              <span className="text-red-400 font-medium">This action cannot be undone.</span>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="sm:justify-center">
+            <Button
+              variant="outline"
+              onClick={handleCancelDeleteSession}
+              className="border-gray-600 text-gray-300 bg-gray-800 hover:bg-gray-800 hover:text-gray-100"
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleConfirmDeleteSession}
+              className="bg-red-600 hover:bg-red-700 text-white border-0 rounded-sm"
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* File System Panel */}
       {showFileSystem && <FileSystem onClose={() => setShowFileSystem(false)} />}

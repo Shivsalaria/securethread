@@ -212,6 +212,123 @@ export const    TasksDonutChart = ({
     return <BaseChart option={option} height={100} />;
 }
 
+interface TacticsCompletionDonutProps {
+    completed?: number;
+    inProgress?: number;
+    pending?: number;
+}
+
+export const TacticsCompletionDonut = ({
+    completed = 0,
+    inProgress = 0,
+    pending = 0,
+}: TacticsCompletionDonutProps) => {
+    const total = Math.max(0, completed + inProgress + pending);
+    const completedPercent = total > 0 ? Math.round((completed / total) * 100) : 0;
+    const remaining = Math.max(0, total - completed);
+
+    const option: echarts.EChartsOption = {
+        tooltip: {
+            trigger: 'item',
+            backgroundColor: 'rgba(15, 23, 42, 0.96)',
+            borderColor: '#334155',
+            borderWidth: 1,
+            textStyle: { color: '#f1f5f9', fontSize: 12, fontFamily: 'Inter, sans-serif' },
+            formatter: (params: any) => {
+                const value = Number(params?.value ?? 0);
+                const percent = total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
+                return `${params?.name}: ${value} (${percent}%)`;
+            },
+        },
+        graphic: [
+            {
+                type: 'text',
+                left: 'center',
+                top: '44%',
+                style: {
+                    text: `${completedPercent}%`,
+                    fill: '#ffffff',
+                    fontSize: 34,
+                    fontWeight: 700,
+                    fontFamily: 'Inter, sans-serif',
+                },
+            },
+            {
+                type: 'text',
+                left: 'center',
+                top: '58%',
+                style: {
+                    text: `${completed}/${total || 0} done`,
+                    fill: '#94a3b8',
+                    fontSize: 12,
+                    fontWeight: 500,
+                    fontFamily: 'Inter, sans-serif',
+                },
+            },
+        ],
+        series: [
+            {
+                type: 'pie',
+                radius: ['60%', '63%'],
+                center: ['50%', '50%'],
+                silent: true,
+                label: { show: false },
+                data: [{ value: 100, itemStyle: { color: 'rgba(59, 130, 246, 0.22)' } }],
+            },
+            {
+                name: 'Tactics Completion',
+                type: 'pie',
+                radius: ['68%', '88%'],
+                center: ['50%', '50%'],
+                startAngle: 90,
+                minAngle: 2,
+                label: { show: false },
+                labelLine: { show: false },
+                itemStyle: {
+                    borderColor: '#1d1d26',
+                    borderWidth: 3,
+                    shadowBlur: 18,
+                    shadowColor: 'rgba(15, 23, 42, 0.5)',
+                },
+                data: [
+                    {
+                        value: completed,
+                        name: 'Completed',
+                        itemStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 1, 1, [
+                                { offset: 0, color: '#34d399' },
+                                { offset: 1, color: '#10b981' },
+                            ]),
+                        },
+                    },
+                    {
+                        value: inProgress,
+                        name: 'In Progress',
+                        itemStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 1, 1, [
+                                { offset: 0, color: '#f59e0b' },
+                                { offset: 1, color: '#f97316' },
+                            ]),
+                        },
+                    },
+                    {
+                        value: pending > 0 ? pending : remaining,
+                        name: 'Not Started',
+                        itemStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 1, 1, [
+                                { offset: 0, color: '#ef4444' },
+                                { offset: 1, color: '#dc2626' },
+                            ]),
+                        },
+                    },
+                ],
+            },
+        ],
+    };
+
+    return <BaseChart option={option} height={250} />;
+};
+
 interface RevenueChartProps {
     data?: Array<{ date: string; completed: number; inProgress: number }>;
     labels?: string[];

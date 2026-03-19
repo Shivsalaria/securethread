@@ -2,7 +2,11 @@ import React from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from '../components/layout/Layout';
 import Dashboard from '../components/dashboard/home/Dashboard';
-import Teams from '../components/dashboard/teams/Teams';
+import { UsersManagement } from '../components/dashboard/teams/UsersManagement';
+import { AuditLogs } from '../components/dashboard/teams/AuditLogs';
+import { SystemLogs } from '../components/dashboard/teams/SystemLogs';
+import { LicenseInfo } from '../components/dashboard/teams/LicenseInfo';
+import { Performance } from '../components/dashboard/teams/Performance';
 import Profile from '../components/profile/Profile';
 import { frameworkData } from '../components/layout/Routes';
 import TechniquePage from '../components/common/TechniquePage';
@@ -51,8 +55,18 @@ interface AppRoutesProps {
  */
 const specialRoutes: Record<string, React.ComponentType<any>> = {
   '/dashboard/dashboard': Dashboard,
-  '/dashboard/teams': Teams,
+  '/dashboard/users': UsersManagement,
+  '/dashboard/audit-logs': AuditLogs,
+  '/dashboard/team-system-logs': SystemLogs,
+  '/dashboard/performance': Performance,
+  '/dashboard/team-performance': Performance,
+  '/dashboard/license': LicenseInfo,
+  '/dashboard/profile-2fa': Profile,
+  '/dashboard/attack-ai-scope': AtlasHome,
+  '/dashboard/attack-infra-scope': AttackHome,
+  '/mitreAttack/attackHome/attack-infra-home': AttackHome,
   '/mitreAttack/attackHome/attack-home': AttackHome,
+  '/mitreAtlas/atlasHome/attack-ai-home': AtlasHome,
   '/mitreAtlas/atlasHome/atlas-home': AtlasHome,
   '/mitreAtlas/atlasHome/ai-red-teaming': AutomatedAIRedTeaming,
   '/mitreAtlas/atlasHome/ai-red-teaming/scan-details': ScanDetailsPage,
@@ -101,6 +115,7 @@ const AppRoutes = ({
   const location = useLocation();
   const dispatch = useAppDispatch();
   const { user } = useAppSelector((state) => state.auth);
+  const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
   const isHostEndpointEmpty = !user?.hostEndpoint?.trim();
 
   const handleLogout = async () => {
@@ -146,7 +161,7 @@ const AppRoutes = ({
 
   // If authenticated and on public route, redirect to dashboard
   if (isPublicRoute) {
-    return <Navigate to="/dashboard/dashboard" replace />;
+    return <Navigate to={isAdmin ? "/dashboard/dashboard" : "/dashboard/team-performance"} replace />;
   }
 
   // Show HostEndpointDialog only when hostEndpoint is empty
@@ -173,19 +188,26 @@ const AppRoutes = ({
     >
       <Routes>
         {/* Base routes */}
-        <Route path="/" element={<Navigate to="/dashboard/dashboard" replace />} />
-        <Route path="/dashboard" element={<Navigate to="/dashboard/dashboard" replace />} />
-        <Route path="/dashboard/dashboard" element={getRouteComponent('/dashboard/dashboard')} />
-        <Route path="/dashboard/teams" element={getRouteComponent('/dashboard/teams')} />
+        <Route path="/" element={<Navigate to={isAdmin ? "/dashboard/dashboard" : "/dashboard/team-performance"} replace />} />
+        <Route path="/dashboard" element={<Navigate to={isAdmin ? "/dashboard/dashboard" : "/dashboard/team-performance"} replace />} />
+        <Route path="/dashboard/dashboard" element={isAdmin ? getRouteComponent('/dashboard/dashboard') : <Navigate to="/dashboard/team-performance" replace />} />
+        <Route path="/dashboard/performance" element={getRouteComponent('/dashboard/performance')} />
+        <Route path="/dashboard/team-performance" element={getRouteComponent('/dashboard/team-performance')} />
+        <Route path="/dashboard/system-logs" element={<Navigate to="/dashboard/team-system-logs" replace />} />
+        <Route path="/dashboard/team-system-logs" element={getRouteComponent('/dashboard/team-system-logs')} />
+        <Route path="/dashboard/attack-ai-scope" element={isAdmin ? getRouteComponent('/dashboard/attack-ai-scope') : <Navigate to="/dashboard/team-performance" replace />} />
+        <Route path="/dashboard/attack-infra-scope" element={isAdmin ? getRouteComponent('/dashboard/attack-infra-scope') : <Navigate to="/dashboard/team-performance" replace />} />
         <Route path="/profile" element={<Profile />} />
         
         {/* Special routes with custom components */}
+        <Route path="/mitreAttack/attackHome/attack-infra-home" element={getRouteComponent('/mitreAttack/attackHome/attack-infra-home')} />
         <Route path="/mitreAttack/attackHome/attack-home" element={getRouteComponent('/mitreAttack/attackHome/attack-home')} />
+        <Route path="/mitreAtlas/atlasHome/attack-ai-home" element={getRouteComponent('/mitreAtlas/atlasHome/attack-ai-home')} />
         <Route path="/mitreAtlas/atlasHome/atlas-home" element={getRouteComponent('/mitreAtlas/atlasHome/atlas-home')} />
         <Route path="/mitreAtlas/atlasHome/ai-red-teaming" element={getRouteComponent('/mitreAtlas/atlasHome/ai-red-teaming')} />
         <Route path="/mitreAtlas/atlasHome/ai-red-teaming/scan-details" element={getRouteComponent('/mitreAtlas/atlasHome/ai-red-teaming/scan-details')} />
         {/* Legacy route redirect for backward compatibility */}
-        <Route path="/attackHome/attack-home" element={<Navigate to="/mitreAttack/attackHome/attack-home" replace />} />
+        <Route path="/attackHome/attack-home" element={<Navigate to="/mitreAttack/attackHome/attack-infra-home" replace />} />
         <Route path="/reconnaissance/recon" element={<Dashboard />} />
         <Route path="/execution/payload-generation" element={getRouteComponent('/execution/payload-generation')} />
         <Route path="/initialAccess/cve-exploits" element={getRouteComponent('/initialAccess/cve-exploits')} />

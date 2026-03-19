@@ -111,12 +111,12 @@ const DrawerContent = React.forwardRef<
           >
             {/* Empty space - allows clicks and keyboard events to pass through to terminal */}
           </Panel>
-          <PanelResizeHandle className="w-1 bg-border/50 hover:bg-border transition-colors cursor-col-resize active:bg-[#1d1d26] pointer-events-auto" />
+          <PanelResizeHandle className="w-1 bg-border/10 hover:bg-border transition-colors cursor-col-resize active:bg-blue-50 pointer-events-auto" />
           <Panel 
             defaultSize={defaultSize} 
             minSize={minSize} 
             maxSize={maxSize}
-            className="bg-[#1d1d26] border-l shadow-lg pointer-events-auto"
+            className="bg-[#1d1d26] border-0 shadow-lg pointer-events-auto"
           >
             <div className="h-full w-full relative">
               {children}

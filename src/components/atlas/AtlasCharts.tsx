@@ -6,6 +6,7 @@ import windGif from '@/assets/wind.gif';
 import type { MitreDataset } from '@/redux/types/Mitre';
 import {
   TasksDonutChart,
+  TacticsCompletionDonut,
 } from "@/components/dashboard-charts"
 
 interface AtlasChartsProps {
@@ -276,7 +277,7 @@ const CoverageByTacticLineChart: React.FC<{
     <Card className="bg-[#1d1d26] border-0 shadow-lg">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
         <div>
-          <CardTitle className="text-sm font-medium text-gray-400 mb-1">Coverage By Tactic</CardTitle>
+          <CardTitle className="text-sm font-medium text-gray-400 mb-1">Tactic Breakdown</CardTitle>
         </div>
       </CardHeader>
       <div className="relative">
@@ -398,6 +399,14 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
     [topTactics]
   );
 
+  const tacticsCompletionMetrics = useMemo(() => {
+    const completed = tacticsProgress.filter((t) => t.progress === 100).length;
+    const inProgress = tacticsProgress.filter((t) => t.progress > 0 && t.progress < 100).length;
+    const pending = tacticsProgress.filter((t) => t.progress === 0).length;
+
+    return { completed, inProgress, pending };
+  }, [tacticsProgress]);
+
   return (
     <div className="space-y-2 mb-6">
       {/* Top Section Layout: 4 Columns - Matching Image Design */}
@@ -413,19 +422,19 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
             <CardContent>
               <div className="flex items-center gap-3 mb-2">
                 <h2 className="text-3xl font-bold text-white">{stats.totalTechniques.toLocaleString()}</h2>
-                <span className="text-emerald-500 text-[10px] bg-emerald-500/10 px-1.5 py-0.5 rounded font-medium">
+                <span className="dashboard-pill dashboard-pill-success">
                   +{Math.abs(parseFloat(trendPercent))}%
                 </span>
               </div>
               <SimpleWaveChart color="#6366f1" />
               <div className="flex items-center gap-2 mt-0">
-                <div className="flex items-center gap-1.5 bg-emerald-500/10 px-3 py-1.5 rounded-full border border-emerald-500/20">
+                <div className="dashboard-pill dashboard-pill-success">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
-                  <span className="text-xs text-gray-300">Completed: <span className="font-semibold text-white">{stats.completedTechniques}</span></span>
+                  <span>Completed: <span className="dashboard-pill-value">{stats.completedTechniques}</span></span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-blue-500/10 px-3 py-1.5 rounded-full border border-blue-500/20">
+                <div className="dashboard-pill dashboard-pill-info">
                   <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
-                  <span className="text-xs text-gray-300">In Progress: <span className="font-semibold text-white">{stats.inProgressTechniques}</span></span>
+                  <span>In Progress: <span className="dashboard-pill-value">{stats.inProgressTechniques}</span></span>
                 </div>
               </div>
             </CardContent>
@@ -435,7 +444,9 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
           <Card className="bg-[#1d1d26] border-0 shadow-lg flex-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-gray-400">Tactics Overview</CardTitle>
-              <span className="text-xs text-gray-500">Total: <span className="text-gray-300">{stats.totalTechniques}</span></span>
+              <span className="dashboard-pill dashboard-pill-info">
+                Total: <span className="dashboard-pill-value">{stats.totalTechniques}</span>
+              </span>
             </CardHeader>
             <CardContent>
               <div className="h-1.5 w-full bg-gray-800 rounded-full mb-6 overflow-hidden">
@@ -446,17 +457,19 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
               </div>
               <div className="flex items-center justify-between">
                 <div className="space-y-3 text-xs">
-                  <div className="flex items-center gap-2">
+                  <div className="dashboard-pill dashboard-pill-success">
                     <div className="w-2 h-2 rounded-[2px] bg-emerald-500"></div>
-                    <span className="text-gray-400">Completed</span>
+                    <span>Completed</span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="dashboard-pill dashboard-pill-info">
                     <div className="w-2 h-2 rounded-[2px] bg-[#6366f1]"></div>
-                    <span className="text-gray-400">Incomplete</span>
+                    <span>Incomplete</span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="dashboard-pill">
                     <div className="w-2 h-2 rounded-[2px] bg-[#3b3e4a]"></div>
-                    <span className="text-gray-400">Rate: {stats.totalTechniques > 0 ? Math.round((stats.completedTechniques / stats.totalTechniques) * 100) : 0}%</span>
+                    <span>
+                      Rate: <span className="dashboard-pill-value">{stats.totalTechniques > 0 ? Math.round((stats.completedTechniques / stats.totalTechniques) * 100) : 0}%</span>
+                    </span>
                   </div>
                 </div>
                 <div className="relative">
@@ -468,7 +481,7 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
                     />
                   </div>
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <span className="text-lg font-bold text-white">{stats.completedTechniques}</span>
+                    <span className="dashboard-pill dashboard-pill-success">{stats.completedTechniques}</span>
                   </div>
                 </div>
               </div>
@@ -481,25 +494,23 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
           {/* Coverage Analytics - same design as C2 Infrastructure */}
           <Card className="bg-[#1d1d26] border-0 shadow-lg flex-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-400">Coverage Analytics</CardTitle>
+              <CardTitle className="text-sm font-medium text-gray-400">Progress Analytics</CardTitle>
               <MoreHorizontal className="h-4 w-4 text-gray-500" />
             </CardHeader>
             <CardContent>
               <div className="flex items-center gap-3 mb-2">
-                <h2 className="text-3xl font-bold text-white">{stats.coveragePercent}</h2>
-                <span className="text-orange-500 text-[10px] bg-orange-500/10 px-1.5 py-0.5 rounded font-medium">
-                  %
-                </span>
+                <h2 className="text-3xl font-bold text-white">{stats.coveragePercent}%</h2>
+                <span className="dashboard-pill dashboard-pill-warn">Coverage</span>
               </div>
               <SimpleWaveChart color="#f97316" />
               <div className="flex items-center gap-2 mt-2">
-                <div className="flex items-center gap-1.5 bg-emerald-500/10 px-3 py-1.5 rounded-full border border-emerald-500/20">
+                <div className="dashboard-pill dashboard-pill-success">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
-                  <span className="text-xs text-gray-300">Completed: <span className="font-semibold text-white">{stats.completedTechniques}</span></span>
+                  <span>Completed: <span className="dashboard-pill-value">{stats.completedTechniques}</span></span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-blue-500/10 px-3 py-1.5 rounded-full border border-blue-500/20">
+                <div className="dashboard-pill dashboard-pill-info">
                   <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
-                  <span className="text-xs text-gray-300">In Progress: <span className="font-semibold text-white">{stats.inProgressTechniques}</span></span>
+                  <span>In Progress: <span className="dashboard-pill-value">{stats.inProgressTechniques}</span></span>
                 </div>
               </div>
             </CardContent>
@@ -508,7 +519,9 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
           <Card className="bg-[#1d1d26] border-0 shadow-lg flex-1">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium text-gray-400">Active Tactics</CardTitle>
-              <span className="text-xs text-gray-500">Coverage: <span className="text-gray-300">{stats.coveragePercent}%</span></span>
+              <span className="dashboard-pill dashboard-pill-info">
+                Progress: <span className="dashboard-pill-value">{stats.coveragePercent}%</span>
+              </span>
             </CardHeader>
             <CardContent>
               <div className="h-1.5 w-full bg-gray-800 rounded-full mb-6 overflow-hidden">
@@ -519,17 +532,17 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
               </div>
               <div className="flex items-center justify-between">
                 <div className="space-y-3 text-xs">
-                  <div className="flex items-center gap-2">
+                  <div className="dashboard-pill dashboard-pill-success">
                     <div className="w-2 h-2 rounded-[2px] bg-emerald-500"></div>
-                    <span className="text-gray-400">Covered Techniques</span>
+                    <span>Covered Techniques</span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="dashboard-pill dashboard-pill-info">
                     <div className="w-2 h-2 rounded-[2px] bg-[#6366f1]"></div>
-                    <span className="text-gray-400">Uncovered</span>
+                    <span>Uncovered</span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="dashboard-pill">
                     <div className="w-2 h-2 rounded-[2px] bg-[#3b3e4a]"></div>
-                    <span className="text-gray-400">Rate: {stats.coveragePercent}%</span>
+                    <span>Rate: <span className="dashboard-pill-value">{stats.coveragePercent}%</span></span>
                   </div>
                 </div>
                 <div className="relative">
@@ -541,7 +554,7 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
                     />
                   </div>
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <span className="text-lg font-bold text-white">{stats.coveragePercent}%</span>
+                    <span className="dashboard-pill dashboard-pill-info">{stats.coveragePercent}%</span>
                   </div>
                 </div>
               </div>
@@ -552,7 +565,7 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
         {/* Column 3: Coverage Sources */}
         <Card className="bg-[#1d1d26] border-0 shadow-lg flex flex-col">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-gray-400">Coverage Sources</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-400">Source Breakdown</CardTitle>
             <MoreHorizontal className="h-4 w-4 text-gray-500" />
           </CardHeader>
           <CardContent className="flex-1 flex flex-col">
@@ -576,14 +589,16 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
           </div>
 
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
-            <CardTitle className="text-sm font-medium text-white/90">Total Coverage</CardTitle>
+            <CardTitle className="text-sm font-medium text-white/90">Overall Progress</CardTitle>
             <MoreHorizontal className="h-4 w-4 text-white/70" />
           </CardHeader>
           <CardContent className="relative z-10 flex-1 flex flex-col">
             {/* Main Metric with Speedometer */}
             <div className="flex flex-col items-center justify-center py-2 mb-2">
               <div className="text-center mb-2">
-                <div className="text-base text-white/80">{stats.totalTechniques} Techniques</div>
+                <div className="dashboard-pill dashboard-pill-info">
+                  Techniques: <span className="dashboard-pill-value">{stats.totalTechniques}</span>
+                </div>
               </div>
 
               {/* Semi-Circular Gauge with Center Percentage */}
@@ -615,26 +630,30 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
             </div>
 
             {/* Sub-Metrics */}
-            <div className="grid grid-cols-2 gap-4 mb-4">
-              <div className="text-left">
-                <div className="flex items-center gap-2 mb-1">
-                  <div className="w-2.5 h-2.5 bg-white rounded border border-purple-300/50"></div>
-                  <span className="text-2xl font-bold">{stats.completedTechniques}</span>
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div className="text-left">
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className="w-2.5 h-2.5 bg-white rounded border border-purple-300/50"></div>
+                    <span className="dashboard-pill dashboard-pill-success text-sm">{stats.completedTechniques}</span>
+                  </div>
+                  <div className="pl-5">
+                    <span className="dashboard-pill dashboard-pill-success">Completed</span>
+                  </div>
                 </div>
-                <div className="text-xs text-white/70 pl-5">Completed</div>
-              </div>
-              <div className="text-right">
-                <div className="flex items-center justify-end gap-2 mb-1">
-                  <div className="w-2.5 h-2.5 bg-white rounded border border-purple-300/50"></div>
-                  <span className="text-2xl font-bold">{stats.inProgressTechniques}</span>
+                <div className="text-right">
+                  <div className="flex items-center justify-end gap-2 mb-1">
+                    <div className="w-2.5 h-2.5 bg-white rounded border border-purple-300/50"></div>
+                    <span className="dashboard-pill dashboard-pill-warn text-sm">{stats.inProgressTechniques}</span>
+                  </div>
+                  <span className="dashboard-pill dashboard-pill-warn">In Progress</span>
                 </div>
-                <div className="text-xs text-white/70">In Progress</div>
               </div>
-            </div>
 
             {/* Coverage Status Section */}
             <div className="mt-6">
-              <div className="text-xs font-medium mb-2">Coverage Status</div>
+              <div className="mb-2">
+                <span className="dashboard-pill">Progress Status</span>
+              </div>
               <div className="space-y-2 mb-3">
                 <div className="h-2 bg-white/20 rounded-full overflow-hidden relative">
                   <div
@@ -664,23 +683,23 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
                     <div className="w-3 h-3 bg-white rounded flex items-center justify-center border border-purple-300">
                       <div className="w-1.5 h-1.5 bg-indigo-600 rounded-[1px]"></div>
                     </div>
-                    <span className="font-medium">Completed</span>
+                    <span className="dashboard-pill dashboard-pill-success">Completed</span>
                   </div>
-                  <span className="font-bold">{completedPercent}%</span>
+                  <span className="dashboard-pill dashboard-pill-success">{completedPercent}%</span>
                 </div>
                 <div className="flex justify-between text-[11px] items-center">
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-white/50 rounded border border-purple-300/50"></div>
-                    <span className="font-medium">In Progress</span>
+                    <span className="dashboard-pill dashboard-pill-warn">In Progress</span>
                   </div>
-                  <span className="font-bold">{inProgressPercent}%</span>
+                  <span className="dashboard-pill dashboard-pill-warn">{inProgressPercent}%</span>
                 </div>
                 <div className="flex justify-between text-[11px] items-center">
                   <div className="flex items-center gap-2">
                     <div className="w-3 h-3 bg-white/20 rounded border border-purple-300/30"></div>
-                    <span className="font-medium">Pending</span>
+                    <span className="dashboard-pill dashboard-pill-danger">Pending</span>
                   </div>
-                  <span className="font-bold">{pendingPercent}%</span>
+                  <span className="dashboard-pill dashboard-pill-danger">{pendingPercent}%</span>
                 </div>
               </div>
             </div>
@@ -694,13 +713,12 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
         <Card className="xl:col-span-2 bg-[#1d1d26] border-0 shadow-lg">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
             <div>
-              <CardTitle className="text-sm font-medium text-gray-400 mb-1">Coverage Progress</CardTitle>
+              <CardTitle className="text-sm font-medium text-gray-400 mb-1">Completion Trend</CardTitle>
               <div className="flex items-baseline gap-2">
-                <h2 className="text-2xl font-bold text-white">
-                  {stats.coveragePercent}
-                  <span className="text-gray-500 text-lg">%</span>
+                <h2 className="dashboard-pill dashboard-pill-info text-base">
+                  Coverage: <span className="dashboard-pill-value">{stats.coveragePercent}%</span>
                 </h2>
-                <span className="text-emerald-500 text-[10px] bg-emerald-500/10 px-1.5 py-0.5 rounded font-medium">
+                <span className="dashboard-pill dashboard-pill-success">
                   +{Math.abs(parseFloat(trendPercent))}% vs last month
                 </span>
               </div>
@@ -717,8 +735,16 @@ const AtlasCharts: React.FC<AtlasChartsProps> = ({
             <MoreHorizontal className="h-4 w-4 text-gray-500" />
           </CardHeader>
           <CardContent>
-            <div className="relative mt-12 h-[250px]">
-              <canvas ref={tacticsCanvasRef} />
+            <div className="relative h-[250px]">
+              <TacticsCompletionDonut
+                completed={tacticsCompletionMetrics.completed}
+                inProgress={tacticsCompletionMetrics.inProgress}
+                pending={tacticsCompletionMetrics.pending}
+              />
+              {/* Keep legacy canvas mounted for existing home-level chart lifecycle logic */}
+              <div className="absolute inset-0 opacity-0 pointer-events-none">
+                <canvas ref={tacticsCanvasRef} />
+              </div>
             </div>
           </CardContent>
         </Card>

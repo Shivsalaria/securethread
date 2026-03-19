@@ -15,6 +15,8 @@ import { Mitigation, Detection } from '@/types/mitreAttackDetail';
 
 interface MitigationDrawerProps {
   disabled?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 interface PathInfo {
@@ -45,10 +47,18 @@ const parsePathInfo = (pathname: string): PathInfo | null => {
   };
 };
 
-const MitigationDrawer: React.FC<MitigationDrawerProps> = ({ disabled }) => {
-  const [isOpen, setIsOpen] = useState(false);
+const MitigationDrawer: React.FC<MitigationDrawerProps> = ({ disabled, open, onOpenChange }) => {
+  const [internalOpen, setInternalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'mitigation' | 'detection'>('mitigation');
   const location = useLocation();
+  const isControlled = open !== undefined;
+  const isOpen = isControlled ? open : internalOpen;
+  const setIsOpen = (nextOpen: boolean) => {
+    if (!isControlled) {
+      setInternalOpen(nextOpen);
+    }
+    onOpenChange?.(nextOpen);
+  };
 
   const pathInfo = useMemo(() => parsePathInfo(location.pathname), [location.pathname]);
 

@@ -140,9 +140,9 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
   let attackPlanButtonLabel = rootSegment ?? 'Attack Plan';
 
   if (rootSegment === 'mitreAtlas') {
-    attackPlanButtonLabel = 'ATLAS';
+    attackPlanButtonLabel = 'Attack Ai';
   } else if (rootSegment === 'mitreAttack') {
-    attackPlanButtonLabel = 'ATT&CK';
+    attackPlanButtonLabel = 'Attack Infra';
   }
 
   const renderSkeletonLines = () => (
@@ -213,7 +213,7 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
                       >
                         <p className="font-medium text-emerald-100">Attack plan</p>
                         <p className="mt-1.5 whitespace-normal break-words leading-relaxed text-slate-300">
-                          View or generate your ATT&CK/ATLAS plan for this profile. Use &quot;View ATT&CK Plan&quot; to create one or we fetch the latest saved plan.
+                          View or generate your Attack Infra/Attack Ai plan for this profile. Use &quot;View Attack Infra Plan&quot; to create one or we fetch the latest saved plan.
                         </p>
                       </TooltipContent>
                     </Tooltip>
@@ -242,7 +242,7 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
                       >
                         <p className="font-medium text-emerald-100">Scope suggestion</p>
                         <p className="mt-1.5 whitespace-normal break-words leading-relaxed text-slate-300">
-                          Describe your target, goals, and constraints. AI suggests a focused, prioritized list of ATT&CK/ATLAS techniques for your engagement scope.
+                          Describe your target, goals, and constraints. AI suggests a focused, prioritized list of Attack Infra/Attack Ai techniques for your engagement scope.
                         </p>
                       </TooltipContent>
                     </Tooltip>
@@ -256,11 +256,11 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
                 <div className="pr-4">
                   {!activeProfileId ? (
                     <div className="rounded-md border border-dashed border-slate-700 bg-[#050f22] p-4 text-center text-sm text-slate-400">
-                      Select or create a profile to view ATT&CK plans.
+                      Select or create a profile to view Attack Infra plans.
                     </div>
                   ) : shouldShowInitialSkeleton ? (
                     <div className="rounded-md border border-emerald-400/40 bg-[#05122d] p-4 shadow-sm shadow-emerald-500/30">
-                      <div className="mb-3 text-sm font-medium text-emerald-100">Fetching latest ATT&CK plan…</div>
+                      <div className="mb-3 text-sm font-medium text-emerald-100">Fetching latest Attack Infra plan…</div>
                       {renderSkeletonLines()}
                     </div>
                   ) : (
@@ -289,7 +289,7 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
                         <>
                           <div className="flex flex-col gap-2 rounded-md border border-emerald-400/40 bg-gradient-to-r from-[#05122d] via-[#030a18] to-[#010409] p-3 text-sm text-slate-100 shadow-xl shadow-emerald-500/30 md:flex-row md:items-center md:justify-between">
                             <div>
-                              Latest ATT&CK plan loaded for <span className="font-semibold">{profileName}</span>.
+                              Latest Attack Infra plan loaded for <span className="font-semibold">{profileName}</span>.
                             </div>
                             <Button
                               size="sm"
@@ -348,7 +348,7 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
                                 <div className="text-sm font-medium text-emerald-100">
                                   {attackPlanState.refining
                                     ? 'Applying your refinements…'
-                                    : 'Syncing the latest ATT&CK plan…'}
+                                    : 'Syncing the latest Attack Infra plan…'}
                                 </div>
                                 {renderSkeletonLines()}
                               </div>
@@ -363,7 +363,7 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
                           <div className="space-y-1">
                             <p className="text-lg font-semibold text-slate-100">Ready for mission intel?</p>
                             <p className="text-xs text-slate-300">
-                              Pull the latest ATT&CK brief or let AI craft one from scratch.
+                              Pull the latest Attack Infra brief or let AI craft one from scratch.
                             </p>
                           </div>
                           <Button
@@ -372,7 +372,7 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
                             className="flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-500 px-6 py-2 text-white shadow-lg transition hover:scale-[1.01]"
                           >
                             <FontAwesomeIcon icon={faWandMagicSparkles} className="text-xs" />
-                            {isGenerating ? 'Summoning plan…' : 'View ATT&CK Plan'}
+                            {isGenerating ? 'Summoning plan…' : 'View Attack Infra Plan'}
                           </Button>
                           {isGenerating && (
                             <div className="w-full max-w-sm rounded-lg border border-emerald-400/40 bg-[#020617]/80 p-4 text-left shadow-lg shadow-emerald-500/30">
@@ -411,4 +411,5 @@ const AttackPlanDrawer: React.FC<AttackPlanDrawerProps> = ({
 };
 
 export default AttackPlanDrawer;
+
 

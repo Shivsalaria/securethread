@@ -342,8 +342,8 @@ const PATH_MITRE_ATLAS = 'mitreAtlas';
 
 /** Path root → tab display name (Attack / Atlas) */
 const getPathRootDisplayName = (root: string): string => {
-  if (root === PATH_MITRE_ATTACK) return 'Attack';
-  if (root === PATH_MITRE_ATLAS) return 'Atlas';
+  if (root === PATH_MITRE_ATTACK) return 'Attack Infra';
+  if (root === PATH_MITRE_ATLAS) return 'Attack Ai';
   return root;
 };
 
@@ -559,7 +559,7 @@ const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, on
                 </TabsList>
                 <TabsContent value={PATH_MITRE_ATTACK} className="mt-0 focus-visible:outline-none">
                   {mitreAttackSessions.length === 0 ? (
-                    <div className="py-8 text-center text-gray-400">No sessions for ATT&CK</div>
+                    <div className="py-8 text-center text-gray-400">No sessions for Attack Infra</div>
                   ) : (
                     <ScrollArea className="h-[320px] w-full rounded-md border border-gray-700/50 pr-2 [&>[data-radix-scroll-area-viewport]]:rounded-md">
                       {renderSessionList(mitreAttackSessions)}
@@ -568,7 +568,7 @@ const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, on
                 </TabsContent>
                 <TabsContent value={PATH_MITRE_ATLAS} className="mt-0 focus-visible:outline-none">
                   {mitreAtlasSessions.length === 0 ? (
-                    <div className="py-8 text-center text-gray-400">No sessions for ATLAS</div>
+                    <div className="py-8 text-center text-gray-400">No sessions for Attack Ai</div>
                   ) : (
                     <ScrollArea className="h-[320px] w-full rounded-md border border-gray-700/50 pr-2 [&>[data-radix-scroll-area-viewport]]:rounded-md">
                       {renderSessionList(mitreAtlasSessions)}
@@ -629,3 +629,4 @@ const AvailableSession: React.FC<AvailableSessionProps> = ({ open, onConnect, on
 };
 
 export default AvailableSession;
+

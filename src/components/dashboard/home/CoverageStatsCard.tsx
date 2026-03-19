@@ -41,7 +41,7 @@ export default function CoverageStatsCard({ data }: CoverageStatsCardProps) {
                 : 'text-gray-500 hover:text-white'
             }`}
           >
-            ATT&CK
+            Attack Infra
           </button>
           <button 
             onClick={() => setActiveTab('mitre-atlas')}
@@ -51,7 +51,7 @@ export default function CoverageStatsCard({ data }: CoverageStatsCardProps) {
                 : 'text-gray-500 hover:text-white'
             }`}
           >
-            ATLAS
+            Attack Ai
           </button>
         </div>
       </CardHeader>
@@ -63,7 +63,7 @@ export default function CoverageStatsCard({ data }: CoverageStatsCardProps) {
               <div className="flex items-center gap-2">
                 <ActiveIcon className={`h-4 w-4 ${activeColor === 'purple' ? 'text-purple-400' : 'text-pink-400'}`} />
                 <h3 className={`text-xs font-semibold ${activeColor === 'purple' ? 'text-purple-400' : 'text-pink-400'}`}>
-                  {activeTab === 'mitre-attack' ? 'MITRE ATT&CK' : 'MITRE ATLAS'}
+                  {activeTab === 'mitre-attack' ? 'Attack Infra' : 'Attack Ai'}
                 </h3>
               </div>
               <span className={`text-xs font-bold ${activeColor === 'purple' ? 'text-purple-400 bg-purple-400/10' : 'text-pink-400 bg-pink-400/10'} px-2 py-0.5 rounded`}>
@@ -121,4 +121,5 @@ export default function CoverageStatsCard({ data }: CoverageStatsCardProps) {
     </Card>
   )
 }
+
 

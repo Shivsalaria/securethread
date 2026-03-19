@@ -1,10 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { RootState, AppDispatch } from '@/redux/store/store';
-import { fetchLicense } from '@/modules/auth/redux/asyncthunk/admin';
+import { fetchLicense, fetchUsers } from '@/modules/auth/redux/asyncthunk/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Copy, Check, Key, Calendar, Users, Sparkles, Download, Terminal } from 'lucide-react';
 import { toast } from '@/components/ui/use-toast';
 import type { TabType } from './index';
@@ -16,7 +24,7 @@ interface LicenseInfoProps {
 
 export const LicenseInfo: React.FC<LicenseInfoProps> = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { license, dockerCompose, loading } = useSelector((state: RootState) => state.admin);
+  const { license, dockerCompose, loading, users } = useSelector((state: RootState) => state.admin);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -24,7 +32,15 @@ export const LicenseInfo: React.FC<LicenseInfoProps> = () => {
     if (!license) {
       dispatch(fetchLicense());
     }
-  }, [dispatch, license, dockerCompose]);
+    if (users.length === 0) {
+      dispatch(fetchUsers(100));
+    }
+  }, [dispatch, license, dockerCompose, users.length]);
+
+  const activeUsers = useMemo(() => users.filter((u) => u.isActive).length, [users]);
+  const inactiveUsers = useMemo(() => users.length - activeUsers, [users, activeUsers]);
+  const seatsUsed = license ? (license.currentSeats || license.usedSeats || 0) : 0;
+  const seatsAvailable = license ? Math.max(0, license.maxSeats - seatsUsed) : 0;
 
   const handleCopyDockerCompose = () => {
     if (dockerCompose) {
@@ -60,7 +76,7 @@ export const LicenseInfo: React.FC<LicenseInfoProps> = () => {
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800/50 to-slate-900">
       <div className="mx-auto p-2 md:p-2 lg:p-2 space-y-2">
 
-        {loading ? (
+        {loading && !license ? (
           <Card className="border-0 shadow-xl bg-slate-800/50 border-slate-700">
             <CardContent className="p-16 text-center">
               <div className="flex flex-col items-center space-y-4">
@@ -118,7 +134,7 @@ export const LicenseInfo: React.FC<LicenseInfoProps> = () => {
                       </div>
                       <div className="flex items-baseline gap-2">
                         <span className="text-4xl font-bold text-white">
-                          {license.currentSeats || license.usedSeats || 0}
+                          {seatsUsed}
                         </span>
                         <span className="text-xl text-gray-400">/ {license.maxSeats}</span>
                       </div>
@@ -136,7 +152,7 @@ export const LicenseInfo: React.FC<LicenseInfoProps> = () => {
                         ></div>
                       </div>
                       <p className="text-xs text-gray-400 mt-2">
-                        {license.maxSeats - (license.currentSeats || license.usedSeats || 0)} seats available
+                        {seatsAvailable} seats available
                       </p>
                     </CardContent>
                   </Card>
@@ -199,6 +215,98 @@ export const LicenseInfo: React.FC<LicenseInfoProps> = () => {
                   </Card>
                 </div>
               </div>
+            </Card>
+
+            {/* User Metrics & List */}
+            <Card className="border-0 shadow-xl overflow-hidden bg-slate-800/50 border-slate-700">
+              <CardHeader className="border-b border-slate-700 bg-gradient-to-r from-slate-800/50 to-slate-800/30">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="text-xl font-bold text-white">User Overview</CardTitle>
+                    <p className="text-sm text-gray-400 mt-1">Active user stats and account status</p>
+                  </div>
+                  <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
+                    {activeUsers} Active
+                  </Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="p-6 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <Card className="bg-slate-900/60 border-slate-700/70 shadow-none">
+                    <CardContent className="p-4">
+                      <div className="text-xs text-slate-400">Total Users</div>
+                      <div className="text-2xl font-bold text-slate-100 mt-1">{users.length}</div>
+                    </CardContent>
+                  </Card>
+                  <Card className="bg-emerald-900/20 border-emerald-700/40 shadow-none">
+                    <CardContent className="p-4">
+                      <div className="text-xs text-emerald-300">Active Users</div>
+                      <div className="text-2xl font-bold text-emerald-200 mt-1">{activeUsers}</div>
+                    </CardContent>
+                  </Card>
+                  <Card className="bg-red-900/20 border-red-700/40 shadow-none">
+                    <CardContent className="p-4">
+                      <div className="text-xs text-red-300">Inactive Users</div>
+                      <div className="text-2xl font-bold text-red-200 mt-1">{inactiveUsers}</div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                <Card className="bg-slate-900/40 border-slate-700/70 shadow-none">
+                  <CardContent className="p-0">
+                    <div className="max-h-[360px] overflow-y-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="border-slate-700/70 hover:bg-transparent">
+                            <TableHead className="text-slate-300">User Name</TableHead>
+                            <TableHead className="text-slate-300">Email</TableHead>
+                            <TableHead className="text-slate-300">Role</TableHead>
+                            <TableHead className="text-slate-300 text-right">Status</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {users.length === 0 ? (
+                            <TableRow className="border-slate-800/70">
+                              <TableCell colSpan={4} className="text-center text-slate-400 py-8">
+                                No users found
+                              </TableCell>
+                            </TableRow>
+                          ) : (
+                            users.map((user) => {
+                              const fullName = `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() || user.email;
+                              return (
+                                <TableRow
+                                  key={user.id}
+                                  className="border-slate-800/70 hover:bg-slate-800/40 transition-colors"
+                                >
+                                  <TableCell className="font-medium text-slate-100">{fullName}</TableCell>
+                                  <TableCell className="text-slate-300">{user.email}</TableCell>
+                                  <TableCell>
+                                    <Badge variant="outline" className="border-slate-600 text-slate-300">
+                                      {user.role}
+                                    </Badge>
+                                  </TableCell>
+                                  <TableCell className="text-right">
+                                    <Badge
+                                      className={
+                                        user.isActive
+                                          ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                                          : 'bg-red-500/20 text-red-300 border border-red-500/30'
+                                      }
+                                    >
+                                      {user.isActive ? 'Active' : 'Inactive'}
+                                    </Badge>
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })
+                          )}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </CardContent>
+                </Card>
+              </CardContent>
             </Card>
 
             {/* Docker Compose Section */}
@@ -281,4 +389,3 @@ export const LicenseInfo: React.FC<LicenseInfoProps> = () => {
     </div>
   );
 };
-

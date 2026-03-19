@@ -40,6 +40,13 @@ const Layout: React.FC<LayoutProps> = ({
   
   // Check if route is profile
   const isProfileRoute = location.pathname === '/profile';
+  const isDashboardUtilityRoute =
+    location.pathname === '/dashboard/users' ||
+    location.pathname === '/dashboard/audit-logs' ||
+    location.pathname === '/dashboard/system-logs' ||
+    location.pathname === '/dashboard/team-system-logs' ||
+    location.pathname === '/dashboard/performance' ||
+    location.pathname === '/dashboard/profile-2fa';
   // Chat routes should behave like dashboard-style pages (no terminal)
   const isChatRoute = location.pathname.startsWith('/chat/');
   
@@ -49,7 +56,9 @@ const Layout: React.FC<LayoutProps> = ({
   
   // Check if route is MITRE/ATLAS home/workspace pages (these don't show terminal)
   const isMitreHomeRoute =
+    location.pathname === '/mitreAttack/attackHome/attack-infra-home' ||
     location.pathname === '/mitreAttack/attackHome/attack-home' ||
+    location.pathname === '/mitreAtlas/atlasHome/attack-ai-home' ||
     location.pathname === '/mitreAtlas/atlasHome/atlas-home' ||
     location.pathname.startsWith('/mitreAtlas/atlasHome/ai-red-teaming') ||
     location.pathname === '/attackHome/attack-home' || // Legacy route
@@ -85,10 +94,10 @@ const Layout: React.FC<LayoutProps> = ({
   };
 
   return (
-    <div className="flex h-screen bg-[#282828] text-slate-100 overflow-hidden">
+    <div className={`dashboard-font flex h-screen text-slate-100 overflow-hidden ${isDashboardUtilityRoute ? 'bg-[#1d1d26]' : 'bg-[#282828]'}`}>
       <Sidebar isPinned={isSidebarPinned} onLogoutClick={() => setShowLogoutDialog(true)} />
 
-      <div className={`flex-1 flex flex-col overflow-hidden min-h-0 bg-[#282828] relative`}>        
+      <div className={`flex-1 flex flex-col overflow-hidden min-h-0 relative ${isDashboardUtilityRoute ? 'bg-[#1d1d26]' : 'bg-[#282828]'}`}>        
         <Topbar
           getLastPathSegment={getLastPathSegment}
           onLogoutClick={() => setShowLogoutDialog(true)}
@@ -96,7 +105,7 @@ const Layout: React.FC<LayoutProps> = ({
           setIsSidebarPinned={setIsSidebarPinned}
         />
 
-        <main className={`flex-1 min-h-0 relative flex flex-col overflow-hidden ${isCommandAndControlRoute ? '' : 'p-0'} ${getBackgroundAccent()}`}>
+        <main className={`flex-1 min-h-0 relative flex flex-col overflow-hidden ${isCommandAndControlRoute ? '' : 'p-0'} ${isDashboardUtilityRoute ? 'bg-[#1d1d26]' : ''} ${getBackgroundAccent()}`}>
           <div className="flex flex-col flex-1 min-h-0 w-full">
             {isDashboardRoute || isProfileRoute || isMitreHomeRoute || isCommandAndControlRoute || isChatRoute ? (
               isCommandAndControlRoute ? (

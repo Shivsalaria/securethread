@@ -86,7 +86,7 @@ export default function FrameworkComparisonCard({ data }: FrameworkComparisonCar
       },
       series: [
         {
-          name: 'ATT&CK',
+          name: 'Attack Infra',
           type: 'bar',
           data: attackData,
           barWidth: '35%',
@@ -107,7 +107,7 @@ export default function FrameworkComparisonCard({ data }: FrameworkComparisonCar
           }
         },
         {
-          name: 'ATLAS',
+          name: 'Attack Ai',
           type: 'bar',
           data: atlasData,
           barWidth: '35%',
@@ -158,7 +158,7 @@ export default function FrameworkComparisonCard({ data }: FrameworkComparisonCar
         }
       },
       legend: {
-        data: ['ATT&CK', 'ATLAS'],
+        data: ['Attack Infra', 'Attack Ai'],
         textStyle: { 
           color: '#9ca3af',
           fontSize: 11,
@@ -224,11 +224,11 @@ export default function FrameworkComparisonCard({ data }: FrameworkComparisonCar
         <CardTitle className="text-sm font-medium text-gray-400 mb-1">Framework Comparison</CardTitle>
         <div className="flex items-center gap-2">
           <span className="text-xs text-purple-400 bg-purple-400/10 px-2 py-0.5 rounded font-semibold">
-            ATT&CK
+            Attack Infra
           </span>
           <span className="text-gray-600">vs</span>
           <span className="text-xs text-pink-400 bg-pink-400/10 px-2 py-0.5 rounded font-semibold">
-            ATLAS
+            Attack Ai
           </span>
         </div>
       </CardHeader>
@@ -247,4 +247,5 @@ export default function FrameworkComparisonCard({ data }: FrameworkComparisonCar
     </Card>
   )
 }
+
 

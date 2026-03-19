@@ -42,7 +42,7 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
             <div className="flex flex-col items-center gap-4">
               <Shield className="h-16 w-16 text-purple-400 opacity-50" />
               <p className="text-lg font-medium text-slate-300">
-                Please select a profile to view ATLAS Navigator
+                Please select a profile to view Attack Ai Navigator
               </p>
             </div>
           </div>
@@ -367,3 +367,4 @@ const MitreTacticsGrid: React.FC<MitreTacticsGridProps> = ({
 };
 
 export default MitreTacticsGrid;
+

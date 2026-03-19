@@ -16,6 +16,9 @@ export interface MitreTechnique {
   inScope?: boolean;
   progress?: number;
   note?: string;
+  scopeCompleted?: boolean;
+  scopeCompletedAt?: string;
+  scopeCompletedBy?: string;
 }
 
 export interface MitreTactic {

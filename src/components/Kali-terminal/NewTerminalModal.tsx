@@ -8,21 +8,30 @@ type NewTerminalModalProps = {
   onSubmit: (name: string) => void;
   onCancel: () => void;
   defaultName?: string;
+  existingSessionNames?: string[];
 };
 
 const NewTerminalModal: React.FC<NewTerminalModalProps> = ({
   onSubmit,
   onCancel,
   defaultName,
+  existingSessionNames = [],
 }) => {
   // State for terminal name input (pre-filled from defaultName but still editable)
   const [terminalName, setTerminalName] = useState<string>(defaultName || '');
 
+  const normalizedInput = terminalName.trim().toLowerCase();
+  const hasDuplicateName = existingSessionNames.some(
+    (name) => name.trim().toLowerCase() === normalizedInput,
+  );
+  const isSubmitDisabled = !terminalName.trim() || hasDuplicateName;
+
   // Handle form submission
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>): void => {
     e.preventDefault();
+    if (isSubmitDisabled) return;
     // Pass terminal name to parent component
-    onSubmit(terminalName);
+    onSubmit(terminalName.trim());
   };
 
   return (
@@ -40,6 +49,11 @@ const NewTerminalModal: React.FC<NewTerminalModalProps> = ({
             autoFocus
             className="mb-5 bg-[#1a1a1a] border-gray-600 text-gray-200 placeholder:text-gray-500"
           />
+          {hasDuplicateName && (
+            <p className="-mt-3 mb-4 text-xs text-red-400">
+              Session with this name already exists. Please choose a different name.
+            </p>
+          )}
           <DialogFooter>
             <Button
               type="button"
@@ -51,6 +65,7 @@ const NewTerminalModal: React.FC<NewTerminalModalProps> = ({
             </Button>
             <Button
               type="submit"
+              disabled={isSubmitDisabled}
               className="bg-[#00aa00] hover:bg-[#00cc00] text-black font-semibold"
             >
               Create Terminal

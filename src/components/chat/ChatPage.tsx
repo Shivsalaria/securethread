@@ -501,7 +501,7 @@ const ChatPage: React.FC = () => {
                 <div className="mb-3 text-4xl">💬</div>
                 <p className="text-sm font-semibold text-slate-200">Start the engagement thread</p>
                 <p className="mt-1.5 text-[12px] leading-relaxed text-slate-500">
-                  Use this channel for live coordination, hypotheses, findings, and tool output as you move through ATT&amp;CK / ATLAS.
+                  Use this channel for live coordination, hypotheses, findings, and tool output as you move through Attack Infra / Attack Ai.
                 </p>
               </div>
             )}
@@ -658,3 +658,4 @@ const ChatPage: React.FC = () => {
 };
 
 export default ChatPage;
+

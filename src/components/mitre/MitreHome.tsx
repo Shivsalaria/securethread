@@ -34,6 +34,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
 import { Home, GitBranch, ClipboardList, Network, Clock } from 'lucide-react';
 import Timeline, { TimelineItem } from '../mitre/Timeline';
+import { useLocation } from 'react-router-dom';
+import {
+  getScopeCompletion,
+  SCOPE_COMPLETION_EVENT,
+  setScopeCompletion,
+} from '@/utils/scopeCompletion';
+import { MitreDataset } from '@/redux/types/Mitre';
 
 // console.log('persistMitreMatrix',persistMitreMatrix);
 
@@ -55,6 +62,7 @@ const statusClasses: Record<StatusType, string> = {
 
 const AttackHome: React.FC = () => {
   const dispatch = useAppDispatch();
+  const location = useLocation();
   const { toast } = useToast();
   const { dataset, loading, saving, hasUnsavedChanges, error } = useAppSelector(
     (state) => state.mitre,
@@ -66,6 +74,7 @@ const AttackHome: React.FC = () => {
     loading: profilesLoading,
     error: profileError,
   } = useAppSelector((state) => state.profile);
+  const currentUser = useAppSelector((state) => state.auth.user);
   const rawProfile = activeProfile ?? '';
   const [status, setStatus] = useState<StatusState>({
     message: 'Idle',
@@ -78,6 +87,9 @@ const AttackHome: React.FC = () => {
     Record<string, boolean>
   >({});
   const [activeTab, setActiveTab] = useState<string>('home');
+  const [scopeCompletionLocked, setScopeCompletionLocked] = useState(false);
+  const [scopeCompletedBy, setScopeCompletedBy] = useState<string | null>(null);
+  const [scopeCompletedAt, setScopeCompletedAt] = useState<string | null>(null);
   const [recentUpdate, setRecentUpdate] = useState<{
     tacticIndex: number;
     techniqueIndex: number;
@@ -101,6 +113,46 @@ const AttackHome: React.FC = () => {
   );
   const currentProfile = hasCurrentProfile ? rawProfile : '';
   const disableActions = !currentProfile || !dataset;
+  const isAdmin = currentUser?.role === 'ADMIN' || currentUser?.role === 'SUPER_ADMIN';
+  const scopeKey = useMemo(
+    () => `attack-infra-home:${currentProfile || 'no-profile'}`,
+    [currentProfile],
+  );
+  const isDashboardScopeRoute = location.pathname === '/dashboard/attack-infra-scope';
+  const hideTopTabs = isDashboardScopeRoute;
+  const enforceInScopeOnly = !isDashboardScopeRoute;
+  const isScopeReadOnly = false;
+  const disableScopeSelection = enforceInScopeOnly;
+
+  useEffect(() => {
+    if (location.pathname === '/dashboard/attack-infra-scope') {
+      setActiveTab('project-scope');
+      return;
+    }
+    if (
+      location.pathname === '/mitreAttack/attackHome/attack-infra-home' ||
+      location.pathname === '/mitreAttack/attackHome/attack-home'
+    ) {
+      setActiveTab('home');
+    }
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const syncCompletionState = () => {
+      const record = getScopeCompletion(scopeKey);
+      setScopeCompletionLocked(!!record?.completed);
+      setScopeCompletedBy(record?.completedBy ?? null);
+      setScopeCompletedAt(record?.completedAt ?? null);
+    };
+
+    syncCompletionState();
+    window.addEventListener(SCOPE_COMPLETION_EVENT, syncCompletionState);
+    window.addEventListener('storage', syncCompletionState);
+    return () => {
+      window.removeEventListener(SCOPE_COMPLETION_EVENT, syncCompletionState);
+      window.removeEventListener('storage', syncCompletionState);
+    };
+  }, [scopeKey]);
 
   const handleProfileChange = useCallback(
     (value: string) => {
@@ -197,6 +249,42 @@ const AttackHome: React.FC = () => {
     setStatus({ message: 'Exported successfully', type: 'success' });
   }, [currentProfile, dataset]);
 
+  const handleScopeCompletionToggle = useCallback(() => {
+    if (!currentProfile) {
+      toast({
+        title: 'Select profile first',
+        description: 'Please select an active profile before completing scope.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    if (scopeCompletionLocked && !isAdmin) {
+      toast({
+        title: 'Scope is locked',
+        description: 'Only admin can modify completed scope status now.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    const willComplete = !scopeCompletionLocked;
+    setScopeCompletion({
+      scopeKey,
+      scopeName: 'Attack Infra Home Scope',
+      profileName: currentProfile,
+      completed: willComplete,
+      user: currentUser,
+    });
+
+    toast({
+      title: willComplete ? 'Scope completed' : 'Scope unlocked',
+      description: willComplete
+        ? 'Project scope is now locked for non-admin users.'
+        : 'Admin unlocked scope status for updates.',
+    });
+  }, [currentProfile, currentUser, isAdmin, scopeCompletionLocked, scopeKey, toast]);
+
   const toggleTacticExpansion = useCallback((key: string) => {
     setExpandedTactics((prev) => {
       const currentState = prev[key] !== false;
@@ -232,6 +320,14 @@ const AttackHome: React.FC = () => {
 
   const handleTechniqueScopeToggle = useCallback(
     async (tacticIndex: number, techniqueIndex: number) => {
+      if (disableScopeSelection) {
+        toast({
+          title: 'Scope managed by admin',
+          description: 'Scope selection can be changed only from dashboard scope page.',
+          variant: 'destructive',
+        });
+        return;
+      }
       if (!dataset || !currentProfile) return;
 
       const tactic = dataset.techniques[tacticIndex];
@@ -239,6 +335,14 @@ const AttackHome: React.FC = () => {
 
       const technique = tactic.sub_tactics[techniqueIndex];
       if (!technique) return;
+      if (technique.scopeCompleted) {
+        toast({
+          title: 'Technique completed',
+          description: 'This technique is already completed.',
+          variant: 'destructive',
+        });
+        return;
+      }
 
       const currentInScope = technique.inScope ?? false;
       const techniqueName = technique.technique_name;
@@ -277,11 +381,19 @@ const AttackHome: React.FC = () => {
         });
       }
     },
-    [dispatch, dataset, currentProfile, toast],
+    [dispatch, dataset, currentProfile, disableScopeSelection, toast],
   );
 
   const handleSubTechniqueScopeToggle = useCallback(
     async (tacticIndex: number, techniqueIndex: number, subIndex: number) => {
+      if (disableScopeSelection) {
+        toast({
+          title: 'Scope managed by admin',
+          description: 'Scope selection can be changed only from dashboard scope page.',
+          variant: 'destructive',
+        });
+        return;
+      }
       if (!dataset || !currentProfile) return;
 
       const tactic = dataset.techniques[tacticIndex];
@@ -289,6 +401,14 @@ const AttackHome: React.FC = () => {
 
       const technique = tactic.sub_tactics[techniqueIndex];
       if (!technique || !technique.sub_techniques?.[subIndex]) return;
+      if (technique.scopeCompleted) {
+        toast({
+          title: 'Technique completed',
+          description: 'This technique is already completed.',
+          variant: 'destructive',
+        });
+        return;
+      }
 
       const subTechnique = technique.sub_techniques[subIndex];
       const currentInScope = subTechnique.inScope ?? false;
@@ -329,7 +449,7 @@ const AttackHome: React.FC = () => {
         });
       }
     },
-    [dispatch, dataset, currentProfile, toast],
+    [dispatch, dataset, currentProfile, disableScopeSelection, toast],
   );
 
   const handleTechniqueScopeNoteUpdate = useCallback(
@@ -343,6 +463,10 @@ const AttackHome: React.FC = () => {
       if (!tactic) return;
       const technique = tactic.sub_tactics[techniqueIndex];
       if (!technique) return;
+      if (technique.scopeCompleted) {
+        toast({ title: 'Technique completed', description: 'Completed technique note cannot be edited.', variant: 'destructive' });
+        return;
+      }
       technique.note = note;
 
       try {
@@ -368,6 +492,10 @@ const AttackHome: React.FC = () => {
       if (!tactic) return;
       const technique = tactic.sub_tactics[techniqueIndex];
       if (!technique) return;
+      if (technique.scopeCompleted) {
+        toast({ title: 'Technique completed', description: 'Completed technique note cannot be edited.', variant: 'destructive' });
+        return;
+      }
       const sub = technique.sub_techniques?.[subIndex];
       if (!sub) return;
       sub.note = note;
@@ -382,6 +510,47 @@ const AttackHome: React.FC = () => {
       }
     },
     [dispatch, dataset, currentProfile, toast],
+  );
+
+  const handleTechniqueScopeCompleted = useCallback(
+    async (tacticIndex: number, techniqueIndex: number) => {
+      if (!dataset || !currentProfile || !currentUser) return;
+
+      const tactic = dataset.techniques[tacticIndex];
+      const technique = tactic?.sub_tactics?.[techniqueIndex];
+      if (!technique || technique.scopeCompleted) return;
+
+      const updatedDataset = JSON.parse(JSON.stringify(dataset)) as MitreDataset;
+      const updatedTechnique = updatedDataset.techniques[tacticIndex]?.sub_tactics?.[techniqueIndex];
+      if (!updatedTechnique) return;
+
+      const completedByName =
+        `${currentUser.firstName ?? ''} ${currentUser.lastName ?? ''}`.trim() ||
+        currentUser.email ||
+        'Unknown User';
+
+      updatedTechnique.scopeCompleted = true;
+      updatedTechnique.scopeCompletedAt = new Date().toISOString();
+      updatedTechnique.scopeCompletedBy = completedByName;
+
+      try {
+        await dispatch(
+          persistMitreMatrix({ profileName: currentProfile, dataset: updatedDataset }),
+        ).unwrap();
+        await dispatch(fetchMitreMatrix({ profileName: currentProfile })).unwrap();
+        toast({
+          title: 'Technique completed',
+          description: `${updatedTechnique.technique_name} marked as completed.`,
+        });
+      } catch {
+        toast({
+          title: 'Update failed',
+          description: 'Could not mark technique as completed.',
+          variant: 'destructive',
+        });
+      }
+    },
+    [currentProfile, currentUser, dataset, dispatch, toast],
   );
 
   const chartStats = useMemo(() => {
@@ -772,6 +941,7 @@ const AttackHome: React.FC = () => {
       <div className="overflow-x-hidden">
         <div className="mb-2">
           <Tabs defaultValue="home" value={activeTab} onValueChange={setActiveTab} className="w-full">
+            {!hideTopTabs && (
             <TabsList className="grid grid-cols-5 h-11 w-full items-center rounded-sm bg-slate-800/50 backdrop-blur-sm p-0 text-slate-400 border border-slate-700/50 shadow-lg">
               <TabsTrigger
                 value="home"
@@ -799,7 +969,7 @@ const AttackHome: React.FC = () => {
                 className="inline-flex w-full items-center justify-center whitespace-nowrap rounded-sm px-6 py-2 text-sm font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-600 data-[state=active]:to-blue-700 data-[state=active]:text-white data-[state=active]:shadow-md hover:text-slate-200 hover:bg-slate-700/50"
               >
                 <Network className="h-4 w-4 mr-2" />
-                Threat Map
+                C2 Mapping
               </TabsTrigger>
 
               <TabsTrigger
@@ -811,6 +981,7 @@ const AttackHome: React.FC = () => {
               </TabsTrigger>
 
             </TabsList>
+            )}
 
             <TabsContent value="home" className="mt-2 focus-visible:outline-none focus-visible:ring-0">
               <div className="space-y-2">
@@ -853,7 +1024,38 @@ const AttackHome: React.FC = () => {
               />
             </TabsContent>
 
-            <TabsContent value="project-scope" className="mt-6 focus-visible:outline-none focus-visible:ring-0">
+            <TabsContent value="project-scope" className={`${hideTopTabs ? 'mt-2' : 'mt-6'} focus-visible:outline-none focus-visible:ring-0`}>
+              {!hideTopTabs && isAdmin && (
+                <div className="mb-3 rounded-md border border-slate-700/70 bg-slate-900/60 px-3 py-2 flex items-center justify-between gap-3 flex-wrap">
+                <div className="text-xs text-slate-300">
+                  <span className="font-semibold text-slate-100">Scope Status:</span>{' '}
+                  {scopeCompletionLocked ? (
+                    <span className="text-emerald-300">
+                      Completed
+                      {scopeCompletedBy ? ` by ${scopeCompletedBy}` : ''}
+                      {scopeCompletedAt ? ` (${new Date(scopeCompletedAt).toLocaleString()})` : ''}
+                    </span>
+                  ) : (
+                    <span className="text-amber-300">In Progress</span>
+                  )}
+                  {isScopeReadOnly && <span className="ml-2 text-red-300">- Locked for non-admin</span>}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleScopeCompletionToggle}
+                  className={`h-8 px-3 rounded-md border text-xs font-medium transition-colors ${
+                    scopeCompletionLocked
+                      ? isAdmin
+                        ? 'border-amber-500/50 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
+                        : 'border-slate-600/70 bg-slate-800/70 text-slate-400 cursor-not-allowed'
+                      : 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+                  }`}
+                  disabled={scopeCompletionLocked && !isAdmin}
+                >
+                  {scopeCompletionLocked ? (isAdmin ? 'Unlock Completed Scope' : 'Completed Scope Locked') : 'Mark Completed Scope'}
+                </button>
+                </div>
+              )}
               <MitreTacticsGridScope
                 data={dataset}
                 expandedTactics={expandedTactics}
@@ -864,6 +1066,12 @@ const AttackHome: React.FC = () => {
                 onToggleSubTechnique={handleSubTechniqueScopeToggle}
                 onUpdateTechniqueNote={handleTechniqueScopeNoteUpdate}
                 onUpdateSubTechniqueNote={handleSubTechniqueScopeNoteUpdate}
+                forceInScopeOnly={enforceInScopeOnly}
+                hideScopeControls={enforceInScopeOnly}
+                isReadOnly={disableScopeSelection}
+                showTacticCompletion={false}
+                showTechniqueCompletion={enforceInScopeOnly}
+                onMarkTechniqueCompleted={handleTechniqueScopeCompleted}
               />
             </TabsContent>
 

@@ -34,6 +34,12 @@ import { setActiveProfile } from '@/redux/slices/profileSlice';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
 import { MitreDataset } from '@/redux/types/Mitre';
+import { useLocation } from 'react-router-dom';
+import {
+  getScopeCompletion,
+  SCOPE_COMPLETION_EVENT,
+  setScopeCompletion,
+} from '@/utils/scopeCompletion';
 
 // console.log('persistAtlasMatrix ',persistAtlasMatrix);
 
@@ -55,6 +61,7 @@ const statusClasses: Record<StatusType, string> = {
 
 const AtlasHome: React.FC = () => {
   const dispatch = useAppDispatch();
+  const location = useLocation();
   const { toast } = useToast();
   const { dataset, loading, saving, hasUnsavedChanges, error } = useAppSelector(
     (state) => state.atlas,
@@ -68,6 +75,7 @@ const AtlasHome: React.FC = () => {
     loading: profilesLoading,
     error: profileError,
   } = useAppSelector((state) => state.profile);
+  const currentUser = useAppSelector((state) => state.auth.user);
   const rawProfile = activeProfile ?? '';
   const [status, setStatus] = useState<StatusState>({
     message: 'Idle',
@@ -80,6 +88,9 @@ const AtlasHome: React.FC = () => {
     Record<string, boolean>
   >({});
   const [activeTab, setActiveTab] = useState<string>('home');
+  const [scopeCompletionLocked, setScopeCompletionLocked] = useState(false);
+  const [scopeCompletedBy, setScopeCompletedBy] = useState<string | null>(null);
+  const [scopeCompletedAt, setScopeCompletedAt] = useState<string | null>(null);
   const [recentUpdate, setRecentUpdate] = useState<{
     tacticIndex: number;
     techniqueIndex: number;
@@ -103,6 +114,46 @@ const AtlasHome: React.FC = () => {
   );
   const currentProfile = hasCurrentProfile ? rawProfile : '';
   const disableActions = !currentProfile || !dataset;
+  const isAdmin = currentUser?.role === 'ADMIN' || currentUser?.role === 'SUPER_ADMIN';
+  const scopeKey = useMemo(
+    () => `attack-ai-home:${currentProfile || 'no-profile'}`,
+    [currentProfile],
+  );
+  const isDashboardScopeRoute = location.pathname === '/dashboard/attack-ai-scope';
+  const hideTopTabs = isDashboardScopeRoute;
+  const enforceInScopeOnly = !isDashboardScopeRoute;
+  const isScopeReadOnly = false;
+  const disableScopeSelection = enforceInScopeOnly;
+
+  useEffect(() => {
+    if (location.pathname === '/dashboard/attack-ai-scope') {
+      setActiveTab('project-scope');
+      return;
+    }
+    if (
+      location.pathname === '/mitreAtlas/atlasHome/attack-ai-home' ||
+      location.pathname === '/mitreAtlas/atlasHome/atlas-home'
+    ) {
+      setActiveTab('home');
+    }
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const syncCompletionState = () => {
+      const record = getScopeCompletion(scopeKey);
+      setScopeCompletionLocked(!!record?.completed);
+      setScopeCompletedBy(record?.completedBy ?? null);
+      setScopeCompletedAt(record?.completedAt ?? null);
+    };
+
+    syncCompletionState();
+    window.addEventListener(SCOPE_COMPLETION_EVENT, syncCompletionState);
+    window.addEventListener('storage', syncCompletionState);
+    return () => {
+      window.removeEventListener(SCOPE_COMPLETION_EVENT, syncCompletionState);
+      window.removeEventListener('storage', syncCompletionState);
+    };
+  }, [scopeKey]);
 
   const handleProfileChange = useCallback(
     (value: string) => {
@@ -199,6 +250,42 @@ const AtlasHome: React.FC = () => {
     setStatus({ message: 'Exported successfully', type: 'success' });
   }, [currentProfile, dataset?.mitreData]);
 
+  const handleScopeCompletionToggle = useCallback(() => {
+    if (!currentProfile) {
+      toast({
+        title: 'Select profile first',
+        description: 'Please select an active profile before completing scope.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    if (scopeCompletionLocked && !isAdmin) {
+      toast({
+        title: 'Scope is locked',
+        description: 'Only admin can modify completed scope status now.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    const willComplete = !scopeCompletionLocked;
+    setScopeCompletion({
+      scopeKey,
+      scopeName: 'Attack Ai Home Scope',
+      profileName: currentProfile,
+      completed: willComplete,
+      user: currentUser,
+    });
+
+    toast({
+      title: willComplete ? 'Scope completed' : 'Scope unlocked',
+      description: willComplete
+        ? 'Project scope is now locked for non-admin users.'
+        : 'Admin unlocked scope status for updates.',
+    });
+  }, [currentProfile, currentUser, isAdmin, scopeCompletionLocked, scopeKey, toast]);
+
   const toggleTacticExpansion = useCallback((key: string) => {
     setExpandedTactics((prev) => {
       const currentState = prev[key] !== false;
@@ -234,6 +321,14 @@ const AtlasHome: React.FC = () => {
 
   const handleTechniqueScopeToggle = useCallback(
     async (tacticIndex: number, techniqueIndex: number) => {
+      if (disableScopeSelection) {
+        toast({
+          title: 'Scope managed by admin',
+          description: 'Scope selection can be changed only from dashboard scope page.',
+          variant: 'destructive',
+        });
+        return;
+      }
       if (!dataset?.mitreData || !currentProfile) return;
 
       const tactic = (dataset?.mitreData as MitreDataset)?.techniques[tacticIndex];
@@ -241,6 +336,14 @@ const AtlasHome: React.FC = () => {
 
       const technique = tactic.sub_tactics[techniqueIndex];
       if (!technique) return;
+      if (technique.scopeCompleted) {
+        toast({
+          title: 'Technique locked',
+          description: 'This technique is already scope completed and locked.',
+          variant: 'destructive',
+        });
+        return;
+      }
 
       const currentInScope = technique.inScope ?? false;
       const techniqueName = technique.technique_name;
@@ -279,11 +382,19 @@ const AtlasHome: React.FC = () => {
         });
       }
     },
-    [dispatch, dataset, currentProfile, toast],
+    [dispatch, dataset, currentProfile, disableScopeSelection, toast],
   );
 
   const handleSubTechniqueScopeToggle = useCallback(
     async (tacticIndex: number, techniqueIndex: number, subIndex: number) => {
+      if (disableScopeSelection) {
+        toast({
+          title: 'Scope managed by admin',
+          description: 'Scope selection can be changed only from dashboard scope page.',
+          variant: 'destructive',
+        });
+        return;
+      }
       if (!dataset?.mitreData || !currentProfile) return;
 
       const tactic = (dataset?.mitreData as MitreDataset)?.techniques[tacticIndex];
@@ -291,6 +402,14 @@ const AtlasHome: React.FC = () => {
 
       const technique = tactic.sub_tactics[techniqueIndex];
       if (!technique || !technique.sub_techniques?.[subIndex]) return;
+      if (technique.scopeCompleted) {
+        toast({
+          title: 'Technique locked',
+          description: 'This technique is already scope completed and locked.',
+          variant: 'destructive',
+        });
+        return;
+      }
 
       const subTechnique = technique.sub_techniques[subIndex];
       const currentInScope = subTechnique.inScope ?? false;
@@ -331,7 +450,7 @@ const AtlasHome: React.FC = () => {
         });
       }
     },
-    [dispatch, dataset, currentProfile, toast],
+    [dispatch, dataset, currentProfile, disableScopeSelection, toast],
   );
 
   const handleTechniqueScopeNoteUpdate = useCallback(
@@ -347,6 +466,10 @@ const AtlasHome: React.FC = () => {
       if (!tactic) return;
       const technique = tactic.sub_tactics[techniqueIndex];
       if (!technique) return;
+      if (technique.scopeCompleted) {
+        toast({ title: 'Technique locked', description: 'Locked technique note cannot be edited.', variant: 'destructive' });
+        return;
+      }
       technique.note = note;
 
       try {
@@ -374,6 +497,10 @@ const AtlasHome: React.FC = () => {
       if (!tactic) return;
       const technique = tactic.sub_tactics[techniqueIndex];
       if (!technique) return;
+      if (technique.scopeCompleted) {
+        toast({ title: 'Technique locked', description: 'Locked technique note cannot be edited.', variant: 'destructive' });
+        return;
+      }
       const sub = technique.sub_techniques?.[subIndex];
       if (!sub) return;
       sub.note = note;
@@ -388,6 +515,48 @@ const AtlasHome: React.FC = () => {
       }
     },
     [dispatch, dataset, currentProfile, toast],
+  );
+
+  const handleTechniqueScopeCompleted = useCallback(
+    async (tacticIndex: number, techniqueIndex: number) => {
+      if (!dataset?.mitreData || !currentProfile || !currentUser) return;
+
+      const sourceData = dataset.mitreData as MitreDataset;
+      const tactic = sourceData.techniques[tacticIndex];
+      const technique = tactic?.sub_tactics?.[techniqueIndex];
+      if (!technique || technique.scopeCompleted) return;
+
+      const updatedMitreData = JSON.parse(JSON.stringify(sourceData)) as MitreDataset;
+      const updatedTechnique = updatedMitreData.techniques[tacticIndex]?.sub_tactics?.[techniqueIndex];
+      if (!updatedTechnique) return;
+
+      const completedByName =
+        `${currentUser.firstName ?? ''} ${currentUser.lastName ?? ''}`.trim() ||
+        currentUser.email ||
+        'Unknown User';
+
+      updatedTechnique.scopeCompleted = true;
+      updatedTechnique.scopeCompletedAt = new Date().toISOString();
+      updatedTechnique.scopeCompletedBy = completedByName;
+
+      try {
+        await dispatch(
+          persistAtlasMatrix({ profileName: currentProfile, dataset: updatedMitreData }),
+        ).unwrap();
+        await dispatch(fetchAtlasMatrix({ profileName: currentProfile })).unwrap();
+        toast({
+          title: 'Technique locked',
+          description: `${updatedTechnique.technique_name} marked as scope completed.`,
+        });
+      } catch {
+        toast({
+          title: 'Update failed',
+          description: 'Could not mark technique as completed.',
+          variant: 'destructive',
+        });
+      }
+    },
+    [currentProfile, currentUser, dataset?.mitreData, dispatch, toast],
   );
 
   const chartStats = useMemo(() => {
@@ -757,6 +926,7 @@ const AtlasHome: React.FC = () => {
       <div className="overflow-x-hidden">
         <div className="mb-2">
           <Tabs defaultValue="home" value={activeTab} onValueChange={setActiveTab} className="w-full">
+            {!hideTopTabs && (
             <TabsList className="grid grid-cols-5 h-11 w-full items-center rounded-sm bg-slate-800/50 backdrop-blur-sm p-0 text-slate-400 border border-slate-700/50 shadow-lg">
               <TabsTrigger
                 value="home"
@@ -789,6 +959,7 @@ const AtlasHome: React.FC = () => {
               </TabsTrigger>
 
             </TabsList>
+            )}
 
             <TabsContent value="home" className="mt-2 focus-visible:outline-none focus-visible:ring-0">
               <div className="space-y-2">
@@ -831,7 +1002,38 @@ const AtlasHome: React.FC = () => {
               />
             </TabsContent>
 
-            <TabsContent value="project-scope" className="mt-6 focus-visible:outline-none focus-visible:ring-0">
+            <TabsContent value="project-scope" className={`${hideTopTabs ? 'mt-2' : 'mt-6'} focus-visible:outline-none focus-visible:ring-0`}>
+              {!hideTopTabs && isAdmin && (
+                <div className="mb-3 rounded-md border border-slate-700/70 bg-slate-900/60 px-3 py-2 flex items-center justify-between gap-3 flex-wrap">
+                <div className="text-xs text-slate-300">
+                  <span className="font-semibold text-slate-100">Scope Status:</span>{' '}
+                  {scopeCompletionLocked ? (
+                    <span className="text-emerald-300">
+                      Completed
+                      {scopeCompletedBy ? ` by ${scopeCompletedBy}` : ''}
+                      {scopeCompletedAt ? ` (${new Date(scopeCompletedAt).toLocaleString()})` : ''}
+                    </span>
+                  ) : (
+                    <span className="text-amber-300">In Progress</span>
+                  )}
+                  {isScopeReadOnly && <span className="ml-2 text-red-300">- Locked for non-admin</span>}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleScopeCompletionToggle}
+                  className={`h-8 px-3 rounded-md border text-xs font-medium transition-colors ${
+                    scopeCompletionLocked
+                      ? isAdmin
+                        ? 'border-amber-500/50 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
+                        : 'border-slate-600/70 bg-slate-800/70 text-slate-400 cursor-not-allowed'
+                      : 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+                  }`}
+                  disabled={scopeCompletionLocked && !isAdmin}
+                >
+                  {scopeCompletionLocked ? (isAdmin ? 'Unlock Completed Scope' : 'Completed Scope Locked') : 'Mark Completed Scope'}
+                </button>
+                </div>
+              )}
               <MitreTacticsGridScope
                 data={dataset?.mitreData as MitreDataset | null}
                 expandedTactics={expandedTactics}
@@ -842,6 +1044,12 @@ const AtlasHome: React.FC = () => {
                 onToggleSubTechnique={handleSubTechniqueScopeToggle}
                 onUpdateTechniqueNote={handleTechniqueScopeNoteUpdate}
                 onUpdateSubTechniqueNote={handleSubTechniqueScopeNoteUpdate}
+                forceInScopeOnly={enforceInScopeOnly}
+                hideScopeControls={enforceInScopeOnly}
+                isReadOnly={disableScopeSelection}
+                showTacticCompletion={false}
+                showTechniqueCompletion={enforceInScopeOnly}
+                onMarkTechniqueCompleted={handleTechniqueScopeCompleted}
               />
             </TabsContent>
 

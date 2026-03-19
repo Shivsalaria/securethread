@@ -12,7 +12,7 @@ import {
   faCloudDownloadAlt, faArrowsAltH, faWrench, faRunning, faChevronRight,
   faChevronLeft, faBars, faSignOutAlt, faUser, faHome
 } from '@fortawesome/free-solid-svg-icons';
-import { frameworkData } from '../layout/Routes';
+import { frameworkData, type Category } from '../layout/Routes';
 import logo from '../../assets/Sandbox-logo-2.png';
 import { useAppSelector } from '@/redux/store/hooks';
 
@@ -47,6 +47,8 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
   const [isPanelHovered, setIsPanelHovered] = useState(false);
   // State for accordion items in the panel
   const [expandedItems, setExpandedItems] = useState<ExpandedStates>({});
+  // Search state for large menus
+  const [searchQuery, setSearchQuery] = useState('');
 
   // When user unpins, collapse sidebar immediately (don't wait for mouse leave)
   useEffect(() => {
@@ -160,10 +162,10 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
         if (firstSubCat.techniques && firstSubCat.techniques.length > 0) {
           const firstTech = firstSubCat.techniques[0];
           // Special handling for home pages
-          if (firstSubCat.id === 'attackHome' && firstTech.name === 'Attack Home') {
-            navigate(`/${categoryId}/${firstSubCat.id}/attack-home`);
-          } else if (firstSubCat.id === 'atlasHome' && firstTech.name === 'ATLAS Home') {
-            navigate(`/${categoryId}/${firstSubCat.id}/atlas-home`);
+          if (firstSubCat.id === 'attackHome') {
+            navigate(`/${categoryId}/${firstSubCat.id}/attack-infra-home`);
+          } else if (firstSubCat.id === 'atlasHome') {
+            navigate(`/${categoryId}/${firstSubCat.id}/attack-ai-home`);
           } else {
             const firstTechPath = `/${categoryId}/${firstSubCat.id}/${encodeURIComponent(firstTech.name.toLowerCase().replace(/\s+/g, '-'))}`;
             navigate(firstTechPath);
@@ -186,27 +188,76 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
 
 
   const isPanelVisible = isPinned || isPanelHovered;
+  const normalizedQuery = searchQuery.trim().toLowerCase();
 
   // Helper to get active category data
   const currentCategoryData = frameworkData.find(c => c.id === activeCategory);
 
+  const filteredNestedCategories: Category[] | undefined = currentCategoryData?.categories
+    ? currentCategoryData.categories
+      .map((subCat) => {
+        if (!normalizedQuery) return subCat;
+
+        const categoryMatch = subCat.title.toLowerCase().includes(normalizedQuery);
+        const filteredTechniques = subCat.techniques
+          .map((tech) => {
+            const techniqueMatch = tech.name.toLowerCase().includes(normalizedQuery);
+            const filteredSubtechniques = tech.subtechniques?.filter((sub) =>
+              sub.name.toLowerCase().includes(normalizedQuery)
+            ) ?? [];
+
+            if (techniqueMatch || filteredSubtechniques.length > 0 || categoryMatch) {
+              return {
+                ...tech,
+                subtechniques: techniqueMatch || categoryMatch ? tech.subtechniques : filteredSubtechniques
+              };
+            }
+
+            return null;
+          })
+          .filter(Boolean) as Category['techniques'];
+
+        if (categoryMatch || filteredTechniques.length > 0) {
+          return {
+            ...subCat,
+            techniques: filteredTechniques.length > 0 ? filteredTechniques : subCat.techniques
+          };
+        }
+
+        return null;
+      })
+      .filter((subCat): subCat is Category => subCat !== null)
+    : undefined;
+
+  const filteredFlatTechniques = currentCategoryData?.techniques?.filter((tech) =>
+    !normalizedQuery || tech.name.toLowerCase().includes(normalizedQuery)
+  );
+
+  const hasNoSearchResults = !!normalizedQuery && (
+    (currentCategoryData?.categories
+      ? !filteredNestedCategories || filteredNestedCategories.length === 0
+      : !filteredFlatTechniques || filteredFlatTechniques.length === 0)
+  );
+
   return (
-    <div className="flex h-screen bg-[#1d1d26]" onMouseLeave={() => !isPinned && setIsPanelHovered(false)}>
+    <div className="flex h-screen bg-[#0f1119]" onMouseLeave={() => !isPinned && setIsPanelHovered(false)}>
 
       {/* 1. Navigation Rail (Fixed Left) */}
       <div
-        className="w-[80px] bg-[#1d1d26] flex flex-col items-center py-6 z-30 border-r border-slate-800 flex-shrink-0 h-full relative"
+        className="w-[84px] bg-gradient-to-b from-[#141826] to-[#111624] flex flex-col items-center py-5 z-30 border-r border-slate-700/60 flex-shrink-0 h-full relative"
         onMouseEnter={() => !isPinned && setIsPanelHovered(true)}
       >
+        <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-indigo-500/10 to-transparent pointer-events-none" />
+
         {/* Logo */}
-        <div className="w-16 h-16 mb-8 rounded-md flex items-center justify-center p-2 shadow-lg shadow-indigo-900/20 cursor-pointer transition-transform hover:scale-105"
+        <div className="w-14 h-14 mb-6 rounded-md bg-slate-900/60  border-slate-700/70 flex items-center justify-center p-2 shadow-xl shadow-black/30 cursor-pointer transition-all hover:scale-105 hover:border-indigo-500/40"
           onClick={() => navigate('/dashboard/dashboard')}>
-          <img src={logo} alt="RTF" className="w-full h-full object-contain filter brightness-200" />
+          <img src={logo} alt="RTF" className="w-full h-full object-contain filter brightness-200 drop-shadow-md" />
         </div>
 
         {/* Rail Icons */}
-        <ScrollArea className="flex-1 w-full flex flex-col items-center gap-6 overflow-visible px-2 no-scrollbar">
-          <div className="flex flex-col gap-4 items-center w-full pb-4">
+        <ScrollArea className="flex-1 w-full flex flex-col items-center gap-6 overflow-visible px-2.5 no-scrollbar">
+          <div className="flex flex-col gap-3 items-center w-full pb-4">
             {frameworkData.map((cat) => {
               const isActive = activeCategory === cat.id;
               return (
@@ -215,8 +266,8 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
                     onClick={() => handleRailItemClick(cat.id)}
                     className={`w-12 h-12 rounded-md flex items-center justify-center transition-all duration-300 relative
                       ${isActive
-                        ? 'bg-indigo-600/10 text-indigo-400 shadow-[0_0_15px_rgba(99,102,241,0.15)] ring-1 ring-indigo-500/20'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                        ? 'bg-indigo-500/20 text-indigo-300 shadow-[0_0_24px_rgba(99,102,241,0.22)] ring-1 ring-indigo-400/40 border border-indigo-400/20'
+                        : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/80 border border-transparent hover:border-slate-600/50'
                       }`}
                   >
                     <FontAwesomeIcon icon={cat.icon} size="lg" className="transition-transform group-hover:scale-110" />
@@ -230,15 +281,15 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
 
                     {/* Active Bar Indicator */}
                     {isActive && (
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-indigo-500 rounded-r-full" />
+                      <div className="absolute -left-[10px] top-1/2 -translate-y-1/2 w-1 h-8 bg-indigo-400 rounded-r-full shadow-[0_0_16px_rgba(129,140,248,0.8)]" />
                     )}
                   </button>
 
                   {/* Tooltip */}
                   {!isPanelVisible && (
-                    <div className="absolute left-16 top-1/2 -translate-y-1/2 bg-slate-900 text-white text-xs font-semibold py-1.5 px-3 rounded-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50 shadow-xl border border-slate-700">
+                    <div className="absolute left-16 top-1/2 -translate-y-1/2 bg-[#0b1020] text-white text-xs font-semibold py-1.5 px-3 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50 shadow-xl border border-slate-600/70">
                       {cat.title}
-                      <div className="absolute top-1/2 -left-1 -translate-y-1/2 border-r-4 border-r-slate-900 border-y-4 border-y-transparent h-0 w-0"></div>
+                      <div className="absolute top-1/2 -left-1 -translate-y-1/2 border-r-4 border-r-[#0b1020] border-y-4 border-y-transparent h-0 w-0"></div>
                     </div>
                   )}
                 </div>
@@ -248,21 +299,10 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
         </ScrollArea>
 
         {/* Bottom Actions */}
-        <div className="mt-auto flex flex-col gap-4 items-center w-full pt-6 border-t border-slate-800 pb-6">
-          <button
-            onClick={() => navigate('/profile')}
-            className={`w-10 h-10 rounded-lg flex items-center justify-center transition-colors ${
-              location.pathname === '/profile'
-                ? 'text-indigo-400 bg-indigo-600/10 shadow-[0_0_15px_rgba(99,102,241,0.15)] ring-1 ring-indigo-500/20'
-                : 'text-slate-500 hover:text-white hover:bg-slate-800'
-            }`}
-            title="Profile"
-          >
-            <FontAwesomeIcon icon={faUser} />
-          </button>
+        <div className="mt-auto flex flex-col gap-3 items-center w-full pt-5 border-t border-slate-700/60 pb-5">
           <button
             onClick={onLogoutClick}
-            className="w-10 h-10 rounded-lg text-slate-500 hover:text-red-400 hover:bg-slate-800 flex items-center justify-center transition-colors"
+            className="w-10 h-10 rounded-md border border-slate-700/60 text-slate-400 hover:text-red-300 hover:bg-red-500/10 hover:border-red-400/40 flex items-center justify-center transition-all"
             title="Logout"
           >
             <FontAwesomeIcon icon={faSignOutAlt} />
@@ -272,7 +312,7 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
 
       {/* 2. Detail Panel (Expandable) */}
       <div
-        className={`bg-[#1d1d26] border-r border-slate-700/50 flex flex-col transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] relative overflow-hidden h-full
+        className={`bg-gradient-to-b from-[#131827] to-[#0f1320] border-r border-slate-700/60 flex flex-col transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] relative overflow-hidden h-full
           ${isPanelVisible ? 'w-[280px] opacity-100 translate-x-0' : 'w-0 opacity-0 -translate-x-4'}
         `}
         onMouseEnter={() => setIsPanelHovered(true)}
@@ -280,13 +320,22 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
         <div className="flex flex-col h-full w-[280px]">
 
           {/* Panel Header */}
-          <div className="p-2 flex flex-col justify-center px-6  border-slate-700/50 flex-shrink-0 bg-slate-800/20">
-            <span className="text-xs font-bold text-indigo-400 tracking-wider uppercase mb-1">
+          <div className="px-5 py-4 flex flex-col justify-center border-b border-slate-700/50 flex-shrink-0 bg-slate-900/35 backdrop-blur">
+            <span className="text-[11px] font-bold text-indigo-300 tracking-wider uppercase mb-1">
               {currentCategoryData?.title ? 'Menu' : 'SATLAS'}
             </span>
-            <h2 className="text-xl font-bold text-white tracking-tight truncate">
+            <h2 className="text-lg font-bold text-white tracking-tight truncate">
               {currentCategoryData?.title || 'Select Category'}
             </h2>
+            <div className="mt-3 relative">
+              <FontAwesomeIcon icon={faSearch} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs" />
+              <input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search menu..."
+                className="w-full h-9 rounded-md bg-slate-900/70 border border-slate-700/70 pl-8 pr-3 text-sm text-slate-100 placeholder:text-slate-500 outline-none focus:border-indigo-400/50 focus:ring-2 focus:ring-indigo-400/20 transition-all"
+              />
+            </div>
           </div>
 
           {/* Panel Content (Scrollable) */}
@@ -295,18 +344,18 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
               {currentCategoryData?.categories ? (
                 // Case 1: Nested Categories (e.g. MITRE ATT&CK -> Tactics list)
                 <>
-                  {currentCategoryData.categories.map((subCat) => {
-                    const isCatExpanded = expandedItems[subCat.id];
+                  {filteredNestedCategories?.map((subCat) => {
+                    const isCatExpanded = expandedItems[subCat.id] || !!normalizedQuery;
 
                     return (
-                      <div key={subCat.id} className="rounded-lg bg-slate-800/30 overflow-hidden border border-slate-700/30 transition-all duration-200">
+                      <div key={subCat.id} className="rounded-md bg-slate-900/30 overflow-hidden border border-slate-700/40 transition-all duration-200 shadow-lg shadow-black/20">
                         <button
                           onClick={(e) => toggleAccordion(subCat.id, e)}
-                          className={`w-full flex items-center justify-between p-3 text-sm font-semibold transition-colors text-left
-                         ${isCatExpanded ? 'text-white bg-slate-700/40' : 'text-slate-300 hover:bg-slate-700/30'}`}
+                            className={`w-full flex items-center justify-between p-3 text-sm font-semibold transition-colors text-left
+                         ${isCatExpanded ? 'text-white bg-slate-800/60' : 'text-slate-300 hover:bg-slate-800/45'}`}
                         >
                           <div className="flex items-center gap-3">
-                            <FontAwesomeIcon icon={subCat.icon} className={`w-4 transition-colors ${isCatExpanded ? 'text-indigo-400' : 'text-slate-500'}`} />
+                            <FontAwesomeIcon icon={subCat.icon} className={`w-4 transition-colors ${isCatExpanded ? 'text-indigo-300' : 'text-slate-500'}`} />
                             <span className="truncate">{subCat.title}</span>
                           </div>
                           <FontAwesomeIcon
@@ -331,10 +380,10 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
                                 // Helper path builder - prefix with parent category ID to avoid conflicts
                                 const buildTechPath = () => {
                                   // Special handling for home pages
-                                  if (subCat.id === 'attackHome' && tech.name === 'Attack Home') {
-                                    return `/${activeCategory}/${subCat.id}/attack-home`;
-                                  } else if (subCat.id === 'atlasHome' && tech.name === 'ATLAS Home') {
-                                    return `/${activeCategory}/${subCat.id}/atlas-home`;
+                                  if (subCat.id === 'attackHome' && tech.name === 'Attack Infra Home') {
+                                    return `/${activeCategory}/${subCat.id}/attack-infra-home`;
+                                  } else if (subCat.id === 'atlasHome' && tech.name === 'Attack Ai Home') {
+                                    return `/${activeCategory}/${subCat.id}/attack-ai-home`;
                                   } else {
                                     return `/${activeCategory}/${subCat.id}/${encodeURIComponent(tech.name.toLowerCase().replace(/\s+/g, '-'))}`;
                                   }
@@ -392,7 +441,7 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
                                         to={buildTechPath()}
                                         className={`block py-2 px-3 pl-8 rounded-md text-xs font-medium transition-all truncate
                                       ${location.pathname === buildTechPath()
-                                            ? 'text-white bg-indigo-500/20 shadow-sm'
+                                            ? 'text-white bg-indigo-500/20 border border-indigo-400/30 shadow-sm'
                                             : 'text-slate-400 hover:text-white hover:bg-white/5'
                                           }
                                     `}
@@ -416,18 +465,18 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
               ) : (
                 // Case 2: Flat List (e.g. Dashboard, Teams)
                 <div className="space-y-1">
-                  {currentCategoryData?.techniques.map((tech, idx) => {
+                  {filteredFlatTechniques?.map((tech, idx) => {
                     const techPath = `/${activeCategory}/${encodeURIComponent(tech.name.toLowerCase().replace(/\s+/g, '-'))}`;
                     const isActive = location.pathname === techPath;
                     return (
                       <div key={idx} className="group">
                         <Link
                           to={techPath}
-                          className={`flex items-center gap-3 p-2 rounded-md transition-all group-hover:shadow-lg group-hover:shadow-black/20
-                             ${isActive ? 'bg-indigo-500/20 shadow-md shadow-indigo-900/40 text-white' : 'text-slate-300 hover:text-white hover:bg-slate-800'}`}
+                          className={`flex items-center gap-3 p-2.5 rounded-md border transition-all group-hover:shadow-lg group-hover:shadow-black/20
+                             ${isActive ? 'bg-indigo-500/20 border-indigo-400/35 shadow-md shadow-indigo-900/40 text-white' : 'text-slate-300 border-slate-700/40 hover:text-white hover:bg-slate-800/70 hover:border-slate-500/50'}`}
                         >
                           <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors shadow-inner shadow-black/20
-                             ${isActive ? 'bg-white/20 text-white' : 'bg-slate-800 group-hover:bg-indigo-500 group-hover:text-white'}`}>
+                             ${isActive ? 'bg-white/20 text-white' : 'bg-slate-800/90 group-hover:bg-indigo-500 group-hover:text-white'}`}>
                             <FontAwesomeIcon icon={tech.icon} className="text-sm" />
                           </div>
                           <span className="text-sm font-medium">{tech.name}</span>
@@ -444,6 +493,14 @@ const RedTeamSidebar: React.FC<SidebarProps> = ({ isPinned, onLogoutClick }) => 
                   <FontAwesomeIcon icon={faGhost} className="text-2xl mb-2 opacity-20" />
                   <p className="text-sm font-medium">No items found</p>
                   <p className="text-xs opacity-60">Category is empty</p>
+                </div>
+              )}
+
+              {hasNoSearchResults && (
+                <div className="flex flex-col items-center justify-center h-40 text-slate-500">
+                  <FontAwesomeIcon icon={faSearch} className="text-2xl mb-2 opacity-30" />
+                  <p className="text-sm font-medium">No matches</p>
+                  <p className="text-xs opacity-60">Try a different keyword</p>
                 </div>
               )}
             </div>

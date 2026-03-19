@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 // import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/redux/store/store';
@@ -11,6 +11,9 @@ import ToolSuggestionDrawer from './ToolSuggestionDrawer';
 import MitigationDrawer from './Mitigation';
 
 interface ActionButtonsProps {
+    terminalConnected?: boolean;
+    closeAllSignal?: number;
+    onAnyDrawerOpen?: () => void;
 
     // Tool Tracking related props
     isEditing?: boolean;
@@ -23,6 +26,9 @@ interface ActionButtonsProps {
 }
 
 export const ActionButtons: React.FC<ActionButtonsProps> = ({
+    terminalConnected = true,
+    closeAllSignal = 0,
+    onAnyDrawerOpen,
     isEditing = false,
     mdLoading = false,
     mdDocument = null,
@@ -40,9 +46,54 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
     // const [c2DialogOpen, setC2DialogOpen] = useState(false);
     const [notesDrawerOpen, setNotesDrawerOpen] = useState(false);
     const [markdownDrawerOpen, setMarkdownDrawerOpen] = useState(false);
+    const [toolSuggestionOpen, setToolSuggestionOpen] = useState(false);
+    const [mitigationOpen, setMitigationOpen] = useState(false);
     // const currentPathName = location.pathname || '/';
 
     const baseClasses = "group flex items-center gap-2 rounded-sm border border-white/5 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500/20 hover:text-blue-300";
+
+    useEffect(() => {
+        setNotesDrawerOpen(false);
+        setMarkdownDrawerOpen(false);
+        setToolSuggestionOpen(false);
+        setMitigationOpen(false);
+    }, [closeAllSignal]);
+
+    const openFindings = () => {
+        onAnyDrawerOpen?.();
+        setMarkdownDrawerOpen(false);
+        setToolSuggestionOpen(false);
+        setMitigationOpen(false);
+        setNotesDrawerOpen(true);
+    };
+
+    const openReadme = () => {
+        onAnyDrawerOpen?.();
+        setNotesDrawerOpen(false);
+        setToolSuggestionOpen(false);
+        setMitigationOpen(false);
+        setMarkdownDrawerOpen(true);
+    };
+
+    const handleToolSuggestionOpenChange = (nextOpen: boolean) => {
+        if (nextOpen) {
+            onAnyDrawerOpen?.();
+            setNotesDrawerOpen(false);
+            setMarkdownDrawerOpen(false);
+            setMitigationOpen(false);
+        }
+        setToolSuggestionOpen(nextOpen);
+    };
+
+    const handleMitigationOpenChange = (nextOpen: boolean) => {
+        if (nextOpen) {
+            onAnyDrawerOpen?.();
+            setNotesDrawerOpen(false);
+            setMarkdownDrawerOpen(false);
+            setToolSuggestionOpen(false);
+        }
+        setMitigationOpen(nextOpen);
+    };
 
     const renderToolTrackingButton = () => {
         if (mdLoading && !mdDocument && !isEditing) {
@@ -103,14 +154,14 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
     return (
         <>
             <Button
-                onClick={() => setNotesDrawerOpen(true)}
+                onClick={openFindings}
                 variant="outline"
                 className={baseClasses}
             >
                 Findings
             </Button>
             <Button
-                onClick={() => setMarkdownDrawerOpen(true)}
+                onClick={openReadme}
                 variant="outline"
                 className={baseClasses}
             >
@@ -118,9 +169,19 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
             </Button>
             <Notes open={notesDrawerOpen} onOpenChange={setNotesDrawerOpen} />
             <MarkdownDrawer open={markdownDrawerOpen} onOpenChange={setMarkdownDrawerOpen} />
-            {renderToolTrackingButton()}
-            <ToolSuggestionDrawer disabled={!activeProfileId} />
-            <MitigationDrawer disabled={!activeProfileId} />
+            {terminalConnected && renderToolTrackingButton()}
+            <ToolSuggestionDrawer
+                disabled={!activeProfileId}
+                open={toolSuggestionOpen}
+                onOpenChange={handleToolSuggestionOpenChange}
+            />
+            {terminalConnected && (
+                <MitigationDrawer
+                    disabled={!activeProfileId}
+                    open={mitigationOpen}
+                    onOpenChange={handleMitigationOpenChange}
+                />
+            )}
         </>
     );
 };

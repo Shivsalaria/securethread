@@ -1,6 +1,5 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { MitreDataset, MitreTechnique, MitreTactic } from '@/redux/types/Mitre';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -19,6 +18,11 @@ import {
   X,
   Check,
   Loader2,
+  CheckCircle2,
+  Shield,
+  Layers,
+  Search,
+  Filter,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -53,6 +57,12 @@ interface MitreTacticsGridScopeProps {
     subIndex: number,
     note: string,
   ) => void;
+  onMarkTechniqueCompleted?: (tacticIndex: number, techniqueIndex: number) => Promise<void> | void;
+  forceInScopeOnly?: boolean;
+  hideScopeControls?: boolean;
+  isReadOnly?: boolean;
+  showTacticCompletion?: boolean;
+  showTechniqueCompletion?: boolean;
 }
 
 // ─── Scope Checkbox with loader ──────────────────────────────────────────────
@@ -76,7 +86,13 @@ const ScopeCheckbox: React.FC<{
       checked={checked}
       onCheckedChange={onCheckedChange}
       disabled={disabled}
-      className={className}
+      className={cn(
+        'h-4 w-4 rounded-sm border-slate-500 bg-slate-800/90',
+        'data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-400',
+        'data-[state=checked]:text-white',
+        'focus-visible:ring-2 focus-visible:ring-emerald-400/40 focus-visible:ring-offset-0',
+        className,
+      )}
     />
   );
 };
@@ -248,14 +264,113 @@ const MitreTacticsGridScope: React.FC<MitreTacticsGridScopeProps> = ({
   onToggleSubTechnique,
   onUpdateTechniqueNote,
   onUpdateSubTechniqueNote,
+  onMarkTechniqueCompleted,
+  forceInScopeOnly = false,
+  hideScopeControls = false,
+  isReadOnly = false,
+  showTacticCompletion = false,
+  showTechniqueCompletion = false,
 }) => {
   const [noteTarget, setNoteTarget] = useState<NoteTarget | null>(null);
   const [loadingKeys, setLoadingKeys] = useState<Set<string>>(new Set());
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showInScopeOnly, setShowInScopeOnly] = useState(forceInScopeOnly);
+  const [selectedTacticIndex, setSelectedTacticIndex] = useState<number | null>(null);
+  const [completedTactics, setCompletedTactics] = useState<Record<number, boolean>>({});
+  void expandedTactics;
+  void onToggleTactic;
 
   const addLoading = (key: string) =>
     setLoadingKeys((prev) => new Set(prev).add(key));
   const removeLoading = (key: string) =>
     setLoadingKeys((prev) => { const s = new Set(prev); s.delete(key); return s; });
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  useEffect(() => {
+    if (forceInScopeOnly) {
+      setShowInScopeOnly(true);
+    }
+  }, [forceInScopeOnly]);
+
+  const filteredTactics = useMemo(() => {
+    if (!data) return [];
+
+    return data.techniques
+      .map((tactic, tacticIndex) => {
+        const tacticMatch = tactic.tactic.toLowerCase().includes(normalizedQuery);
+
+        const techniques = tactic.sub_tactics
+          .map((technique, techIndex) => {
+            const allSubEntries = (technique.sub_techniques ?? []).map((sub, subIndex) => ({ sub, subIndex }));
+            const matchingSubs = allSubEntries.filter(({ sub }) => {
+              const subText = `${sub.subtechnique_name} ${sub.subtechniqueId ?? ''}`.toLowerCase();
+              return subText.includes(normalizedQuery);
+            });
+
+            const techniqueMatch =
+              tacticMatch ||
+              `${technique.technique_name} ${technique.techniqueId ?? ''}`.toLowerCase().includes(normalizedQuery);
+
+            const hasAnyInScope =
+              (technique.inScope ?? false) ||
+              allSubEntries.some(({ sub }) => sub.inScope ?? false);
+
+            const matchesScope = !showInScopeOnly || hasAnyInScope;
+            const matchesQuery = !normalizedQuery || techniqueMatch || matchingSubs.length > 0;
+
+            if (!matchesScope || !matchesQuery) return null;
+
+            const visibleSubs = allSubEntries.filter(({ sub }) => {
+              const subMatchesScope = !showInScopeOnly || (sub.inScope ?? false);
+              const subMatchesQuery =
+                !normalizedQuery ||
+                techniqueMatch ||
+                `${sub.subtechnique_name} ${sub.subtechniqueId ?? ''}`.toLowerCase().includes(normalizedQuery);
+              return subMatchesScope && subMatchesQuery;
+            });
+
+            return { technique, techIndex, visibleSubs };
+          })
+          .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+
+        if (techniques.length === 0) return null;
+        return { tactic, tacticIndex, techniques };
+      })
+      .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+  }, [data, normalizedQuery, showInScopeOnly]);
+
+  const totalTechniques = useMemo(
+    () => data?.techniques.reduce((sum, tactic) => sum + tactic.sub_tactics.length, 0) ?? 0,
+    [data],
+  );
+
+  const totalInScope = useMemo(
+    () =>
+      data?.techniques.reduce(
+        (sum, tactic) => sum + tactic.sub_tactics.filter((technique) => technique.inScope ?? false).length,
+        0,
+      ) ?? 0,
+    [data],
+  );
+
+  const visibleTechniqueCount = useMemo(
+    () => filteredTactics.reduce((sum, tactic) => sum + tactic.techniques.length, 0),
+    [filteredTactics],
+  );
+
+  useEffect(() => {
+    if (filteredTactics.length === 0) {
+      setSelectedTacticIndex(null);
+      return;
+    }
+    if (
+      selectedTacticIndex === null ||
+      !filteredTactics.some((entry) => entry.tacticIndex === selectedTacticIndex)
+    ) {
+      setSelectedTacticIndex(filteredTactics[0].tacticIndex);
+    }
+  }, [filteredTactics, selectedTacticIndex]);
 
   const handleToggleTechnique = useCallback(
     async (tacticIndex: number, techniqueIndex: number) => {
@@ -283,10 +398,34 @@ const MitreTacticsGridScope: React.FC<MitreTacticsGridScopeProps> = ({
     [onToggleSubTechnique],
   );
 
+  const handleMarkTechniqueCompleted = useCallback(
+    async (tacticIndex: number, techniqueIndex: number) => {
+      if (!onMarkTechniqueCompleted) return;
+      const key = `complete-${tacticIndex}-${techniqueIndex}`;
+      addLoading(key);
+      try {
+        await onMarkTechniqueCompleted(tacticIndex, techniqueIndex);
+      } finally {
+        removeLoading(key);
+      }
+    },
+    [onMarkTechniqueCompleted],
+  );
+
   if (!data) {
     return (
-      <div className="col-span-full text-center text-gray-400 py-12">
-        Please select a profile to view MITRE Navigator
+      <div className="flex items-center justify-center h-[calc(100vh-200px)]">
+        <div className="relative group">
+          <div className="absolute -inset-1 bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 rounded-2xl blur-xl opacity-30 group-hover:opacity-50 transition-opacity duration-500"></div>
+          <div className="relative px-8 py-12 bg-slate-950/80 backdrop-blur-xl rounded-2xl border border-white/10">
+            <div className="flex flex-col items-center gap-4">
+              <Shield className="h-16 w-16 text-purple-400 opacity-50" />
+              <p className="text-lg font-medium text-slate-300">
+                Please select a profile to view MITRE Navigator
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -344,23 +483,25 @@ const MitreTacticsGridScope: React.FC<MitreTacticsGridScopeProps> = ({
     tacticIndex: number,
     techIndex: number,
     technique: MitreTechnique,
+    visibleSubs?: Array<{ sub: any; subIndex: number }>,
   ) => {
     const key = `${tacticIndex}-${techIndex}`;
     const isExpanded = expandedTechniques[key];
     if (!technique.sub_techniques?.length) return null;
+    const isTechniqueCompleted = !!technique.scopeCompleted;
 
     const completedSubs = technique.sub_techniques.filter((sub) => sub.inScope ?? false).length;
     const totalSubs = technique.sub_techniques.length;
 
     return (
-      <div className="mt-2 space-y-1">
+      <div className="mt-2 space-y-1.5">
         <button
           type="button"
           onClick={(event) => {
             event.stopPropagation();
             onToggleTechniqueExpansion(key);
           }}
-          className="flex items-center gap-1.5 text-xs text-[#c4da35] hover:text-[#818cf8] transition-colors px-2 py-1 rounded hover:bg-[#6366f1]/10"
+          className="flex items-center gap-1.5 text-[11px] text-emerald-300 hover:text-cyan-300 transition-colors px-2 py-1 rounded-md hover:bg-cyan-500/10 border border-transparent hover:border-cyan-500/20 w-fit"
         >
           {isExpanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
           <span>
@@ -369,8 +510,8 @@ const MitreTacticsGridScope: React.FC<MitreTacticsGridScopeProps> = ({
         </button>
 
         {isExpanded && (
-          <div className=" mt-1 space-y-1 border-l-2 border-[#6366f1]/30 pl-6">
-            {technique.sub_techniques.map((sub, subIndex) => {
+          <div className="mt-1 space-y-1.5 border-l-2 border-cyan-500/30 pl-4">
+            {(visibleSubs ?? technique.sub_techniques.map((sub, subIndex) => ({ sub, subIndex }))).map(({ sub, subIndex }) => {
               const hasNote = !!sub.note?.trim();
               const subLoadingKey = `sub-${tacticIndex}-${techIndex}-${subIndex}`;
               const isSubLoading = loadingKeys.has(subLoadingKey);
@@ -378,15 +519,16 @@ const MitreTacticsGridScope: React.FC<MitreTacticsGridScopeProps> = ({
                 <div
                   key={`${key}-${subIndex}`}
                   className={cn(
-                    'flex items-start gap-2 py-1.5 px-2 rounded hover:bg-[#2d2d39]/50 transition-colors group',
-                    sub.inScope && 'bg-green-500/10',
+                    'flex items-start gap-2 py-1.5 px-2 rounded-md border transition-colors group',
+                    'bg-slate-900/50 border-white/10 hover:border-cyan-500/30 hover:bg-cyan-500/10',
+                    sub.inScope && 'bg-emerald-500/10 border-emerald-500/30',
                     isSubLoading && 'opacity-70',
                   )}
                 >
                   <ScopeCheckbox
                     checked={sub.inScope ?? false}
                     loading={isSubLoading}
-                    disabled={isSubLoading}
+                    disabled={isSubLoading || isReadOnly || isTechniqueCompleted}
                     onCheckedChange={() =>
                       void handleToggleSubTechnique(tacticIndex, techIndex, subIndex)
                     }
@@ -424,11 +566,13 @@ const MitreTacticsGridScope: React.FC<MitreTacticsGridScopeProps> = ({
                           )
                         }
                         title={hasNote ? 'View / Edit note' : 'Add note'}
+                        disabled={isTechniqueCompleted}
                         className={cn(
                           'ml-auto flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] transition-all border',
                           hasNote
                             ? 'text-amber-400 border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20'
-                            : 'opacity-0 group-hover:opacity-100 text-gray-500 border-transparent hover:text-amber-400 hover:border-amber-500/30 hover:bg-amber-500/5',
+                            : 'text-slate-300 border-slate-600/60 bg-slate-800/70 hover:text-amber-300 hover:border-amber-500/30 hover:bg-amber-500/10',
+                          isTechniqueCompleted && 'opacity-50 cursor-not-allowed hover:text-inherit hover:border-inherit hover:bg-inherit',
                         )}
                       >
                         {hasNote && <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />}
@@ -446,103 +590,129 @@ const MitreTacticsGridScope: React.FC<MitreTacticsGridScopeProps> = ({
     );
   };
 
-  const renderTechniques = (tactic: MitreTactic, tacticIndex: number) => {
-    const tacticKey = `${tacticIndex}-${tactic.tactic}`;
-    const isExpanded = expandedTactics[tacticKey] !== false;
-    if (!isExpanded) return null;
-
+  const renderTechniques = (
+    tactic: MitreTactic,
+    tacticIndex: number,
+    filteredTechniques?: Array<{ technique: MitreTechnique; techIndex: number; visibleSubs: Array<{ sub: any; subIndex: number }> }>,
+  ) => {
     return (
-      <div className="space-y-1 mt-2">
-        {tactic.sub_tactics.map((technique, techIndex) => {
+      <div className="relative flex flex-wrap gap-2 mt-2">
+        {(filteredTechniques ?? tactic.sub_tactics.map((technique, techIndex) => ({
+          technique,
+          techIndex,
+          visibleSubs: (technique.sub_techniques ?? []).map((sub, subIndex) => ({ sub, subIndex })),
+        }))).map(({ technique, techIndex, visibleSubs }) => {
           const key = `${tacticIndex}-${techIndex}`;
           const hasSubs = technique.sub_techniques?.length > 0;
           const totalSubs = technique.sub_techniques?.length ?? 0;
           const completedSubs =
             technique.sub_techniques?.filter((sub) => sub.inScope ?? false).length ?? 0;
           const hasNote = !!technique.note?.trim();
+          const isTechniqueCompleted = !!technique.scopeCompleted;
           const techLoadingKey = `tech-${tacticIndex}-${techIndex}`;
           const isTechLoading = loadingKeys.has(techLoadingKey);
+          const completeLoadingKey = `complete-${tacticIndex}-${techIndex}`;
+          const isCompleteLoading = loadingKeys.has(completeLoadingKey);
 
           return (
-            <div
-              key={key}
-              className={cn(
-                'rounded-md border transition-all group',
-                technique.inScope
-                  ? 'bg-green-500/10 border-green-500/30'
-                  : 'bg-[#2d2d39]/50 border-gray-800/50 hover:border-gray-700',
-                isTechLoading && 'opacity-70',
-              )}
-            >
-              <div className="p-2.5">
-                <div className="flex items-start gap-2.5">
-                  <ScopeCheckbox
-                    checked={technique.inScope ?? false}
-                    loading={isTechLoading}
-                    disabled={isTechLoading}
-                    onCheckedChange={() => void handleToggleTechnique(tacticIndex, techIndex)}
-                    className="mt-1"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2 mb-1">
-                      <div className="flex-1 min-w-0">
-                        <h4
-                          className={cn(
-                            'text-sm font-semibold leading-tight mb-0.5',
-                            technique.inScope ? 'text-green-400' : 'text-white',
-                          )}
-                        >
-                          {technique.technique_name}
-                        </h4>
-                        <Badge
-                          variant="outline"
-                          className="text-[10px] px-1.5 py-0 h-4 text-gray-400 border-gray-800 mt-0.5"
-                        >
-                          {technique.techniqueId}
-                        </Badge>
-                      </div>
+            <div key={key} className="w-full">
+              <div
+                className={cn(
+                  'relative flex items-start gap-2 px-3 py-2 rounded-md border text-xs transition-all group backdrop-blur-sm',
+                  'bg-slate-900/40 border-white/10 hover:bg-emerald-500/10 hover:border-emerald-500/30',
+                  'hover:shadow-xs hover:shadow-emerald-500/20',
+                  technique.inScope && 'border-emerald-500/30 bg-emerald-500/10',
+                  isTechLoading && 'opacity-70',
+                )}
+              >
+                <ScopeCheckbox
+                  checked={technique.inScope ?? false}
+                  loading={isTechLoading}
+                  disabled={isTechLoading || isReadOnly || isTechniqueCompleted}
+                  onCheckedChange={() => void handleToggleTechnique(tacticIndex, techIndex)}
+                  className="mt-0.5"
+                />
 
-                      <div className="flex items-center gap-2 flex-shrink-0">
-                        {hasSubs && (
-                          <span className="text-xs text-gray-400 whitespace-nowrap">
-                            {completedSubs}/{totalSubs}
-                          </span>
-                        )}
-
-                        {/* Note button */}
-                        <button
-                          type="button"
-                          onClick={(e) =>
-                            openTechniqueNote(
-                              e,
-                              tacticIndex,
-                              techIndex,
-                              technique.technique_name,
-                              technique.techniqueId,
-                              technique.note ?? '',
-                            )
-                          }
-                          title={hasNote ? 'View / Edit note' : 'Add note'}
-                          className={cn(
-                            'flex items-center gap-1.5 rounded px-1.5 py-0.5 text-[10px] transition-all border',
-                            hasNote
-                              ? 'text-amber-400 border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20'
-                              : 'opacity-0 group-hover:opacity-100 text-gray-500 border-transparent hover:text-amber-400 hover:border-amber-500/30 hover:bg-amber-500/5',
-                          )}
-                        >
-                          {hasNote && <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />}
-                          <StickyNote className="h-3 w-3" />
-                          <span>{hasNote ? 'Note' : 'Add note'}</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {hasSubs && (
-                      <div className="mt-2 space-y-1.5">
-                        {renderSubTechniques(tacticIndex, techIndex, technique)}
-                      </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span
+                      className={cn(
+                        'font-medium transition-colors',
+                        technique.inScope ? 'text-emerald-300' : 'text-slate-200',
+                      )}
+                    >
+                      {technique.technique_name}
+                    </span>
+                    {technique.techniqueId && (
+                      <Badge
+                        variant="outline"
+                        className="text-[9px] px-1.5 py-0 h-4 bg-slate-800/50 border-slate-700/50 text-slate-400"
+                      >
+                        {technique.techniqueId}
+                      </Badge>
                     )}
+                    {hasSubs && (
+                      <Badge className="text-[9px] px-1.5 py-0 h-4 bg-purple-500/20 border-purple-500/30 text-purple-300">
+                        {completedSubs}/{totalSubs}
+                      </Badge>
+                    )}
+                    {isTechniqueCompleted && (
+                      <Badge className="text-[9px] px-1.5 py-0 h-4 bg-emerald-500/20 border-emerald-500/30 text-emerald-300">
+                        Completed
+                      </Badge>
+                    )}
+                    {showTechniqueCompletion && (
+                      <button
+                        type="button"
+                        disabled={isTechniqueCompleted || isCompleteLoading}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (isTechniqueCompleted) return;
+                          void handleMarkTechniqueCompleted(tacticIndex, techIndex);
+                        }}
+                        className={cn(
+                          'flex items-center gap-1.5 rounded px-1.5 py-0.5 text-[10px] transition-all border',
+                          isTechniqueCompleted
+                            ? 'text-emerald-300 border-emerald-500/40 bg-emerald-500/10 cursor-not-allowed'
+                            : 'text-emerald-300 border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20',
+                        )}
+                      >
+                        <CheckCircle2 className="h-3 w-3" />
+                        <span>{isTechniqueCompleted ? 'Completed' : 'Scope completed'}</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) =>
+                        openTechniqueNote(
+                          e,
+                          tacticIndex,
+                          techIndex,
+                          technique.technique_name,
+                          technique.techniqueId,
+                          technique.note ?? '',
+                        )
+                      }
+                      title={hasNote ? 'View / Edit note' : 'Add note'}
+                      disabled={isTechniqueCompleted}
+                      className={cn(
+                        'ml-auto flex items-center gap-1.5 rounded px-1.5 py-0.5 text-[10px] transition-all border',
+                        hasNote
+                          ? 'text-amber-400 border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20'
+                          : 'text-slate-300 border-slate-600/60 bg-slate-800/70 hover:text-amber-300 hover:border-amber-500/30 hover:bg-amber-500/10',
+                        isTechniqueCompleted && 'opacity-50 cursor-not-allowed hover:text-inherit hover:border-inherit hover:bg-inherit',
+                      )}
+                    >
+                      {hasNote && <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />}
+                      <StickyNote className="h-3 w-3" />
+                      <span>{hasNote ? 'Note' : 'Add note'}</span>
+                    </button>
                   </div>
+                  {hasSubs && (
+                    <div className="mt-1.5">
+                      {renderSubTechniques(tacticIndex, techIndex, technique, visibleSubs)}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -560,71 +730,195 @@ const MitreTacticsGridScope: React.FC<MitreTacticsGridScopeProps> = ({
         onSave={handleSaveNote}
       />
 
-      <div className="w-full -mx-4 px-3">
-        <div
-          className="mitre-horizontal-scroll overflow-x-auto overflow-y-hidden scroll-smooth pb-2"
-          style={{
-            width: '100%',
-            WebkitOverflowScrolling: 'touch',
-            scrollbarWidth: 'thin',
-            scrollbarColor: 'rgba(75, 85, 99, 0.8) rgba(31, 41, 55, 0.5)',
-          }}
-        >
-          <div className="inline-flex gap-4 pb-4 min-w-max px-1">
-            {data.techniques.map((tactic, index) => {
-              const key = `${index}-${tactic.tactic}`;
-              const isExpanded = expandedTactics[key] !== false;
-              const totalTechniques = tactic.sub_tactics.length;
+      <div className="w-full">
+        <div className="mb-3 rounded-md border border-white/10 bg-slate-950/40 backdrop-blur-xl px-4 py-3">
+          <div className="flex flex-wrap items-center gap-3 justify-between">
+            <div className="flex items-center gap-2 text-xs">
+              <span className="dashboard-pill dashboard-pill-info">
+                Techniques: <span className="dashboard-pill-value">{visibleTechniqueCount}/{totalTechniques}</span>
+              </span>
+              <span className="dashboard-pill dashboard-pill-success">
+                In Scope: <span className="dashboard-pill-value">{totalInScope}</span>
+              </span>
+            </div>
 
-              return (
-                <Card
-                  key={key}
-                  className={cn(
-                    'w-90 flex-shrink-0 bg-[#1d1d26] border-0 shadow-lg',
-                    'flex flex-col h-[calc(100vh-300px)] min-h-[600px]',
-                  )}
-                >
-                  <CardHeader
+            <div className="flex items-center gap-2 flex-wrap">
+              <div className="relative">
+                <Search className="h-3.5 w-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search tactic / technique / id"
+                  className="h-8 w-64 rounded-md bg-slate-900/70 border border-slate-700/70 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 outline-none focus:border-cyan-400/60 focus:ring-2 focus:ring-cyan-400/20"
+                />
+              </div>
+
+              {!hideScopeControls && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setShowInScopeOnly((prev) => !prev)}
                     className={cn(
-                      'pb-3 border-b border-gray-800 cursor-pointer transition-colors',
-                      'hover:bg-[#2d2d39]/50',
-                      isExpanded && 'bg-[#2d2d39]/30',
+                      'h-8 px-3 rounded-md border text-xs inline-flex items-center gap-1.5 transition-colors',
+                      showInScopeOnly
+                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                        : 'bg-slate-900/70 border-slate-700/70 text-slate-300 hover:border-cyan-500/40 hover:text-cyan-300',
                     )}
-                    onClick={() => onToggleTactic(key)}
                   >
-                    <div className="flex items-start justify-between gap-3 mb-2">
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-bold text-white mb-1 leading-tight">
-                          {tactic.tactic}
-                        </h3>
-                        <p className="text-xs text-gray-400">
-                          {totalTechniques} technique{totalTechniques !== 1 ? 's' : ''}
-                        </p>
+                    <Filter className="h-3.5 w-3.5" />
+                    In Scope Only
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setShowInScopeOnly(forceInScopeOnly);
+                    }}
+                    className="h-8 px-3 rounded-md border border-slate-700/70 bg-slate-900/70 text-slate-300 text-xs hover:border-cyan-500/40 hover:text-cyan-300 transition-colors"
+                  >
+                    Reset
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="relative group">
+          <div className="absolute -inset-0.5 rounded-md blur-xs opacity-40"></div>
+          <div className="relative bg-slate-950/40 backdrop-blur-xl rounded-md border border-white/10 overflow-hidden">
+            <ScrollArea className="h-[calc(100vh-170px)]">
+              <div className="min-w-full">
+                <div
+                  className="sticky top-0 z-10 grid border-b backdrop-blur-xl"
+                  style={{ gridTemplateColumns: '300px minmax(0, 1fr)' }}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-r from-slate-900/95 via-slate-900/90 to-slate-900/95 backdrop-blur-xl border-b border-white/5"></div>
+                  <div className="relative px-6 py-4 flex items-center gap-3 border-r border-white/10">
+                    <div className="p-2 bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 rounded-lg border border-emerald-500/20">
+                      <Shield className="h-4 w-4 text-emerald-400" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">
+                        Tactics
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        {isExpanded ? (
-                          <ChevronDown className="h-4 w-4 text-gray-400" />
-                        ) : (
-                          <ChevronRight className="h-4 w-4 text-gray-400" />
-                        )}
+                      <div className="text-[10px] text-slate-400 mt-0.5">
+                        Click to view details
                       </div>
                     </div>
-                    <div className="space-y-2" />
-                  </CardHeader>
+                  </div>
+                  <div className="relative px-6 py-4 flex items-center gap-3">
+                    <div className="p-2 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-lg border border-blue-500/20">
+                      <Layers className="h-4 w-4 text-blue-400" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                        Techniques
+                      </div>
+                      <div className="text-[10px] text-slate-400 mt-0.5">
+                        Selected tactic details
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
-                  <CardContent className="flex-1 overflow-y-auto p-3">
-                    <ScrollArea className="h-full">
-                      {renderTechniques(tactic, index)}
-                      {!isExpanded && (
-                        <div className="text-center text-gray-500 text-sm py-8">
-                          Click header to expand
+                <div className="grid border-b border-white/5" style={{ gridTemplateColumns: '300px minmax(0, 1fr)' }}>
+                  <div className="border-r border-white/10 p-3 space-y-2">
+                    {filteredTactics.map(({ tactic, tacticIndex }) => {
+                      const totalTechniquesCount = tactic.sub_tactics.length;
+                      const inScopeCount = tactic.sub_tactics.filter((tech) => tech.inScope ?? false).length;
+                      const completionPercentage = totalTechniquesCount > 0 ? Math.round((inScopeCount / totalTechniquesCount) * 100) : 0;
+                      const isSelected = selectedTacticIndex === tacticIndex;
+                      const isTacticCompleted = completedTactics[tacticIndex] || completionPercentage === 100;
+
+                      return (
+                        <div
+                          key={`${tacticIndex}-${tactic.tactic}`}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => setSelectedTacticIndex(tacticIndex)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault();
+                              setSelectedTacticIndex(tacticIndex);
+                            }
+                          }}
+                          className={cn(
+                            'w-full relative px-3 py-3 rounded-md border text-left transition-all',
+                            isSelected
+                              ? 'bg-emerald-500/15 border-emerald-500/40'
+                              : 'bg-slate-900/50 border-white/10 hover:border-cyan-500/30 hover:bg-cyan-500/5',
+                          )}
+                        >
+                          <div className="flex items-start justify-between gap-3 mb-2">
+                            <h3 className="text-sm font-semibold text-slate-100 leading-tight">{tactic.tactic}</h3>
+                            <div className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                              {completionPercentage}%
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 text-xs text-slate-400 mb-2">
+                            <CheckCircle2 className="h-3 w-3 text-emerald-400" />
+                            <span>{inScopeCount} / {totalTechniquesCount}</span>
+                          </div>
+                          <div className="h-1.5 bg-slate-800/60 rounded-full overflow-hidden border border-white/5">
+                            <div
+                              className="h-full bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-full transition-all duration-500"
+                              style={{ width: `${completionPercentage}%` }}
+                            />
+                          </div>
+                          {showTacticCompletion && (
+                            <div className="mt-2 flex justify-end">
+                              <button
+                                type="button"
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  if (isTacticCompleted || inScopeCount === 0) return;
+                                  setCompletedTactics((prev) => ({ ...prev, [tacticIndex]: true }));
+                                }}
+                                disabled={isTacticCompleted || inScopeCount === 0}
+                                className={cn(
+                                  'h-7 px-2.5 rounded-md border text-[10px] font-medium transition-colors',
+                                  isTacticCompleted
+                                    ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300 cursor-not-allowed'
+                                    : inScopeCount === 0
+                                      ? 'border-slate-700/70 bg-slate-900/60 text-slate-500 cursor-not-allowed'
+                                      : 'border-cyan-500/40 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20',
+                                )}
+                              >
+                                {isTacticCompleted ? 'Completed' : 'Mark Completed'}
+                              </button>
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </ScrollArea>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                      );
+                    })}
+                  </div>
+
+                  <div className="px-6 py-4">
+                    {filteredTactics
+                      .filter((entry) => entry.tacticIndex === selectedTacticIndex)
+                      .map(({ tactic, tacticIndex, techniques }) => (
+                        <div key={`selected-${tacticIndex}`}>
+                          <div className="mb-2">
+                            <span className="dashboard-pill dashboard-pill-info">
+                              {tactic.tactic}
+                            </span>
+                          </div>
+                          {renderTechniques(tactic, tacticIndex, techniques)}
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                {filteredTactics.length === 0 && (
+                  <div className="py-16 text-center text-slate-400">
+                    <p className="text-sm font-medium">No matching scope items</p>
+                    <p className="text-xs text-slate-500 mt-1">Try clearing search or disable "In Scope Only".</p>
+                  </div>
+                )}
+              </div>
+            </ScrollArea>
           </div>
         </div>
       </div>

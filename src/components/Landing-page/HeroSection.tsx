@@ -77,7 +77,7 @@ export default function HeroSection() {
             <div className="flex items-center gap-3">
               <span className="section-badge">
                 <Brain className="w-3 h-3" />
-                AI Red Teaming Platform
+                 Red Teaming AI Platform
               </span>
               <Badge variant="default" className="animate-pulse">
                 v0.1 Beta

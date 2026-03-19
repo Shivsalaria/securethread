@@ -13,7 +13,7 @@ export default function FindingCoverageCard({ data }: FindingCoverageCardProps) 
   const incomplete = data?.findingCoverage?.overall?.incomplete || 0;
   const completionRate = data?.findingCoverage?.overall?.completionRate || 0;
   
-  // MITRE ATT&CK metrics
+  // Attack Infra metrics
   const attackFindings = data?.findingCoverage?.['mitre-attack']?.totalFindings || 0;
   const attackCompleted = data?.findingCoverage?.['mitre-attack']?.completed || 0;
   const attackCompletionRate = data?.findingCoverage?.['mitre-attack']?.completionRate || 0;
@@ -24,7 +24,7 @@ export default function FindingCoverageCard({ data }: FindingCoverageCardProps) 
   const attackTechniquesTotal = data?.findingCoverage?.['mitre-attack']?.techniquesCount || 0;
   const attackTechniquesCoveragePercent = data?.findingCoverage?.['mitre-attack']?.techniquesCoveragePercent || 0;
   
-  // MITRE ATLAS metrics
+  // Attack Ai metrics
   const atlasFindings = data?.findingCoverage?.['mitre-atlas']?.totalFindings || 0;
   const atlasCompleted = data?.findingCoverage?.['mitre-atlas']?.completed || 0;
   const atlasCompletionRate = data?.findingCoverage?.['mitre-atlas']?.completionRate || 0;
@@ -88,10 +88,10 @@ export default function FindingCoverageCard({ data }: FindingCoverageCardProps) 
 
         {/* Framework Breakdown */}
         <div className="grid grid-cols-2 gap-3">
-          {/* MITRE ATT&CK */}
+          {/* Attack Infra */}
           <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 border border-white/20">
             <div className="flex items-center justify-between mb-2">
-              <div className="text-xs font-medium text-white/90">ATT&CK</div>
+              <div className="text-xs font-medium text-white/90">Attack Infra</div>
               <div className="text-lg font-bold">{attackCompletionRate}%</div>
             </div>
             <div className="space-y-2">
@@ -123,10 +123,10 @@ export default function FindingCoverageCard({ data }: FindingCoverageCardProps) 
             </div>
           </div>
 
-          {/* MITRE ATLAS */}
+          {/* Attack Ai */}
           <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 border border-white/20">
             <div className="flex items-center justify-between mb-2">
-              <div className="text-xs font-medium text-white/90">ATLAS</div>
+              <div className="text-xs font-medium text-white/90">Attack Ai</div>
               <div className="text-lg font-bold">{atlasCompletionRate}%</div>
             </div>
             <div className="space-y-2">
@@ -173,4 +173,5 @@ export default function FindingCoverageCard({ data }: FindingCoverageCardProps) 
     </Card>
   )
 }
+
 

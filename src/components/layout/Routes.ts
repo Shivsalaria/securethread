@@ -26,7 +26,6 @@ import {
   faFileCode,
   faFileAlt,
   faHome,
-  faUsers,
   faExclamation,
   faEnvelope,
   faUser,
@@ -123,7 +122,6 @@ const tacticIconMap: Record<string, any> = {
 
 const nameIconOverrides: Record<string, any> = {
   Dashboard: faChartLine,
-  Teams: faUsers,
   Chat: faComments,
   OSINT: faEye,
   'Active Scanning': faSearch,
@@ -256,11 +254,11 @@ const buildMitreCategories = (): Category[] => {
 
 const attackHomeCategory: Category = {
   id: "attackHome",
-  title: "ATT&CK HOME",
+  title: "ATTACK INFRA HOME",
   icon: faHome,
   techniques: [
     {
-      name: "ATTACK Home",
+      name: "Attack Infra Home",
       icon: faHome,
       subtechniques: []
     }
@@ -291,11 +289,11 @@ const buildAtlasCategories = (): Category[] => {
 
 const atlasHomeCategory: Category = {
   id: "atlasHome",
-  title: "ATLAS HOME",
+  title: "ATTACK AI HOME",
   icon: faHome,
   techniques: [
     {
-      name: "ATLAS Home",
+      name: "Attack Ai Home",
       icon: faHome,
       subtechniques: []
     },
@@ -322,8 +320,43 @@ export const frameworkData: Category[] = [
         subtechniques: []
       },
       {
-        name: "Teams",
-        icon: faUsers,
+        name: "Team Performance",
+        icon: faChartLine,
+        subtechniques: []
+      },
+      {
+        name: "Attack Ai Scope",
+        icon: faSitemap,
+        subtechniques: []
+      },
+      {
+        name: "Attack Infra Scope",
+        icon: faBug,
+        subtechniques: []
+      },
+      {
+        name: "Users",
+        icon: faUserCog,
+        subtechniques: []
+      },
+      {
+        name: "Audit Logs",
+        icon: faHistory,
+        subtechniques: []
+      },
+      {
+        name: "Team System Logs",
+        icon: faTerminal,
+        subtechniques: []
+      },
+      {
+        name: "License",
+        icon: faKey,
+        subtechniques: []
+      },
+      {
+        name: "Profile 2FA",
+        icon: faShieldAlt,
         subtechniques: []
       }
     ]
@@ -331,14 +364,14 @@ export const frameworkData: Category[] = [
 
   {
     id: "mitreAtlas",
-    title: "ATLAS",
+    title: "ATTACK AI",
     icon: faSitemap,
     techniques: [],
     categories: dynamicAtlasCategories
   },
   {
     id: "mitreAttack",
-    title: "ATT&CK",
+    title: "ATTACK INFRA",
     icon: faBug,
     techniques: [],
     categories: dynamicMitreCategories

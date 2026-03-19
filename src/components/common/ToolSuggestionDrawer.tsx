@@ -23,10 +23,20 @@ import { getTechniqueContextFromPath } from '@/utils/toolSuggestion';
 
 interface ToolSuggestionDrawerProps {
   disabled?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-const ToolSuggestionDrawer: React.FC<ToolSuggestionDrawerProps> = ({ disabled }) => {
-  const [isOpen, setIsOpen] = useState(false);
+const ToolSuggestionDrawer: React.FC<ToolSuggestionDrawerProps> = ({ disabled, open, onOpenChange }) => {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isControlled = open !== undefined;
+  const isOpen = isControlled ? open : internalOpen;
+  const setIsOpen = useCallback((nextOpen: boolean) => {
+    if (!isControlled) {
+      setInternalOpen(nextOpen);
+    }
+    onOpenChange?.(nextOpen);
+  }, [isControlled, onOpenChange]);
   const location = useLocation();
   const dispatch = useAppDispatch();
 
